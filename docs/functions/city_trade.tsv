@@ -1,40 +1,40 @@
 rva	implementation	test	status	limits
-0x20e07c0	c6::trade::Manager::IterateIncomingRoutes	tests/trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c77e0	c6::trade::CityTrade::InitializeLists	tests/trade.cpp city_rates	implemented	Supplied yield count.
-0x28c79d0	c6::trade::CityTrade::CityTrade	tests/trade.cpp city_rates	implemented	-
-0x28c7ce0	c6::trade::CityTrade::Initialize	tests/trade.cpp city_rates	implemented	City key represents the parent.
-0x28c7d80	c6::trade::CityTrade::IterateIncomingRoutes	tests/trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c7de0	c6::trade::CityTrade::CountOutgoingRoutes	tests/trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c7e30	c6::trade::CityTrade::CountIncomingRoutes	tests/trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c7e80	c6::trade::CityTrade::GetFlatYieldBonusToOthersForDomestic	tests/trade.cpp city_rates	implemented	-
-0x28c7ed0	c6::trade::CityTrade::ChangeFlatYieldBonusToOthersForDomestic	tests/trade.cpp city_rates	implemented	-
-0x28c7f10	c6::trade::CityTrade::GetFlatYieldBonusToOthers	tests/trade.cpp city_rates	implemented	-
-0x28c7f60	c6::trade::CityTrade::ChangeFlatYieldBonusToOthers	tests/trade.cpp city_rates	implemented	-
-0x28c7fa0	c6::trade::CityTrade::GetFlatYieldBonusFromOthers	tests/trade.cpp city_rates	implemented	-
-0x28c7ff0	c6::trade::CityTrade::ChangeFlatYieldBonusFromOthers	tests/trade.cpp city_rates	implemented	-
-0x28c8030	c6::trade::CityTrade::GetFlatYieldBonusForDomestic	tests/trade.cpp city_rates	implemented	-
-0x28c8080	c6::trade::CityTrade::ChangeFlatYieldBonusForDomestic	tests/trade.cpp city_rates	implemented	-
-0x28c80c0	c6::trade::CityTrade::GetFlatYieldBonusForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8110	c6::trade::CityTrade::ChangeFlatYieldBonusForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8150	c6::trade::CityTrade::GetYieldPerLocalBonusResourceForDomestic	tests/trade.cpp city_rates	implemented	-
-0x28c81a0	c6::trade::CityTrade::ChangeYieldPerLocalBonusResourceForDomestic	tests/trade.cpp city_rates	implemented	-
-0x28c81e0	c6::trade::CityTrade::GetYieldPerLocalBonusResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8230	c6::trade::CityTrade::ChangeYieldPerLocalBonusResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8270	c6::trade::CityTrade::GetYieldPerDestinationLuxuryResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c82c0	c6::trade::CityTrade::ChangeYieldPerDestinationLuxuryResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8300	c6::trade::CityTrade::GetYieldPerLocalLuxuryResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8350	c6::trade::CityTrade::ChangeYieldPerLocalLuxuryResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8390	c6::trade::CityTrade::GetYieldPerDestinationStrategicResourceForDomestic	tests/trade.cpp city_rates	implemented	-
-0x28c83e0	c6::trade::CityTrade::ChangeYieldPerDestinationStrategicResourceForDomestic	tests/trade.cpp city_rates	implemented	-
-0x28c8420	c6::trade::CityTrade::GetYieldPerDestinationStrategicResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8470	c6::trade::CityTrade::ChangeYieldPerDestinationStrategicResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c84b0	c6::trade::CityTrade::GetYieldPerLocalStrategicResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8500	c6::trade::CityTrade::ChangeYieldPerLocalStrategicResourceForInternational	tests/trade.cpp city_rates	implemented	-
-0x28c8540	c6::trade::CityTrade::GetYieldPerMajorTradePartner	tests/trade.cpp city_rates	implemented	-
-0x28c8590	c6::trade::CityTrade::ChangeYieldPerMajorTradePartner	tests/trade.cpp city_rates	implemented	-
-0x28c87e0	c6::trade::CityTrade::GetNumForeignRoutesPassingThrough	tests/trade.cpp city_rates	implemented	-
-0x28c87f0	c6::trade::CityTrade::ChangeYieldFromForeignRoutesPassingThrough	tests/trade.cpp city_rates	implemented	-
-0x28c8b10	c6::trade::CityTrade::GetCity	tests/trade.cpp city_rates	implemented	City key represents the parent.
-0x2bfaa70	c6::trade::Graph::IterateIncomingRoutes	tests/trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x2c0b970	c6::trade::Manager::CountOutgoingRoutes(CityID)	tests/trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x2c0ba90	c6::trade::Manager::CountIncomingRoutes	tests/trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x20e07c0	c6::trade::Manager::IterateIncomingRoutes	tests/c6/trade/trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c77e0	c6::trade::CityTrade::InitializeLists	tests/c6/trade/trade.cpp city_rates	implemented	Supplied yield count.
+0x28c79d0	c6::trade::CityTrade::CityTrade	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c7ce0	c6::trade::CityTrade::Initialize	tests/c6/trade/trade.cpp city_rates	implemented	City key represents the parent.
+0x28c7d80	c6::trade::CityTrade::IterateIncomingRoutes	tests/c6/trade/trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c7de0	c6::trade::CityTrade::CountOutgoingRoutes	tests/c6/trade/trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c7e30	c6::trade::CityTrade::CountIncomingRoutes	tests/c6/trade/trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c7e80	c6::trade::CityTrade::GetFlatYieldBonusToOthersForDomestic	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c7ed0	c6::trade::CityTrade::ChangeFlatYieldBonusToOthersForDomestic	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c7f10	c6::trade::CityTrade::GetFlatYieldBonusToOthers	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c7f60	c6::trade::CityTrade::ChangeFlatYieldBonusToOthers	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c7fa0	c6::trade::CityTrade::GetFlatYieldBonusFromOthers	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c7ff0	c6::trade::CityTrade::ChangeFlatYieldBonusFromOthers	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8030	c6::trade::CityTrade::GetFlatYieldBonusForDomestic	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8080	c6::trade::CityTrade::ChangeFlatYieldBonusForDomestic	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c80c0	c6::trade::CityTrade::GetFlatYieldBonusForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8110	c6::trade::CityTrade::ChangeFlatYieldBonusForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8150	c6::trade::CityTrade::GetYieldPerLocalBonusResourceForDomestic	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c81a0	c6::trade::CityTrade::ChangeYieldPerLocalBonusResourceForDomestic	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c81e0	c6::trade::CityTrade::GetYieldPerLocalBonusResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8230	c6::trade::CityTrade::ChangeYieldPerLocalBonusResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8270	c6::trade::CityTrade::GetYieldPerDestinationLuxuryResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c82c0	c6::trade::CityTrade::ChangeYieldPerDestinationLuxuryResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8300	c6::trade::CityTrade::GetYieldPerLocalLuxuryResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8350	c6::trade::CityTrade::ChangeYieldPerLocalLuxuryResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8390	c6::trade::CityTrade::GetYieldPerDestinationStrategicResourceForDomestic	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c83e0	c6::trade::CityTrade::ChangeYieldPerDestinationStrategicResourceForDomestic	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8420	c6::trade::CityTrade::GetYieldPerDestinationStrategicResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8470	c6::trade::CityTrade::ChangeYieldPerDestinationStrategicResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c84b0	c6::trade::CityTrade::GetYieldPerLocalStrategicResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8500	c6::trade::CityTrade::ChangeYieldPerLocalStrategicResourceForInternational	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8540	c6::trade::CityTrade::GetYieldPerMajorTradePartner	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8590	c6::trade::CityTrade::ChangeYieldPerMajorTradePartner	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c87e0	c6::trade::CityTrade::GetNumForeignRoutesPassingThrough	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c87f0	c6::trade::CityTrade::ChangeYieldFromForeignRoutesPassingThrough	tests/c6/trade/trade.cpp city_rates	implemented	-
+0x28c8b10	c6::trade::CityTrade::GetCity	tests/c6/trade/trade.cpp city_rates	implemented	City key represents the parent.
+0x2bfaa70	c6::trade::Graph::IterateIncomingRoutes	tests/c6/trade/trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x2c0b970	c6::trade::Manager::CountOutgoingRoutes(CityID)	tests/c6/trade/trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x2c0ba90	c6::trade::Manager::CountIncomingRoutes	tests/c6/trade/trade.cpp city_routes	implemented	City vertices in supplied edge order.

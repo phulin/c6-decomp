@@ -1,6 +1,6 @@
 # Player defeat and revival
 
-[Implementation](../src/elimination.cpp) · [State and bindings](../include/c6/elimination.hpp) · [Checks](../tests/elimination.cpp) · [Function records](functions/elimination.tsv)
+[Implementation](../src/c6/elimination/elimination.cpp) · [State and bindings](../include/c6/elimination/elimination.hpp) · [Checks](../tests/c6/elimination/elimination.cpp) · [Function records](functions/elimination.tsv)
 
 ## Binding a game
 

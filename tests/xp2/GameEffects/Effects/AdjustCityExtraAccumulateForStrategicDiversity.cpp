@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustCityExtraAccumulateForStrategicDiversity.hpp"
+
+// XP2 test 0x23ce7d0 AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName
+// XP2 test 0x23ce7e0 AdjustCityExtraAccumulateForStrategicDiversity::GetTypeInfo
+// XP2 test 0x24375d0 AdjustCityExtraAccumulateForStrategicDiversity::~AdjustCityExtraAccumulateForStrategicDiversity
+// XP2 test 0x25e9a20 AdjustCityExtraAccumulateForStrategicDiversity::AdjustCityExtraAccumulateForStrategicDiversity

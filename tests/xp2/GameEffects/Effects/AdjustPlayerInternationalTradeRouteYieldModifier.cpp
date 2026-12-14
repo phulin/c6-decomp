@@ -1,0 +1,7 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerInternationalTradeRouteYieldModifier.hpp"
+
+// XP2 test 0x234ecb0 AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeName
+// XP2 test 0x234ecc0 AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeInfo
+// XP2 test 0x2432120 AdjustPlayerInternationalTradeRouteYieldModifier::~AdjustPlayerInternationalTradeRouteYieldModifier
+// XP2 test 0x2432150 AdjustPlayerInternationalTradeRouteYieldModifier::~AdjustPlayerInternationalTradeRouteYieldModifier
+// XP2 test 0x2496d20 AdjustPlayerInternationalTradeRouteYieldModifier::AdjustPlayerInternationalTradeRouteYieldModifier

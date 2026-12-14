@@ -249,7 +249,7 @@ units, 28 districts, 34 projects and 31 features. Its Medieval production
 grant specifies 215 and KeepOverflow zero. The Public Transport rule
 specifies 100 gold per appeal on replacing a Farm with a Neighborhood.
 The charge modifiers specify 2 for projects and 15 for wonders.
-`tests/production_modifiers.cpp` uses these inputs in synthetic scenarios.
+`tests/c6/production_modifiers/production_modifiers.cpp` uses these inputs in synthetic scenarios.
 The archived rows establish the arguments only. Handler behavior and
 queue lifetime come from disassembly. No engine ran, and these tests
 do not cover RNG use by external subscribers.
@@ -279,7 +279,7 @@ updates the separate wonder rates after the ordinary building rates.
 The existing wonder binding requires a valid yield index. Without the
 shared rates the queue still reads its supplied percentage spans.
 
-`CheckCopyTraining` in `tests/training.cpp` combines a city tag effect
+`CheckCopyTraining` in `tests/c6/training.cpp` combines a city tag effect
 with a player effect and removes the latter during the first creation
 signal. The live roster receives two units. Both pay out the production
 yield and each increments construction statistics. Gameplay and map RNG
@@ -731,7 +731,7 @@ construction progress, completion and post-completion handlers.
   `BuildingWork`. Additional game listeners run after the statistics write
   in this model. Their relative order in the original remains unverified.
 
-`CheckBuildingDefense` and the new [wonder tests](../tests/wonders.cpp)
+`CheckBuildingDefense` and the new [wonder tests](../tests/c6/wonders/wonders.cpp)
 use synthetic state and disassembly-derived expectations. No engine ran.
 Ordinary completion makes no direct draw. Wonder free plots can invoke
 the city’s gameplay RNG.
@@ -1081,7 +1081,7 @@ counts bracket both rounds. The isolated repair and percentage examples use
 disassembly-derived expectations. No live engine comparison ran for them.
 
 
-`tests/production.cpp` also includes six cases transcribed from the supplied
+`tests/c6/production.cpp` also includes six cases transcribed from the supplied
 Linux captures under `c6-re/artifacts`. These are small numeric regressions.
 The test needs no game files. For the first five cases the inputs are in
 `action/city-batch.jsonl` under the roots below. The native fixture driver

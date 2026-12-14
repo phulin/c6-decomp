@@ -1,75 +1,75 @@
 rva	implementation	test	status	limits
-0x21b78d0	c6::movement::PlotsOnly::Initialize	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	Valid movement radius. Omits the unused unit range read.
-0x21b7910	c6::movement::PlotsOnly::AddReachablePosition	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	Plots only. Input coordinates preserve encounter order.
-0x2945100	c6::movement::Movement::AcquirePathFinder	tests/movement.cpp CheckFinderOwnership	implemented	Requires an initialized nonempty pool. Retries in vector order.
-0x2945150	c6::movement::MovementPathFinder::BreadthFirstPathDest	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	-
-0x2945160	c6::movement::MovementPathFinder::BreadthFirstPathValid	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	Resolved district definition, ordered layer occupants, war and source control queries.
-0x2945570	c6::movement::MovementPathFinder::CustomMovesRemainingPathInitialize	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	Bound formation and unit map.
-0x2947620	c6::movement::Movement::Uninitialize	tests/movement.cpp CheckFinderOwnership	implemented	-
-0x2949730	c6::movement::MovementPathFinder::BreadthFirstPathHeuristic	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	-
-0x2949c00	c6::movement::TwoLayer::SetIsPathDestDelegate	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x2949c60	c6::movement::TwoLayer::SetValidDelegate	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x2949ca0	c6::movement::TwoLayer::SetNotifyListDelegate	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x2949ee0	c6::movement::TwoLayer::SetNotifyChildDelegate	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x294a080	c6::movement::TwoLayer::SetDestValidDelegate	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x294a0d0	c6::movement::TwoLayer::GetInitializeDelegate	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x294a0f0	c6::movement::TwoLayer::SetInitializeDelegate	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x294a1e0	c6::movement::TwoLayer::SetHeuristicDelegate	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x294a2a0	c6::movement::Movement::BreadthFirstSearch	tests/movement.cpp CheckReachablePlots	implemented	One or two turns for a valid formation. Bind movement and reachability queries on pool finders.
-0x294a5c0	c6::movement::MovementPathFinder::BreadthFirstPlanningPathNodeAdd	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	Uses plots-only output, cached movement layer, ordered occupants and formation placement.
-0x294a7c0	c6::movement::MovementPathFinder::BreadthFirstPlanningChildNodeAdd	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	Plots-only specialization always declines combat information.
-0x294a930	c6::movement::TwoLayer::GetScratchPointer1	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294a940	c6::movement::PathNode::Cache::GetNumFriendlyUnitsOfType	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294a950	c6::movement::TwoLayer::GetScratchBuffer	tests/movement.cpp CheckScratchAccessors	implemented	Typed formation cache shares the finder lifetime.
-0x294a960	c6::movement::TwoLayer::GetInfo	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294a980	c6::movement::PathSearch::GetLastMovementTurns	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294a990	c6::movement::PathSearch::GetLastMovementRemaining	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294a9b0	c6::movement::PathSearch::GetLastMovementExitCost	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294a9d0	c6::movement::PlotsOnly::GetsCombatInfo	tests/movement.cpp CheckBreadthFirstCallbacks	implemented	-
-0x294abf0	c6::movement::TwoLayer::GetLastNode	tests/movement.cpp CheckFinderLifecycle	implemented	Borrowed node in the active search.
-0x294ac20	c6::movement::TwoLayer::GetDestX	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294ac30	c6::movement::TwoLayer::GetDestY	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294ac40	c6::movement::PathSearch::GetPlayerVisibility	tests/movement.cpp CheckScratchAccessors	implemented	Borrows the visibility instance when bound.
-0x294ac80	c6::movement::PathSearch::GetStartingMovementRemaining	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294aca0	c6::movement::PathSearch::GetFinalDestination	tests/movement.cpp CheckScratchAccessors	implemented	Optional canonical coordinates represent the resolved plot or null.
-0x294acb0	c6::movement::PathSearch::GetBaseMoves	tests/movement.cpp CheckScratchAccessors	implemented	Domain indices 0 through 4.
-0x294acc0	c6::movement::PathSearch::GetMaxMoves	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294acd0	c6::movement::PathSearch::GetLastMovementCost	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294ad00	c6::movement::PathSearch::IncludesLandUnit	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294ad10	c6::movement::PathSearch::IsHuman	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294ad20	c6::movement::PathSearch::IsAutomated	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294ad40	c6::movement::PathNode::Cache::SetNumFriendlyUnitsOfType	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294adc0	c6::movement::PathSearch::CanAttack	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294add0	c6::movement::TwoLayer::SetAbort	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294ade0	c6::movement::PathSearch::IncludesNavalUnit	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294adf0	c6::movement::PathSearch::GetBarbarianTribeIndex	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294ae00	c6::movement::TwoLayer::IsPathDest	tests/movement.cpp CheckDelegateSlots	implemented	-
-0x294af00	c6::movement::PathSearch::IsEmbarked	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294af10	c6::movement::PathSearch::IncludesAirUnit	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294af20	c6::movement::PathSearch::IncludesHoverUnit	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x294b910	c6::movement::MovementPathFinder::MovementPathFinder	tests/movement.cpp CheckFinderLifecycle	implemented	-
-0x294b970	c6::movement::MovementPathFinder::Initialize	tests/movement.cpp CheckFinderLifecycle	implemented	-
-0x294b980	c6::movement::MovementPathFinder::Uninitialize	tests/movement.cpp CheckFinderLifecycle	implemented	-
-0x2a501b0	c6::movement::InitializationParameters::InitializationParameters()	tests/movement.cpp CheckFinderLifecycle	implemented	-
-0x2a50260	c6::movement::InitializationParameters::InitializationParameters(map)	tests/movement.cpp CheckFinderLifecycle	implemented	-
-0x2a50340	c6::movement::PathfinderInstance::PathfinderInstance	tests/movement.cpp CheckScratchAccessors	implemented	C++ owns the scratch state and recursive lock.
-0x2a50590	c6::movement::TwoLayer::UninitializeInstance	tests/movement.cpp CheckFinderLifecycle	implemented	Releases normal storage and invalidates outstanding node references. No capacity logging.
-0x2a50650	c6::movement::TwoLayer::InitializeInstance	tests/movement.cpp CheckFinderLifecycle	implemented	Positive or zero dimensions fitting signed node coordinates. No allocation diagnostics.
-0x2a50910	c6::movement::TwoLayer::GetLock	tests/movement.cpp CheckFinderOwnership	implemented	Host recursive mutex.
-0x2a50920	c6::movement::TwoLayer::TryLock	tests/movement.cpp CheckFinderOwnership	implemented	Host recursive mutex.
-0x2a50930	c6::movement::TwoLayer::ReleaseLock	tests/movement.cpp CheckFinderOwnership	implemented	Matched acquisition on the calling thread.
-0x2a520d0	c6::movement::PathNode::WorkingNode	tests/movement.cpp CheckFinderLifecycle	implemented	Initializes inactive cache fields to zero.
-0x2a52340	c6::movement::TwoLayer::udFunc(integer)	tests/movement.cpp CheckDelegateSlots	implemented	Returns raw Q8. Empty callback returns 256.
-0x2a52510	c6::movement::TwoLayer::udFunc(fixed)	tests/movement.cpp CheckDelegateSlots	implemented	Returns raw Q8. Empty callback returns 256.
-0x2a525a0	c6::movement::PackedCoord::GetCoord	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x2a52b30	c6::movement::PackedCoord::PackedCoord	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x2a52ee0	c6::movement::PackedCoord::GetX	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x2a52ef0	c6::movement::PackedCoord::GetY	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x2a53e50	c6::movement::TwoLayer::TwoLayer	tests/movement.cpp CheckFinderLifecycle	implemented	C++ owns storage and synchronization primitives.
-0x2a53ee0	c6::movement::TwoLayer::Initialize	tests/movement.cpp CheckFinderLifecycle	implemented	-
-0x2a540c0	c6::movement::TwoLayer::Uninitialize	tests/movement.cpp CheckFinderLifecycle	implemented	-
-0x2a541a0	c6::movement::TwoLayer::GetPathEndTurnPlot	tests/movement.cpp CheckFinderLifecycle	implemented	Bound map and acyclic parent chain.
-0x2c10d80	c6::movement::TwoLayer::GetStartX	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x2c10d90	c6::movement::TwoLayer::GetStartY	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x2d063e0	c6::movement::TwoLayer::IsWrapX	tests/movement.cpp CheckScratchAccessors	implemented	-
-0x2d063f0	c6::movement::TwoLayer::IsWrapY	tests/movement.cpp CheckScratchAccessors	implemented	-
+0x21b78d0	c6::movement::PlotsOnly::Initialize	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	Valid movement radius. Omits the unused unit range read.
+0x21b7910	c6::movement::PlotsOnly::AddReachablePosition	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	Plots only. Input coordinates preserve encounter order.
+0x2945100	c6::movement::Movement::AcquirePathFinder	tests/c6/movement/movement.cpp CheckFinderOwnership	implemented	Requires an initialized nonempty pool. Retries in vector order.
+0x2945150	c6::movement::MovementPathFinder::BreadthFirstPathDest	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	-
+0x2945160	c6::movement::MovementPathFinder::BreadthFirstPathValid	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	Resolved district definition, ordered layer occupants, war and source control queries.
+0x2945570	c6::movement::MovementPathFinder::CustomMovesRemainingPathInitialize	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	Bound formation and unit map.
+0x2947620	c6::movement::Movement::Uninitialize	tests/c6/movement/movement.cpp CheckFinderOwnership	implemented	-
+0x2949730	c6::movement::MovementPathFinder::BreadthFirstPathHeuristic	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	-
+0x2949c00	c6::movement::TwoLayer::SetIsPathDestDelegate	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x2949c60	c6::movement::TwoLayer::SetValidDelegate	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x2949ca0	c6::movement::TwoLayer::SetNotifyListDelegate	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x2949ee0	c6::movement::TwoLayer::SetNotifyChildDelegate	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x294a080	c6::movement::TwoLayer::SetDestValidDelegate	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x294a0d0	c6::movement::TwoLayer::GetInitializeDelegate	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x294a0f0	c6::movement::TwoLayer::SetInitializeDelegate	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x294a1e0	c6::movement::TwoLayer::SetHeuristicDelegate	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x294a2a0	c6::movement::Movement::BreadthFirstSearch	tests/c6/movement/movement.cpp CheckReachablePlots	implemented	One or two turns for a valid formation. Bind movement and reachability queries on pool finders.
+0x294a5c0	c6::movement::MovementPathFinder::BreadthFirstPlanningPathNodeAdd	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	Uses plots-only output, cached movement layer, ordered occupants and formation placement.
+0x294a7c0	c6::movement::MovementPathFinder::BreadthFirstPlanningChildNodeAdd	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	Plots-only specialization always declines combat information.
+0x294a930	c6::movement::TwoLayer::GetScratchPointer1	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294a940	c6::movement::PathNode::Cache::GetNumFriendlyUnitsOfType	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294a950	c6::movement::TwoLayer::GetScratchBuffer	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	Typed formation cache shares the finder lifetime.
+0x294a960	c6::movement::TwoLayer::GetInfo	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294a980	c6::movement::PathSearch::GetLastMovementTurns	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294a990	c6::movement::PathSearch::GetLastMovementRemaining	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294a9b0	c6::movement::PathSearch::GetLastMovementExitCost	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294a9d0	c6::movement::PlotsOnly::GetsCombatInfo	tests/c6/movement/movement.cpp CheckBreadthFirstCallbacks	implemented	-
+0x294abf0	c6::movement::TwoLayer::GetLastNode	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	Borrowed node in the active search.
+0x294ac20	c6::movement::TwoLayer::GetDestX	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294ac30	c6::movement::TwoLayer::GetDestY	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294ac40	c6::movement::PathSearch::GetPlayerVisibility	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	Borrows the visibility instance when bound.
+0x294ac80	c6::movement::PathSearch::GetStartingMovementRemaining	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294aca0	c6::movement::PathSearch::GetFinalDestination	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	Optional canonical coordinates represent the resolved plot or null.
+0x294acb0	c6::movement::PathSearch::GetBaseMoves	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	Domain indices 0 through 4.
+0x294acc0	c6::movement::PathSearch::GetMaxMoves	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294acd0	c6::movement::PathSearch::GetLastMovementCost	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294ad00	c6::movement::PathSearch::IncludesLandUnit	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294ad10	c6::movement::PathSearch::IsHuman	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294ad20	c6::movement::PathSearch::IsAutomated	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294ad40	c6::movement::PathNode::Cache::SetNumFriendlyUnitsOfType	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294adc0	c6::movement::PathSearch::CanAttack	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294add0	c6::movement::TwoLayer::SetAbort	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294ade0	c6::movement::PathSearch::IncludesNavalUnit	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294adf0	c6::movement::PathSearch::GetBarbarianTribeIndex	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294ae00	c6::movement::TwoLayer::IsPathDest	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	-
+0x294af00	c6::movement::PathSearch::IsEmbarked	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294af10	c6::movement::PathSearch::IncludesAirUnit	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294af20	c6::movement::PathSearch::IncludesHoverUnit	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x294b910	c6::movement::MovementPathFinder::MovementPathFinder	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	-
+0x294b970	c6::movement::MovementPathFinder::Initialize	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	-
+0x294b980	c6::movement::MovementPathFinder::Uninitialize	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	-
+0x2a501b0	c6::movement::InitializationParameters::InitializationParameters()	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	-
+0x2a50260	c6::movement::InitializationParameters::InitializationParameters(map)	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	-
+0x2a50340	c6::movement::PathfinderInstance::PathfinderInstance	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	C++ owns the scratch state and recursive lock.
+0x2a50590	c6::movement::TwoLayer::UninitializeInstance	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	Releases normal storage and invalidates outstanding node references. No capacity logging.
+0x2a50650	c6::movement::TwoLayer::InitializeInstance	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	Positive or zero dimensions fitting signed node coordinates. No allocation diagnostics.
+0x2a50910	c6::movement::TwoLayer::GetLock	tests/c6/movement/movement.cpp CheckFinderOwnership	implemented	Host recursive mutex.
+0x2a50920	c6::movement::TwoLayer::TryLock	tests/c6/movement/movement.cpp CheckFinderOwnership	implemented	Host recursive mutex.
+0x2a50930	c6::movement::TwoLayer::ReleaseLock	tests/c6/movement/movement.cpp CheckFinderOwnership	implemented	Matched acquisition on the calling thread.
+0x2a520d0	c6::movement::PathNode::WorkingNode	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	Initializes inactive cache fields to zero.
+0x2a52340	c6::movement::TwoLayer::udFunc(integer)	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	Returns raw Q8. Empty callback returns 256.
+0x2a52510	c6::movement::TwoLayer::udFunc(fixed)	tests/c6/movement/movement.cpp CheckDelegateSlots	implemented	Returns raw Q8. Empty callback returns 256.
+0x2a525a0	c6::movement::PackedCoord::GetCoord	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x2a52b30	c6::movement::PackedCoord::PackedCoord	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x2a52ee0	c6::movement::PackedCoord::GetX	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x2a52ef0	c6::movement::PackedCoord::GetY	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x2a53e50	c6::movement::TwoLayer::TwoLayer	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	C++ owns storage and synchronization primitives.
+0x2a53ee0	c6::movement::TwoLayer::Initialize	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	-
+0x2a540c0	c6::movement::TwoLayer::Uninitialize	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	-
+0x2a541a0	c6::movement::TwoLayer::GetPathEndTurnPlot	tests/c6/movement/movement.cpp CheckFinderLifecycle	implemented	Bound map and acyclic parent chain.
+0x2c10d80	c6::movement::TwoLayer::GetStartX	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x2c10d90	c6::movement::TwoLayer::GetStartY	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x2d063e0	c6::movement::TwoLayer::IsWrapX	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-
+0x2d063f0	c6::movement::TwoLayer::IsWrapY	tests/c6/movement/movement.cpp CheckScratchAccessors	implemented	-

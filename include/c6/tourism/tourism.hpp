@@ -1,0 +1,136 @@
+#pragma once
+
+#include "c6/city_yield.hpp"
+#include "c6/tourism/tourism_modifier.hpp"
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <span>
+#include <vector>
+
+namespace c6::culture_operations { struct NationalParks; }
+namespace c6::deals { struct Treaties; }
+namespace c6::found_city { struct Record; struct World; }
+namespace c6::relics { struct Buildings; struct Culture; }
+
+namespace c6::tourism {
+
+using Int = std::int32_t;
+using Hash = std::uint32_t;
+
+struct Improvement {
+    Hash source;
+    Int civic = -1, tech = -1;
+};
+
+struct Building {
+    bool wonder = false;
+    Int civic = -1, tech = -1;
+    Int non_unique_person = 0; // First Building_GreatWorks row.
+    Int non_unique_person_yield = 0;
+};
+
+struct Work {
+    Int tourism;
+    bool religious = false; // Property 0xb9bfa949.
+    std::vector<plot_yield::Change> yields{};
+};
+
+struct Rules {
+    const found_city::World& world;
+    Int holy_city = 8, wonder_base = 2;
+    bool advanced_era_wonder = true;
+    const culture_operations::NationalParks* parks = nullptr;
+    std::map<Hash, Improvement> improvements{}; // By improvement type hash.
+    std::vector<Building> buildings{};
+    const relics::Culture* great_works = nullptr;
+    std::vector<Work> works{}; // Parallel to relics::Rules::definitions.
+    Int artifact = -1, writing = -1, music = -1, hero = -1, product = -1;
+
+    [[nodiscard]] bool IsGreatWorkReligious(Int type) const;
+};
+
+[[nodiscard]] Int NameToTourismSourceType(Hash name);
+[[nodiscard]] Int GetGreatWorkObjectTourismModifier(const civics::PlayerCulture&, Int object);
+[[nodiscard]] bool GetGreatWorkObjectNoTourism(const civics::PlayerCulture&, Int object);
+[[nodiscard]] Int GetAllGreatWorksTourismReplacement(const civics::PlayerCulture&);
+
+struct District {
+    const DistrictYields& yields;
+    Int change = 0;
+    std::vector<Int> adjacency_percent = std::vector<Int>(yields.changes.values.size());
+    bool allows_holy_city = false;
+    void ChangeTourismChange(Int delta);
+    [[nodiscard]] Int GetTourismChange() const;
+    void ChangeTourismAdjacencyYieldModifier(Int yield, Int delta);
+    [[nodiscard]] Int GetTourismAdjacencyYieldModifier(Int yield) const;
+    [[nodiscard]] Int CalculateTourismAdjacencyYieldModifier(Int yield) const;
+};
+
+// Bind to a live city and its ordered district lookups. City tourism is in whole units.
+struct City {
+    const found_city::Record& record;
+    const Rules& rules;
+    const relics::Buildings* buildings = nullptr;
+    std::span<const District* const> districts{};
+    // Views of one city's culture share the same modifier lists and rates.
+    std::vector<Modifier>& modifiers;
+    Int &improvement_percent, &park_percent, &per_feature;
+
+    City(found_city::Record&, const Rules&, const relics::Buildings* = nullptr,
+         std::span<const District* const> = {});
+
+    void ChangeTourism(Int improvement, Int object, bool wonder, bool religious, Int percent, Int source);
+    void ChangeImprovementTourismModifier(Int delta);
+    void ChangeNationalParkTourismModifier(Int delta);
+    void ChangeTourismPerFeature(Int delta);
+    [[nodiscard]] Int GetImprovementTourismModifier() const;
+    [[nodiscard]] Int GetImprovementTourismModifier(Int type) const;
+    [[nodiscard]] Int GetGreatWorkTourismModifier(Int object) const;
+    [[nodiscard]] Int GetWonderTourismModifier() const;
+    [[nodiscard]] Int GetReligiousTourismModifier() const;
+    [[nodiscard]] Int GetNationalParkTourismModifier() const;
+    [[nodiscard]] Int GetTourismPerFeature() const;
+
+    [[nodiscard]] static Int GetTourismFromImprovementOnPlot(Int source, const plot_yield::Rules&,
+        const Map::Plot&, Int modifier, const City* owning_city);
+    [[nodiscard]] Int GetTourismFromFeatureOnPlot(const plot_yield::Plot&) const;
+    [[nodiscard]] Int GetTourismFromImprovements() const;
+    [[nodiscard]] Int GetTourismFromFeatures() const;
+    [[nodiscard]] Int GetTourismFromDistricts() const;
+    [[nodiscard]] Int GetTourismFromOneWonder(Int building) const;
+    [[nodiscard]] Int GetTourismFromWonders() const;
+    [[nodiscard]] Int GetBuildingTourismFromGreatWorks(bool religious, Int building) const;
+    [[nodiscard]] Int GetTourismFromGreatWorks(bool religious) const;
+    [[nodiscard]] Int GetBuildingYieldFromGreatWorks(Int yield, Int building) const;
+    [[nodiscard]] Int GetYieldFromGreatWorks(Int yield) const;
+    void RecordTourismFromDistricts() const;
+    void RecordTourismFromImprovements() const;
+    void RecordTourismFromFeatures() const;
+    void RecordTourismFromGreatWorks() const;
+    void RecordTourismFromWonders() const;
+    void RecordTourism() const;
+    [[nodiscard]] Int GetReligiousTourism() const;
+    [[nodiscard]] Int GetNonreligiousTourism() const;
+    [[nodiscard]] Int GetTourism() const;
+};
+
+// The player manager supplies valid players and city iteration order. All totals are Q8.
+struct Player {
+    Int id;
+    std::span<const City> cities{};
+    const deals::Treaties* treaties = nullptr;
+    std::function<const Player*(Int)> valid_player{};
+    Int alliance_percent = 0;
+
+    [[nodiscard]] bool HasSlotForGreatWork(Int work, WorkerCityID* city = nullptr,
+                                          Int* building = nullptr) const;
+    void GetGreatWorksInCity(Hash city, std::vector<Int>& output) const;
+    void SetAllianceTourismMultiplier(Int percent);
+    [[nodiscard]] Int GetTourismFromAlliances() const;
+    [[nodiscard]] GameAttribute CalculateTourism(bool track) const;
+    [[nodiscard]] Int GetTourism() const;
+};
+
+} // namespace c6::tourism

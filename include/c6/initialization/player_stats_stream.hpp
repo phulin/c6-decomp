@@ -1,0 +1,47 @@
+#pragma once
+
+#include "c6/city_operation_requests.hpp"
+#include "c6/stats/stats.hpp"
+#include "c6/message_stream/yield_array_stream.hpp"
+
+namespace c6::initialization {
+
+struct PlayerStatsStream {
+    using Id = stats::Int;
+    using Hash = stats::Hash;
+    using Step = stats::DiplomaticStep;
+
+    stats::Stats& state;
+    city_operations::Types<ProductionKind::unit> units;
+    city_operations::Types<ProductionKind::project> projects;
+    message_stream::YieldArrayStream yield_array;
+
+    // Each callback handles one complete Localization::String in step order.
+    std::function<void(std::ostream&, const Step&)> write_label{};
+    std::function<void(std::istream&, const Step&)> read_label{};
+
+    // A borrowed TrackedValue. The root total lives in Congress while each
+    // child owns both its Q8 arithmetic and its list of nested contributions.
+    struct Tracked {
+        Id& total_q8;
+        std::optional<Id>& minimum_q8;
+        std::optional<Id>& maximum_q8;
+        bool& include_steps;
+        std::vector<Step>& steps;
+    };
+    [[nodiscard]] Tracked VictoryPoints() const;
+    void SaveTracked(std::ostream&, Tracked, unsigned depth = 0) const;
+    void LoadTracked(std::istream&, Tracked, unsigned depth = 0) const;
+
+    bool WriteUnits(std::ostream&) const;
+    bool ReadUnits(std::istream&) const;
+    bool WriteProjects(std::ostream&) const;
+    bool ReadProjects(std::istream&) const;
+    bool ReadVersionedProjects(std::istream&, Id version, Id since, Id fallback) const;
+    bool ReadVersionedYields(std::istream&, Id version, Id since, Id fallback_q8) const;
+
+    std::ostream& WriteStats(std::ostream&) const;
+    std::istream& ReadStats(std::istream&) const;
+};
+
+} // namespace c6::initialization

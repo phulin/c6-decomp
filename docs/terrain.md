@@ -8,7 +8,7 @@ the river flags of the yield plots and the directional crossing masks.
 
 ## Eligibility
 
-The [placement checks](../tests/terrain.cpp) cover the Linux XP2 behavior in
+The [placement checks](../tests/c6/terrain/terrain.cpp) cover the Linux XP2 behavior in
 the [function records](functions/terrain.tsv). An index of -1 always passes.
 Ignoring an existing feature leaves the city gate in place. A World Builder
 map skips the coast, river, lake, distance and adjacency rules unless the

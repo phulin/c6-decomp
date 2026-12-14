@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x20e82e0	c6::unit_lifetime::GetComponentID	tests/unit_lifetime.cpp test_promotions	implemented	Unit component type 1.
-0x26967b0	c6::ObjectPairing::AddChild	tests/unit_lifetime.cpp test_pairings	implemented	Optional report subscriber.
-0x26969d0	c6::ObjectPairing::RemoveChild	tests/unit_lifetime.cpp test_pairings	implemented	Optional report subscriber.
-0x2696b40	c6::ObjectPairing::MoveChild	tests/unit_lifetime.cpp test_pairings	implemented	-
-0x2696bb0	c6::ObjectPairing::GetParent	tests/unit_lifetime.cpp test_pairings	implemented	Returns component value.
-0x2696c70	c6::ObjectPairing::GetChildren	tests/unit_lifetime.cpp test_pairings	implemented	-
-0x2696d60	c6::ObjectPairing::GetNumChildren	tests/unit_lifetime.cpp test_pairings	implemented	-
-0x26aeff0	c6::unit_lifetime::Manager::Kill	tests/unit_lifetime.cpp test_lifetime, test_children	implemented	Stock DestroyUnit binding. Player argument unused.
-0x26af000	c6::unit_lifetime::Manager::DestroyUnit	tests/unit_lifetime.cpp test_lifetime, test_neighbors, test_children	implemented	Consistent map and roster, supplied formation ZOC query and acyclic child links.
-0x26af300	c6::unit_lifetime::Manager::DoDelayedDeath	tests/unit_lifetime.cpp test_lifetime, tests/found_city.cpp test_second	implemented	Uses the existing combat entry and the live roster.
-0x2920240	c6::unit_lifetime::Manager::IsBesieged	tests/unit_lifetime.cpp test_siege	implemented	Live city protection or detached fallback. Supply best defender, auto-siege ability, war and enemy-or-ZOC results.
-0x2920480	c6::unit_lifetime::Manager::SetSiegeStatus	tests/unit_lifetime.cpp test_siege	implemented	Live turn district, optional report subscriber.
-0x2ba5450	c6::unit_lifetime::Manager::Create	tests/unit_lifetime.cpp test_create_at_plot	implemented	Default initialization with type and source city. Placement parameters unused by XP2. Calls partial Create and Set.
-0x2ba5580	c6::initialization::GrantPlayer::FindByID	tests/unit_lifetime.cpp test_lifetime	implemented	Lookup in a roster with unique live low-word slots.
-0x2be1ab0	c6::unit_lifetime::Manager::CheckForSiegeNear	tests/unit_lifetime.cpp test_siege	implemented	Radius three on the supplied map.
-0x2be1ff0	c6::unit_lifetime::Manager::CheckSiegePlot	tests/unit_lifetime.cpp test_siege	implemented	Host binds valid city district components by plot index.
-0x2c15870	c6::unit_lifetime::Manager::EditUnit	tests/unit_lifetime.cpp test_lifetime	implemented	Grant player table supplies valid player instances.
-0x2d31aa0	c6::unit_lifetime::RemovePromotableUnit	tests/unit_lifetime.cpp test_promotions	implemented	Mutates the existing promotion notification and target.
-0x2c1c180	c6::initialization::ConstructUnitBase	tests/unit_stream.cpp construct_unit	implemented	Logical archive and base values. Host synchronization and dirty wrappers excluded.
-0x2c128b0	c6::initialization::ConstructUnitCommon	tests/unit_stream.cpp construct_unit	implemented	Zero-valued enum wrappers precede definition initialization.
-0x2c24f10	c6::initialization::ConstructUnit	tests/unit_stream.cpp construct_unit, allocate_unit	implemented	Bind espionage, experience and rock band stores if present. Logical archive settings and formation callback. Host synchronization excluded.
-0x2c263c0	c6::initialization::OnFormationIDChanged	tests/unit_lifetime.cpp test_formation_delta	implemented	Supply the decoded formation ID. A resolved link uses the live generation.
-0x2c1bc30	c6::heroes::RosterHero::Reset	tests/unit_stream.cpp construct_unit	implemented	Embedded class and city key plus the shared health flag.
-0x2c1bc60	c6::heroes::RosterHero::Initialize	tests/unit_stream.cpp construct_unit	implemented	Parent bound to the roster view.
-0x233dde0	c6::initialization::UnitValidation::CheckNoUnitReferences	tests/unit_stream.cpp validate_unit_references	implemented	Uses the supplied game effects pool and log priority. Diagnostic sinks supplied.
+0x20e82e0	c6::unit_lifetime::GetComponentID	tests/c6/unit_lifetime/unit_lifetime.cpp test_promotions	implemented	Unit component type 1.
+0x26967b0	c6::ObjectPairing::AddChild	tests/c6/unit_lifetime/unit_lifetime.cpp test_pairings	implemented	Optional report subscriber.
+0x26969d0	c6::ObjectPairing::RemoveChild	tests/c6/unit_lifetime/unit_lifetime.cpp test_pairings	implemented	Optional report subscriber.
+0x2696b40	c6::ObjectPairing::MoveChild	tests/c6/unit_lifetime/unit_lifetime.cpp test_pairings	implemented	-
+0x2696bb0	c6::ObjectPairing::GetParent	tests/c6/unit_lifetime/unit_lifetime.cpp test_pairings	implemented	Returns component value.
+0x2696c70	c6::ObjectPairing::GetChildren	tests/c6/unit_lifetime/unit_lifetime.cpp test_pairings	implemented	-
+0x2696d60	c6::ObjectPairing::GetNumChildren	tests/c6/unit_lifetime/unit_lifetime.cpp test_pairings	implemented	-
+0x26aeff0	c6::unit_lifetime::Manager::Kill	tests/c6/unit_lifetime/unit_lifetime.cpp test_lifetime, test_children	implemented	Stock DestroyUnit binding. Player argument unused.
+0x26af000	c6::unit_lifetime::Manager::DestroyUnit	tests/c6/unit_lifetime/unit_lifetime.cpp test_lifetime, test_neighbors, test_children	implemented	Consistent map and roster, supplied formation ZOC query and acyclic child links.
+0x26af300	c6::unit_lifetime::Manager::DoDelayedDeath	tests/c6/unit_lifetime/unit_lifetime.cpp test_lifetime, tests/c6/found_city/found_city.cpp test_second	implemented	Uses the existing combat entry and the live roster.
+0x2920240	c6::unit_lifetime::Manager::IsBesieged	tests/c6/unit_lifetime/unit_lifetime.cpp test_siege	implemented	Live city protection or detached fallback. Supply best defender, auto-siege ability, war and enemy-or-ZOC results.
+0x2920480	c6::unit_lifetime::Manager::SetSiegeStatus	tests/c6/unit_lifetime/unit_lifetime.cpp test_siege	implemented	Live turn district, optional report subscriber.
+0x2ba5450	c6::unit_lifetime::Manager::Create	tests/c6/unit_lifetime/unit_lifetime.cpp test_create_at_plot	implemented	Default initialization with type and source city. Placement parameters unused by XP2. Calls partial Create and Set.
+0x2ba5580	c6::initialization::GrantPlayer::FindByID	tests/c6/unit_lifetime/unit_lifetime.cpp test_lifetime	implemented	Lookup in a roster with unique live low-word slots.
+0x2be1ab0	c6::unit_lifetime::Manager::CheckForSiegeNear	tests/c6/unit_lifetime/unit_lifetime.cpp test_siege	implemented	Radius three on the supplied map.
+0x2be1ff0	c6::unit_lifetime::Manager::CheckSiegePlot	tests/c6/unit_lifetime/unit_lifetime.cpp test_siege	implemented	Host binds valid city district components by plot index.
+0x2c15870	c6::unit_lifetime::Manager::EditUnit	tests/c6/unit_lifetime/unit_lifetime.cpp test_lifetime	implemented	Grant player table supplies valid player instances.
+0x2d31aa0	c6::unit_lifetime::RemovePromotableUnit	tests/c6/unit_lifetime/unit_lifetime.cpp test_promotions	implemented	Mutates the existing promotion notification and target.
+0x2c1c180	c6::initialization::ConstructUnitBase	tests/c6/initialization/unit_stream.cpp construct_unit	implemented	Logical archive and base values. Host synchronization and dirty wrappers excluded.
+0x2c128b0	c6::initialization::ConstructUnitCommon	tests/c6/initialization/unit_stream.cpp construct_unit	implemented	Zero-valued enum wrappers precede definition initialization.
+0x2c24f10	c6::initialization::ConstructUnit	tests/c6/initialization/unit_stream.cpp construct_unit, allocate_unit	implemented	Bind espionage, experience and rock band stores if present. Logical archive settings and formation callback. Host synchronization excluded.
+0x2c263c0	c6::initialization::OnFormationIDChanged	tests/c6/unit_lifetime/unit_lifetime.cpp test_formation_delta	implemented	Supply the decoded formation ID. A resolved link uses the live generation.
+0x2c1bc30	c6::heroes::RosterHero::Reset	tests/c6/initialization/unit_stream.cpp construct_unit	implemented	Embedded class and city key plus the shared health flag.
+0x2c1bc60	c6::heroes::RosterHero::Initialize	tests/c6/initialization/unit_stream.cpp construct_unit	implemented	Parent bound to the roster view.
+0x233dde0	c6::initialization::UnitValidation::CheckNoUnitReferences	tests/c6/initialization/unit_stream.cpp validate_unit_references	implemented	Uses the supplied game effects pool and log priority. Diagnostic sinks supplied.

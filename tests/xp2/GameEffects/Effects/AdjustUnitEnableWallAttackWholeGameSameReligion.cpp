@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustUnitEnableWallAttackWholeGameSameReligion.hpp"
+
+// XP2 test 0x2356ef0 AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeName
+// XP2 test 0x2356f00 AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeInfo
+// XP2 test 0x2432e20 AdjustUnitEnableWallAttackWholeGameSameReligion::~AdjustUnitEnableWallAttackWholeGameSameReligion
+// XP2 test 0x24b5cb0 AdjustUnitEnableWallAttackWholeGameSameReligion::AdjustUnitEnableWallAttackWholeGameSameReligion

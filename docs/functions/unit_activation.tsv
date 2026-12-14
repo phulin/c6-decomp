@@ -1,29 +1,29 @@
 rva	implementation	test	status	limits
-0x21ac9a0	c6::UnitMaintenance::HasHiddenVisibility	tests/unit_activation.cpp maintenance	implemented	Underlying ability and temporary forfeiture.
-0x2422a80	c6::UnitMaintenance::SetIgnoreResourceMaintenance	tests/unit_activation.cpp maintenance	implemented	-
-0x26b0cc0	c6::UnitMaintenance::SetHiddenVisibility	tests/unit_activation.cpp maintenance	implemented	Refresh movement's effective visibility.
-0x28e0460	c6::UnitMaintenance::SetForfeitHiddenVisibility	tests/unit_activation.cpp maintenance	implemented	Refresh movement's effective visibility.
-0x296be00	c6::ResourceClimate::ConsumeResource	tests/unit_activation.cpp climate_accounting	implemented	Resolved resource definitions, major and reduction inputs. Optional report subscriber.
-0x296c310	c6::ResourceClimate::ResetPlayerTurnResourceConsumption	tests/unit_activation.cpp climate_accounting	implemented	-
-0x2b32e30	c6::ResourceClimate::GetCO2GenerationReduction	tests/unit_activation.cpp climate_accounting	implemented	Absent player data denotes zero reductions.
-0x2b74960	c6::UnitActivation::GetResourceDemandPerTurn	tests/unit_activation.cpp maintenance	implemented	Requires valid resource index.
-0x2ba7360	c6::UnitActivation::DoTurnActivate	tests/unit_activation.cpp maintenance	implemented	Resolved definition joins and observer. Stable roster for each pass. External subscribers.
-0x2bab290	c6::UnitMaintenance::GetIgnoreResourceMaintenance	tests/unit_activation.cpp maintenance	implemented	-
-0x2bab2f0	c6::UnitMaintenance::SetFuelStrengthReductionModifier	tests/unit_activation.cpp maintenance	implemented	-
-0x2be2270	c6::UnitMaintenance::GetFuelStrengthReductionModifier	tests/unit_activation.cpp maintenance	implemented	-
-0x2c181c0	c6::UnitStartActor::CanPromote	tests/unit_activation.cpp promotions	implemented	-
-0x2c18a40	c6::UnitStart::CheckPromoteNotification	tests/unit_activation.cpp promotions, tests/turn.cpp test_live_unit_orders	implemented	Live XP, owner configuration and grouped manager delivery. Definition and subscribers supplied.
-0x2cd0300	c6::PromoteUnit::GetTarget	tests/unit_activation.cpp promotions	implemented	-
-0x2d28ff0	c6::PromoteUnit::SetTarget	tests/unit_activation.cpp promotions	implemented	Stock PromoteUnit vtable binding.
-0x2d2f7d0	c6::NotificationManager::Register	tests/unit_activation.cpp promotion_creation	implemented	Logical creator map per manager. Duplicate insert keeps the first binding.
-0x2d318c0	c6::PromoteUnit::AddPromotableUnit	tests/unit_activation.cpp promotions	implemented	Gameplay identity and target only. Localization excluded.
-0x2d31b70	c6::PromoteUnit::Create	tests/unit_activation.cpp promotion_creation	implemented	Automatic scan requires the live unit roster and XP provider. Variant arguments ignored.
-0x2d31c70	c6::PromoteUnit::Register	tests/unit_activation.cpp promotion_creation	implemented	Stock creator and per-manager notification pool.
-0x2d95680	c6::UnitStartActor::BaseTurnStartCheck	tests/unit_activation.cpp operations	implemented	-
-0x2d959e0	c6::UnitStartActor::AlertTurnStartCheck	tests/unit_activation.cpp alert_sight	implemented	Visibility and diplomacy inputs supplied.
-0x2d95a70	c6::UnitStartActor::IsEnemyVisible	tests/unit_activation.cpp alert_sight	implemented	Resolved sight indices, layer-zero occupants, visibility and war queries.
-0x2d9fe90	c6::UnitStartActor::HealTurnStartCheck	tests/unit_activation.cpp operations	implemented	-
-0x2d9fee0	c6::UnitStartActor::HealCannotHealThisTerritory	tests/unit_activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.
-0x2da1960	c6::UnitStart::TurnStartCheck	tests/unit_activation.cpp operations, live_counts, tests/turn.cpp test_live_unit_orders	implemented	Registry slots and hashes. Additional overrides via callback. PopFront requires stable nodes during deactivation.
-0x2dab0c0	c6::UnitStartActor::RestRepairTurnStartCheck	tests/unit_activation.cpp operations	implemented	XP2 inherited implementation.
-0x2dab130	c6::UnitStartActor::RestRepairCannotHealThisTerritory	tests/unit_activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.
+0x21ac9a0	c6::UnitMaintenance::HasHiddenVisibility	tests/c6/unit_activation.cpp maintenance	implemented	Underlying ability and temporary forfeiture.
+0x2422a80	c6::UnitMaintenance::SetIgnoreResourceMaintenance	tests/c6/unit_activation.cpp maintenance	implemented	-
+0x26b0cc0	c6::UnitMaintenance::SetHiddenVisibility	tests/c6/unit_activation.cpp maintenance	implemented	Refresh movement's effective visibility.
+0x28e0460	c6::UnitMaintenance::SetForfeitHiddenVisibility	tests/c6/unit_activation.cpp maintenance	implemented	Refresh movement's effective visibility.
+0x296be00	c6::ResourceClimate::ConsumeResource	tests/c6/unit_activation.cpp climate_accounting	implemented	Resolved resource definitions, major and reduction inputs. Optional report subscriber.
+0x296c310	c6::ResourceClimate::ResetPlayerTurnResourceConsumption	tests/c6/unit_activation.cpp climate_accounting	implemented	-
+0x2b32e30	c6::ResourceClimate::GetCO2GenerationReduction	tests/c6/unit_activation.cpp climate_accounting	implemented	Absent player data denotes zero reductions.
+0x2b74960	c6::UnitActivation::GetResourceDemandPerTurn	tests/c6/unit_activation.cpp maintenance	implemented	Requires valid resource index.
+0x2ba7360	c6::UnitActivation::DoTurnActivate	tests/c6/unit_activation.cpp maintenance	implemented	Resolved definition joins and observer. Stable roster for each pass. External subscribers.
+0x2bab290	c6::UnitMaintenance::GetIgnoreResourceMaintenance	tests/c6/unit_activation.cpp maintenance	implemented	-
+0x2bab2f0	c6::UnitMaintenance::SetFuelStrengthReductionModifier	tests/c6/unit_activation.cpp maintenance	implemented	-
+0x2be2270	c6::UnitMaintenance::GetFuelStrengthReductionModifier	tests/c6/unit_activation.cpp maintenance	implemented	-
+0x2c181c0	c6::UnitStartActor::CanPromote	tests/c6/unit_activation.cpp promotions	implemented	-
+0x2c18a40	c6::UnitStart::CheckPromoteNotification	tests/c6/unit_activation.cpp promotions, tests/c6/turn.cpp test_live_unit_orders	implemented	Live XP, owner configuration and grouped manager delivery. Definition and subscribers supplied.
+0x2cd0300	c6::PromoteUnit::GetTarget	tests/c6/unit_activation.cpp promotions	implemented	-
+0x2d28ff0	c6::PromoteUnit::SetTarget	tests/c6/unit_activation.cpp promotions	implemented	Stock PromoteUnit vtable binding.
+0x2d2f7d0	c6::NotificationManager::Register	tests/c6/unit_activation.cpp promotion_creation	implemented	Logical creator map per manager. Duplicate insert keeps the first binding.
+0x2d318c0	c6::PromoteUnit::AddPromotableUnit	tests/c6/unit_activation.cpp promotions	implemented	Gameplay identity and target only. Localization excluded.
+0x2d31b70	c6::PromoteUnit::Create	tests/c6/unit_activation.cpp promotion_creation	implemented	Automatic scan requires the live unit roster and XP provider. Variant arguments ignored.
+0x2d31c70	c6::PromoteUnit::Register	tests/c6/unit_activation.cpp promotion_creation	implemented	Stock creator and per-manager notification pool.
+0x2d95680	c6::UnitStartActor::BaseTurnStartCheck	tests/c6/unit_activation.cpp operations	implemented	-
+0x2d959e0	c6::UnitStartActor::AlertTurnStartCheck	tests/c6/unit_activation.cpp alert_sight	implemented	Visibility and diplomacy inputs supplied.
+0x2d95a70	c6::UnitStartActor::IsEnemyVisible	tests/c6/unit_activation.cpp alert_sight	implemented	Resolved sight indices, layer-zero occupants, visibility and war queries.
+0x2d9fe90	c6::UnitStartActor::HealTurnStartCheck	tests/c6/unit_activation.cpp operations	implemented	-
+0x2d9fee0	c6::UnitStartActor::HealCannotHealThisTerritory	tests/c6/unit_activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.
+0x2da1960	c6::UnitStart::TurnStartCheck	tests/c6/unit_activation.cpp operations, live_counts, tests/c6/turn.cpp test_live_unit_orders	implemented	Registry slots and hashes. Additional overrides via callback. PopFront requires stable nodes during deactivation.
+0x2dab0c0	c6::UnitStartActor::RestRepairTurnStartCheck	tests/c6/unit_activation.cpp operations	implemented	XP2 inherited implementation.
+0x2dab130	c6::UnitStartActor::RestRepairCannotHealThisTerritory	tests/c6/unit_activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.

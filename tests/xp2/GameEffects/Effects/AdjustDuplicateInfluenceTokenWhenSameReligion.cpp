@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustDuplicateInfluenceTokenWhenSameReligion.hpp"
+
+// XP2 test 0x23a4f60 AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeName
+// XP2 test 0x23a4f70 AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeInfo
+// XP2 test 0x2435e50 AdjustDuplicateInfluenceTokenWhenSameReligion::~AdjustDuplicateInfluenceTokenWhenSameReligion
+// XP2 test 0x2582a10 AdjustDuplicateInfluenceTokenWhenSameReligion::AdjustDuplicateInfluenceTokenWhenSameReligion

@@ -31,6 +31,7 @@ cpp_checks!(definition_scalars, definition_properties, definition_values);
 cpp_checks!(definition_collections);
 cpp_checks!(rules_catalog, rule_services);
 cpp_checks!(utilities_weighted_vector);
+cpp_checks!(templates);
 cpp_checks!(utilities);
 cpp_checks!(unit_modifiers);
 cpp_checks!(combat_effects);

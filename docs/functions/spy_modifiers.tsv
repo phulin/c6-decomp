@@ -1,83 +1,83 @@
 rva	implementation	test	status	limits
-0x2347b50	c6::spy_operations::AdjustCitySpyBonus::Initialize	tests/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2347bd0	c6::spy_operations::AdjustCitySpyBonus::Apply	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2347bf0	c6::spy_operations::AdjustCitySpyBonus::Remove	tests/spy_operations.cpp player_modifiers	implemented	-
-0x234adf0	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize	tests/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x234ae70	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply	tests/spy_operations.cpp player_modifiers	implemented	-
-0x234ae90	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove	tests/spy_operations.cpp player_modifiers	implemented	-
-0x234b5e0	c6::spy_operations::AdjustEscapeBoost::Initialize	tests/spy_operations.cpp escape_rolls	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x234b680	c6::spy_operations::AdjustEscapeBoost::Apply	tests/spy_operations.cpp escape_rolls	implemented	-
-0x234b6a0	c6::spy_operations::AdjustEscapeBoost::Remove	tests/spy_operations.cpp escape_rolls	implemented	-
-0x234e380	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize	tests/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x234e480	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Apply	tests/spy_operations.cpp player_modifiers	implemented	-
-0x234e4b0	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Remove	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2350070	c6::spy_operations::AdjustPlayerSpyBonus::Initialize	tests/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2350120	c6::spy_operations::AdjustPlayerSpyBonus::Apply	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2350160	c6::spy_operations::AdjustPlayerSpyBonus::Remove	tests/spy_operations.cpp player_modifiers	implemented	-
-0x23501c0	c6::spy_operations::AdjustPlayerStealTechBoosts::Initialize	tests/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2350240	c6::spy_operations::AdjustPlayerStealTechBoosts::Apply	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2350260	c6::spy_operations::AdjustPlayerStealTechBoosts::Remove	tests/spy_operations.cpp player_modifiers	implemented	-
-0x23509b0	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Initialize	tests/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2350a70	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Apply	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2350a90	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Remove	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2354370	c6::spy_operations::AdjustSpyOperationChance::Initialize	tests/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2354460	c6::spy_operations::AdjustSpyOperationChance::Apply	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2354490	c6::spy_operations::AdjustSpyOperationChance::Remove	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x23544e0	c6::spy_operations::AdjustSpyOperationTime::Initialize	tests/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x23545a0	c6::spy_operations::AdjustSpyOperationTime::Apply	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x23545c0	c6::spy_operations::AdjustSpyOperationTime::Remove	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x236d1b0	c6::spy_operations::GrantSpy::Initialize	tests/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x236d230	c6::spy_operations::GrantSpy::Apply	tests/spy_operations.cpp player_modifiers	implemented	-
-0x236d270	c6::spy_operations::GrantSpy::Remove	tests/spy_operations.cpp player_modifiers	implemented	-
-0x23a8740	c6::spy_operations::AdjustSpyOffensiveOperationTime::Initialize	tests/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x23a87c0	c6::spy_operations::AdjustSpyOffensiveOperationTime::Apply	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x23a8850	c6::spy_operations::AdjustSpyOffensiveOperationTime::Remove	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x23aea60	c6::spy_operations::KillEmergencyTargetSpyInCity::Initialize	tests/spy_operations.cpp emergency_spy	implemented	-
-0x23aeac0	c6::spy_operations::KillEmergencyTargetSpyInCity::Apply	tests/spy_operations.cpp emergency_spy	implemented	Supplied emergency interface and layer 2 occupants. CaptureSpy requires delayed removal.
-0x23aec60	c6::spy_operations::KillEmergencyTargetSpyInCity::Remove	tests/spy_operations.cpp emergency_spy	implemented	-
-0x23aec70	c6::spy_operations::KillEmergencyTargetSpyInCity::SupportsRemove	tests/spy_operations.cpp emergency_spy	implemented	-
-0x23ce1b0	c6::spy_operations::AdjustBoostAllSpies::Initialize	tests/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x23ce270	c6::spy_operations::AdjustBoostAllSpies::Apply	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x23ce2b0	c6::spy_operations::AdjustBoostAllSpies::Remove	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2421040	c6::spy_operations::UnitEspionage::ChangeEscapeBoost	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2421980	c6::PlayerEspionage::ChangeGlobalOffenseBonus	tests/spy_operations.cpp player_modifiers	implemented	-
-0x24219a0	c6::PlayerEspionage::ChangeGlobalDefenseBonus	tests/spy_operations.cpp player_modifiers	implemented	-
-0x24219d0	c6::PlayerEspionage::ChangeExtraStealTechBoosts	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2428e90	c6::unit_operations::Definition::IsOffensive	tests/spy_operations.cpp unit_modifiers	implemented	Supplied definition flag.
-0x242b1f0	c6::spy_operations::UnitEspionage::ChangeBoostAllSpies	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x242b200	c6::spy_operations::UnitEspionage::ChangeNerfAllEnemySpies	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x27cf200	c6::elimination::Captivity::GetNumSpiesCaptured	tests/spy_operations.cpp player_lifecycle	implemented	-
-0x27cf210	c6::elimination::Captivity::GetNthCapturedSpy	tests/spy_operations.cpp player_lifecycle	implemented	-
-0x2af0d00	c6::PlayerEspionage::Reset	tests/spy_operations.cpp player_lifecycle	implemented	Supply the same captivity as the world.
-0x2af0f20	c6::PlayerEspionage::Assign	tests/spy_operations.cpp player_lifecycle	implemented	Assignment of gameplay state. Captivity passed separately.
-0x2af1000	c6::PlayerEspionage::Initialize	tests/spy_operations.cpp player_lifecycle	implemented	Supplied owner and captivity, stable pointers. Release subscriptions before rebinding.
-0x2af16b0	c6::PlayerEspionage::OnCityCaptured	tests/spy_operations.cpp captured_city	implemented	Host supplies capture signal, roster and operation managers. Manager slot 0x70 is Clear.
-0x2af18f0	c6::PlayerEspionage::OnSpySuccessful	tests/spy_operations.cpp player_lifecycle	implemented	Bound player and live CityYields. Resolved yield indices.
-0x2af19f0	c6::PlayerEspionage::Uninitialize	tests/spy_operations.cpp player_lifecycle	implemented	Paired with Initialize.
-0x2af1f30	c6::PlayerEspionage::ChangeSpyCapacity	tests/spy_operations.cpp player_modifiers	implemented	Major flag initialized from slot configuration.
-0x2af3060	c6::PlayerEspionage::AddCounterSpyYieldAwardPerLevel	tests/spy_operations.cpp player_modifiers	implemented	Resolved yield index.
-0x2af3090	c6::PlayerEspionage::RemoveCounterSpyYieldAwardPerLevel	tests/spy_operations.cpp player_modifiers	implemented	Resolved yield index. Remove first row matching any field.
-0x2af3260	c6::PlayerEspionage::ChangeTargetCitySpyYieldPercent	tests/spy_operations.cpp player_modifiers	implemented	Resolved yield index. Zero rows retained.
-0x2af3360	c6::PlayerEspionage::GetTargetCitySpyYieldPercent	tests/spy_operations.cpp player_modifiers	implemented	Resolved yield index.
-0x2af47c0	c6::PlayerEspionage::GetPlayer	tests/spy_operations.cpp player_lifecycle	implemented	Initialized parent.
-0x2af4a30	c6::spy_operations::UnitEspionage::GetBoostAllSpies	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2af4a40	c6::spy_operations::UnitEspionage::GetNerfAllEnemySpies	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2af4be0	c6::PlayerEspionage::EditPlayer	tests/spy_operations.cpp player_lifecycle	implemented	Initialized parent.
-0x2be73c0	c6::spy_operations::World::GetEscapeResult	tests/spy_operations.cpp escape_rolls	implemented	Gameplay RNG. Configured thresholds with valid dice-table indices.
-0x2be74c0	c6::spy_operations::World::GetEscapeResultsArray	tests/spy_operations.cpp escape_rolls	implemented	Configured thresholds with valid dice-table indices.
-0x2be8ba0	c6::spy_operations::World::ResolveEscape	tests/spy_operations.cpp escape_resolution	implemented	Externally selected valid route. Requires stable city, spy, capital lookup and delayed removal. Localization excluded.
-0x2be90e0	c6::spy_operations::World::ArePoliceInPosition	tests/spy_operations.cpp police_and_loot	implemented	Live districts, supplied travel times. Uses equivalent EventChoices weighted draw.
-0x2be92d0	c6::spy_operations::World::AwardLoot	tests/spy_operations.cpp police_and_loot	implemented	Supplied live gold, technology, culture and signal bindings.
-0x2be9920	c6::spy_operations::World::ComputeEscapeNeededDieRoll	tests/spy_operations.cpp escape_rolls	implemented	-
-0x2bea380	c6::PlayerEspionage::GetGlobalOffenseBonus	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2bea3c0	c6::PlayerEspionage::GetGlobalDefenseBonus	tests/spy_operations.cpp player_modifiers	implemented	-
-0x2bea3f0	c6::spy_operations::EscapeRules::BaseChance	tests/spy_operations.cpp escape_rolls	implemented	Supplied global parameter.
-0x2bea400	c6::spy_operations::EscapeRules::LevelBoost	tests/spy_operations.cpp escape_rolls	implemented	Supplied global parameter.
-0x2bea410	c6::spy_operations::UnitEspionage::GetEscapeBoost	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2bea420	c6::spy_operations::EscapeRules::CounterspyLevelModifier	tests/spy_operations.cpp escape_rolls	implemented	Supplied global parameter.
-0x2bea430	c6::spy_operations::EscapeRules::PoliceCorrectModifier	tests/spy_operations.cpp escape_rolls	implemented	Supplied global parameter.
-0x2c16000	c6::spy_operations::UnitEspionage::Initialize	tests/spy_operations.cpp unit_modifiers	implemented	Unit parent bound at construction.
-0x2c16040	c6::spy_operations::UnitEspionage::Reset	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2c160c0	c6::spy_operations::UnitEspionage::AddEspionageBonus	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2c16140	c6::spy_operations::UnitEspionage::RemoveEspionageBonus	tests/spy_operations.cpp unit_modifiers	implemented	-
-0x2c6e4a0	c6::elimination::Captivity::GetCapturedSpies	tests/spy_operations.cpp player_lifecycle	implemented	-
+0x2347b50	c6::spy_operations::AdjustCitySpyBonus::Initialize	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2347bd0	c6::spy_operations::AdjustCitySpyBonus::Apply	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2347bf0	c6::spy_operations::AdjustCitySpyBonus::Remove	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x234adf0	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x234ae70	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x234ae90	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x234b5e0	c6::spy_operations::AdjustEscapeBoost::Initialize	tests/c6/spy_operations.cpp escape_rolls	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x234b680	c6::spy_operations::AdjustEscapeBoost::Apply	tests/c6/spy_operations.cpp escape_rolls	implemented	-
+0x234b6a0	c6::spy_operations::AdjustEscapeBoost::Remove	tests/c6/spy_operations.cpp escape_rolls	implemented	-
+0x234e380	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x234e480	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Apply	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x234e4b0	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Remove	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2350070	c6::spy_operations::AdjustPlayerSpyBonus::Initialize	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2350120	c6::spy_operations::AdjustPlayerSpyBonus::Apply	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2350160	c6::spy_operations::AdjustPlayerSpyBonus::Remove	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x23501c0	c6::spy_operations::AdjustPlayerStealTechBoosts::Initialize	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2350240	c6::spy_operations::AdjustPlayerStealTechBoosts::Apply	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2350260	c6::spy_operations::AdjustPlayerStealTechBoosts::Remove	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x23509b0	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Initialize	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2350a70	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Apply	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2350a90	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Remove	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2354370	c6::spy_operations::AdjustSpyOperationChance::Initialize	tests/c6/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2354460	c6::spy_operations::AdjustSpyOperationChance::Apply	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2354490	c6::spy_operations::AdjustSpyOperationChance::Remove	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x23544e0	c6::spy_operations::AdjustSpyOperationTime::Initialize	tests/c6/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23545a0	c6::spy_operations::AdjustSpyOperationTime::Apply	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x23545c0	c6::spy_operations::AdjustSpyOperationTime::Remove	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x236d1b0	c6::spy_operations::GrantSpy::Initialize	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x236d230	c6::spy_operations::GrantSpy::Apply	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x236d270	c6::spy_operations::GrantSpy::Remove	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x23a8740	c6::spy_operations::AdjustSpyOffensiveOperationTime::Initialize	tests/c6/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23a87c0	c6::spy_operations::AdjustSpyOffensiveOperationTime::Apply	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x23a8850	c6::spy_operations::AdjustSpyOffensiveOperationTime::Remove	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x23aea60	c6::spy_operations::KillEmergencyTargetSpyInCity::Initialize	tests/c6/spy_operations.cpp emergency_spy	implemented	-
+0x23aeac0	c6::spy_operations::KillEmergencyTargetSpyInCity::Apply	tests/c6/spy_operations.cpp emergency_spy	implemented	Supplied emergency interface and layer 2 occupants. CaptureSpy requires delayed removal.
+0x23aec60	c6::spy_operations::KillEmergencyTargetSpyInCity::Remove	tests/c6/spy_operations.cpp emergency_spy	implemented	-
+0x23aec70	c6::spy_operations::KillEmergencyTargetSpyInCity::SupportsRemove	tests/c6/spy_operations.cpp emergency_spy	implemented	-
+0x23ce1b0	c6::spy_operations::AdjustBoostAllSpies::Initialize	tests/c6/spy_operations.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23ce270	c6::spy_operations::AdjustBoostAllSpies::Apply	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x23ce2b0	c6::spy_operations::AdjustBoostAllSpies::Remove	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2421040	c6::spy_operations::UnitEspionage::ChangeEscapeBoost	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2421980	c6::PlayerEspionage::ChangeGlobalOffenseBonus	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x24219a0	c6::PlayerEspionage::ChangeGlobalDefenseBonus	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x24219d0	c6::PlayerEspionage::ChangeExtraStealTechBoosts	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2428e90	c6::unit_operations::Definition::IsOffensive	tests/c6/spy_operations.cpp unit_modifiers	implemented	Supplied definition flag.
+0x242b1f0	c6::spy_operations::UnitEspionage::ChangeBoostAllSpies	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x242b200	c6::spy_operations::UnitEspionage::ChangeNerfAllEnemySpies	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x27cf200	c6::elimination::Captivity::GetNumSpiesCaptured	tests/c6/spy_operations.cpp player_lifecycle	implemented	-
+0x27cf210	c6::elimination::Captivity::GetNthCapturedSpy	tests/c6/spy_operations.cpp player_lifecycle	implemented	-
+0x2af0d00	c6::PlayerEspionage::Reset	tests/c6/spy_operations.cpp player_lifecycle	implemented	Supply the same captivity as the world.
+0x2af0f20	c6::PlayerEspionage::Assign	tests/c6/spy_operations.cpp player_lifecycle	implemented	Assignment of gameplay state. Captivity passed separately.
+0x2af1000	c6::PlayerEspionage::Initialize	tests/c6/spy_operations.cpp player_lifecycle	implemented	Supplied owner and captivity, stable pointers. Release subscriptions before rebinding.
+0x2af16b0	c6::PlayerEspionage::OnCityCaptured	tests/c6/spy_operations.cpp captured_city	implemented	Host supplies capture signal, roster and operation managers. Manager slot 0x70 is Clear.
+0x2af18f0	c6::PlayerEspionage::OnSpySuccessful	tests/c6/spy_operations.cpp player_lifecycle	implemented	Bound player and live CityYields. Resolved yield indices.
+0x2af19f0	c6::PlayerEspionage::Uninitialize	tests/c6/spy_operations.cpp player_lifecycle	implemented	Paired with Initialize.
+0x2af1f30	c6::PlayerEspionage::ChangeSpyCapacity	tests/c6/spy_operations.cpp player_modifiers	implemented	Major flag initialized from slot configuration.
+0x2af3060	c6::PlayerEspionage::AddCounterSpyYieldAwardPerLevel	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved yield index.
+0x2af3090	c6::PlayerEspionage::RemoveCounterSpyYieldAwardPerLevel	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved yield index. Remove first row matching any field.
+0x2af3260	c6::PlayerEspionage::ChangeTargetCitySpyYieldPercent	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved yield index. Zero rows retained.
+0x2af3360	c6::PlayerEspionage::GetTargetCitySpyYieldPercent	tests/c6/spy_operations.cpp player_modifiers	implemented	Resolved yield index.
+0x2af47c0	c6::PlayerEspionage::GetPlayer	tests/c6/spy_operations.cpp player_lifecycle	implemented	Initialized parent.
+0x2af4a30	c6::spy_operations::UnitEspionage::GetBoostAllSpies	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2af4a40	c6::spy_operations::UnitEspionage::GetNerfAllEnemySpies	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2af4be0	c6::PlayerEspionage::EditPlayer	tests/c6/spy_operations.cpp player_lifecycle	implemented	Initialized parent.
+0x2be73c0	c6::spy_operations::World::GetEscapeResult	tests/c6/spy_operations.cpp escape_rolls	implemented	Gameplay RNG. Configured thresholds with valid dice-table indices.
+0x2be74c0	c6::spy_operations::World::GetEscapeResultsArray	tests/c6/spy_operations.cpp escape_rolls	implemented	Configured thresholds with valid dice-table indices.
+0x2be8ba0	c6::spy_operations::World::ResolveEscape	tests/c6/spy_operations.cpp escape_resolution	implemented	Externally selected valid route. Requires stable city, spy, capital lookup and delayed removal. Localization excluded.
+0x2be90e0	c6::spy_operations::World::ArePoliceInPosition	tests/c6/spy_operations.cpp police_and_loot	implemented	Live districts, supplied travel times. Uses equivalent EventChoices weighted draw.
+0x2be92d0	c6::spy_operations::World::AwardLoot	tests/c6/spy_operations.cpp police_and_loot	implemented	Supplied live gold, technology, culture and signal bindings.
+0x2be9920	c6::spy_operations::World::ComputeEscapeNeededDieRoll	tests/c6/spy_operations.cpp escape_rolls	implemented	-
+0x2bea380	c6::PlayerEspionage::GetGlobalOffenseBonus	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2bea3c0	c6::PlayerEspionage::GetGlobalDefenseBonus	tests/c6/spy_operations.cpp player_modifiers	implemented	-
+0x2bea3f0	c6::spy_operations::EscapeRules::BaseChance	tests/c6/spy_operations.cpp escape_rolls	implemented	Supplied global parameter.
+0x2bea400	c6::spy_operations::EscapeRules::LevelBoost	tests/c6/spy_operations.cpp escape_rolls	implemented	Supplied global parameter.
+0x2bea410	c6::spy_operations::UnitEspionage::GetEscapeBoost	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2bea420	c6::spy_operations::EscapeRules::CounterspyLevelModifier	tests/c6/spy_operations.cpp escape_rolls	implemented	Supplied global parameter.
+0x2bea430	c6::spy_operations::EscapeRules::PoliceCorrectModifier	tests/c6/spy_operations.cpp escape_rolls	implemented	Supplied global parameter.
+0x2c16000	c6::spy_operations::UnitEspionage::Initialize	tests/c6/spy_operations.cpp unit_modifiers	implemented	Unit parent bound at construction.
+0x2c16040	c6::spy_operations::UnitEspionage::Reset	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2c160c0	c6::spy_operations::UnitEspionage::AddEspionageBonus	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2c16140	c6::spy_operations::UnitEspionage::RemoveEspionageBonus	tests/c6/spy_operations.cpp unit_modifiers	implemented	-
+0x2c6e4a0	c6::elimination::Captivity::GetCapturedSpies	tests/c6/spy_operations.cpp player_lifecycle	implemented	-

@@ -17,8 +17,8 @@ religions, scales `Rules::pantheon_min_faith` with the whole
 [game speed](growth.md) overload and clears the selected player. Shutdown
 also clears the religions and selection, sets the threshold to `INT32_MAX`
 and keeps the binding. Neither path changes individual pantheons or balances.
-The [direct tests](../tests/religion.cpp) check borrowed and owned rows and
-the [component test](../tests/religion_effects.cpp) follows initialization
+The [direct tests](../tests/c6/religion/religion.cpp) check borrowed and owned rows and
+the [component test](../tests/c6/religion_effects/religion_effects.cpp) follows initialization
 with a turn and an eligibility check. These are synthetic cases based on
 the calls and field writes at `0x2a15fa0` through `0x2a160b6`. The two log
 calls after reset and archive tracking are excluded.
@@ -54,7 +54,7 @@ nearby city followers synchronously. The founding-unit query instead
 scans the supplied `FoundReligion` flags in unit definition order and
 looks up live type counts in the player's bound roster.
 
-The [direct checks](../tests/religion_effects.cpp) cover reset versus
+The [direct checks](../tests/c6/religion_effects/religion_effects.cpp) cover reset versus
 initialization, replaced subscriptions, activation rejections and
 positive pressure across a wrapped edge. The field labels and writes
 come from the pinned constructor at `0x2b5d9b0` and reset instructions.

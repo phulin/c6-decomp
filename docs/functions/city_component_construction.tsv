@@ -1,33 +1,33 @@
 rva	implementation	test	status	limits
-0x1fe3e30	c6::ProjectDefinitions::GetCount	tests/production.cpp CheckComponentConstruction	implemented	Delegates to the size of the borrowed collection.
-0x1fe4890	c6::found_city::Record::EditBuildQueue	tests/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x1ff8f30	c6::ProjectDefinitions::size	tests/production.cpp CheckComponentConstruction	implemented	Unsigned row count includes absent definitions.
-0x24200c0	c6::found_city::Record::EditDistricts	tests/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x2420430	c6::found_city::Record::EditReligion	tests/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x2420510	c6::found_city::Record::EditTrade	tests/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x2428490	c6::found_city::Record::EditCulturalIdentity	tests/found_city.cpp test_city_construction	implemented	Mutable reference to the live city component. No archive dirty tracking.
-0x242b310	c6::found_city::Record::EditPower	tests/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x28218d0	c6::BuildParameters::toString	tests/production.cpp CheckQueueText	implemented	Caller resolves all four type names, including inactive slots.
-0x284d210	c6::BuildQueueNode::toString	tests/production.cpp CheckQueueText	implemented	Signed order and flags, followed immediately by parameter text. Caller resolves type names.
-0x2863580	c6::CityBuildings::Construct	tests/production.cpp CheckComponentConstruction	implemented	Empty per-building rows and names. Yield modifiers and Great Work slots live on separate city views.
-0x286d0b0	c6::found_city::CInstance::CInstance	tests/found_city.cpp test_component_construction	implemented	Delayed death is stored on the shared queue effects. The concrete record registers the base fields.
-0x2886730	c6::DistrictProduction::EditNext(Match, ordinal)	tests/production.cpp CheckDistrictIteration	implemented	Resolved city district order, including missing slots.
-0x2886800	c6::DistrictProduction::EditNext(type, Match, ordinal)	tests/production.cpp CheckDistrictIteration	implemented	Resolved city order. Exact type check precedes the predicate.
-0x288cb70	c6::found_city::IInstance::IInstance	tests/found_city.cpp test_component_construction	implemented	Unassigned ID, zero owners, invalid location and empty maps. The concrete record registers the base fields.
-0x2898730	c6::found_city::Record::EditDistrict	tests/found_city.cpp test_city_construction, test_placement_effects	implemented	Look up the current city location in its district roster. Standalone records without a roster return null.
-0x28b7850	c6::GeneratedPowerSource::operator=(const&)	tests/city_turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28b7990	c6::GeneratedPowerSource::GeneratedPowerSource(const&)	tests/city_turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28be590	c6::CityPower::Construct	tests/city_turn.cpp test_power_construction	implemented	Empty source lists and zero counters before binding the parent.
-0x28c0a60	c6::FreePowerSource::FreePowerSource()	tests/city_turn.cpp test_power_construction	implemented	Invalid plot and type.
-0x28c10d0	c6::TemporaryPowerSource::TemporaryPowerSource()	tests/city_turn.cpp test_power_construction	implemented	WorkerCityID implies the city component type.
-0x28c1ad0	c6::GeneratedPowerSource::GeneratedPowerSource(&&)	tests/city_turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28c1b20	c6::GeneratedPowerSource::GeneratedPowerSource()	tests/city_turn.cpp test_power_construction	implemented	Invalid plot and resource. WorkerCityID implies the city component type.
-0x28c1cb0	c6::GeneratedPowerSource::operator=(&&)	tests/city_turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28c66b0	c6::found_city::CityResources::CityResources	tests/found_city.cpp test_component_construction	implemented	Borrow key and optional yields for the local adapter. Parent and lists are set in Initialize.
-0x2907730	c6::city_command_requests::Definitions::FindBuildingIndex(const char*)	tests/city_command_requests.cpp purchases	implemented	Hash the supplied name before resolving the ordered building row.
-0x29ebbb0	c6::city_command_requests::Definitions::FindDistrictIndex(const char*)	tests/city_command_requests.cpp purchases	implemented	Hash the supplied name before resolving the ordered district row.
-0x29ef780	c6::city_command_requests::Definitions::FindDistrictIndex(Hash)	tests/city_command_requests.cpp purchases	implemented	Ordered hashes stand in for definition rows. Missing entries return -1.
-0x2ae03e0	c6::PlayerDistrictProduction::Construct	tests/production.cpp CheckComponentConstruction	implemented	Borrowed player and empty recycled slots, unlocks and modifier lists. Archive instrumentation omitted.
-0x2bf1080	c6::found_city::ExpelOptions::SetExpeller	tests/found_city.cpp test_component_construction	implemented	Component ID is represented by NotificationTarget.
-0x2bf1090	c6::found_city::ExpelOptions::SetFailureAction	tests/found_city.cpp test_component_construction	implemented	Writes the signed mode field.
-0x2d52630	c6::TagRepository::Construct	tests/production.cpp CheckTagConstruction	implemented	Supply ordered results of the distinct TypeTags and Types join, Vocabularies, Tags and TypeTags. Empty spans represent missing results. Database handles and allocation hints omitted.
+0x1fe3e30	c6::ProjectDefinitions::GetCount	tests/c6/production.cpp CheckComponentConstruction	implemented	Delegates to the size of the borrowed collection.
+0x1fe4890	c6::found_city::Record::EditBuildQueue	tests/c6/found_city/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x1ff8f30	c6::ProjectDefinitions::size	tests/c6/production.cpp CheckComponentConstruction	implemented	Unsigned row count includes absent definitions.
+0x24200c0	c6::found_city::Record::EditDistricts	tests/c6/found_city/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x2420430	c6::found_city::Record::EditReligion	tests/c6/found_city/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x2420510	c6::found_city::Record::EditTrade	tests/c6/found_city/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x2428490	c6::found_city::Record::EditCulturalIdentity	tests/c6/found_city/found_city.cpp test_city_construction	implemented	Mutable reference to the live city component. No archive dirty tracking.
+0x242b310	c6::found_city::Record::EditPower	tests/c6/found_city/found_city.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x28218d0	c6::BuildParameters::toString	tests/c6/production.cpp CheckQueueText	implemented	Caller resolves all four type names, including inactive slots.
+0x284d210	c6::BuildQueueNode::toString	tests/c6/production.cpp CheckQueueText	implemented	Signed order and flags, followed immediately by parameter text. Caller resolves type names.
+0x2863580	c6::CityBuildings::Construct	tests/c6/production.cpp CheckComponentConstruction	implemented	Empty per-building rows and names. Yield modifiers and Great Work slots live on separate city views.
+0x286d0b0	c6::found_city::CInstance::CInstance	tests/c6/found_city/found_city.cpp test_component_construction	implemented	Delayed death is stored on the shared queue effects. The concrete record registers the base fields.
+0x2886730	c6::DistrictProduction::EditNext(Match, ordinal)	tests/c6/production.cpp CheckDistrictIteration	implemented	Resolved city district order, including missing slots.
+0x2886800	c6::DistrictProduction::EditNext(type, Match, ordinal)	tests/c6/production.cpp CheckDistrictIteration	implemented	Resolved city order. Exact type check precedes the predicate.
+0x288cb70	c6::found_city::IInstance::IInstance	tests/c6/found_city/found_city.cpp test_component_construction	implemented	Unassigned ID, zero owners, invalid location and empty maps. The concrete record registers the base fields.
+0x2898730	c6::found_city::Record::EditDistrict	tests/c6/found_city/found_city.cpp test_city_construction, test_placement_effects	implemented	Look up the current city location in its district roster. Standalone records without a roster return null.
+0x28b7850	c6::GeneratedPowerSource::operator=(const&)	tests/c6/city_turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
+0x28b7990	c6::GeneratedPowerSource::GeneratedPowerSource(const&)	tests/c6/city_turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
+0x28be590	c6::CityPower::Construct	tests/c6/city_turn.cpp test_power_construction	implemented	Empty source lists and zero counters before binding the parent.
+0x28c0a60	c6::FreePowerSource::FreePowerSource()	tests/c6/city_turn.cpp test_power_construction	implemented	Invalid plot and type.
+0x28c10d0	c6::TemporaryPowerSource::TemporaryPowerSource()	tests/c6/city_turn.cpp test_power_construction	implemented	WorkerCityID implies the city component type.
+0x28c1ad0	c6::GeneratedPowerSource::GeneratedPowerSource(&&)	tests/c6/city_turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
+0x28c1b20	c6::GeneratedPowerSource::GeneratedPowerSource()	tests/c6/city_turn.cpp test_power_construction	implemented	Invalid plot and resource. WorkerCityID implies the city component type.
+0x28c1cb0	c6::GeneratedPowerSource::operator=(&&)	tests/c6/city_turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
+0x28c66b0	c6::found_city::CityResources::CityResources	tests/c6/found_city/found_city.cpp test_component_construction	implemented	Borrow key and optional yields for the local adapter. Parent and lists are set in Initialize.
+0x2907730	c6::city_command_requests::Definitions::FindBuildingIndex(const char*)	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Hash the supplied name before resolving the ordered building row.
+0x29ebbb0	c6::city_command_requests::Definitions::FindDistrictIndex(const char*)	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Hash the supplied name before resolving the ordered district row.
+0x29ef780	c6::city_command_requests::Definitions::FindDistrictIndex(Hash)	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Ordered hashes stand in for definition rows. Missing entries return -1.
+0x2ae03e0	c6::PlayerDistrictProduction::Construct	tests/c6/production.cpp CheckComponentConstruction	implemented	Borrowed player and empty recycled slots, unlocks and modifier lists. Archive instrumentation omitted.
+0x2bf1080	c6::found_city::ExpelOptions::SetExpeller	tests/c6/found_city/found_city.cpp test_component_construction	implemented	Component ID is represented by NotificationTarget.
+0x2bf1090	c6::found_city::ExpelOptions::SetFailureAction	tests/c6/found_city/found_city.cpp test_component_construction	implemented	Writes the signed mode field.
+0x2d52630	c6::TagRepository::Construct	tests/c6/production.cpp CheckTagConstruction	implemented	Supply ordered results of the distinct TypeTags and Types join, Vocabularies, Tags and TypeTags. Empty spans represent missing results. Database handles and allocation hints omitted.

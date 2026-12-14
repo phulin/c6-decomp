@@ -37,7 +37,7 @@ The adapter rejects that factory and direct query without the registry.
 The supplied Linux gameplay database gives `DEFAULT_VICTORY_REQUIREMENT`
 a count of one major team. Culture and religion test whether any teammate
 passes a requirement over all opposing major players. Technology also
-queries team members. [Direct checks](../tests/game_effects_external_types.cpp)
+queries team members. [Direct checks](../tests/c6/modifiers/events/external_types.cpp)
 exercise those collection shapes through the shared requirement system,
 using a synthetic unmet opponent condition. They cover elimination,
 revival and unchanged gameplay RNG for the team count. The caller still

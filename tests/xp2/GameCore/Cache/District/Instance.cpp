@@ -1,0 +1,37 @@
+#include "xp2/GameCore/Cache/District/Instance.hpp"
+
+// XP2 test 0x2715cc0 Instance::GetType
+// XP2 test 0x2715cd0 Instance::IsComplete
+// XP2 test 0x2715ce0 Instance::IsPillaged
+// XP2 test 0x2715cf0 Instance::GetLocation
+// XP2 test 0x271b360 Instance::GetID
+// XP2 test 0x2728100 Instance::Instance
+// XP2 test 0x2728120 Instance::Initialize
+// XP2 test 0x2728150 Instance::Fill
+// XP2 test 0x27281a0 Instance::Fill
+// XP2 test 0x2728250 Instance::Uninitialize
+// XP2 test 0x2728260 Instance::Update
+// XP2 test 0x27282f0 Instance::Update
+// XP2 test 0x2728310 Instance::GetOwner
+// XP2 test 0x2728320 Instance::GetDamage
+// XP2 test 0x2728340 Instance::GetMaxDamage
+// XP2 test 0x2728380 Instance::GetBaseDefenseStrength
+// XP2 test 0x27283d0 Instance::GetDefenseStrength
+// XP2 test 0x2728420 Instance::GetAttackStrength
+// XP2 test 0x2728470 Instance::CanAttack
+// XP2 test 0x27284b0 Instance::GetYield
+// XP2 test 0x2728510 Instance::GetAdjacencyYield
+// XP2 test 0x2728570 Instance::GetBaseYield
+// XP2 test 0x27285d0 Instance::GetYieldIncludingBuildings
+// XP2 test 0x2728610 Instance::GetAirUnitCount
+// XP2 test 0x2728620 Instance::GetAirUnits
+// XP2 test 0x2728710 Instance::GetAirSlots
+// XP2 test 0x2728750 Instance::GetComponentID
+// XP2 test 0x2770c40 Instance::IsCityCenter
+// XP2 test 0x2770c50 Instance::GetCityID
+// XP2 test 0x277ebe0 Instance::GetExtraRegionalRange
+// XP2 test 0x2781ff0 Instance::GetX
+// XP2 test 0x2782000 Instance::GetY
+// XP2 test 0x27822d0 Instance::GetExtraRegionalEntertainment
+// XP2 test 0x27822e0 Instance::IsUnderSiege
+// XP2 test 0x27d1e80 Instance::~Instance

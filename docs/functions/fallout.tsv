@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x2752880	c6::world::FalloutPlot::FalloutPlot	tests/fallout.cpp test_plots	implemented	-
-0x29aaae0	c6::world::Reactor::Reactor	tests/fallout.cpp test_reactors	implemented	-
-0x29a85d0	c6::world::Fallout::OnMapInitialized	tests/fallout.cpp test_plots	implemented	-
-0x29a8650	c6::world::Fallout::Reset	tests/fallout.cpp test_reactors	implemented	-
-0x29a8690	c6::world::Fallout::UpdateFallout	tests/fallout.cpp test_plots	implemented	Observer and event consumers supplied
-0x29a8830	c6::world::Fallout::UpdateNuclearReactorStatus	tests/fallout.cpp test_reactors	implemented	-
-0x29a8870	c6::world::Fallout::AddFallout	tests/fallout.cpp test_plots	implemented	Observer and event consumers supplied
-0x29a89f0	c6::world::Fallout::RemoveFallout	tests/fallout.cpp test_plots	implemented	-
-0x29a8ac0	c6::world::Fallout::GetFalloutTurnsRemaining	tests/fallout.cpp test_plots	implemented	-
-0x29a8b00	c6::world::Fallout::SetFalloutTurnsRemaining	tests/fallout.cpp test_plots	implemented	-
-0x29a8c00	c6::world::Fallout::GetFalloutPreventsWork	tests/fallout.cpp test_plots	implemented	-
-0x29a8c40	c6::world::Fallout::SetFalloutPreventsWork	tests/fallout.cpp test_plots	implemented	-
-0x29a8d40	c6::world::Fallout::HasFallout(Int)	tests/fallout.cpp test_plots	implemented	-
-0x29a8d80	c6::world::Fallout::HasFallout(PlotCoord)	tests/fallout.cpp test_plots	implemented	-
-0x29a8dd0	c6::world::Fallout::GetFalloutDamage	tests/fallout.cpp test_plots	implemented	Global parameter supplied
-0x27526c0	c6::world::Fallout::GetFalloutDamageOverride	tests/fallout.cpp test_plots	implemented	-
-0x2cb1c30	c6::world::Fallout::SetFalloutDamageOverride	tests/fallout.cpp test_plots	implemented	-
-0x29a8e10	c6::world::Fallout::AddNuclearReactor	tests/fallout.cpp test_reactors	implemented	-
-0x29a8e70	c6::world::Fallout::RemoveNuclearReactor	tests/fallout.cpp test_reactors	implemented	-
-0x29a8ed0	c6::world::Fallout::HasNuclearReactor	tests/fallout.cpp test_reactors	implemented	-
-0x29a8f30	c6::world::Fallout::ResetReactorAge	tests/fallout.cpp test_reactors	implemented	Definition join, district, city lookup and repair supplied
-0x29a90b0	c6::world::Fallout::GetReactorAge	tests/fallout.cpp test_reactors	implemented	-
-0x29a9c20	c6::world::Fallout::SetReactorAccidentTurn	tests/fallout.cpp test_reactors	implemented	-
-0x2ceb110	c6::world::Fallout::GetReactorCount	tests/fallout.cpp test_reactors	implemented	-
-0x29aa4e0	c6::world::Fallout::GetReactorByIndex	tests/fallout.cpp test_reactors	implemented	-
+0x2752880	c6::world::FalloutPlot::FalloutPlot	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29aaae0	c6::world::Reactor::Reactor	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x29a85d0	c6::world::Fallout::OnMapInitialized	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8650	c6::world::Fallout::Reset	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x29a8690	c6::world::Fallout::UpdateFallout	tests/c6/world/fallout.cpp test_plots	implemented	Observer and event consumers supplied
+0x29a8830	c6::world::Fallout::UpdateNuclearReactorStatus	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x29a8870	c6::world::Fallout::AddFallout	tests/c6/world/fallout.cpp test_plots	implemented	Observer and event consumers supplied
+0x29a89f0	c6::world::Fallout::RemoveFallout	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8ac0	c6::world::Fallout::GetFalloutTurnsRemaining	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8b00	c6::world::Fallout::SetFalloutTurnsRemaining	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8c00	c6::world::Fallout::GetFalloutPreventsWork	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8c40	c6::world::Fallout::SetFalloutPreventsWork	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8d40	c6::world::Fallout::HasFallout(Int)	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8d80	c6::world::Fallout::HasFallout(PlotCoord)	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8dd0	c6::world::Fallout::GetFalloutDamage	tests/c6/world/fallout.cpp test_plots	implemented	Global parameter supplied
+0x27526c0	c6::world::Fallout::GetFalloutDamageOverride	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x2cb1c30	c6::world::Fallout::SetFalloutDamageOverride	tests/c6/world/fallout.cpp test_plots	implemented	-
+0x29a8e10	c6::world::Fallout::AddNuclearReactor	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x29a8e70	c6::world::Fallout::RemoveNuclearReactor	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x29a8ed0	c6::world::Fallout::HasNuclearReactor	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x29a8f30	c6::world::Fallout::ResetReactorAge	tests/c6/world/fallout.cpp test_reactors	implemented	Definition join, district, city lookup and repair supplied
+0x29a90b0	c6::world::Fallout::GetReactorAge	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x29a9c20	c6::world::Fallout::SetReactorAccidentTurn	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x2ceb110	c6::world::Fallout::GetReactorCount	tests/c6/world/fallout.cpp test_reactors	implemented	-
+0x29aa4e0	c6::world::Fallout::GetReactorByIndex	tests/c6/world/fallout.cpp test_reactors	implemented	-

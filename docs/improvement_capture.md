@@ -35,13 +35,13 @@ causes removal followed by restoration under the new owner.
 
 Evidence comes from the Linux player turn stage notes, the pinned XP2
 instructions and the unit manager vtable entries for TryReBase and Kill.
-The [tests](../tests/improvement_capture.cpp) use synthetic plot and unit
+The [tests](../tests/c6/improvement_capture.cpp) use synthetic plot and unit
 records. No live capture or engine comparisons cover this path.
 
 ## Rebase and relocation
 
 [Rebase](../include/c6/rebase.hpp) borrows the capture manager, the
-[unit container](../include/c6/starting_grants.hpp) and its layer-zero
+[unit container](../include/c6/initialization/starting_grants.hpp) and its layer-zero
 counts. Use one player's districts and units in their native list order.
 When using separate capture plot rosters, keep those lists in sync with
 the unit container. The aircraft's turn unit and operation manager must
@@ -92,7 +92,7 @@ of any remaining balance. The formation restores its state before
 Move To with flags `0x800`. Finishing moves and optional notification
 at the origin follow even if movement fails. There is no direct RNG call.
 
-The [direct checks](../tests/rebase.cpp) use synthetic data. Evidence
+The [direct checks](../tests/c6/rebase.cpp) use synthetic data. Evidence
 includes the Linux object pairing notes in `c6-re/docs/linux-object-pairing.md`,
 the pinned Linux XP2 instructions and ELF relocations at
 `0x3ab3230` and `0x3aff948` for the rebase and activity calls. No live
@@ -105,7 +105,7 @@ query or the live pairing manager. The test checks the parent and movement
 completion before the visibility loss report. Map validation, movement
 cost, visibility and plot-entry subscribers still require bindings.
 
-The activation case in [placement rules](../tests/placement_rules.cpp)
+The activation case in [placement rules](../tests/c6/found_city/placement_rules.cpp)
 uses a synthetic district, a ground occupant and an alternate improvement.
 It exercises terrain rejection before placement, repeat activation,
 a successful forced move before unit restoration and a subsequent failed

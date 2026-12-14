@@ -1,7 +1,7 @@
 #pragma once
 
 #include "c6/geometry.hpp"
-#include "c6/game_components.hpp"
+#include "c6/components/game_components.hpp"
 
 #include <array>
 #include <bit>
@@ -162,28 +162,6 @@ struct NotificationTarget {
             | static_cast<std::uint16_t>(owner);
     }
 
-#if 0 // XP2 scaffold
-// GameCore::Player::ComponentID
-public:
-    // XP2 declaration 0x1fe21f0
-    NotificationTarget();
-    // XP2 declaration 0x1fe4710
-    NotificationTarget(GameCore::PlayerTypes playerID, uint objectID, c6::NotificationTarget::Type eType);
-    // XP2 declaration 0x1ff8e80
-    NotificationTarget(const GameCore::Player::ComponentID & rhs);
-    // XP2 declaration 0x2697520
-    NotificationTarget(const GameCore::Player::ComponentID * prhs);
-    // XP2 declaration 0x1fd0e20
-    NotificationTarget(uint64 newBits);
-    // No separate body
-    GameCore::Player::ComponentID & operator=(const GameCore::Player::ComponentID *);
-    // XP2 declaration 0x1fcd6d0
-    GameCore::Player::ComponentID & operator=(const GameCore::Player::ComponentID & rhs);
-    // No separate body
-    void Set(uint64);
-    // XP2 declaration 0x2d56260
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct Notification;
@@ -203,17 +181,6 @@ struct PromoteUnit {
                                const PlayerDecisions&, const NotificationRequest&);
     static bool Register(NotificationManager&);
 
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::PromoteUnit
-// Native base: public GameCore::Reporting::Notification::Instance
-// Native 0x1a0: Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1, 0> > m_aPromotableUnits;
-public:
-    // XP2 declaration 0x2d31df0
-    // XP2 declaration 0x2d31e20
-    virtual ~PromoteUnit();  // virtual slot 0
-    // XP2 declaration 0x2d317b0
-    PromoteUnit();
-#endif // XP2 scaffold
 };
 
 enum class DecisionType : std::uint32_t {
@@ -377,110 +344,6 @@ struct Notification {
     [[nodiscard]] std::int32_t GetEndTurnBlocking(const PlayerDecisions& player) const;
     bool operator==(const Notification&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChooseCityProduction
-public:
-    // XP2 declaration 0x2d29960
-    virtual ~Notification();  // virtual slot 0
-    // XP2 declaration 0x2d298a0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d29880
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChooseCivic
-public:
-    // XP2 declaration 0x2d29bd0
-    virtual ~Notification();  // virtual slot 0
-    // XP2 declaration 0x2d29a70
-    static void Register();
-protected:
-    // XP2 declaration 0x2d29a50
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChooseTech
-public:
-    // XP2 declaration 0x2d2a490
-    virtual ~Notification();  // virtual slot 0
-    // XP2 declaration 0x2d2a3d0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2a3b0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::CommandUnits
-public:
-    // XP2 declaration 0x2d2abd0
-    virtual ~Notification();  // virtual slot 0
-    // XP2 declaration 0x2d2ab10
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2aaf0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ConsiderRazeCity
-public:
-    // XP2 declaration 0x2d2b910
-    virtual ~Notification();  // virtual slot 0
-    // XP2 declaration 0x2d2b710
-    Notification();
-    // XP2 declaration 0x2d2b850
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2b830
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::Instance
-public:
-    // XP2 declaration 0x2d2d780
-    // XP2 declaration 0x2d2d7c0
-    virtual ~Notification();  // virtual slot 0
-    // XP2 declaration 0x2722dc0
-    GameCore::Notifications::Types GetType() const;
-    // XP2 declaration 0x2cd04f0
-    GameCore::Notifications::Group::Types GetGroup() const;
-    // XP2 declaration 0x2cd0640
-    bool IsAutoNotify() const;
-    // XP2 declaration 0x2d2e500
-    bool IsVisibleInUI() const;
-    // XP2 declaration 0x2d2e550
-    bool IsIconDisplayable() const;
-    // XP2 declaration 0x2cd0310
-    Localization::String & GetMessageA() const;
-    // XP2 declaration 0x2cd0320
-    Localization::String & GetSummary() const;
-    // No separate body
-    int GetLockCount() const;
-    // XP2 declaration 0x2cd0650
-    bool IsLocationValid() const;
-    // XP2 declaration 0x2cd0490
-    int GetExpireTurn() const;
-    // XP2 declaration 0x2d2df60
-    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 13
-    // XP2 declaration 0x2d2e0b0
-    virtual bool Write(Serialization::OStream & writeTo) const;  // virtual slot 14
-    // XP2 declaration 0x2d2e4a0
-    void SetPool(GameCore::Reporting::Notification::PoolType * pkPool);
-    // XP2 declaration 0x2d2e650
-    static void RegisterDefault();
-protected:
-    // XP2 declaration 0x2d2e630
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-    // XP2 declaration 0x2d2e430
-    void SetAddedTurn(int iTurn);
-    // XP2 declaration 0x2d2e440
-    void SetExpireTurnDelta(int iTurnDelta);
-#endif // XP2 scaffold
 };
 
 struct CityRangeAttackNotice {
@@ -488,22 +351,6 @@ struct CityRangeAttackNotice {
     static bool IsExpired(const PlayerDecisions&);
     static bool IsValidForPhase(const PlayerDecisions&);
 
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::CityRangeAttack
-public:
-    // XP2 declaration 0x2d2a660
-    virtual ~CityRangeAttackNotice();  // virtual slot 0
-    // XP2 declaration 0x2d2a4b0
-    CityRangeAttackNotice();
-    // XP2 declaration 0x2d2a5a0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2a580
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-private:
-    // No separate body
-    GameCore::Player::Processor::UnitCounts GetUnitCounts() const;
-#endif // XP2 scaffold
 };
 
 struct ConsiderGovernmentChange {
@@ -511,19 +358,6 @@ struct ConsiderGovernmentChange {
     static bool IsExpired(const PlayerDecisions&);
     static bool IsValidForPhase(const PlayerDecisions&);
 
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ConsiderGovernmentChange
-public:
-    // XP2 declaration 0x2d2b6f0
-    virtual ~ConsiderGovernmentChange();  // virtual slot 0
-    // XP2 declaration 0x2d2b520
-    ConsiderGovernmentChange();
-    // XP2 declaration 0x2d2b630
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2b610
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-#endif // XP2 scaffold
 };
 
 struct FillCivicSlot {
@@ -531,19 +365,6 @@ struct FillCivicSlot {
     [[nodiscard]] static bool IsExpired(const PlayerDecisions& player);
     [[nodiscard]] static bool IsValidForPhase(const PlayerDecisions& player);
 
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::FillCivicSlot
-public:
-    // XP2 declaration 0x2d2cb00
-    virtual ~FillCivicSlot();  // virtual slot 0
-    // XP2 declaration 0x2d2c8f0
-    FillCivicSlot();
-    // XP2 declaration 0x2d2ca20
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2ca00
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-#endif // XP2 scaffold
 };
 
 class NotificationEffects {
@@ -584,24 +405,6 @@ struct DiplomacyNotification {
     [[nodiscard]] bool IsExpired(const Notification&) const;
     [[nodiscard]] bool IsNeeded() const;
 
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::DiplomacySession
-// Native base: public GameCore::Reporting::Notification::Instance
-public:
-    // XP2 declaration 0x2d2c5a0
-    virtual ~DiplomacyNotification();  // virtual slot 0
-    // XP2 declaration 0x2d2bb10
-    DiplomacyNotification();
-    // XP2 declaration 0x2d2c0f0
-    GameCore::Diplomacy::Action::Types::Type GetActionType() const;
-    // XP2 declaration 0x2d2c450
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2c160
-    GameCore::Diplomacy::SessionID GetSessionID() const;
-    // XP2 declaration 0x2d2c430
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-#endif // XP2 scaffold
 };
 
 struct NotificationPool {
@@ -798,17 +601,6 @@ struct PlayerNotifications {
     void Cleanup();
     bool operator==(const PlayerNotifications&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::PlayerNotifications
-public:
-    // XP2 declaration 0x2d2fa80
-    PlayerNotifications();
-    // XP2 declaration 0x2d2fe90
-    ~PlayerNotifications();
-private:
-    // XP2 declaration 0x2d312b0
-    void RestoreVisualState();
-#endif // XP2 scaffold
 };
 
 // Resolved notification definition. Preserve registration order for automatic updates.
@@ -900,378 +692,6 @@ struct NotificationManager : components::Component {
                                             const NotificationUpdate& update,
                                             NotificationEffects& effects);
 
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::Manager
-public:
-    // XP2 declaration 0x2d2ed70
-    NotificationManager();
-    // XP2 declaration 0x2d2edb0
-    // XP2 declaration 0x2d2ede0
-    virtual ~NotificationManager();  // virtual slot 0
-    // XP2 declaration 0x2d2ef30
-    virtual void Reset();  // virtual slot 4
-    // XP2 declaration 0x2d2f650
-    virtual bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);  // virtual slot 7
-    // XP2 declaration 0x2d2ef60
-    virtual void RegisterNotifications();  // virtual slot 11
-    // XP2 declaration 0x2d2f690
-    virtual void RestoreVisualState(GameCore::PlayerTypes ePlayer);  // virtual slot 28
-    // XP2 declaration 0x2d2f820
-    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 29
-    // XP2 declaration 0x2d2f890
-    virtual bool Write(Serialization::OStream & writeTo);  // virtual slot 30
-protected:
-    // XP2 declaration 0x2d2f900
-    virtual void RegisterParameters();  // virtual slot 31
-#endif // XP2 scaffold
 };
 
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// GameCore::Player::ComponentID::(anonymous union in GameCore_PlayerComponentID.h:26)
-namespace GameCore::Player {
-union ComponentID::(anonymous union in GameCore_PlayerComponentID.h:26) {
-public:
-    GameCore::Player::ComponentID::union ::structure  /* anonymous */;  // offset 0x0
-    struct (anonymous struct in GameCore_PlayerComponentID.h:28);
-    uint64 m_bits;  // offset 0x0
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Player::ComponentID::(anonymous union in GameCore_PlayerComponentID.h:26)::(anonymous struct in GameCore_PlayerComponentID.h:28)
-namespace GameCore::Player {
-struct ComponentID::(anonymous union in GameCore_PlayerComponentID.h:26)::(anonymous struct in GameCore_PlayerComponentID.h:28) {
-public:
-    int16 m_eOwner;  // offset 0x0
-    int16 m_eType;  // offset 0x2
-    GameCore::Player::ComponentID::IDType m_nID;  // offset 0x4
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::AcknowledgeEmergency
-namespace GameCore::Reporting::Notification {
-class AcknowledgeEmergency : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d28fc0
-    virtual ~AcknowledgeEmergency();  // virtual slot 0
-    // XP2 declaration 0x2d28e10
-    AcknowledgeEmergency();
-    // XP2 declaration 0x2d28ed0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d28eb0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChooseArtifactPlayer
-namespace GameCore::Reporting::Notification {
-class ChooseArtifactPlayer : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d295c0
-    virtual ~ChooseArtifactPlayer();  // virtual slot 0
-    // XP2 declaration 0x2d293a0
-    ChooseArtifactPlayer();
-    // XP2 declaration 0x2d29500
-    static void Register();
-protected:
-    // XP2 declaration 0x2d294e0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChooseBelief
-namespace GameCore::Reporting::Notification {
-class ChooseBelief : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d29780
-    virtual ~ChooseBelief();  // virtual slot 0
-    // XP2 declaration 0x2d295e0
-    ChooseBelief();
-    // XP2 declaration 0x2d296c0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d296a0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChooseDragnetPriority
-namespace GameCore::Reporting::Notification {
-class ChooseDragnetPriority : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d29d60
-    virtual ~ChooseDragnetPriority();  // virtual slot 0
-    // XP2 declaration 0x2d29bf0
-    ChooseDragnetPriority();
-    // XP2 declaration 0x2d29ca0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d29c80
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChooseEscapeRoute
-namespace GameCore::Reporting::Notification {
-class ChooseEscapeRoute : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d29f00
-    virtual ~ChooseEscapeRoute();  // virtual slot 0
-    // XP2 declaration 0x2d29d80
-    ChooseEscapeRoute();
-    // XP2 declaration 0x2d29e40
-    static void Register();
-protected:
-    // XP2 declaration 0x2d29e20
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChoosePantheon
-namespace GameCore::Reporting::Notification {
-class ChoosePantheon : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2a0b0
-    virtual ~ChoosePantheon();  // virtual slot 0
-    // XP2 declaration 0x2d29f20
-    ChoosePantheon();
-    // XP2 declaration 0x2d29ff0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d29fd0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ChooseReligion
-namespace GameCore::Reporting::Notification {
-class ChooseReligion : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2a2b0
-    virtual ~ChooseReligion();  // virtual slot 0
-    // XP2 declaration 0x2d2a0d0
-    ChooseReligion();
-    // XP2 declaration 0x2d2a1f0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2a1d0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ClaimGreatPerson
-namespace GameCore::Reporting::Notification {
-class ClaimGreatPerson : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2a9a0
-    virtual ~ClaimGreatPerson();  // virtual slot 0
-    // XP2 declaration 0x2d2a810
-    ClaimGreatPerson();
-    // XP2 declaration 0x2d2a8e0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2a8c0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::CongressInSession
-namespace GameCore::Reporting::Notification {
-class CongressInSession : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2af30
-    virtual ~CongressInSession();  // virtual slot 0
-    // XP2 declaration 0x2d2ada0
-    CongressInSession();
-    // XP2 declaration 0x2d2ade0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2adc0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::CongressResults
-namespace GameCore::Reporting::Notification {
-class CongressResults : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2b090
-    virtual ~CongressResults();  // virtual slot 0
-    // XP2 declaration 0x2d2af50
-    CongressResults();
-    // XP2 declaration 0x2d2af90
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2af70
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ConsiderCongress
-namespace GameCore::Reporting::Notification {
-class ConsiderCongress : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2b2e0
-    virtual ~ConsiderCongress();  // virtual slot 0
-    // XP2 declaration 0x2d2b0b0
-    ConsiderCongress();
-    // XP2 declaration 0x2d2b210
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2b1f0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ConsiderDisloyalCity
-namespace GameCore::Reporting::Notification {
-class ConsiderDisloyalCity : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2b500
-    virtual ~ConsiderDisloyalCity();  // virtual slot 0
-    // XP2 declaration 0x2d2b300
-    ConsiderDisloyalCity();
-    // XP2 declaration 0x2d2b440
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2b420
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::GiveInfluenceToken
-namespace GameCore::Reporting::Notification {
-class GiveInfluenceToken : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2ce70
-    virtual ~GiveInfluenceToken();  // virtual slot 0
-    // XP2 declaration 0x2d2ccd0
-    GiveInfluenceToken();
-    // XP2 declaration 0x2d2cdb0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2cd90
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::GovernorAppointment
-namespace GameCore::Reporting::Notification {
-class GovernorAppointment : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2d030
-    virtual ~GovernorAppointment();  // virtual slot 0
-    // XP2 declaration 0x2d2ce90
-    GovernorAppointment();
-    // XP2 declaration 0x2d2cf70
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2cf50
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::GovernorIdleNotification
-namespace GameCore::Reporting::Notification {
-class GovernorIdleNotification : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2d1e0
-    virtual ~GovernorIdleNotification();  // virtual slot 0
-    // XP2 declaration 0x2d2d050
-    GovernorIdleNotification();
-    // XP2 declaration 0x2d2d120
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2d100
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::GovernorOpportunity
-namespace GameCore::Reporting::Notification {
-class GovernorOpportunity : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2d3a0
-    virtual ~GovernorOpportunity();  // virtual slot 0
-    // XP2 declaration 0x2d2d200
-    GovernorOpportunity();
-    // XP2 declaration 0x2d2d2e0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2d2c0
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::GovernorPromotionNotification
-namespace GameCore::Reporting::Notification {
-class GovernorPromotionNotification : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2d560
-    virtual ~GovernorPromotionNotification();  // virtual slot 0
-    // XP2 declaration 0x2d2d3c0
-    GovernorPromotionNotification();
-    // XP2 declaration 0x2d2d4a0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2d480
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::PlayerDefeated
-namespace GameCore::Reporting::Notification {
-class PlayerDefeated : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d31600
-    virtual ~PlayerDefeated();  // virtual slot 0
-    // XP2 declaration 0x2d313d0
-    PlayerDefeated();
-    // XP2 declaration 0x2d31540
-    static void Register();
-protected:
-    // XP2 declaration 0x2d31520
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold

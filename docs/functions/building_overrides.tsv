@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
-0x26ac040	c6::city_transfer::BuildingOverrides::AreSameOrReplacement	tests/city_transfer.cpp building_replacements	implemented	Resolved inverse definition links
-0x2a5b820	c6::city_transfer::BuildingOverrides::Conflicts	tests/city_transfer.cpp building_replacements	implemented	Synthetic override pairs
-0x2a5a9c0	c6::city_transfer::BuildingOverrides::AddBuildingReplacementOverride	tests/city_transfer.cpp building_replacements	implemented	Initialized rules and live city queues
-0x2a5ac80	c6::city_transfer::BuildingOverrides::RemoveBuildingReplacementOverride	tests/city_transfer.cpp building_replacements	implemented	Initialized rules and live city queues
-0x2864920	c6::city_transfer::BuildingOverrides::ReplaceBuilding	tests/city_transfer.cpp building_replacements	implemented	Live production and slot rules
-0x26ac3c0	c6::city_transfer::BuildingOverrides::OnCityBuildingOverrideAdded	tests/city_transfer.cpp building_replacements	implemented	Supplied hero name callback
-0x26ac410	c6::city_transfer::BuildingOverrides::OnCityBuildingOverrideRemoved	tests/city_transfer.cpp building_replacements	implemented	Empty native handler
-0x26ac420	c6::city_transfer::BuildingOverrides::RelocateBuildingGreatWorks	tests/city_transfer.cpp building_replacements	implemented	Initialized culture and city slots
-0x24a3240	c6::city_transfer::AdjustPlayerValidBuilding::AdjustPlayerValidBuilding	tests/city_transfer.cpp building_replacements	implemented	C++ effect binding
-0x2352040	c6::city_transfer::AdjustPlayerValidBuilding::GetTypeName	tests/city_transfer.cpp building_replacements	implemented	Constant type name
-0x20dd430	c6::city_transfer::AdjustPlayerValidBuilding::GetDefinitionIndex	tests/city_transfer.cpp building_replacements	implemented	Supplied names in collection order
-0x2352060	c6::city_transfer::AdjustPlayerValidBuilding::Initialize	tests/city_transfer.cpp building_replacements	implemented	Supplied names in collection order
-0x2352110	c6::city_transfer::AdjustPlayerValidBuilding::Apply	tests/city_transfer.cpp building_replacements	implemented	Bound player building rules
-0x2352130	c6::city_transfer::AdjustPlayerValidBuilding::Remove	tests/city_transfer.cpp building_replacements	implemented	Bound player building rules
-0x28685f0	c6::city_transfer::GetBuildingNameOverride	tests/city_transfer.cpp building_replacements	implemented	Returns the first matching base key for gameplay.
-0x28686b0	c6::city_transfer::SetBuildingNameOverride	tests/city_transfer.cpp building_replacements	implemented	Setting a plain key drops the previous arguments on the last matching row.
-0x2659d70	c6::heroes::Manager::OnCityBuildingOverrideAdded	tests/city_transfer.cpp building_replacements	implemented	Supplied localization and name assignment callback
+0x26ac040	c6::city_transfer::BuildingOverrides::AreSameOrReplacement	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Resolved inverse definition links
+0x2a5b820	c6::city_transfer::BuildingOverrides::Conflicts	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Synthetic override pairs
+0x2a5a9c0	c6::city_transfer::BuildingOverrides::AddBuildingReplacementOverride	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Initialized rules and live city queues
+0x2a5ac80	c6::city_transfer::BuildingOverrides::RemoveBuildingReplacementOverride	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Initialized rules and live city queues
+0x2864920	c6::city_transfer::BuildingOverrides::ReplaceBuilding	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Live production and slot rules
+0x26ac3c0	c6::city_transfer::BuildingOverrides::OnCityBuildingOverrideAdded	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Supplied hero name callback
+0x26ac410	c6::city_transfer::BuildingOverrides::OnCityBuildingOverrideRemoved	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Empty native handler
+0x26ac420	c6::city_transfer::BuildingOverrides::RelocateBuildingGreatWorks	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Initialized culture and city slots
+0x24a3240	c6::city_transfer::AdjustPlayerValidBuilding::AdjustPlayerValidBuilding	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	C++ effect binding
+0x2352040	c6::city_transfer::AdjustPlayerValidBuilding::GetTypeName	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Constant type name
+0x20dd430	c6::city_transfer::AdjustPlayerValidBuilding::GetDefinitionIndex	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Supplied names in collection order
+0x2352060	c6::city_transfer::AdjustPlayerValidBuilding::Initialize	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Supplied names in collection order
+0x2352110	c6::city_transfer::AdjustPlayerValidBuilding::Apply	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Bound player building rules
+0x2352130	c6::city_transfer::AdjustPlayerValidBuilding::Remove	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Bound player building rules
+0x28685f0	c6::city_transfer::GetBuildingNameOverride	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Returns the first matching base key for gameplay.
+0x28686b0	c6::city_transfer::SetBuildingNameOverride	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Setting a plain key drops the previous arguments on the last matching row.
+0x2659d70	c6::heroes::Manager::OnCityBuildingOverrideAdded	tests/c6/city_transfer/city_transfer.cpp building_replacements	implemented	Supplied localization and name assignment callback

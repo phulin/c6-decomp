@@ -1,79 +1,79 @@
 rva	implementation	test	status	limits
-0x237c050	c6::requirements::PlayerBuiltWonder::GetTypeName	tests/standing_requirements.cpp achievements	implemented	-
-0x237c070	c6::requirements::PlayerBuiltWonder::OnInitialize	tests/standing_requirements.cpp achievements	implemented	Host supplies resolved event inputs.
-0x237c220	c6::requirements::PlayerBuiltWonder::Test	tests/standing_requirements.cpp achievements	implemented	-
-0x237c2d0	c6::requirements::PlayerBuiltWonder::OnBuildingCompleted	tests/standing_requirements.cpp achievements	implemented	-
-0x237e770	c6::requirements::PlayerExplorationLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
-0x237e980	c6::requirements::PlayerExplorationLead::Test	tests/standing_requirements.cpp standings	implemented	-
-0x237ea50	c6::requirements::PlayerExplorationLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x237f960	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::GetTypeName	tests/standing_requirements.cpp achievements	implemented	-
-0x237f980	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize	tests/standing_requirements.cpp achievements	implemented	Host supplies resolved event inputs.
-0x237fbe0	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::Test	tests/standing_requirements.cpp achievements	implemented	-
-0x237fc30	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::OnUnitCreatedOrDestroyed	tests/standing_requirements.cpp achievements	implemented	-
-0x2385990	c6::requirements::PlayerIncomeLead::OnInitialize	tests/standing_requirements.cpp economy	implemented	Resolved arguments and live signal bindings.
-0x2385ba0	c6::requirements::PlayerIncomeLead::Test	tests/standing_requirements.cpp economy	implemented	-
-0x2385da0	c6::requirements::PlayerIncomeLead::OnTurnStarted	tests/standing_requirements.cpp economy	implemented	-
-0x2387ef0	c6::requirements::PlayerMilitaryStrengthLead::OnInitialize	tests/standing_requirements.cpp economy	implemented	Resolved arguments and live signal bindings.
-0x2388160	c6::requirements::PlayerMilitaryStrengthLead::Test	tests/standing_requirements.cpp economy	implemented	-
-0x2388240	c6::requirements::PlayerMilitaryStrengthLead::OnTurnStarted	tests/standing_requirements.cpp economy	implemented	-
-0x2389a50	c6::requirements::PlayerYieldLead::OnInitialize	tests/standing_requirements.cpp economy	implemented	Resolved arguments and live signal bindings.
-0x2389c90	c6::requirements::PlayerYieldLead::Test	tests/standing_requirements.cpp economy	implemented	-
-0x2389e10	c6::requirements::PlayerYieldLead::OnTurnStart	tests/standing_requirements.cpp economy	implemented	-
-0x23b8220	c6::requirements::PlayerCanEverEarnGreatPersonClass::GetTypeName	tests/standing_requirements.cpp achievements	implemented	-
-0x23b8240	c6::requirements::PlayerCanEverEarnGreatPersonClass::OnInitialize	tests/standing_requirements.cpp achievements	implemented	Host supplies resolved event inputs.
-0x23b83d0	c6::requirements::PlayerCanEverEarnGreatPersonClass::Test	tests/standing_requirements.cpp achievements	implemented	-
-0x23b8460	c6::requirements::PlayerCanEverEarnGreatPersonClass::OnGreatPersonCreated	tests/standing_requirements.cpp achievements	implemented	-
-0x23bb0a0	c6::requirements::PlayerGotGreatPerson::GetTypeName	tests/standing_requirements.cpp achievements	implemented	-
-0x23bb0c0	c6::requirements::PlayerGotGreatPerson::OnInitialize	tests/standing_requirements.cpp achievements	implemented	Host supplies resolved event inputs.
-0x23bb2c0	c6::requirements::PlayerGotGreatPerson::Test	tests/standing_requirements.cpp achievements	implemented	-
-0x23bb390	c6::requirements::PlayerGotGreatPerson::OnGreatPersonGained	tests/standing_requirements.cpp achievements	implemented	-
-0x23bb440	c6::requirements::PlayerHappinessLead::OnInitialize	tests/standing_requirements.cpp cities	implemented	Resolved arguments and live signal bindings.
-0x23bb900	c6::requirements::PlayerHappinessLead::Test	tests/standing_requirements.cpp cities	implemented	-
-0x23bbb20	c6::requirements::PlayerHappinessLead::OnCityChanged	tests/standing_requirements.cpp cities	implemented	-
-0x23c27f0	c6::requirements::PlayerPillageLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
-0x23c2a00	c6::requirements::PlayerPillageLead::Test	tests/standing_requirements.cpp standings	implemented	-
-0x23c2ad0	c6::requirements::PlayerPillageLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x23c2b40	c6::requirements::PlayerPopulationLead::OnInitialize	tests/standing_requirements.cpp cities	implemented	Resolved arguments and live signal bindings.
-0x23c2e00	c6::requirements::PlayerPopulationLead::Test	tests/standing_requirements.cpp cities	implemented	-
-0x23c2ec0	c6::requirements::PlayerPopulationLead::OnPopulationChanged	tests/standing_requirements.cpp cities	implemented	-
-0x23c34c0	c6::requirements::PlayerTourismLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
-0x23c36d0	c6::requirements::PlayerTourismLead::Test	tests/standing_requirements.cpp standings, live_tourism	implemented	Live tourism components or supplied Q8 query.
-0x23c37d0	c6::requirements::PlayerTourismLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x23c3820	c6::requirements::PlayerWallThreshold::GetTypeName	tests/standing_requirements.cpp walls	implemented	-
-0x23c3840	c6::requirements::PlayerWallThreshold::OnInitialize	tests/standing_requirements.cpp walls	implemented	Host supplies resolved event inputs.
-0x23c4350	c6::requirements::PlayerWallThreshold::Test	tests/standing_requirements.cpp walls	implemented	-
-0x23c45d0	c6::requirements::PlayerWallThreshold::OnCityBuilt	tests/standing_requirements.cpp walls	implemented	-
-0x23c4620	c6::requirements::PlayerWallThreshold::OnCityDestroyed	tests/standing_requirements.cpp walls	implemented	-
-0x23c4670	c6::requirements::PlayerWallThreshold::OnBuildingConstructed	tests/standing_requirements.cpp walls	implemented	-
-0x23c46c0	c6::requirements::PlayerWallThreshold::OnBuildingDestroyed	tests/standing_requirements.cpp walls	implemented	-
-0x23c4710	c6::requirements::PlayerWallThreshold::OnBuildingPillageChanged	tests/standing_requirements.cpp walls	implemented	-
-0x23f2780	c6::requirements::PlayerDiploVPLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
-0x23f2990	c6::requirements::PlayerDiploVPLead::Test	tests/standing_requirements.cpp standings	implemented	-
-0x23f2aa0	c6::requirements::PlayerDiploVPLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x23f2b10	c6::requirements::PlayerFavorLead::OnInitialize	tests/standing_requirements.cpp standings	implemented	Resolved arguments and live signal bindings.
-0x23f2d20	c6::requirements::PlayerFavorLead::Test	tests/standing_requirements.cpp standings	implemented	-
-0x23f2e00	c6::requirements::PlayerFavorLead::OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x2400070	c6::requirements::PlayerBuiltWonder::OnInitialize lambda OnBuildingCompleted	tests/standing_requirements.cpp achievements	implemented	-
-0x2400a50	c6::requirements::PlayerExplorationLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x2401150	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize lambda OnUnitCreatedOrDestroyed	tests/standing_requirements.cpp achievements	implemented	-
-0x2401230	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize lambda OnUnitCreatedOrDestroyed	tests/standing_requirements.cpp achievements	implemented	-
-0x24040a0	c6::requirements::PlayerIncomeLead::OnInitialize lambda OnTurnStarted	tests/standing_requirements.cpp economy	implemented	-
-0x2404c20	c6::requirements::PlayerMilitaryStrengthLead::OnInitialize lambda OnTurnStarted	tests/standing_requirements.cpp economy	implemented	-
-0x24054e0	c6::requirements::PlayerYieldLead::OnInitialize lambda OnTurnStart	tests/standing_requirements.cpp economy	implemented	-
-0x2411ed0	c6::requirements::PlayerCanEverEarnGreatPersonClass::OnInitialize lambda OnGreatPersonCreated	tests/standing_requirements.cpp achievements	implemented	-
-0x24132d0	c6::requirements::PlayerGotGreatPerson::OnInitialize lambda OnGreatPersonGained	tests/standing_requirements.cpp achievements	implemented	-
-0x24133b0	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/standing_requirements.cpp cities	implemented	-
-0x2413490	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/standing_requirements.cpp cities	implemented	-
-0x2413570	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/standing_requirements.cpp cities	implemented	Host supplies district city.
-0x2413660	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/standing_requirements.cpp cities	implemented	Host supplies district city.
-0x2416130	c6::requirements::PlayerPillageLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x2416210	c6::requirements::PlayerPopulationLead::OnInitialize lambda OnPopulationChanged	tests/standing_requirements.cpp cities	implemented	-
-0x24162f0	c6::requirements::PlayerPopulationLead::OnInitialize lambda OnPopulationChanged	tests/standing_requirements.cpp cities	implemented	-
-0x2416670	c6::requirements::PlayerTourismLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x24167d0	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnCityBuilt	tests/standing_requirements.cpp walls	implemented	-
-0x2416970	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnCityDestroyed	tests/standing_requirements.cpp walls	implemented	-
-0x2416b10	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnBuildingConstructed	tests/standing_requirements.cpp walls	implemented	-
-0x2416cb0	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnBuildingDestroyed	tests/standing_requirements.cpp walls	implemented	-
-0x2416e50	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnBuildingPillageChanged	tests/standing_requirements.cpp walls	implemented	-
-0x241a520	c6::requirements::PlayerDiploVPLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
-0x241a600	c6::requirements::PlayerFavorLead::OnInitialize lambda OnPlayerTurnStart	tests/standing_requirements.cpp standings	implemented	-
+0x237c050	c6::requirements::PlayerBuiltWonder::GetTypeName	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x237c070	c6::requirements::PlayerBuiltWonder::OnInitialize	tests/c6/requirements/standing.cpp achievements	implemented	Host supplies resolved event inputs.
+0x237c220	c6::requirements::PlayerBuiltWonder::Test	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x237c2d0	c6::requirements::PlayerBuiltWonder::OnBuildingCompleted	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x237e770	c6::requirements::PlayerExplorationLead::OnInitialize	tests/c6/requirements/standing.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x237e980	c6::requirements::PlayerExplorationLead::Test	tests/c6/requirements/standing.cpp standings	implemented	-
+0x237ea50	c6::requirements::PlayerExplorationLead::OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x237f960	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::GetTypeName	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x237f980	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize	tests/c6/requirements/standing.cpp achievements	implemented	Host supplies resolved event inputs.
+0x237fbe0	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::Test	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x237fc30	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::OnUnitCreatedOrDestroyed	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x2385990	c6::requirements::PlayerIncomeLead::OnInitialize	tests/c6/requirements/standing.cpp economy	implemented	Resolved arguments and live signal bindings.
+0x2385ba0	c6::requirements::PlayerIncomeLead::Test	tests/c6/requirements/standing.cpp economy	implemented	-
+0x2385da0	c6::requirements::PlayerIncomeLead::OnTurnStarted	tests/c6/requirements/standing.cpp economy	implemented	-
+0x2387ef0	c6::requirements::PlayerMilitaryStrengthLead::OnInitialize	tests/c6/requirements/standing.cpp economy	implemented	Resolved arguments and live signal bindings.
+0x2388160	c6::requirements::PlayerMilitaryStrengthLead::Test	tests/c6/requirements/standing.cpp economy	implemented	-
+0x2388240	c6::requirements::PlayerMilitaryStrengthLead::OnTurnStarted	tests/c6/requirements/standing.cpp economy	implemented	-
+0x2389a50	c6::requirements::PlayerYieldLead::OnInitialize	tests/c6/requirements/standing.cpp economy	implemented	Resolved arguments and live signal bindings.
+0x2389c90	c6::requirements::PlayerYieldLead::Test	tests/c6/requirements/standing.cpp economy	implemented	-
+0x2389e10	c6::requirements::PlayerYieldLead::OnTurnStart	tests/c6/requirements/standing.cpp economy	implemented	-
+0x23b8220	c6::requirements::PlayerCanEverEarnGreatPersonClass::GetTypeName	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x23b8240	c6::requirements::PlayerCanEverEarnGreatPersonClass::OnInitialize	tests/c6/requirements/standing.cpp achievements	implemented	Host supplies resolved event inputs.
+0x23b83d0	c6::requirements::PlayerCanEverEarnGreatPersonClass::Test	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x23b8460	c6::requirements::PlayerCanEverEarnGreatPersonClass::OnGreatPersonCreated	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x23bb0a0	c6::requirements::PlayerGotGreatPerson::GetTypeName	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x23bb0c0	c6::requirements::PlayerGotGreatPerson::OnInitialize	tests/c6/requirements/standing.cpp achievements	implemented	Host supplies resolved event inputs.
+0x23bb2c0	c6::requirements::PlayerGotGreatPerson::Test	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x23bb390	c6::requirements::PlayerGotGreatPerson::OnGreatPersonGained	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x23bb440	c6::requirements::PlayerHappinessLead::OnInitialize	tests/c6/requirements/standing.cpp cities	implemented	Resolved arguments and live signal bindings.
+0x23bb900	c6::requirements::PlayerHappinessLead::Test	tests/c6/requirements/standing.cpp cities	implemented	-
+0x23bbb20	c6::requirements::PlayerHappinessLead::OnCityChanged	tests/c6/requirements/standing.cpp cities	implemented	-
+0x23c27f0	c6::requirements::PlayerPillageLead::OnInitialize	tests/c6/requirements/standing.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x23c2a00	c6::requirements::PlayerPillageLead::Test	tests/c6/requirements/standing.cpp standings	implemented	-
+0x23c2ad0	c6::requirements::PlayerPillageLead::OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x23c2b40	c6::requirements::PlayerPopulationLead::OnInitialize	tests/c6/requirements/standing.cpp cities	implemented	Resolved arguments and live signal bindings.
+0x23c2e00	c6::requirements::PlayerPopulationLead::Test	tests/c6/requirements/standing.cpp cities	implemented	-
+0x23c2ec0	c6::requirements::PlayerPopulationLead::OnPopulationChanged	tests/c6/requirements/standing.cpp cities	implemented	-
+0x23c34c0	c6::requirements::PlayerTourismLead::OnInitialize	tests/c6/requirements/standing.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x23c36d0	c6::requirements::PlayerTourismLead::Test	tests/c6/requirements/standing.cpp standings, live_tourism	implemented	Live tourism components or supplied Q8 query.
+0x23c37d0	c6::requirements::PlayerTourismLead::OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x23c3820	c6::requirements::PlayerWallThreshold::GetTypeName	tests/c6/requirements/standing.cpp walls	implemented	-
+0x23c3840	c6::requirements::PlayerWallThreshold::OnInitialize	tests/c6/requirements/standing.cpp walls	implemented	Host supplies resolved event inputs.
+0x23c4350	c6::requirements::PlayerWallThreshold::Test	tests/c6/requirements/standing.cpp walls	implemented	-
+0x23c45d0	c6::requirements::PlayerWallThreshold::OnCityBuilt	tests/c6/requirements/standing.cpp walls	implemented	-
+0x23c4620	c6::requirements::PlayerWallThreshold::OnCityDestroyed	tests/c6/requirements/standing.cpp walls	implemented	-
+0x23c4670	c6::requirements::PlayerWallThreshold::OnBuildingConstructed	tests/c6/requirements/standing.cpp walls	implemented	-
+0x23c46c0	c6::requirements::PlayerWallThreshold::OnBuildingDestroyed	tests/c6/requirements/standing.cpp walls	implemented	-
+0x23c4710	c6::requirements::PlayerWallThreshold::OnBuildingPillageChanged	tests/c6/requirements/standing.cpp walls	implemented	-
+0x23f2780	c6::requirements::PlayerDiploVPLead::OnInitialize	tests/c6/requirements/standing.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x23f2990	c6::requirements::PlayerDiploVPLead::Test	tests/c6/requirements/standing.cpp standings	implemented	-
+0x23f2aa0	c6::requirements::PlayerDiploVPLead::OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x23f2b10	c6::requirements::PlayerFavorLead::OnInitialize	tests/c6/requirements/standing.cpp standings	implemented	Resolved arguments and live signal bindings.
+0x23f2d20	c6::requirements::PlayerFavorLead::Test	tests/c6/requirements/standing.cpp standings	implemented	-
+0x23f2e00	c6::requirements::PlayerFavorLead::OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x2400070	c6::requirements::PlayerBuiltWonder::OnInitialize lambda OnBuildingCompleted	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x2400a50	c6::requirements::PlayerExplorationLead::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x2401150	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize lambda OnUnitCreatedOrDestroyed	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x2401230	c6::requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize lambda OnUnitCreatedOrDestroyed	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x24040a0	c6::requirements::PlayerIncomeLead::OnInitialize lambda OnTurnStarted	tests/c6/requirements/standing.cpp economy	implemented	-
+0x2404c20	c6::requirements::PlayerMilitaryStrengthLead::OnInitialize lambda OnTurnStarted	tests/c6/requirements/standing.cpp economy	implemented	-
+0x24054e0	c6::requirements::PlayerYieldLead::OnInitialize lambda OnTurnStart	tests/c6/requirements/standing.cpp economy	implemented	-
+0x2411ed0	c6::requirements::PlayerCanEverEarnGreatPersonClass::OnInitialize lambda OnGreatPersonCreated	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x24132d0	c6::requirements::PlayerGotGreatPerson::OnInitialize lambda OnGreatPersonGained	tests/c6/requirements/standing.cpp achievements	implemented	-
+0x24133b0	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/c6/requirements/standing.cpp cities	implemented	-
+0x2413490	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/c6/requirements/standing.cpp cities	implemented	-
+0x2413570	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/c6/requirements/standing.cpp cities	implemented	Host supplies district city.
+0x2413660	c6::requirements::PlayerHappinessLead::OnInitialize lambda OnCityChanged	tests/c6/requirements/standing.cpp cities	implemented	Host supplies district city.
+0x2416130	c6::requirements::PlayerPillageLead::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x2416210	c6::requirements::PlayerPopulationLead::OnInitialize lambda OnPopulationChanged	tests/c6/requirements/standing.cpp cities	implemented	-
+0x24162f0	c6::requirements::PlayerPopulationLead::OnInitialize lambda OnPopulationChanged	tests/c6/requirements/standing.cpp cities	implemented	-
+0x2416670	c6::requirements::PlayerTourismLead::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x24167d0	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnCityBuilt	tests/c6/requirements/standing.cpp walls	implemented	-
+0x2416970	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnCityDestroyed	tests/c6/requirements/standing.cpp walls	implemented	-
+0x2416b10	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnBuildingConstructed	tests/c6/requirements/standing.cpp walls	implemented	-
+0x2416cb0	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnBuildingDestroyed	tests/c6/requirements/standing.cpp walls	implemented	-
+0x2416e50	c6::requirements::PlayerWallThreshold::OnInitialize lambda OnBuildingPillageChanged	tests/c6/requirements/standing.cpp walls	implemented	-
+0x241a520	c6::requirements::PlayerDiploVPLead::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-
+0x241a600	c6::requirements::PlayerFavorLead::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/standing.cpp standings	implemented	-

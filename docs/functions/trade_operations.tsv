@@ -1,53 +1,53 @@
 rva	implementation	test	status	limits
-0x242aff0	c6::trade::Player::ChangeAnyonePlunderFavor	tests/trade_operations.cpp plunder_execution	implemented	-
-0x242b020	c6::trade::Player::ChangeAnyoneTradeToFavor	tests/trade_operations.cpp starts	implemented	-
-0x242c870	c6::trade_operations::BonusFavor::ChangeSendTradeRouteFavorByBonusType	tests/trade_operations.cpp starts	implemented	-
-0x281fc00	c6::trade_operations::MakeTradeRoute::ClassParameters::AsLocation0	tests/trade_operations.cpp parameters	implemented	-
-0x281fc10	c6::trade_operations::MakeTradeRoute::ClassParameters::AsLocation1	tests/trade_operations.cpp parameters	implemented	-
-0x29518b0	c6::trade_operations::Resources::GetIndex	tests/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
-0x29548f0	c6::trade_operations::Resources::GetTypeIndex	tests/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
-0x2c071a0	c6::trade::Manager::PlunderTrader	tests/trade_operations.cpp plunder_gold	implemented	Dense yield definitions, supplied non-gold weight, combat modifier, notification and signal callbacks.
-0x2c08270	c6::trade::Manager::FindPotentialRouteDestinations	tests/trade_operations.cpp admission	implemented	City centers identify their working city. Supply cities in native iteration order and initialized search inputs.
-0x2c487d0	c6::trade::Unit::IsImmuneToPlunder	tests/trade_operations.cpp plunder_admission	implemented	-
-0x2c487f0	c6::trade::Unit::IncrementPlunderImmunity	tests/trade_operations.cpp plunder_admission	implemented	-
-0x2c48810	c6::trade::Unit::DecrementPlunderImmunity	tests/trade_operations.cpp plunder_admission	implemented	-
-0x2d8e360	c6::trade_operations::PlunderTradeRoute::Register	tests/trade_operations.cpp registration	implemented	-
-0x2d8e3e0	c6::trade_operations::PlunderTradeRoute::Create	tests/trade_operations.cpp registration	implemented	-
-0x2d8e420	c6::trade_operations::PlunderTradeRoute::PlunderTradeRoute	tests/trade_operations.cpp registration	implemented	-
-0x2d8e440	c6::trade_operations::PlunderTradeRoute::CanStart	tests/trade_operations.cpp plunder_admission, plunder_execution	implemented	Live layer 1, trade components and resolved war state. Reports localization keys.
-0x2d8e780	c6::trade_operations::PlunderTradeRoute::Start	tests/trade_operations.cpp plunder_execution	implemented	Initialized game and map, stable roster. Snapshot layer IDs for delayed removal. Observer report omitted.
-0x2d8e9a0	c6::trade_operations::PlunderTradeRoute::MakeRequest	tests/trade_operations.cpp registration	implemented	-
-0x2d939b0	c6::trade_operations::XP2PlunderTradeRoute::Register	tests/trade_operations.cpp registration	implemented	-
-0x2d93a30	c6::trade_operations::XP2PlunderTradeRoute::Create	tests/trade_operations.cpp registration	implemented	-
-0x2d93aa0	c6::trade_operations::XP2PlunderTradeRoute::XP2PlunderTradeRoute	tests/trade_operations.cpp registration	implemented	-
-0x2d93ac0	c6::trade_operations::XP2PlunderTradeRoute::CanStart	tests/trade_operations.cpp plunder_admission, plunder_execution	implemented	Live layer 1, trade components and resolved war state. Reports localization keys.
-0x2d93e40	c6::trade_operations::XP2PlunderTradeRoute::Start	tests/trade_operations.cpp plunder_execution	implemented	Initialized game and map, stable roster. Snapshot layer IDs for delayed removal. Observer report omitted.
-0x2d940e0	c6::trade::Player::IsAnyonePlunder	tests/trade_operations.cpp plunder_execution	implemented	-
-0x2d940f0	c6::trade::Player::GetAnyonePlunderFavor	tests/trade_operations.cpp plunder_execution	implemented	-
-0x2da0420	c6::trade_operations::MakeTradeRoute::Register	tests/trade_operations.cpp registration	implemented	-
-0x2da0450	c6::trade_operations::MakeTradeRoute::Create	tests/trade_operations.cpp registration	implemented	-
-0x2da0490	c6::trade_operations::MakeTradeRoute::GetOperationType	tests/trade_operations.cpp registration	implemented	-
-0x2da0580	c6::trade_operations::MakeTradeRoute::ClassParameters::Read	tests/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
-0x2da0670	c6::trade_operations::MakeTradeRoute::MakeTradeRoute	tests/trade_operations.cpp registration	implemented	-
-0x2da06a0	c6::trade_operations::MakeTradeRoute::CanStart	tests/trade_operations.cpp admission	implemented	-
-0x2da0920	c6::trade_operations::MakeTradeRoute::CanBeInterrupted	tests/trade_operations.cpp admission	implemented	-
-0x2da0930	c6::trade_operations::MakeTradeRoute::Start	tests/trade_operations.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
-0x2da0da0	c6::trade_operations::MakeTradeRoute::Deactivate	tests/trade_operations.cpp continuation	implemented	Bound placement and optional operation reset effect.
-0x2da0ec0	c6::trade_operations::MakeTradeRoute::MakeRequest	tests/trade_operations.cpp parameters	implemented	-
-0x2da0fc0	c6::trade_operations::MakeTradeRoute::MakeParameters	tests/trade_operations.cpp parameters	implemented	-
-0x2da1040	c6::trade_operations::MakeTradeRoute::GetOperationHash	tests/trade_operations.cpp registration	implemented	-
-0x2da1090	c6::trade_operations::MakeTradeRoute::ClassParameters::GetResource	tests/trade_operations.cpp parameters	implemented	-
-0x2da10a0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetAsLocation0	tests/trade_operations.cpp parameters	implemented	-
-0x2da10b0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetAsLocation1	tests/trade_operations.cpp parameters	implemented	-
-0x2da10c0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetResource	tests/trade_operations.cpp parameters	implemented	-
-0x2da10d0	c6::trade_operations::MakeTradeRoute::ClassParameters::ClassParameters	tests/trade_operations.cpp parameters	implemented	-
-0x2da11c0	c6::trade_operations::MakeTradeRoute::EditParameters	tests/trade_operations.cpp parameters	implemented	-
-0x2da11d0	c6::trade_operations::MakeTradeRoute::GetParameters	tests/trade_operations.cpp parameters	implemented	-
-0x2dc6900	c6::trade_operations::XP2MakeTradeRoute::Register	tests/trade_operations.cpp registration	implemented	-
-0x2dc6930	c6::trade_operations::XP2MakeTradeRoute::Create	tests/trade_operations.cpp registration	implemented	-
-0x2dc69a0	c6::trade_operations::XP2MakeTradeRoute::GetOperationType	tests/trade_operations.cpp registration	implemented	-
-0x2dc69d0	c6::trade_operations::XP2MakeTradeRoute::XP2MakeTradeRoute	tests/trade_operations.cpp registration	implemented	-
-0x2dc6a00	c6::trade_operations::XP2MakeTradeRoute::Start	tests/trade_operations.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
-0x2dc6c70	c6::trade_operations::XP2MakeTradeRoute::GetOperationHash	tests/trade_operations.cpp registration	implemented	-
-0x2dc6c80	c6::trade::Player::GetAnyoneTradeToFavor	tests/trade_operations.cpp starts	implemented	-
-0x2dc6c90	c6::trade_operations::BonusFavor::GetSendTradeRouteFavorByBonusType	tests/trade_operations.cpp starts	implemented	-
+0x242aff0	c6::trade::Player::ChangeAnyonePlunderFavor	tests/c6/trade_operations/trade_operations.cpp plunder_execution	implemented	-
+0x242b020	c6::trade::Player::ChangeAnyoneTradeToFavor	tests/c6/trade_operations/trade_operations.cpp starts	implemented	-
+0x242c870	c6::trade_operations::BonusFavor::ChangeSendTradeRouteFavorByBonusType	tests/c6/trade_operations/trade_operations.cpp starts	implemented	-
+0x281fc00	c6::trade_operations::MakeTradeRoute::ClassParameters::AsLocation0	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x281fc10	c6::trade_operations::MakeTradeRoute::ClassParameters::AsLocation1	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x29518b0	c6::trade_operations::Resources::GetIndex	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
+0x29548f0	c6::trade_operations::Resources::GetTypeIndex	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
+0x2c071a0	c6::trade::Manager::PlunderTrader	tests/c6/trade_operations/trade_operations.cpp plunder_gold	implemented	Dense yield definitions, supplied non-gold weight, combat modifier, notification and signal callbacks.
+0x2c08270	c6::trade::Manager::FindPotentialRouteDestinations	tests/c6/trade_operations/trade_operations.cpp admission	implemented	City centers identify their working city. Supply cities in native iteration order and initialized search inputs.
+0x2c487d0	c6::trade::Unit::IsImmuneToPlunder	tests/c6/trade_operations/trade_operations.cpp plunder_admission	implemented	-
+0x2c487f0	c6::trade::Unit::IncrementPlunderImmunity	tests/c6/trade_operations/trade_operations.cpp plunder_admission	implemented	-
+0x2c48810	c6::trade::Unit::DecrementPlunderImmunity	tests/c6/trade_operations/trade_operations.cpp plunder_admission	implemented	-
+0x2d8e360	c6::trade_operations::PlunderTradeRoute::Register	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2d8e3e0	c6::trade_operations::PlunderTradeRoute::Create	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2d8e420	c6::trade_operations::PlunderTradeRoute::PlunderTradeRoute	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2d8e440	c6::trade_operations::PlunderTradeRoute::CanStart	tests/c6/trade_operations/trade_operations.cpp plunder_admission, plunder_execution	implemented	Live layer 1, trade components and resolved war state. Reports localization keys.
+0x2d8e780	c6::trade_operations::PlunderTradeRoute::Start	tests/c6/trade_operations/trade_operations.cpp plunder_execution	implemented	Initialized game and map, stable roster. Snapshot layer IDs for delayed removal. Observer report omitted.
+0x2d8e9a0	c6::trade_operations::PlunderTradeRoute::MakeRequest	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2d939b0	c6::trade_operations::XP2PlunderTradeRoute::Register	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2d93a30	c6::trade_operations::XP2PlunderTradeRoute::Create	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2d93aa0	c6::trade_operations::XP2PlunderTradeRoute::XP2PlunderTradeRoute	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2d93ac0	c6::trade_operations::XP2PlunderTradeRoute::CanStart	tests/c6/trade_operations/trade_operations.cpp plunder_admission, plunder_execution	implemented	Live layer 1, trade components and resolved war state. Reports localization keys.
+0x2d93e40	c6::trade_operations::XP2PlunderTradeRoute::Start	tests/c6/trade_operations/trade_operations.cpp plunder_execution	implemented	Initialized game and map, stable roster. Snapshot layer IDs for delayed removal. Observer report omitted.
+0x2d940e0	c6::trade::Player::IsAnyonePlunder	tests/c6/trade_operations/trade_operations.cpp plunder_execution	implemented	-
+0x2d940f0	c6::trade::Player::GetAnyonePlunderFavor	tests/c6/trade_operations/trade_operations.cpp plunder_execution	implemented	-
+0x2da0420	c6::trade_operations::MakeTradeRoute::Register	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2da0450	c6::trade_operations::MakeTradeRoute::Create	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2da0490	c6::trade_operations::MakeTradeRoute::GetOperationType	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2da0580	c6::trade_operations::MakeTradeRoute::ClassParameters::Read	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
+0x2da0670	c6::trade_operations::MakeTradeRoute::MakeTradeRoute	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2da06a0	c6::trade_operations::MakeTradeRoute::CanStart	tests/c6/trade_operations/trade_operations.cpp admission	implemented	-
+0x2da0920	c6::trade_operations::MakeTradeRoute::CanBeInterrupted	tests/c6/trade_operations/trade_operations.cpp admission	implemented	-
+0x2da0930	c6::trade_operations::MakeTradeRoute::Start	tests/c6/trade_operations/trade_operations.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
+0x2da0da0	c6::trade_operations::MakeTradeRoute::Deactivate	tests/c6/trade_operations/trade_operations.cpp continuation	implemented	Bound placement and optional operation reset effect.
+0x2da0ec0	c6::trade_operations::MakeTradeRoute::MakeRequest	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2da0fc0	c6::trade_operations::MakeTradeRoute::MakeParameters	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2da1040	c6::trade_operations::MakeTradeRoute::GetOperationHash	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2da1090	c6::trade_operations::MakeTradeRoute::ClassParameters::GetResource	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2da10a0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetAsLocation0	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2da10b0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetAsLocation1	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2da10c0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetResource	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2da10d0	c6::trade_operations::MakeTradeRoute::ClassParameters::ClassParameters	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2da11c0	c6::trade_operations::MakeTradeRoute::EditParameters	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2da11d0	c6::trade_operations::MakeTradeRoute::GetParameters	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
+0x2dc6900	c6::trade_operations::XP2MakeTradeRoute::Register	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2dc6930	c6::trade_operations::XP2MakeTradeRoute::Create	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2dc69a0	c6::trade_operations::XP2MakeTradeRoute::GetOperationType	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2dc69d0	c6::trade_operations::XP2MakeTradeRoute::XP2MakeTradeRoute	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2dc6a00	c6::trade_operations::XP2MakeTradeRoute::Start	tests/c6/trade_operations/trade_operations.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
+0x2dc6c70	c6::trade_operations::XP2MakeTradeRoute::GetOperationHash	tests/c6/trade_operations/trade_operations.cpp registration	implemented	-
+0x2dc6c80	c6::trade::Player::GetAnyoneTradeToFavor	tests/c6/trade_operations/trade_operations.cpp starts	implemented	-
+0x2dc6c90	c6::trade_operations::BonusFavor::GetSendTradeRouteFavorByBonusType	tests/c6/trade_operations/trade_operations.cpp starts	implemented	-

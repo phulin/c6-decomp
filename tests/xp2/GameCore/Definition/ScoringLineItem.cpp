@@ -1,0 +1,35 @@
+#include "xp2/GameCore/Definition/ScoringLineItem.hpp"
+
+// XP2 test 0x22172a0 ScoringLineItem::SetCategory
+// XP2 test 0x22172c0 ScoringLineItem::SetLineItemType
+// XP2 test 0x2217300 ScoringLineItem::SetName
+// XP2 test 0x226de60 ScoringLineItem::ScoringLineItem
+// XP2 test 0x226dee0 ScoringLineItem::SetDatabaseRowId
+// XP2 test 0x226def0 ScoringLineItem::SetIsBuildings
+// XP2 test 0x226df00 ScoringLineItem::SetIsCities
+// XP2 test 0x226df10 ScoringLineItem::SetIsCivics
+// XP2 test 0x226df20 ScoringLineItem::SetIsConverted
+// XP2 test 0x226df30 ScoringLineItem::SetIsDistricts
+// XP2 test 0x226df40 ScoringLineItem::SetIsEraScore
+// XP2 test 0x226df50 ScoringLineItem::SetIsGoldPerTurn
+// XP2 test 0x226df60 ScoringLineItem::SetIsGreatPeople
+// XP2 test 0x226df80 ScoringLineItem::SetMultiplier
+// XP2 test 0x226df90 ScoringLineItem::SetIsPillage
+// XP2 test 0x226dfb0 ScoringLineItem::SetIsPopulation
+// XP2 test 0x226dfd0 ScoringLineItem::SetIsReligion
+// XP2 test 0x226dff0 ScoringLineItem::SetIsScaleByCost
+// XP2 test 0x226e010 ScoringLineItem::SetIsScoringScenario1
+// XP2 test 0x226e030 ScoringLineItem::SetIsScoringScenario2
+// XP2 test 0x226e050 ScoringLineItem::SetIsScoringScenario3
+// XP2 test 0x226e070 ScoringLineItem::SetIsTechs
+// XP2 test 0x226e090 ScoringLineItem::SetTieBreakerPriority
+// XP2 test 0x226e0a0 ScoringLineItem::SetIsTrade
+// XP2 test 0x226e0c0 ScoringLineItem::SetIsWonders
+// XP2 test 0x22802c0 ScoringLineItem::~ScoringLineItem
+// XP2 test 0x2280300 ScoringLineItem::~ScoringLineItem
+// XP2 test 0x2303420 ScoringLineItem::SetCollectionIndex
+// XP2 test 0x2303950 ScoringLineItem::GetTypeHash
+// XP2 test 0x231e2b0 ScoringLineItem::ResolveProperties
+// XP2 test 0x231e2e0 ScoringLineItem::GetTypeName
+// XP2 test 0x2320be0 ScoringLineItem::GetDatabaseRowId
+// XP2 test 0x2320f30 ScoringLineItem::SetCategoryReference

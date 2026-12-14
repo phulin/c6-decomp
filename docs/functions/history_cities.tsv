@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x29e3ef0	c6::history::CityBuiltMomentDispatcher::Initialize	tests/history_cities.cpp built	implemented	Uses the construction signal shared with player events.
-0x29e3f60	c6::history::CityBuiltMomentDispatcher::OnSignal	tests/history_cities.cpp built	implemented	Reads live city lists, map plots and diplomacy. Bind visibility, river and volcano managers for all four neighborhood scans.
-0x29e4b80	c6::history::CityPopulationChangedMomentDispatcher::Initialize	tests/history_cities.cpp population	implemented	Subscribes when the game is attached.
-0x29e4bf0	c6::history::CityPopulationChangedMomentDispatcher::OnSignal	tests/history_cities.cpp population	implemented	Highest threshold crossed only. Guards the native live-city precondition.
-0x29e4fa0	c6::history::CityTransferredMomentDispatcher::Initialize	tests/history_cities.cpp transferred	implemented	Uses all three transfer signal arguments.
-0x29e5010	c6::history::CityTransferredMomentDispatcher::OnSignal	tests/history_cities.cpp transferred	implemented	Uses the live source roster before ownership changes. Last city overrides original capital.
-0x29e5820	c6::history::DisloyalCityKeptMomentDispatcher::Initialize	tests/history_cities.cpp kept	implemented	Receives Keep for a cultural transfer.
-0x29e5890	c6::history::DisloyalCityKeptMomentDispatcher::OnSignal	tests/history_cities.cpp kept	implemented	Shares the reclamation check with the transfer dispatcher. Keep itself can repeat.
-0x29e8d70	c6::history::CityBuiltMomentDispatcher::VisitWonder	tests/history_cities.cpp neighbors	implemented	Last natural wonder feature in traversal order.
-0x29e8e70	c6::history::CityBuiltMomentDispatcher::VisitCity	tests/history_cities.cpp neighbors	implemented	First revealed foreign city of a major that has met the founder. Requires visibility and relations.
-0x29e9020	c6::history::CityBuiltMomentDispatcher::VisitRiver	tests/history_cities.cpp neighbors	implemented	Last floodable river from the bound river model.
-0x29e9140	c6::history::CityBuiltMomentDispatcher::VisitVolcano	tests/history_cities.cpp neighbors	implemented	Feature manager vtable slots at 0x3b04ac8 and 0x3b04ae0. Natural wonder volcanoes overwrite with -1.
+0x29e3ef0	c6::history::CityBuiltMomentDispatcher::Initialize	tests/c6/history/cities.cpp built	implemented	Uses the construction signal shared with player events.
+0x29e3f60	c6::history::CityBuiltMomentDispatcher::OnSignal	tests/c6/history/cities.cpp built	implemented	Reads live city lists, map plots and diplomacy. Bind visibility, river and volcano managers for all four neighborhood scans.
+0x29e4b80	c6::history::CityPopulationChangedMomentDispatcher::Initialize	tests/c6/history/cities.cpp population	implemented	Subscribes when the game is attached.
+0x29e4bf0	c6::history::CityPopulationChangedMomentDispatcher::OnSignal	tests/c6/history/cities.cpp population	implemented	Highest threshold crossed only. Guards the native live-city precondition.
+0x29e4fa0	c6::history::CityTransferredMomentDispatcher::Initialize	tests/c6/history/cities.cpp transferred	implemented	Uses all three transfer signal arguments.
+0x29e5010	c6::history::CityTransferredMomentDispatcher::OnSignal	tests/c6/history/cities.cpp transferred	implemented	Uses the live source roster before ownership changes. Last city overrides original capital.
+0x29e5820	c6::history::DisloyalCityKeptMomentDispatcher::Initialize	tests/c6/history/cities.cpp kept	implemented	Receives Keep for a cultural transfer.
+0x29e5890	c6::history::DisloyalCityKeptMomentDispatcher::OnSignal	tests/c6/history/cities.cpp kept	implemented	Shares the reclamation check with the transfer dispatcher. Keep itself can repeat.
+0x29e8d70	c6::history::CityBuiltMomentDispatcher::VisitWonder	tests/c6/history/cities.cpp neighbors	implemented	Last natural wonder feature in traversal order.
+0x29e8e70	c6::history::CityBuiltMomentDispatcher::VisitCity	tests/c6/history/cities.cpp neighbors	implemented	First revealed foreign city of a major that has met the founder. Requires visibility and relations.
+0x29e9020	c6::history::CityBuiltMomentDispatcher::VisitRiver	tests/c6/history/cities.cpp neighbors	implemented	Last floodable river from the bound river model.
+0x29e9140	c6::history::CityBuiltMomentDispatcher::VisitVolcano	tests/c6/history/cities.cpp neighbors	implemented	Feature manager vtable slots at 0x3b04ac8 and 0x3b04ae0. Natural wonder volcanoes overwrite with -1.

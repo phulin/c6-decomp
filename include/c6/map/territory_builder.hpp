@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/terrain.hpp"
-#include "c6/movement.hpp"
+#include "c6/terrain/terrain.hpp"
+#include "c6/movement/movement.hpp"
 
 namespace c6::map {
 
@@ -81,31 +81,3 @@ private:
 };
 
 } // namespace c6::map
-
-#if 0 // XP2 scaffold
-// GameCore::Map::Territory::Builder
-namespace GameCore::Map::Territory {
-class Builder : public GameCore::Map::Component::IInstance {
-public:
-    // XP2 declaration 0x2d1a280
-    static const GameCore::Map::Territory::Builder & Get();
-    // XP2 declaration 0x2d1a2e0
-    static GameCore::Map::Territory::Builder & Edit();
-protected:
-    static uint ms_uiComponentIndex;
-public:
-    // XP2 declaration 0x2d1a340
-    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2d1a3b0
-    static GameCore::Map::Territory::Builder * CreateComponent(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2d1a4c0
-    virtual ~Builder();  // virtual slot 0
-    // No separate body
-    GameCore::Pathfinder::Instance * GetPathfinder();
-protected:
-    GameCore::Map::Territory::Instance * m_pkBuildTerritory;  // offset 0x18
-    GameCore::Pathfinder::Instance * m_pkTerritoryFinder;  // offset 0x20
-    GameCore::Message::Handle m_MapGenerationCompleteSignal;  // offset 0x28
-};
-}
-#endif // XP2 scaffold

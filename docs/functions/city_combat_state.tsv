@@ -1,60 +1,60 @@
 rva	implementation	test	status	limits
-0x2343800	c6::city_combat::AdjustCityHitPoints::Initialize	tests/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x2343880	c6::city_combat::AdjustCityHitPoints::Apply	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23438a0	c6::city_combat::AdjustCityHitPoints::Remove	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x2345900	c6::city_combat::AdjustCitiesUrbanDefenses::Initialize	tests/city_combat_state.cpp urban	implemented	Resolved DefenseValue in Q8.
-0x2345980	c6::city_combat::AdjustCitiesUrbanDefenses::Apply	tests/city_combat_state.cpp urban	implemented	Supply player city rules and production bindings.
-0x23459a0	c6::city_combat::AdjustCitiesUrbanDefenses::Remove	tests/city_combat_state.cpp urban	implemented	Supply player city rules and production bindings.
-0x2347190	c6::city_combat::AdjustCityInnerDefense::Initialize	tests/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x2347210	c6::city_combat::AdjustCityInnerDefense::Apply	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x2347230	c6::city_combat::AdjustCityInnerDefense::Remove	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x2347270	c6::city_combat::AdjustCityOuterDefense::Initialize	tests/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x23472f0	c6::city_combat::AdjustCityOuterDefense::Apply	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x2347310	c6::city_combat::AdjustCityOuterDefense::Remove	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23478c0	c6::city_combat::AdjustCityRangedStrike::Initialize	tests/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x2347940	c6::city_combat::AdjustCityRangedStrike::Apply	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x2347960	c6::city_combat::AdjustCityRangedStrike::Remove	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23a24e0	c6::city_combat::AdjustCityAirDefenseBonus::Initialize	tests/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x23a2560	c6::city_combat::AdjustCityAirDefenseBonus::Apply	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23a2580	c6::city_combat::AdjustCityAirDefenseBonus::Remove	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23a2aa0	c6::city_combat::AdjustCityAttacksPerTurn::Initialize	tests/city_combat_state.cpp attacks	implemented	Resolved Amount in Q8.
-0x23a2b20	c6::city_combat::AdjustCityAttacksPerTurn::Apply	tests/city_combat_state.cpp attacks	implemented	Supply the city center district.
-0x23a2b60	c6::city_combat::AdjustCityAttacksPerTurn::Remove	tests/city_combat_state.cpp attacks	implemented	Supply the city center district.
-0x23a2c90	c6::city_combat::AdjustCityCombatBonus::Initialize	tests/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x23a2d10	c6::city_combat::AdjustCityCombatBonus::Apply	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23a2d30	c6::city_combat::AdjustCityCombatBonus::Remove	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23a3b60	c6::city_combat::AdjustCitySiegeProtection::Initialize	tests/city_combat_state.cpp siege	implemented	Resolved Protected boolean.
-0x23a3bc0	c6::city_combat::AdjustCitySiegeProtection::Apply	tests/city_combat_state.cpp siege	implemented	Live center district and siege manager required.
-0x23a3be0	c6::city_combat::AdjustCitySiegeProtection::Remove	tests/city_combat_state.cpp siege	implemented	Live center district and siege manager required.
-0x23ced80	c6::city_combat::AdjustCityFriendlyCombatBonus::Initialize	tests/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x23cee00	c6::city_combat::AdjustCityFriendlyCombatBonus::Apply	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23cee20	c6::city_combat::AdjustCityFriendlyCombatBonus::Remove	tests/city_combat_state.cpp numeric_effects	implemented	-
-0x23cf220	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Initialize	tests/city_combat_state.cpp walls	implemented	-
-0x23cf230	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Apply	tests/city_combat_state.cpp walls	implemented	-
-0x23cf240	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Remove	tests/city_combat_state.cpp walls	implemented	-
-0x23cf270	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Initialize	tests/city_combat_state.cpp walls	implemented	-
-0x23cf280	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Apply	tests/city_combat_state.cpp walls	implemented	-
-0x23cf290	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Remove	tests/city_combat_state.cpp walls	implemented	-
-0x23cfe20	c6::city_combat::AdjustDistrictAttackRange::Initialize	tests/city_combat_state.cpp attacks	implemented	Resolved Amount in Q8.
-0x23cfea0	c6::city_combat::AdjustDistrictAttackRange::Apply	tests/city_combat_state.cpp attacks	implemented	Resolved District::EditCity result.
-0x23cfed0	c6::city_combat::AdjustDistrictAttackRange::Remove	tests/city_combat_state.cpp attacks	implemented	Resolved District::EditCity result.
-0x241f750	c6::found_city::Record::EditCombat	tests/city_combat_state.cpp state	implemented	-
-0x2420270	c6::CityCombat::ChangeInnerDefenseStrengthModifier	tests/city_combat_state.cpp state	implemented	-
-0x2420290	c6::CityCombat::ChangeOuterDefenseStrengthModifier	tests/city_combat_state.cpp state	implemented	-
-0x2428440	c6::CityCombat::ChangeAntiAirDefenseBonus	tests/city_combat_state.cpp state	implemented	-
-0x2428520	c6::CityCombat::ChangeCityCombatBonus	tests/city_combat_state.cpp state	implemented	-
-0x242b330	c6::CityCombat::ChangeCityFriendlyCombatBonus	tests/city_combat_state.cpp state	implemented	-
-0x242b690	c6::CityCombat::ChangeAttackRangeModifier	tests/city_combat_state.cpp state	implemented	-
-0x2871b60	c6::CityCombat::Initialize	tests/city_combat_state.cpp state	implemented	-
-0x2871fe0	c6::CityCombat::SetSiegeProtection	tests/city_combat_state.cpp siege	implemented	Live center district and siege manager required.
-0x28720e0	c6::CityCombat::EditCity	tests/city_combat_state.cpp state	implemented	-
-0x28720f0	c6::CityCombat::GetCity	tests/city_combat_state.cpp state	implemented	-
-0x2921a70	c6::CityCombat::GetOuterDefenseStrengthModifier	tests/city_combat_state.cpp state	implemented	-
-0x2921aa0	c6::CityCombat::GetInnerDefenseStrengthModifier	tests/city_combat_state.cpp state	implemented	-
-0x2921ac0	c6::CityCombat::HasSiegeProtection	tests/city_combat_state.cpp state	implemented	-
-0x2921b00	c6::CityCombat::GetAttackRangeModifier	tests/city_combat_state.cpp state	implemented	-
-0x2bdbed0	c6::combat::GetCityCombatBonus	tests/city_combat_state.cpp strength_queries	implemented	Live working city. Supply defender plot and relation queries. Preview omitted.
-0x2bdc590	c6::combat::GetCityFriendlyCombatBonus	tests/city_combat_state.cpp strength_queries	implemented	Live working city. Supply defender plot and relation queries. Preview omitted.
-0x2be23a0	c6::CityCombat::GetAntiAirDefenseBonus	tests/city_combat_state.cpp state	implemented	-
-0x2be23f0	c6::CityCombat::GetCityCombatBonus	tests/city_combat_state.cpp state	implemented	-
-0x2be2430	c6::CityCombat::GetCityFriendlyCombatBonus	tests/city_combat_state.cpp state	implemented	-
+0x2343800	c6::city_combat::AdjustCityHitPoints::Initialize	tests/c6/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x2343880	c6::city_combat::AdjustCityHitPoints::Apply	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23438a0	c6::city_combat::AdjustCityHitPoints::Remove	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x2345900	c6::city_combat::AdjustCitiesUrbanDefenses::Initialize	tests/c6/city_combat_state.cpp urban	implemented	Resolved DefenseValue in Q8.
+0x2345980	c6::city_combat::AdjustCitiesUrbanDefenses::Apply	tests/c6/city_combat_state.cpp urban	implemented	Supply player city rules and production bindings.
+0x23459a0	c6::city_combat::AdjustCitiesUrbanDefenses::Remove	tests/c6/city_combat_state.cpp urban	implemented	Supply player city rules and production bindings.
+0x2347190	c6::city_combat::AdjustCityInnerDefense::Initialize	tests/c6/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x2347210	c6::city_combat::AdjustCityInnerDefense::Apply	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x2347230	c6::city_combat::AdjustCityInnerDefense::Remove	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x2347270	c6::city_combat::AdjustCityOuterDefense::Initialize	tests/c6/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x23472f0	c6::city_combat::AdjustCityOuterDefense::Apply	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x2347310	c6::city_combat::AdjustCityOuterDefense::Remove	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23478c0	c6::city_combat::AdjustCityRangedStrike::Initialize	tests/c6/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x2347940	c6::city_combat::AdjustCityRangedStrike::Apply	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x2347960	c6::city_combat::AdjustCityRangedStrike::Remove	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23a24e0	c6::city_combat::AdjustCityAirDefenseBonus::Initialize	tests/c6/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x23a2560	c6::city_combat::AdjustCityAirDefenseBonus::Apply	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23a2580	c6::city_combat::AdjustCityAirDefenseBonus::Remove	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23a2aa0	c6::city_combat::AdjustCityAttacksPerTurn::Initialize	tests/c6/city_combat_state.cpp attacks	implemented	Resolved Amount in Q8.
+0x23a2b20	c6::city_combat::AdjustCityAttacksPerTurn::Apply	tests/c6/city_combat_state.cpp attacks	implemented	Supply the city center district.
+0x23a2b60	c6::city_combat::AdjustCityAttacksPerTurn::Remove	tests/c6/city_combat_state.cpp attacks	implemented	Supply the city center district.
+0x23a2c90	c6::city_combat::AdjustCityCombatBonus::Initialize	tests/c6/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x23a2d10	c6::city_combat::AdjustCityCombatBonus::Apply	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23a2d30	c6::city_combat::AdjustCityCombatBonus::Remove	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23a3b60	c6::city_combat::AdjustCitySiegeProtection::Initialize	tests/c6/city_combat_state.cpp siege	implemented	Resolved Protected boolean.
+0x23a3bc0	c6::city_combat::AdjustCitySiegeProtection::Apply	tests/c6/city_combat_state.cpp siege	implemented	Live center district and siege manager required.
+0x23a3be0	c6::city_combat::AdjustCitySiegeProtection::Remove	tests/c6/city_combat_state.cpp siege	implemented	Live center district and siege manager required.
+0x23ced80	c6::city_combat::AdjustCityFriendlyCombatBonus::Initialize	tests/c6/city_combat_state.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x23cee00	c6::city_combat::AdjustCityFriendlyCombatBonus::Apply	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23cee20	c6::city_combat::AdjustCityFriendlyCombatBonus::Remove	tests/c6/city_combat_state.cpp numeric_effects	implemented	-
+0x23cf220	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Initialize	tests/c6/city_combat_state.cpp walls	implemented	-
+0x23cf230	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Apply	tests/c6/city_combat_state.cpp walls	implemented	-
+0x23cf240	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Remove	tests/c6/city_combat_state.cpp walls	implemented	-
+0x23cf270	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Initialize	tests/c6/city_combat_state.cpp walls	implemented	-
+0x23cf280	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Apply	tests/c6/city_combat_state.cpp walls	implemented	-
+0x23cf290	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Remove	tests/c6/city_combat_state.cpp walls	implemented	-
+0x23cfe20	c6::city_combat::AdjustDistrictAttackRange::Initialize	tests/c6/city_combat_state.cpp attacks	implemented	Resolved Amount in Q8.
+0x23cfea0	c6::city_combat::AdjustDistrictAttackRange::Apply	tests/c6/city_combat_state.cpp attacks	implemented	Resolved District::EditCity result.
+0x23cfed0	c6::city_combat::AdjustDistrictAttackRange::Remove	tests/c6/city_combat_state.cpp attacks	implemented	Resolved District::EditCity result.
+0x241f750	c6::found_city::Record::EditCombat	tests/c6/city_combat_state.cpp state	implemented	-
+0x2420270	c6::CityCombat::ChangeInnerDefenseStrengthModifier	tests/c6/city_combat_state.cpp state	implemented	-
+0x2420290	c6::CityCombat::ChangeOuterDefenseStrengthModifier	tests/c6/city_combat_state.cpp state	implemented	-
+0x2428440	c6::CityCombat::ChangeAntiAirDefenseBonus	tests/c6/city_combat_state.cpp state	implemented	-
+0x2428520	c6::CityCombat::ChangeCityCombatBonus	tests/c6/city_combat_state.cpp state	implemented	-
+0x242b330	c6::CityCombat::ChangeCityFriendlyCombatBonus	tests/c6/city_combat_state.cpp state	implemented	-
+0x242b690	c6::CityCombat::ChangeAttackRangeModifier	tests/c6/city_combat_state.cpp state	implemented	-
+0x2871b60	c6::CityCombat::Initialize	tests/c6/city_combat_state.cpp state	implemented	-
+0x2871fe0	c6::CityCombat::SetSiegeProtection	tests/c6/city_combat_state.cpp siege	implemented	Live center district and siege manager required.
+0x28720e0	c6::CityCombat::EditCity	tests/c6/city_combat_state.cpp state	implemented	-
+0x28720f0	c6::CityCombat::GetCity	tests/c6/city_combat_state.cpp state	implemented	-
+0x2921a70	c6::CityCombat::GetOuterDefenseStrengthModifier	tests/c6/city_combat_state.cpp state	implemented	-
+0x2921aa0	c6::CityCombat::GetInnerDefenseStrengthModifier	tests/c6/city_combat_state.cpp state	implemented	-
+0x2921ac0	c6::CityCombat::HasSiegeProtection	tests/c6/city_combat_state.cpp state	implemented	-
+0x2921b00	c6::CityCombat::GetAttackRangeModifier	tests/c6/city_combat_state.cpp state	implemented	-
+0x2bdbed0	c6::combat::GetCityCombatBonus	tests/c6/city_combat_state.cpp strength_queries	implemented	Live working city. Supply defender plot and relation queries. Preview omitted.
+0x2bdc590	c6::combat::GetCityFriendlyCombatBonus	tests/c6/city_combat_state.cpp strength_queries	implemented	Live working city. Supply defender plot and relation queries. Preview omitted.
+0x2be23a0	c6::CityCombat::GetAntiAirDefenseBonus	tests/c6/city_combat_state.cpp state	implemented	-
+0x2be23f0	c6::CityCombat::GetCityCombatBonus	tests/c6/city_combat_state.cpp state	implemented	-
+0x2be2430	c6::CityCombat::GetCityFriendlyCombatBonus	tests/c6/city_combat_state.cpp state	implemented	-

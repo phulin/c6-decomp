@@ -1,4 +1,4 @@
 rva	implementation	test	status	limits
-0x20df1d0	c6::movement::GetBaseMoves	tests/hotseat_units.cpp definitions	implemented	Signed Unit definition field. StartingGrants resolves the base into the movement record.
-0x1fe5280	c6::movement::GetBuildCharges	tests/hotseat_units.cpp definitions	implemented	Signed Unit definition field, independent of the unit's remaining charges.
-0x2bcad60	c6::movement::TerrainDefinition::GetMovementCost	tests/hotseat_units.cpp definitions	implemented	Signed movement cost column. Hotseat supplies terrain indices and whole-point values.
+0x20df1d0	c6::movement::GetBaseMoves	tests/c6/hotseat_units.cpp definitions	implemented	Signed Unit definition field. StartingGrants resolves the base into the movement record.
+0x1fe5280	c6::movement::GetBuildCharges	tests/c6/hotseat_units.cpp definitions	implemented	Signed Unit definition field, independent of the unit's remaining charges.
+0x2bcad60	c6::movement::TerrainDefinition::GetMovementCost	tests/c6/hotseat_units.cpp definitions	implemented	Signed movement cost column. Hotseat supplies terrain indices and whole-point values.

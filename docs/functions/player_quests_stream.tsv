@@ -1,12 +1,12 @@
 rva	implementation	test	status	limits
-0x1fefe20	c6::initialization::PlayerImprovementsStream::ReadPlots	tests/player_quests_stream.cpp sequences	implemented	Clear before count. Append before each read. Local storage grows on demand.
-0x1feff10	c6::initialization::PlayerImprovementsStream::WritePlots	tests/player_quests_stream.cpp sequences	implemented	Unsigned count and signed plot words in stored order.
-0x27dcaf0	c6::builder::Player::GetImprovementPlotListSize	tests/player_quests_stream.cpp improvement_state	implemented	Vector length is independent of the trailing save field.
-0x290b930	c6::initialization::PlayerQuestsStream::GetPlayer	tests/player_quests_stream.cpp quests_owner	implemented	Current game supplied by the stream. Delegates to the game player manager.
-0x2b1cd70	c6::initialization::PlayerImprovementsStream::WriteImprovements	tests/player_quests_stream.cpp improvement_state, player_body, archived	implemented	Version 1. Preserves the separate unsigned size field.
-0x2b1cdc0	c6::initialization::PlayerImprovementsStream::ReadImprovements	tests/player_quests_stream.cpp improvement_state, player_body, archived	implemented	No version gate or reset. Archive synchronization excluded.
-0x2b1cff0	c6::builder::Player::Uninitialize	tests/player_quests_stream.cpp improvement_state, player_body	implemented	Disable archive without clearing the parent or list.
-0x2b1d180	c6::builder::Player::OwnsImprovementAtPlot	tests/player_quests_stream.cpp improvement_state	implemented	Signed membership including negative stored indices.
-0x2b50300	c6::initialization::Player::GetQuests	tests/player_quests_stream.cpp quests_owner, player_body	implemented	Returns the live upkeep view or null.
-0x2b5cb40	c6::initialization::PlayerQuestsStream::WriteQuests	tests/player_quests_stream.cpp quests_owner, player_body, archived	implemented	Version 1. Null parent writes -1.
-0x2b5cbe0	c6::initialization::PlayerQuestsStream::ReadQuests	tests/player_quests_stream.cpp quests_owner, player_body, archived	implemented	Resolve the player and initialize the supplied influence view. Reject missing or mismatched owners locally.
+0x1fefe20	c6::initialization::PlayerImprovementsStream::ReadPlots	tests/c6/initialization/player_quests_stream.cpp sequences	implemented	Clear before count. Append before each read. Local storage grows on demand.
+0x1feff10	c6::initialization::PlayerImprovementsStream::WritePlots	tests/c6/initialization/player_quests_stream.cpp sequences	implemented	Unsigned count and signed plot words in stored order.
+0x27dcaf0	c6::builder::Player::GetImprovementPlotListSize	tests/c6/initialization/player_quests_stream.cpp improvement_state	implemented	Vector length is independent of the trailing save field.
+0x290b930	c6::initialization::PlayerQuestsStream::GetPlayer	tests/c6/initialization/player_quests_stream.cpp quests_owner	implemented	Current game supplied by the stream. Delegates to the game player manager.
+0x2b1cd70	c6::initialization::PlayerImprovementsStream::WriteImprovements	tests/c6/initialization/player_quests_stream.cpp improvement_state, player_body, archived	implemented	Version 1. Preserves the separate unsigned size field.
+0x2b1cdc0	c6::initialization::PlayerImprovementsStream::ReadImprovements	tests/c6/initialization/player_quests_stream.cpp improvement_state, player_body, archived	implemented	No version gate or reset. Archive synchronization excluded.
+0x2b1cff0	c6::builder::Player::Uninitialize	tests/c6/initialization/player_quests_stream.cpp improvement_state, player_body	implemented	Disable archive without clearing the parent or list.
+0x2b1d180	c6::builder::Player::OwnsImprovementAtPlot	tests/c6/initialization/player_quests_stream.cpp improvement_state	implemented	Signed membership including negative stored indices.
+0x2b50300	c6::initialization::Player::GetQuests	tests/c6/initialization/player_quests_stream.cpp quests_owner, player_body	implemented	Returns the live upkeep view or null.
+0x2b5cb40	c6::initialization::PlayerQuestsStream::WriteQuests	tests/c6/initialization/player_quests_stream.cpp quests_owner, player_body, archived	implemented	Version 1. Null parent writes -1.
+0x2b5cbe0	c6::initialization::PlayerQuestsStream::ReadQuests	tests/c6/initialization/player_quests_stream.cpp quests_owner, player_body, archived	implemented	Resolve the player and initialize the supplied influence view. Reject missing or mismatched owners locally.

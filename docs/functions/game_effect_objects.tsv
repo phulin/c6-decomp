@@ -1,93 +1,93 @@
 rva	implementation	test	status	limits
-0x233ef40	c6::modifiers::events::MakeObject(team)	tests/game_effects_external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
-0x2341a20	c6::modifiers::events::MakeObject(improvement)	tests/game_effects_external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
-0x239e330	c6::modifiers::events::MakeObject(alliance)	tests/game_effects_external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
-0x239f940	c6::modifiers::events::MakeObject(governor)	tests/game_effects_external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
-0x23ddae0	c6::modifiers::events::MakeGameObject	tests/game_effects_external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
-0x23dde90	c6::modifiers::events::MakeObject(emergency)	tests/game_effects_external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
-0x23ddea0	c6::modifiers::events::MakeCongressObject	tests/game_effects_external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
-0x23e7e50	c6::modifiers::events::AllianceObject::AllianceObject	tests/game_effects_objects_alliance.cpp main	implemented	-
-0x23e7f20	c6::modifiers::events::AllianceObject::GetTypeId	tests/game_effects_objects_alliance.cpp main	implemented	-
-0x23e80e0	c6::modifiers::events::AllianceObject::QueryInterface	tests/game_effects_objects_alliance.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
-0x23e8310	c6::modifiers::events::AllianceObject::IsTemporary	tests/game_effects_objects_alliance.cpp main	implemented	-
-0x23e83e0	c6::modifiers::events::AllianceObject::Equal	tests/game_effects_objects_alliance.cpp main	implemented	-
-0x23e8460	c6::modifiers::events::AllianceObject::GetAlliance	tests/game_effects_objects_alliance.cpp main	implemented	-
-0x23e8480	c6::modifiers::events::AllianceObject::EditGame	tests/game_effects_objects_alliance.cpp main	implemented	Game context supplied at construction.
-0x23e84a0	c6::modifiers::events::AllianceObject::GetGame	tests/game_effects_objects_alliance.cpp main	implemented	Game context supplied at construction.
-0x23e99c0	c6::modifiers::events::CongressObject::CongressObject	tests/game_effects_objects_congress.cpp main	implemented	-
-0x23e9a20	c6::modifiers::events::CongressObject::GetTypeId	tests/game_effects_objects_congress.cpp main	implemented	-
-0x23e9ac0	c6::modifiers::events::CongressObject::QueryInterface	tests/game_effects_objects_congress.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
-0x23e9c90	c6::modifiers::events::CongressObject::IsTemporary	tests/game_effects_objects_congress.cpp main	implemented	-
-0x23e9d10	c6::modifiers::events::CongressObject::Equal	tests/game_effects_objects_congress.cpp main	implemented	-
-0x23e9d40	c6::modifiers::events::CongressObject::EditGame	tests/game_effects_objects_congress.cpp main	implemented	-
-0x23e9d60	c6::modifiers::events::CongressObject::GetGame	tests/game_effects_objects_congress.cpp main	implemented	-
-0x23eaba0	c6::modifiers::events::EmergencyObject::EmergencyObject	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eac80	c6::modifiers::events::EmergencyObject::GetTypeId	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eae80	c6::modifiers::events::EmergencyObject::QueryInterface	tests/game_effects_objects_emergency.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
-0x23eb110	c6::modifiers::events::EmergencyObject::IsTemporary	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eb1e0	c6::modifiers::events::EmergencyObject::Equal	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eb260	c6::modifiers::events::EmergencyObject::GetEmergency	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eb280	c6::modifiers::events::EmergencyObject::EditGame	tests/game_effects_objects_emergency.cpp main	implemented	Game context supplied at construction.
-0x23eb2a0	c6::modifiers::events::EmergencyObject::GetGame	tests/game_effects_objects_emergency.cpp main	implemented	Game context supplied at construction.
-0x23eb2c0	c6::modifiers::events::EmergencyObject::EditPlayer	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eb2f0	c6::modifiers::events::EmergencyObject::GetPlayer	tests/game_effects_objects_emergency.cpp main	implemented	Read-only result uses the same validity check as EditValidPlayer.
-0x23eb320	c6::modifiers::events::EmergencyObject::GetPlayerId	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eb340	c6::modifiers::events::EmergencyObject::EditCity	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eb3c0	c6::modifiers::events::EmergencyObject::GetCity	tests/game_effects_objects_emergency.cpp main	implemented	CityInterface exposes the borrowed live record.
-0x23eb440	c6::modifiers::events::EmergencyObject::GetCityComponentId	tests/game_effects_objects_emergency.cpp main	implemented	-
-0x23eb610	c6::modifiers::events::GameObject::GameObject	tests/game_effects_objects_game.cpp main	implemented	-
-0x23eb680	c6::modifiers::events::GameObject::GetTypeId	tests/game_effects_objects_game.cpp main	implemented	-
-0x23eb6a0	c6::modifiers::events::GameObject::GetPrimaryObject	tests/game_effects_objects_game.cpp main	implemented	-
-0x23eb740	c6::modifiers::events::GameObject::QueryInterface	tests/game_effects_objects_game.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
-0x23eb8b0	c6::modifiers::events::GameObject::Equal	tests/game_effects_objects_game.cpp main	implemented	-
-0x23eb920	c6::modifiers::events::GameObject::IsTemporary	tests/game_effects_objects_game.cpp main	implemented	-
-0x23eb930	c6::modifiers::events::GameObject::GetGameSubType	tests/game_effects_objects_game.cpp main	implemented	-
-0x23eb940	c6::modifiers::events::GameObject::GetGameSubValue	tests/game_effects_objects_game.cpp main	implemented	-
-0x23eb950	c6::modifiers::events::GameObject::EditGame	tests/game_effects_objects_game.cpp main	implemented	Game context supplied at construction.
-0x23eb970	c6::modifiers::events::GameObject::GetGame	tests/game_effects_objects_game.cpp main	implemented	Game context supplied at construction.
-0x23ee650	c6::modifiers::events::PotentialTradeRouteObject::PotentialTradeRouteObject(endpoints)	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23ee740	c6::modifiers::events::PotentialTradeRouteObject::GetTypeId	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23ee940	c6::modifiers::events::PotentialTradeRouteObject::QueryInterface	tests/game_effects_objects_potential_trade_route.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
-0x23eec10	c6::modifiers::events::PotentialTradeRouteObject::IsTemporary	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23eecf0	c6::modifiers::events::PotentialTradeRouteObject::Equal	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23eed70	c6::modifiers::events::PotentialTradeRouteObject::EditGame	tests/game_effects_objects_potential_trade_route.cpp main	implemented	Game context supplied at construction.
-0x23eed90	c6::modifiers::events::PotentialTradeRouteObject::GetGame	tests/game_effects_objects_potential_trade_route.cpp main	implemented	Game context supplied at construction.
-0x23eedb0	c6::modifiers::events::PotentialTradeRouteObject::EditRoute	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23eee20	c6::modifiers::events::PotentialTradeRouteObject::GetRoute	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23eee90	c6::modifiers::events::PotentialTradeRouteObject::GetOriginCity	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23eeed0	c6::modifiers::events::PotentialTradeRouteObject::GetDestinationCity	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23eef10	c6::modifiers::events::PotentialTradeRouteObject::EditPlayer	tests/game_effects_objects_potential_trade_route.cpp main	implemented	Assumes an in-range origin owner.
-0x23eef50	c6::modifiers::events::PotentialTradeRouteObject::GetPlayer	tests/game_effects_objects_potential_trade_route.cpp main	implemented	Assumes an in-range origin owner.
-0x23eef90	c6::modifiers::events::PotentialTradeRouteObject::GetPlayerId	tests/game_effects_objects_potential_trade_route.cpp main	implemented	-
-0x23effa0	c6::modifiers::events::TradeRouteObject::TradeRouteObject(route)	tests/game_effects_objects_trade_route.cpp main	implemented	Requires a live route at construction.
-0x23f0080	c6::modifiers::events::TradeRouteObject::TradeRouteObject(endpoints)	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x23f0170	c6::modifiers::events::TradeRouteObject::GetTypeId	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x23f0370	c6::modifiers::events::TradeRouteObject::QueryInterface	tests/game_effects_objects_trade_route.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
-0x23f0640	c6::modifiers::events::TradeRouteObject::IsTemporary	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x23f0720	c6::modifiers::events::TradeRouteObject::Equal	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x23f07a0	c6::modifiers::events::TradeRouteObject::EditGame	tests/game_effects_objects_trade_route.cpp main	implemented	Game context supplied at construction.
-0x23f07c0	c6::modifiers::events::TradeRouteObject::GetGame	tests/game_effects_objects_trade_route.cpp main	implemented	Game context supplied at construction.
-0x23f07e0	c6::modifiers::events::TradeRouteObject::EditRoute	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x23f0850	c6::modifiers::events::TradeRouteObject::GetRoute	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x23f08c0	c6::modifiers::events::TradeRouteObject::GetOriginCity	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x23f0900	c6::modifiers::events::TradeRouteObject::GetDestinationCity	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x23f0940	c6::modifiers::events::TradeRouteObject::EditPlayer	tests/game_effects_objects_trade_route.cpp main	implemented	Assumes an in-range origin owner.
-0x23f0980	c6::modifiers::events::TradeRouteObject::GetPlayer	tests/game_effects_objects_trade_route.cpp main	implemented	Assumes an in-range origin owner.
-0x23f09c0	c6::modifiers::events::TradeRouteObject::GetPlayerId	tests/game_effects_objects_trade_route.cpp main	implemented	-
-0x24569c0	c6::modifiers::events::ICityInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x24569e0	c6::modifiers::events::IDistrictInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x2456a00	c6::modifiers::events::IPlayerInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x2456a20	c6::modifiers::events::IUnitInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x2459c00	c6::modifiers::events::IGameInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x2459c20	c6::modifiers::events::IPlotYieldsInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x245cd80	c6::modifiers::events::ICombatResultsInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x245d690	c6::modifiers::events::ITeamInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x2462910	c6::modifiers::events::IProposedCombatInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x24652c0	c6::modifiers::events::IPlotInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x24d1530	c6::modifiers::events::IBeliefInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x24fee20	c6::modifiers::events::IReligionInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x2561e60	c6::modifiers::events::IAllianceInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x25672b0	c6::modifiers::events::IEmergencyInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x2583550	c6::modifiers::events::IGovernorInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x25a3b60	c6::modifiers::events::ITradeRouteInterface::GetInterfaceTypeId	tests/game_effects_interfaces_objects.cpp main	implemented	-
-0x2938ea0	c6::modifiers::events::MakeEmergencyReference	tests/game_effects_external_types.cpp main	implemented	-
+0x233ef40	c6::modifiers::events::MakeObject(team)	tests/c6/modifiers/events/external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
+0x2341a20	c6::modifiers::events::MakeObject(improvement)	tests/c6/modifiers/events/external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
+0x239e330	c6::modifiers::events::MakeObject(alliance)	tests/c6/modifiers/events/external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
+0x239f940	c6::modifiers::events::MakeObject(governor)	tests/c6/modifiers/events/external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
+0x23ddae0	c6::modifiers::events::MakeGameObject	tests/c6/modifiers/events/external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
+0x23dde90	c6::modifiers::events::MakeObject(emergency)	tests/c6/modifiers/events/external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
+0x23ddea0	c6::modifiers::events::MakeCongressObject	tests/c6/modifiers/events/external_types.cpp main	implemented	Uses the bound owner pool and supplied managers.
+0x23e7e50	c6::modifiers::events::AllianceObject::AllianceObject	tests/c6/modifiers/events/objects/alliance.cpp main	implemented	-
+0x23e7f20	c6::modifiers::events::AllianceObject::GetTypeId	tests/c6/modifiers/events/objects/alliance.cpp main	implemented	-
+0x23e80e0	c6::modifiers::events::AllianceObject::QueryInterface	tests/c6/modifiers/events/objects/alliance.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
+0x23e8310	c6::modifiers::events::AllianceObject::IsTemporary	tests/c6/modifiers/events/objects/alliance.cpp main	implemented	-
+0x23e83e0	c6::modifiers::events::AllianceObject::Equal	tests/c6/modifiers/events/objects/alliance.cpp main	implemented	-
+0x23e8460	c6::modifiers::events::AllianceObject::GetAlliance	tests/c6/modifiers/events/objects/alliance.cpp main	implemented	-
+0x23e8480	c6::modifiers::events::AllianceObject::EditGame	tests/c6/modifiers/events/objects/alliance.cpp main	implemented	Game context supplied at construction.
+0x23e84a0	c6::modifiers::events::AllianceObject::GetGame	tests/c6/modifiers/events/objects/alliance.cpp main	implemented	Game context supplied at construction.
+0x23e99c0	c6::modifiers::events::CongressObject::CongressObject	tests/c6/modifiers/events/objects/congress.cpp main	implemented	-
+0x23e9a20	c6::modifiers::events::CongressObject::GetTypeId	tests/c6/modifiers/events/objects/congress.cpp main	implemented	-
+0x23e9ac0	c6::modifiers::events::CongressObject::QueryInterface	tests/c6/modifiers/events/objects/congress.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
+0x23e9c90	c6::modifiers::events::CongressObject::IsTemporary	tests/c6/modifiers/events/objects/congress.cpp main	implemented	-
+0x23e9d10	c6::modifiers::events::CongressObject::Equal	tests/c6/modifiers/events/objects/congress.cpp main	implemented	-
+0x23e9d40	c6::modifiers::events::CongressObject::EditGame	tests/c6/modifiers/events/objects/congress.cpp main	implemented	-
+0x23e9d60	c6::modifiers::events::CongressObject::GetGame	tests/c6/modifiers/events/objects/congress.cpp main	implemented	-
+0x23eaba0	c6::modifiers::events::EmergencyObject::EmergencyObject	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eac80	c6::modifiers::events::EmergencyObject::GetTypeId	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eae80	c6::modifiers::events::EmergencyObject::QueryInterface	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
+0x23eb110	c6::modifiers::events::EmergencyObject::IsTemporary	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eb1e0	c6::modifiers::events::EmergencyObject::Equal	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eb260	c6::modifiers::events::EmergencyObject::GetEmergency	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eb280	c6::modifiers::events::EmergencyObject::EditGame	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	Game context supplied at construction.
+0x23eb2a0	c6::modifiers::events::EmergencyObject::GetGame	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	Game context supplied at construction.
+0x23eb2c0	c6::modifiers::events::EmergencyObject::EditPlayer	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eb2f0	c6::modifiers::events::EmergencyObject::GetPlayer	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	Read-only result uses the same validity check as EditValidPlayer.
+0x23eb320	c6::modifiers::events::EmergencyObject::GetPlayerId	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eb340	c6::modifiers::events::EmergencyObject::EditCity	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eb3c0	c6::modifiers::events::EmergencyObject::GetCity	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	CityInterface exposes the borrowed live record.
+0x23eb440	c6::modifiers::events::EmergencyObject::GetCityComponentId	tests/c6/modifiers/events/objects/emergency.cpp main	implemented	-
+0x23eb610	c6::modifiers::events::GameObject::GameObject	tests/c6/modifiers/events/objects/game.cpp main	implemented	-
+0x23eb680	c6::modifiers::events::GameObject::GetTypeId	tests/c6/modifiers/events/objects/game.cpp main	implemented	-
+0x23eb6a0	c6::modifiers::events::GameObject::GetPrimaryObject	tests/c6/modifiers/events/objects/game.cpp main	implemented	-
+0x23eb740	c6::modifiers::events::GameObject::QueryInterface	tests/c6/modifiers/events/objects/game.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
+0x23eb8b0	c6::modifiers::events::GameObject::Equal	tests/c6/modifiers/events/objects/game.cpp main	implemented	-
+0x23eb920	c6::modifiers::events::GameObject::IsTemporary	tests/c6/modifiers/events/objects/game.cpp main	implemented	-
+0x23eb930	c6::modifiers::events::GameObject::GetGameSubType	tests/c6/modifiers/events/objects/game.cpp main	implemented	-
+0x23eb940	c6::modifiers::events::GameObject::GetGameSubValue	tests/c6/modifiers/events/objects/game.cpp main	implemented	-
+0x23eb950	c6::modifiers::events::GameObject::EditGame	tests/c6/modifiers/events/objects/game.cpp main	implemented	Game context supplied at construction.
+0x23eb970	c6::modifiers::events::GameObject::GetGame	tests/c6/modifiers/events/objects/game.cpp main	implemented	Game context supplied at construction.
+0x23ee650	c6::modifiers::events::PotentialTradeRouteObject::PotentialTradeRouteObject(endpoints)	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23ee740	c6::modifiers::events::PotentialTradeRouteObject::GetTypeId	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23ee940	c6::modifiers::events::PotentialTradeRouteObject::QueryInterface	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
+0x23eec10	c6::modifiers::events::PotentialTradeRouteObject::IsTemporary	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23eecf0	c6::modifiers::events::PotentialTradeRouteObject::Equal	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23eed70	c6::modifiers::events::PotentialTradeRouteObject::EditGame	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	Game context supplied at construction.
+0x23eed90	c6::modifiers::events::PotentialTradeRouteObject::GetGame	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	Game context supplied at construction.
+0x23eedb0	c6::modifiers::events::PotentialTradeRouteObject::EditRoute	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23eee20	c6::modifiers::events::PotentialTradeRouteObject::GetRoute	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23eee90	c6::modifiers::events::PotentialTradeRouteObject::GetOriginCity	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23eeed0	c6::modifiers::events::PotentialTradeRouteObject::GetDestinationCity	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23eef10	c6::modifiers::events::PotentialTradeRouteObject::EditPlayer	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	Assumes an in-range origin owner.
+0x23eef50	c6::modifiers::events::PotentialTradeRouteObject::GetPlayer	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	Assumes an in-range origin owner.
+0x23eef90	c6::modifiers::events::PotentialTradeRouteObject::GetPlayerId	tests/c6/modifiers/events/objects/potential_trade_route.cpp main	implemented	-
+0x23effa0	c6::modifiers::events::TradeRouteObject::TradeRouteObject(route)	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	Requires a live route at construction.
+0x23f0080	c6::modifiers::events::TradeRouteObject::TradeRouteObject(endpoints)	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x23f0170	c6::modifiers::events::TradeRouteObject::GetTypeId	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x23f0370	c6::modifiers::events::TradeRouteObject::QueryInterface	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
+0x23f0640	c6::modifiers::events::TradeRouteObject::IsTemporary	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x23f0720	c6::modifiers::events::TradeRouteObject::Equal	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x23f07a0	c6::modifiers::events::TradeRouteObject::EditGame	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	Game context supplied at construction.
+0x23f07c0	c6::modifiers::events::TradeRouteObject::GetGame	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	Game context supplied at construction.
+0x23f07e0	c6::modifiers::events::TradeRouteObject::EditRoute	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x23f0850	c6::modifiers::events::TradeRouteObject::GetRoute	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x23f08c0	c6::modifiers::events::TradeRouteObject::GetOriginCity	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x23f0900	c6::modifiers::events::TradeRouteObject::GetDestinationCity	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x23f0940	c6::modifiers::events::TradeRouteObject::EditPlayer	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	Assumes an in-range origin owner.
+0x23f0980	c6::modifiers::events::TradeRouteObject::GetPlayer	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	Assumes an in-range origin owner.
+0x23f09c0	c6::modifiers::events::TradeRouteObject::GetPlayerId	tests/c6/modifiers/events/objects/trade_route.cpp main	implemented	-
+0x24569c0	c6::modifiers::events::ICityInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x24569e0	c6::modifiers::events::IDistrictInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x2456a00	c6::modifiers::events::IPlayerInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x2456a20	c6::modifiers::events::IUnitInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x2459c00	c6::modifiers::events::IGameInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x2459c20	c6::modifiers::events::IPlotYieldsInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x245cd80	c6::modifiers::events::ICombatResultsInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x245d690	c6::modifiers::events::ITeamInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x2462910	c6::modifiers::events::IProposedCombatInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x24652c0	c6::modifiers::events::IPlotInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x24d1530	c6::modifiers::events::IBeliefInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x24fee20	c6::modifiers::events::IReligionInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x2561e60	c6::modifiers::events::IAllianceInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x25672b0	c6::modifiers::events::IEmergencyInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x2583550	c6::modifiers::events::IGovernorInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x25a3b60	c6::modifiers::events::ITradeRouteInterface::GetInterfaceTypeId	tests/c6/modifiers/events/interfaces_objects.cpp main	implemented	-
+0x2938ea0	c6::modifiers::events::MakeEmergencyReference	tests/c6/modifiers/events/external_types.cpp main	implemented	-

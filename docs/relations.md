@@ -203,6 +203,6 @@ amount. At `0x2985bb0` both boolean values append the same copy. The
 decay disable effect defaults to true and removal writes the opposite
 of its configured value.
 
-The new tests in `tests/relations.cpp` use synthetic inputs and compare
+The new tests in `tests/c6/diplomacy/relations.cpp` use synthetic inputs and compare
 ordered writes, signed arithmetic and callback observations against these
 instruction paths. No direct gameplay RNG call appears in these functions.

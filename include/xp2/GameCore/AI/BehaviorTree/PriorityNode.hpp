@@ -1,0 +1,15 @@
+#pragma once
+
+#include "xp2/types.hpp"
+
+namespace xp2::GameCore::AI::BehaviorTree {
+
+class PriorityNode {
+public:
+    // XP2 declaration 0x26db2d0
+    static GameCore::AI::BehaviorTree::ACTION_STATE Update(GameCore::AI::BehaviorTree::DecisionState & decision, GameCore::AI::BehaviorTree::NodeData & data);
+    // XP2 declaration 0x26db2e0
+    static unsigned int ParentUpdate(GameCore::AI::BehaviorTree::ACTION_STATE & currentState, GameCore::AI::BehaviorTree::ACTION_STATE childState, unsigned int childIndex, GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::DecisionState & decision);
+};
+
+} // namespace xp2::GameCore::AI::BehaviorTree

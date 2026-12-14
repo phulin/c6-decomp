@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x208e9e0	c6::PowerCity::IsValidID	tests/power.cpp sources	implemented	Same component ID sentinel check as the blocking record. Owner is narrowed to 16 bits.
-0x21c1450	c6::PlayerResources::GetPowerResourceDemandPerTurn	tests/power.cpp fuel_order	implemented	Dense resource indices. Invalid indices return zero.
-0x23ce540	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Initialize	tests/power.cpp governor	implemented	Supply the resolved optional Amount argument in Q8.
-0x23ce5c0	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Apply	tests/power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
-0x23ce5e0	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Remove	tests/power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
-0x242b250	c6::governors::Instance::ChangeResourcePowerProvidedChange	tests/power.cpp governor	implemented	-
-0x28be540	c6::CityPower::InitializeLists	tests/power.cpp sources	implemented	-
-0x28bea80	c6::CityPower::CheckNotifications	tests/power.cpp notifications	implemented	Supply the game turn and notification delivery. Excludes localized text.
-0x28bee50	c6::CityPower::ChangeFreePower	tests/power.cpp sources	implemented	The caller supplies the free power source type and city context.
-0x28bf0a0	c6::CityPower::ChangeTemporaryPower	tests/power.cpp temporary	implemented	Generator lookup in the supplied city roster. Signal subscribers are external.
-0x28bf380	c6::CityPower::ChangeGeneratedPower	tests/power.cpp generation	implemented	-
-0x28bf570	c6::CityPower::ResetTemporaryPower	tests/power.cpp sources	implemented	-
-0x28bfc40	c6::FreePowerSource::Matches	tests/power.cpp sources	implemented	-
-0x28bfc60	c6::TemporaryPowerSource::Matches	tests/power.cpp sources	implemented	-
-0x28bfca0	c6::GeneratedPowerSource::Matches	tests/power.cpp sources	implemented	-
-0x28c0170	c6::FreePowerSource::FreePowerSource	tests/power.cpp sources	implemented	-
-0x28c0200	c6::TemporaryPowerSource::TemporaryPowerSource	tests/power.cpp sources	implemented	-
-0x28c0480	c6::GeneratedPowerSource::GeneratedPowerSource	tests/power.cpp sources	implemented	-
-0x2b6d6c0	c6::PlayerResources::ChangePowerResourceDemandPerTurn	tests/power.cpp fuel_order	implemented	Whole changes to signed Q8. Invalid indices ignored.
-0x2b6eeb0	c6::PlayerResources::DoTurnResourceMaintenance	tests/power.cpp maintenance	implemented	Ordered building costs supplied by caller. Bind PowerNetwork for power and default building climate consumption.
-0x2b6f150	c6::PlayerResources::SupplementCityPowerWithResources	tests/power.cpp regional, filters	implemented	Live ordered roster, joined definitions and district lookup supplied. Visibility and reporting are external. Excludes localized text.
-0x2b6fac0	c6::PlayerResources::ConvertAvailableResourceToPowerCity	tests/power.cpp conversion, changed_demand, governor	implemented	Joined Resource_Consumption and optional governor manager. A zero adjusted rate raises a domain error.
-0x2b71900	c6::PlayerResources::PreferPowerFuel	tests/power.cpp fuel_order	implemented	-
-0x2b74f10	c6::ConvertResourceResults::ConvertResourceResults	tests/power.cpp conversion	implemented	-
-0x2b74f40	c6::governors::Instance::GetResourcePowerProvidedChange	tests/power.cpp governor	implemented	-
+0x208e9e0	c6::PowerCity::IsValidID	tests/c6/power.cpp sources	implemented	Same component ID sentinel check as the blocking record. Owner is narrowed to 16 bits.
+0x21c1450	c6::PlayerResources::GetPowerResourceDemandPerTurn	tests/c6/power.cpp fuel_order	implemented	Dense resource indices. Invalid indices return zero.
+0x23ce540	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Initialize	tests/c6/power.cpp governor	implemented	Supply the resolved optional Amount argument in Q8.
+0x23ce5c0	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Apply	tests/c6/power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
+0x23ce5e0	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Remove	tests/c6/power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
+0x242b250	c6::governors::Instance::ChangeResourcePowerProvidedChange	tests/c6/power.cpp governor	implemented	-
+0x28be540	c6::CityPower::InitializeLists	tests/c6/power.cpp sources	implemented	-
+0x28bea80	c6::CityPower::CheckNotifications	tests/c6/power.cpp notifications	implemented	Supply the game turn and notification delivery. Excludes localized text.
+0x28bee50	c6::CityPower::ChangeFreePower	tests/c6/power.cpp sources	implemented	The caller supplies the free power source type and city context.
+0x28bf0a0	c6::CityPower::ChangeTemporaryPower	tests/c6/power.cpp temporary	implemented	Generator lookup in the supplied city roster. Signal subscribers are external.
+0x28bf380	c6::CityPower::ChangeGeneratedPower	tests/c6/power.cpp generation	implemented	-
+0x28bf570	c6::CityPower::ResetTemporaryPower	tests/c6/power.cpp sources	implemented	-
+0x28bfc40	c6::FreePowerSource::Matches	tests/c6/power.cpp sources	implemented	-
+0x28bfc60	c6::TemporaryPowerSource::Matches	tests/c6/power.cpp sources	implemented	-
+0x28bfca0	c6::GeneratedPowerSource::Matches	tests/c6/power.cpp sources	implemented	-
+0x28c0170	c6::FreePowerSource::FreePowerSource	tests/c6/power.cpp sources	implemented	-
+0x28c0200	c6::TemporaryPowerSource::TemporaryPowerSource	tests/c6/power.cpp sources	implemented	-
+0x28c0480	c6::GeneratedPowerSource::GeneratedPowerSource	tests/c6/power.cpp sources	implemented	-
+0x2b6d6c0	c6::PlayerResources::ChangePowerResourceDemandPerTurn	tests/c6/power.cpp fuel_order	implemented	Whole changes to signed Q8. Invalid indices ignored.
+0x2b6eeb0	c6::PlayerResources::DoTurnResourceMaintenance	tests/c6/power.cpp maintenance	implemented	Ordered building costs supplied by caller. Bind PowerNetwork for power and default building climate consumption.
+0x2b6f150	c6::PlayerResources::SupplementCityPowerWithResources	tests/c6/power.cpp regional, filters	implemented	Live ordered roster, joined definitions and district lookup supplied. Visibility and reporting are external. Excludes localized text.
+0x2b6fac0	c6::PlayerResources::ConvertAvailableResourceToPowerCity	tests/c6/power.cpp conversion, changed_demand, governor	implemented	Joined Resource_Consumption and optional governor manager. A zero adjusted rate raises a domain error.
+0x2b71900	c6::PlayerResources::PreferPowerFuel	tests/c6/power.cpp fuel_order	implemented	-
+0x2b74f10	c6::ConvertResourceResults::ConvertResourceResults	tests/c6/power.cpp conversion	implemented	-
+0x2b74f40	c6::governors::Instance::GetResourcePowerProvidedChange	tests/c6/power.cpp governor	implemented	-

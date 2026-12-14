@@ -1,40 +1,40 @@
 rva	implementation	test	status	limits
-0x2338c90	c6::requirements::AlwaysMetRequirement::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
-0x2338cc0	c6::requirements::AlwaysMetRequirement::OnInitialize	tests/collection_requirements.cpp registration	implemented	-
-0x2338d00	c6::requirements::CollectionAllMet::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
-0x2338d20	c6::requirements::CollectionAllMet::GetProgress	tests/collection_requirements.cpp progress	implemented	-
-0x2338e40	c6::requirements::CollectionRequirement::GetRequirements	tests/collection_requirements.cpp subscriptions	implemented	-
-0x2338e50	c6::requirements::CollectionAllMet::CollectionRequirement_OnInitialize	tests/collection_requirements.cpp counts	implemented	-
-0x2338ee0	c6::requirements::CollectionAllMet::Test	tests/collection_requirements.cpp counts	implemented	-
-0x2338f50	c6::requirements::CollectionAnyMet::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
-0x2338f70	c6::requirements::CollectionAnyMet::GetProgress	tests/collection_requirements.cpp progress	implemented	XP2 requires non-null child sets for progress. The adapter skips absent sets.
-0x23390c0	c6::requirements::CollectionAnyMet::Test	tests/collection_requirements.cpp counts	implemented	-
-0x2339110	c6::requirements::CollectionCountAtLeast::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
-0x2339130	c6::requirements::CollectionCountAtLeast::CollectionRequirement_OnInitialize	tests/collection_requirements.cpp counts	implemented	-
-0x23391c0	c6::requirements::CollectionCountAtLeast::Test	tests/collection_requirements.cpp counts	implemented	-
-0x2339270	c6::requirements::CollectionCountEquals::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
-0x2339290	c6::requirements::CollectionCountEquals::CollectionRequirement_OnInitialize	tests/collection_requirements.cpp counts	implemented	-
-0x2339320	c6::requirements::CollectionCountEquals::Test	tests/collection_requirements.cpp counts	implemented	-
-0x23393d0	c6::requirements::CollectionCountEquals::GetProgress	tests/collection_requirements.cpp counts	implemented	-
-0x23393e0	c6::requirements::CollectionCountGreaterThan::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
-0x2339400	c6::requirements::CollectionCountGreaterThan::CollectionRequirement_OnInitialize	tests/collection_requirements.cpp counts	implemented	-
-0x2339490	c6::requirements::CollectionCountGreaterThan::Test	tests/collection_requirements.cpp counts	implemented	-
-0x2339550	c6::requirements::CollectionRequirement::GetInnerRequirementSets	tests/collection_requirements.cpp subscriptions	implemented	-
-0x2339660	c6::requirements::CollectionRequirement::References	tests/collection_requirements.cpp subscriptions	implemented	-
-0x23397d0	c6::requirements::CollectionRequirement::CollectionRequirement_OnInitialize	tests/collection_requirements.cpp subscriptions	implemented	-
-0x23397e0	c6::requirements::CollectionRequirement::OnInitialize	tests/collection_requirements.cpp subscriptions	implemented	Caller supplies factory registry, subject binding and resolved arguments.
-0x2339bc0	c6::requirements::CollectionRequirement::UpdateRequirements	tests/collection_requirements.cpp subscriptions	implemented	Use shared ownership when listening for child state changes.
-0x233a270	c6::requirements::CollectionRequirement::OnCollectionUpdated	tests/collection_requirements.cpp subscriptions	implemented	-
-0x233a2a0	c6::requirements::CollectionRequirement::OnRequirementStateChanged	tests/collection_requirements.cpp subscriptions	implemented	-
-0x233aa60	c6::requirements::NeverMetRequirement::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
-0x233aa90	c6::requirements::NeverMetRequirement::OnInitialize	tests/collection_requirements.cpp registration	implemented	-
-0x23911d0	c6::requirements::RequirementSetIsMet::GetTypeName	tests/collection_requirements.cpp registration	implemented	-
-0x23911f0	c6::requirements::RequirementSetIsMet::OnInitialize	tests/collection_requirements.cpp nested	implemented	-
-0x2391450	c6::requirements::RequirementSetIsMet::Test	tests/collection_requirements.cpp nested	implemented	-
-0x2391470	c6::requirements::RequirementSetIsMet::References	tests/collection_requirements.cpp nested	implemented	-
-0x23f99b0	c6::requirements::CollectionRequirement::OnInitialize lambda factory	tests/collection_requirements.cpp subscriptions	implemented	-
-0x23f9aa0	c6::requirements::CollectionRequirement::OnInitialize lambda change	tests/collection_requirements.cpp subscriptions	implemented	-
-0x23f9b80	c6::requirements::CollectionRequirement::OnInitialize lambda membership	tests/collection_requirements.cpp subscriptions	implemented	-
-0x23f9b90	c6::requirements::CollectionRequirement::UpdateRequirements lambda removed	tests/collection_requirements.cpp subscriptions	implemented	-
-0x23f9cf0	c6::requirements::CollectionRequirement::UpdateRequirements lambda state	tests/collection_requirements.cpp subscriptions	implemented	-
-0x2407c80	c6::requirements::RequirementSetIsMet::OnInitialize lambda state	tests/collection_requirements.cpp nested	implemented	-
+0x2338c90	c6::requirements::AlwaysMetRequirement::GetTypeName	tests/c6/requirements/collection.cpp registration	implemented	-
+0x2338cc0	c6::requirements::AlwaysMetRequirement::OnInitialize	tests/c6/requirements/collection.cpp registration	implemented	-
+0x2338d00	c6::requirements::CollectionAllMet::GetTypeName	tests/c6/requirements/collection.cpp registration	implemented	-
+0x2338d20	c6::requirements::CollectionAllMet::GetProgress	tests/c6/requirements/collection.cpp progress	implemented	-
+0x2338e40	c6::requirements::CollectionRequirement::GetRequirements	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x2338e50	c6::requirements::CollectionAllMet::CollectionRequirement_OnInitialize	tests/c6/requirements/collection.cpp counts	implemented	-
+0x2338ee0	c6::requirements::CollectionAllMet::Test	tests/c6/requirements/collection.cpp counts	implemented	-
+0x2338f50	c6::requirements::CollectionAnyMet::GetTypeName	tests/c6/requirements/collection.cpp registration	implemented	-
+0x2338f70	c6::requirements::CollectionAnyMet::GetProgress	tests/c6/requirements/collection.cpp progress	implemented	XP2 requires non-null child sets for progress. The adapter skips absent sets.
+0x23390c0	c6::requirements::CollectionAnyMet::Test	tests/c6/requirements/collection.cpp counts	implemented	-
+0x2339110	c6::requirements::CollectionCountAtLeast::GetTypeName	tests/c6/requirements/collection.cpp registration	implemented	-
+0x2339130	c6::requirements::CollectionCountAtLeast::CollectionRequirement_OnInitialize	tests/c6/requirements/collection.cpp counts	implemented	-
+0x23391c0	c6::requirements::CollectionCountAtLeast::Test	tests/c6/requirements/collection.cpp counts	implemented	-
+0x2339270	c6::requirements::CollectionCountEquals::GetTypeName	tests/c6/requirements/collection.cpp registration	implemented	-
+0x2339290	c6::requirements::CollectionCountEquals::CollectionRequirement_OnInitialize	tests/c6/requirements/collection.cpp counts	implemented	-
+0x2339320	c6::requirements::CollectionCountEquals::Test	tests/c6/requirements/collection.cpp counts	implemented	-
+0x23393d0	c6::requirements::CollectionCountEquals::GetProgress	tests/c6/requirements/collection.cpp counts	implemented	-
+0x23393e0	c6::requirements::CollectionCountGreaterThan::GetTypeName	tests/c6/requirements/collection.cpp registration	implemented	-
+0x2339400	c6::requirements::CollectionCountGreaterThan::CollectionRequirement_OnInitialize	tests/c6/requirements/collection.cpp counts	implemented	-
+0x2339490	c6::requirements::CollectionCountGreaterThan::Test	tests/c6/requirements/collection.cpp counts	implemented	-
+0x2339550	c6::requirements::CollectionRequirement::GetInnerRequirementSets	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x2339660	c6::requirements::CollectionRequirement::References	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x23397d0	c6::requirements::CollectionRequirement::CollectionRequirement_OnInitialize	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x23397e0	c6::requirements::CollectionRequirement::OnInitialize	tests/c6/requirements/collection.cpp subscriptions	implemented	Caller supplies factory registry, subject binding and resolved arguments.
+0x2339bc0	c6::requirements::CollectionRequirement::UpdateRequirements	tests/c6/requirements/collection.cpp subscriptions	implemented	Use shared ownership when listening for child state changes.
+0x233a270	c6::requirements::CollectionRequirement::OnCollectionUpdated	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x233a2a0	c6::requirements::CollectionRequirement::OnRequirementStateChanged	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x233aa60	c6::requirements::NeverMetRequirement::GetTypeName	tests/c6/requirements/collection.cpp registration	implemented	-
+0x233aa90	c6::requirements::NeverMetRequirement::OnInitialize	tests/c6/requirements/collection.cpp registration	implemented	-
+0x23911d0	c6::requirements::RequirementSetIsMet::GetTypeName	tests/c6/requirements/collection.cpp registration	implemented	-
+0x23911f0	c6::requirements::RequirementSetIsMet::OnInitialize	tests/c6/requirements/collection.cpp nested	implemented	-
+0x2391450	c6::requirements::RequirementSetIsMet::Test	tests/c6/requirements/collection.cpp nested	implemented	-
+0x2391470	c6::requirements::RequirementSetIsMet::References	tests/c6/requirements/collection.cpp nested	implemented	-
+0x23f99b0	c6::requirements::CollectionRequirement::OnInitialize lambda factory	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x23f9aa0	c6::requirements::CollectionRequirement::OnInitialize lambda change	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x23f9b80	c6::requirements::CollectionRequirement::OnInitialize lambda membership	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x23f9b90	c6::requirements::CollectionRequirement::UpdateRequirements lambda removed	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x23f9cf0	c6::requirements::CollectionRequirement::UpdateRequirements lambda state	tests/c6/requirements/collection.cpp subscriptions	implemented	-
+0x2407c80	c6::requirements::RequirementSetIsMet::OnInitialize lambda state	tests/c6/requirements/collection.cpp nested	implemented	-

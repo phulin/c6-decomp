@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerAlwaysAllowCommemorationQuestCount.hpp"
+
+// XP2 test 0x23a5a70 AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeName
+// XP2 test 0x23a5a80 AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeInfo
+// XP2 test 0x2435f90 AdjustPlayerAlwaysAllowCommemorationQuestCount::~AdjustPlayerAlwaysAllowCommemorationQuestCount
+// XP2 test 0x2586010 AdjustPlayerAlwaysAllowCommemorationQuestCount::AdjustPlayerAlwaysAllowCommemorationQuestCount

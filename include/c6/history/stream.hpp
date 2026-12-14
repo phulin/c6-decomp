@@ -1,0 +1,27 @@
+#pragma once
+
+#include "c6/history/history.hpp"
+
+namespace c6::history {
+
+// XP2 uses the game's era and moment definitions when streaming individual records.
+struct Archive {
+    const Manager& manager;
+
+    [[nodiscard]] Hash IndexToHash(Id era) const;
+    [[nodiscard]] Id HashToIndex(Hash key) const;
+    void WriteIndexToHash(std::ostream&, Id era) const;
+    std::ostream& WriteEra(std::ostream&, Id) const;
+    std::istream& ReadEra(std::istream&, Id&) const;
+    std::ostream& WriteExtra(std::ostream&, const std::vector<std::pair<Hash, Id>>&) const;
+    std::istream& ReadExtra(std::istream&, std::vector<std::pair<Hash, Id>>&) const;
+    std::ostream& WriteMoment(std::ostream&, const Moment&) const;
+    std::istream& ReadMoment(std::istream&, Moment&) const;
+    std::ostream& WriteMoments(std::ostream&, const std::vector<Moment>&) const;
+    std::istream& ReadMoments(std::istream&, std::vector<Moment>&) const;
+};
+
+std::ostream& operator<<(std::ostream&, const Manager&);
+std::istream& operator>>(std::istream&, Manager&);
+
+} // namespace c6::history

@@ -3,7 +3,7 @@
 [Movement effects](movement_effects.md) update unit and player movement, sight,
 terrain restrictions, portal links and adjacent yield grants.
 
-The standalone C++ API in `c6/movement.hpp` evaluates directed steps,
+The standalone C++ API in `c6/movement/movement.hpp` evaluates directed steps,
 searches for formation paths and updates one owner's movement state.
 [Move To execution](skip_turn.md) uses the resulting path, formation
 budget and movement accounting. Placement rules can use layered occupancy,

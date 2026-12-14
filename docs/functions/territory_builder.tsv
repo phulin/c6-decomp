@@ -1,58 +1,58 @@
 rva	implementation	test	status	limits
-0x2ccef60	c6::terrain::Territories::GetCount	tests/map/territory_builder.cpp container	implemented	-
-0x2d1a2a0	c6::map::TerritoryBuilder::Get	tests/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a2c0	c6::map::TerritoryBuilder::Get	tests/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a300	c6::map::TerritoryBuilder::Edit	tests/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a320	c6::map::TerritoryBuilder::Edit	tests/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a430	c6::map::TerritoryBuilder::TerritoryBuilder	tests/map/territory_builder.cpp lifecycle	implemented	-
-0x2d1a480	c6::map::TerritoryBuilder::~TerritoryBuilder	tests/map/territory_builder.cpp lifecycle	implemented	-
-0x2d1a4e0	c6::map::TerritoryBuilder::Initialize	tests/map/territory_builder.cpp lifecycle	implemented	Uses the shared search and game signal. Geometry requires positive dimensions.
-0x2d1a730	c6::map::TerritoryBuilder::PathDest	tests/map/territory_builder.cpp lifecycle	implemented	-
-0x2d1a770	c6::map::TerritoryBuilder::TerritoryValid	tests/map/territory_builder.cpp plots	implemented	Resolved terrain classes.
-0x2d1a830	c6::map::TerritoryBuilder::JoinTerritory	tests/map/territory_builder.cpp plots	implemented	-
-0x2d1a8b0	c6::map::TerritoryBuilder::OnMapGenerationComplete	tests/map/territory_builder.cpp lifecycle	implemented	Initialized terrain class table and landmasses.
-0x2d1a8f0	c6::map::TerritoryBuilder::Uninitialize	tests/map/territory_builder.cpp lifecycle	implemented	-
-0x2d1a900	c6::map::TerritoryBuilder::Reset	tests/map/territory_builder.cpp lifecycle	implemented	-
-0x2d1a910	c6::map::TerritoryBuilder::Recalculate	tests/map/territory_builder.cpp water	implemented	Initialized terrain class table and landmasses.
-0x2d1a940	c6::map::TerritoryBuilder::Calculate	tests/map/territory_builder.cpp water	implemented	Initialized terrain class table and landmasses.
-0x2d1abc0	c6::map::TerritoryBuilder::BuildBodiesOfWater	tests/map/territory_builder.cpp water and water_order	implemented	Resolved landmasses and water class. Uses live OceanSplitter. Library heap fallback tie order unverified.
-0x2d1b300	c6::map::TerritoryBuilder::AddPlotToTerritory	tests/map/territory_builder.cpp plots	implemented	Initialized terrain, feature, coast and river views.
-0x2d1bf00	c6::map::TerritoryBuilder::GetParent	tests/map/territory_builder.cpp lifecycle	implemented	-
-0x2d1bf30	c6::map::TerritoryBuilder::EditParent	tests/map/territory_builder.cpp lifecycle	implemented	-
-0x2d1bfc0	c6::map::OceanSplitter::OceanSplitter	tests/map/territory_builder.cpp marks	implemented	Map-sized grids, horizontal wrap only.
-0x2d1c140	c6::map::OceanSplitter::SubdivideLandmassIntoTerritories	tests/map/territory_builder.cpp oceans	implemented	Synthetic maps. Folded predicates 0x2d1de30 and 0x2d1de90 use live plot views. No debug output. Extreme label counts unverified.
-0x2d1cca0	c6::map::OceanSplitter::~OceanSplitter	tests/map/territory_builder.cpp marks	implemented	Vector lifetime.
-0x2d1cf70	c6::map::OceanSplitter::MarkData::MarkData	tests/map/territory_builder.cpp marks	implemented	-
-0x2d1d050	c6::map::OceanSplitter::FloodFillNode::FloodFillNode	tests/map/territory_builder.cpp marks	implemented	Axial coordinates omit redundant third axis. Distance initialized to zero here and written on enqueue in XP2.
-0x2d1d090	c6::map::OceanSplitter::MarkData::MarkData	tests/map/territory_builder.cpp marks	implemented	-
-0x2d1d0a0	c6::map::OceanSplitter::MarkLandmass	tests/map/territory_builder.cpp marks	implemented	MarkTiles specialization. Missing landmass treated as a nonmatch.
-0x2d1d160	c6::map::OceanSplitter::CopyMarkGrid	tests/map/territory_builder.cpp marks	implemented	Equal-sized buffers.
-0x2d1d1b0	c6::map::OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary	tests/map/territory_builder.cpp flood	implemented	Map-sized buffers.
-0x2d1d390	c6::map::OceanSplitter::ExecuteFloodfillWithRange	tests/map/territory_builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
-0x2d1d540	c6::map::OceanSplitter::FindMark	tests/map/territory_builder.cpp marks	implemented	Axial output.
-0x2d1d600	c6::map::OceanSplitter::SetFloodfillSeedLocation	tests/map/territory_builder.cpp flood	implemented	Valid queue index and hex.
-0x2d1d660	c6::map::OceanSplitter::ExecuteFloodfill	tests/map/territory_builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
-0x2d1d820	c6::map::OceanSplitter::BuildTerritoryFromMark	tests/map/territory_builder.cpp marks	implemented	Initialized water class and plot views.
-0x2d1d950	c6::map::OceanSplitter::ReplaceMark	tests/map/territory_builder.cpp marks	implemented	-
-0x2d1da10	c6::map::OceanSplitter::CountMark	tests/map/territory_builder.cpp marks	implemented	-
-0x2d1dab0	c6::map::OceanSplitter::MarkImpassable	tests/map/territory_builder.cpp marks	implemented	MarkTiles specialization. Resolved plot impassability.
-0x2d1db60	c6::map::OceanSplitter::FindSingularPoints	tests/map/territory_builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
-0x2d1e1f0	c6::terrain::Territories::Get	tests/map/territory_builder.cpp container	implemented	Direct map component storage.
-0x2d1e210	c6::terrain::Territories::Get	tests/map/territory_builder.cpp container	implemented	Direct map component storage.
-0x2d1e250	c6::terrain::Territories::Edit	tests/map/territory_builder.cpp container	implemented	Direct map component storage.
-0x2d1e270	c6::terrain::Territories::Edit	tests/map/territory_builder.cpp container	implemented	Direct map component storage.
-0x2d1e380	c6::terrain::Territories::Territories	tests/map/territory_builder.cpp container	implemented	-
-0x2d1e430	c6::terrain::Territories::GetLandCount	tests/map/territory_builder.cpp container	implemented	-
-0x2d1e4e0	c6::terrain::Territories::GetCountOfSize	tests/map/territory_builder.cpp container	implemented	-
-0x2d1e5c0	c6::terrain::Territories::Get	tests/map/territory_builder.cpp container	implemented	-
-0x2d1e5d0	c6::terrain::Territories::Get	tests/map/territory_builder.cpp container	implemented	-
-0x2d1e5e0	c6::terrain::Territories::Add	tests/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e610	c6::terrain::Territories::Remove	tests/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e620	c6::terrain::Territories::First	tests/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e640	c6::terrain::Territories::First	tests/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e660	c6::terrain::Territories::Next	tests/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e680	c6::terrain::Territories::Next	tests/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e6a0	c6::terrain::Territories::FindLargest	tests/map/territory_builder.cpp container	implemented	-
-0x2d1e770	c6::terrain::Territories::GetSizeNthSmallest	tests/map/territory_builder.cpp container	implemented	Positive ranks. Nonpositive input returns -1.
-0x2d1ea50	c6::terrain::Territories::GetAtPlot	tests/map/territory_builder.cpp container	implemented	-
-0x2d1eaa0	c6::terrain::Territories::GetAtPlot	tests/map/territory_builder.cpp container	implemented	-
+0x2ccef60	c6::terrain::Territories::GetCount	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1a2a0	c6::map::TerritoryBuilder::Get	tests/c6/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a2c0	c6::map::TerritoryBuilder::Get	tests/c6/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a300	c6::map::TerritoryBuilder::Edit	tests/c6/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a320	c6::map::TerritoryBuilder::Edit	tests/c6/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a430	c6::map::TerritoryBuilder::TerritoryBuilder	tests/c6/map/territory_builder.cpp lifecycle	implemented	-
+0x2d1a480	c6::map::TerritoryBuilder::~TerritoryBuilder	tests/c6/map/territory_builder.cpp lifecycle	implemented	-
+0x2d1a4e0	c6::map::TerritoryBuilder::Initialize	tests/c6/map/territory_builder.cpp lifecycle	implemented	Uses the shared search and game signal. Geometry requires positive dimensions.
+0x2d1a730	c6::map::TerritoryBuilder::PathDest	tests/c6/map/territory_builder.cpp lifecycle	implemented	-
+0x2d1a770	c6::map::TerritoryBuilder::TerritoryValid	tests/c6/map/territory_builder.cpp plots	implemented	Resolved terrain classes.
+0x2d1a830	c6::map::TerritoryBuilder::JoinTerritory	tests/c6/map/territory_builder.cpp plots	implemented	-
+0x2d1a8b0	c6::map::TerritoryBuilder::OnMapGenerationComplete	tests/c6/map/territory_builder.cpp lifecycle	implemented	Initialized terrain class table and landmasses.
+0x2d1a8f0	c6::map::TerritoryBuilder::Uninitialize	tests/c6/map/territory_builder.cpp lifecycle	implemented	-
+0x2d1a900	c6::map::TerritoryBuilder::Reset	tests/c6/map/territory_builder.cpp lifecycle	implemented	-
+0x2d1a910	c6::map::TerritoryBuilder::Recalculate	tests/c6/map/territory_builder.cpp water	implemented	Initialized terrain class table and landmasses.
+0x2d1a940	c6::map::TerritoryBuilder::Calculate	tests/c6/map/territory_builder.cpp water	implemented	Initialized terrain class table and landmasses.
+0x2d1abc0	c6::map::TerritoryBuilder::BuildBodiesOfWater	tests/c6/map/territory_builder.cpp water and water_order	implemented	Resolved landmasses and water class. Uses live OceanSplitter. Library heap fallback tie order unverified.
+0x2d1b300	c6::map::TerritoryBuilder::AddPlotToTerritory	tests/c6/map/territory_builder.cpp plots	implemented	Initialized terrain, feature, coast and river views.
+0x2d1bf00	c6::map::TerritoryBuilder::GetParent	tests/c6/map/territory_builder.cpp lifecycle	implemented	-
+0x2d1bf30	c6::map::TerritoryBuilder::EditParent	tests/c6/map/territory_builder.cpp lifecycle	implemented	-
+0x2d1bfc0	c6::map::OceanSplitter::OceanSplitter	tests/c6/map/territory_builder.cpp marks	implemented	Map-sized grids, horizontal wrap only.
+0x2d1c140	c6::map::OceanSplitter::SubdivideLandmassIntoTerritories	tests/c6/map/territory_builder.cpp oceans	implemented	Synthetic maps. Folded predicates 0x2d1de30 and 0x2d1de90 use live plot views. No debug output. Extreme label counts unverified.
+0x2d1cca0	c6::map::OceanSplitter::~OceanSplitter	tests/c6/map/territory_builder.cpp marks	implemented	Vector lifetime.
+0x2d1cf70	c6::map::OceanSplitter::MarkData::MarkData	tests/c6/map/territory_builder.cpp marks	implemented	-
+0x2d1d050	c6::map::OceanSplitter::FloodFillNode::FloodFillNode	tests/c6/map/territory_builder.cpp marks	implemented	Axial coordinates omit redundant third axis. Distance initialized to zero here and written on enqueue in XP2.
+0x2d1d090	c6::map::OceanSplitter::MarkData::MarkData	tests/c6/map/territory_builder.cpp marks	implemented	-
+0x2d1d0a0	c6::map::OceanSplitter::MarkLandmass	tests/c6/map/territory_builder.cpp marks	implemented	MarkTiles specialization. Missing landmass treated as a nonmatch.
+0x2d1d160	c6::map::OceanSplitter::CopyMarkGrid	tests/c6/map/territory_builder.cpp marks	implemented	Equal-sized buffers.
+0x2d1d1b0	c6::map::OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary	tests/c6/map/territory_builder.cpp flood	implemented	Map-sized buffers.
+0x2d1d390	c6::map::OceanSplitter::ExecuteFloodfillWithRange	tests/c6/map/territory_builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
+0x2d1d540	c6::map::OceanSplitter::FindMark	tests/c6/map/territory_builder.cpp marks	implemented	Axial output.
+0x2d1d600	c6::map::OceanSplitter::SetFloodfillSeedLocation	tests/c6/map/territory_builder.cpp flood	implemented	Valid queue index and hex.
+0x2d1d660	c6::map::OceanSplitter::ExecuteFloodfill	tests/c6/map/territory_builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
+0x2d1d820	c6::map::OceanSplitter::BuildTerritoryFromMark	tests/c6/map/territory_builder.cpp marks	implemented	Initialized water class and plot views.
+0x2d1d950	c6::map::OceanSplitter::ReplaceMark	tests/c6/map/territory_builder.cpp marks	implemented	-
+0x2d1da10	c6::map::OceanSplitter::CountMark	tests/c6/map/territory_builder.cpp marks	implemented	-
+0x2d1dab0	c6::map::OceanSplitter::MarkImpassable	tests/c6/map/territory_builder.cpp marks	implemented	MarkTiles specialization. Resolved plot impassability.
+0x2d1db60	c6::map::OceanSplitter::FindSingularPoints	tests/c6/map/territory_builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
+0x2d1e1f0	c6::terrain::Territories::Get	tests/c6/map/territory_builder.cpp container	implemented	Direct map component storage.
+0x2d1e210	c6::terrain::Territories::Get	tests/c6/map/territory_builder.cpp container	implemented	Direct map component storage.
+0x2d1e250	c6::terrain::Territories::Edit	tests/c6/map/territory_builder.cpp container	implemented	Direct map component storage.
+0x2d1e270	c6::terrain::Territories::Edit	tests/c6/map/territory_builder.cpp container	implemented	Direct map component storage.
+0x2d1e380	c6::terrain::Territories::Territories	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1e430	c6::terrain::Territories::GetLandCount	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1e4e0	c6::terrain::Territories::GetCountOfSize	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1e5c0	c6::terrain::Territories::Get	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1e5d0	c6::terrain::Territories::Get	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1e5e0	c6::terrain::Territories::Add	tests/c6/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e610	c6::terrain::Territories::Remove	tests/c6/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e620	c6::terrain::Territories::First	tests/c6/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e640	c6::terrain::Territories::First	tests/c6/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e660	c6::terrain::Territories::Next	tests/c6/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e680	c6::terrain::Territories::Next	tests/c6/map/territory_builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e6a0	c6::terrain::Territories::FindLargest	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1e770	c6::terrain::Territories::GetSizeNthSmallest	tests/c6/map/territory_builder.cpp container	implemented	Positive ranks. Nonpositive input returns -1.
+0x2d1ea50	c6::terrain::Territories::GetAtPlot	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1eaa0	c6::terrain::Territories::GetAtPlot	tests/c6/map/territory_builder.cpp container	implemented	-

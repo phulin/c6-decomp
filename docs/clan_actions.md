@@ -6,7 +6,7 @@ these handlers. I traced the inventory entries against the pinned Linux
 XP2 library identified in [HANDOFF](../HANDOFF.md). The unit manager
 vtable relocations at 0x3ab3198, 0x3ab31a8 and 0x3ab31e0 resolve to
 InitUnit, Kill and RestoreMovement for a formation. The AI event relocation
-at 0x3b21720 names AI_EVENT_UNIT_CAPTURED. [Tests](../tests/clan_actions.cpp)
+at 0x3b21720 names AI_EVENT_UNIT_CAPTURED. [Tests](../tests/c6/clan_actions.cpp)
 are synthetic. No original-engine comparison was run.
 
 ## Dispatch

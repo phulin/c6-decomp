@@ -1,111 +1,111 @@
 rva	implementation	test	status	limits
-0x1fcd1a0	c6::GrowthPlots::GetResourceType	tests/growth.cpp CheckGrowthPlots	implemented	Signed 16-bit raw map value.
-0x1fe7d80	c6::GrowthPlots::FindResource	tests/growth.cpp CheckGrowthPlots	implemented	Direct index then type hash in definition order. Assumes unique type hashes.
-0x20a0de0	c6::GrowthPlots::GetResourceClassTypeHash	tests/growth.cpp CheckGrowthPlots	implemented	-
-0x2143460	c6::GrowthPlots::GetWorkingCity	tests/growth.cpp CheckGrowthPlots	implemented	Plot overload. Reads the plot owner and working city ID.
-0x21d5ee0	c6::ImprovementHousingRule::GetHousing	tests/growth.cpp CheckGrowthPlots	implemented	-
-0x21d5ef0	c6::ImprovementHousingRule::GetTilesRequired	tests/growth.cpp CheckGrowthPlots	implemented	-
-0x241f9b0	c6::AmenitySources::ChangeAddAmenityPerAdjacentLuxury	tests/growth.cpp CheckContributionChanges	implemented	-
-0x241fb10	c6::HousingSources::ChangeHousingFromBuildingsModifier	tests/growth.cpp CheckContributionChanges	implemented	-
-0x241ffc0	c6::AmenitySources::ChangeAmenitiesFromCityStates	tests/growth.cpp CheckContributionChanges	implemented	-
-0x241ffe0	c6::AmenitySources::ChangeAmenitiesFromGreatPeople	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2420000	c6::AmenitySources::ChangeAmenitiesFromReligion	tests/growth.cpp CheckContributionChanges	implemented	-
-0x24200a0	c6::AmenitySources::ChangeAmenitiesFromEntertainmentModified	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2420100	c6::CityGrowth::ChangeOtherGrowthModifier	tests/growth.cpp CheckGrowthRates	implemented	-
-0x2420230	c6::HousingSources::ChangeHousingFromGreatPeopleModifier	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2420250	c6::HousingSources::ChangeHousingFromGreatWorksModifier	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2420cf0	c6::AmenitySources::ChangeAmenitiesFromDistricts	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2420df0	c6::HousingSources::ChangeHousingFromDistrictsModifier	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2421420	c6::HousingSources::ChangeHousingFromImprovementsModifier	tests/growth.cpp CheckContributionChanges	implemented	-
-0x24214c0	c6::HousingSources::ChangeNoFreshWaterHousing	tests/growth.cpp CheckContributionChanges	implemented	Always increments by one, ignoring the supplied delta.
-0x24221b0	c6::AmenitySources::ChangeAmenitiesFromCivics	tests/growth.cpp CheckContributionChanges	implemented	-
-0x24221d0	c6::HousingSources::ChangeHousingFromCivicsModifier	tests/growth.cpp CheckContributionChanges	implemented	-
-0x24232b0	c6::HousingSources::ChangeHousingFromWaterModifier	tests/growth.cpp CheckContributionChanges	implemented	-
-0x24284b0	c6::AmenitySources::ChangeAmenitiesFromGovernors	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2428990	c6::AmenitySources::ChangeAmenitiesFromImprovements	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2428ee0	c6::AmenitySources::ChangeAmenitiesFromTraits	tests/growth.cpp CheckContributionChanges	implemented	-
-0x242b2f0	c6::AmenitySources::ChangeExtraAmenityModifier	tests/growth.cpp CheckContributionChanges	implemented	-
-0x242bfb0	c6::AmenitySources::ChangeAmenitiesFromNaturalWonders	tests/growth.cpp CheckContributionChanges	implemented	-
-0x242cb50	c6::AmenitySources::ChangeAmenitiesFromReligionAmenitiesFollowers	tests/growth.cpp CheckContributionChanges	implemented	-
-0x242cb60	c6::AmenitySources::ChangeAmenitiesFromReligionMinimumFollowers	tests/growth.cpp CheckContributionChanges	implemented	-
-0x271a210	c6::HousingSources::GetHousingFromCivics	tests/growth.cpp CheckHousingSources	implemented	-
-0x271a220	c6::HousingSources::GetHousingFromGreatPeople	tests/growth.cpp CheckHousingSources	implemented	-
-0x271a230	c6::HousingSources::GetHousingFromStartingEra	tests/growth.cpp CheckHousingSources	implemented	-
-0x271a240	c6::HousingSources::GetHousingFromGreatWorks	tests/growth.cpp CheckHousingSources	implemented	-
-0x271a250	c6::CityGrowth::GetCity	tests/city_state.cpp startup, tests/growth.cpp CheckGrowthPlots	implemented	Bound founding record.
-0x271a260	c6::AmenitySources::GetAmenitiesFromEntertainmentModified	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a270	c6::AmenitySources::GetAmenitiesFromCivics	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a280	c6::AmenitySources::GetAmenitiesFromGreatPeople	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a290	c6::AmenitySources::GetAmenitiesFromCityStates	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a2a0	c6::AmenitySources::GetAmenitiesFromStartingEra	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a2b0	c6::AmenitySources::GetAmenitiesFromImprovements	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a2c0	c6::AmenitySources::GetAmenitiesFromNationalParks	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a2e0	c6::AmenitySources::GetAmenitiesFromGovernors	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a2f0	c6::AmenitySources::GetAmenitiesFromDistricts	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a300	c6::AmenitySources::GetAmenitiesFromNaturalWonders	tests/growth.cpp CheckAmenitySources	implemented	-
-0x271a310	c6::AmenitySources::GetAmenitiesFromTraits	tests/growth.cpp CheckAmenitySources	implemented	-
-0x288a180	c6::CityGrowth::CityGrowth	tests/growth.cpp CheckGrowthConstruction	implemented	Default construction. The founding record binds the parent separately.
-0x288a250	c6::CityGrowth::~CityGrowth	tests/growth.cpp CheckGrowthDestruction	implemented	The appeal vector owns its storage. The parent is borrowed.
-0x288b040	c6::CityGrowth::GetOccupationGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Float parameter defaults to stock zero. Queried separately from overall growth.
-0x288bf80	c6::CityGrowth::GetAmenitiesLostFromWarWeariness	tests/growth.cpp CheckLiveAmenities	implemented	Owner diplomacy binding or resolved penalty.
-0x288bfe0	c6::CityGrowth::GetAmenitiesNeeded	tests/growth.cpp CheckLiveAmenities	implemented	Stock economic demand rules.
-0x288c1c0	c6::CityGrowth::BroadcastPopulationChange	tests/growth.cpp CheckPopulationBroadcast	implemented	Caller supplies report delivery. The visual restore caller is excluded. Gameplay emits the same payload independently.
-0x288c450	c6::AdjacentLuxuryVisitor::operator()	tests/growth.cpp CheckGrowthPlots	implemented	Expects each nonempty resource to resolve.
-0x288c5d0	c6::CityGrowth::EditCity	tests/growth.cpp CheckGrowthEditCity	implemented	Guards a missing parent. AddGrowth uses this accessor for gains and losses.
-0x288c670	c6::HousingSources::GetNoFreshWaterHousing	tests/growth.cpp CheckHousingSources	implemented	-
-0x288c720	c6::AmenitySources::GetAddAmenityPerAdjacentLuxury	tests/growth.cpp CheckAmenitySources	implemented	-
-0x288c730	c6::AmenitySources::GetExtraAmenityModifier	tests/growth.cpp CheckAmenitySources	implemented	-
-0x288c740	c6::GrowthBuilding::GetEntertainmentBonusWithPower	tests/growth.cpp CheckEntertainment	implemented	Joined Building_XP2 column.
-0x288c750	c6::RegionalBuilding::GetExtraRegionalRange	tests/growth.cpp CheckEntertainment	implemented	Source district column.
-0x288c760	c6::RegionalBuilding::GetExtraRegionalEntertainment	tests/growth.cpp CheckEntertainment	implemented	Source district column.
-0x288c770	c6::DistrictEntertainment::GetExtraEntertainment	tests/growth.cpp CheckEntertainment	implemented	-
-0x288c780	c6::ProjectAmenities::GetAmenitiesWhileActive	tests/growth.cpp CheckEntertainment	implemented	-
-0x288c7a0	c6::AmenitySources::GetAmenitiesFromReligionAmenitiesFollowers	tests/growth.cpp CheckAmenitySources	implemented	-
-0x288c7b0	c6::AmenitySources::GetAmenitiesFromReligionMinimumFollowers	tests/growth.cpp CheckAmenitySources	implemented	-
-0x28ada90	c6::CityGrowth::operator=	tests/growth.cpp CheckGrowthAssignment	implemented	Copies persistent fields and the parent. Local receiver bindings stay in place. Archive reset itself is outside this entry.
-0x28c68f0	c6::GrowthPlots::CountLocalResourceTypes	tests/growth.cpp CheckGrowthPlots	implemented	Supplied plot layers and visibility rules. Only the working city ID is compared.
-0x28e5c10	c6::GrowthRates::FindStartEra	tests/growth.cpp CheckGrowthRates	implemented	Direct index then unique type hash. Returns the growth column of the matching row.
-0x2a092b0	c6::AmenitySources::ChangeAmenitiesFromNationalParks	tests/growth.cpp CheckContributionChanges	implemented	-
-0x2a41d20	c6::GrowthPlots::GetWorkingCity	tests/growth.cpp CheckGrowthPlots	implemented	Coordinate overload. Supply matching founding plots and city roster.
-0x2aaebc0	c6::CityWarWeariness::GetCityWarWeariness	tests/growth.cpp CheckLiveAmenities	implemented	Owner city weariness rows supplied by diplomacy.
-0x2b2be90	c6::GrowthRates::GetGrowthRate	tests/growth.cpp CheckGrowthRates	implemented	Initialized Era and StartEra collections with aligned rate column. Missing definition returns 1.
-0x29d4460	c6::GrowthRates::At	tests/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
-0x2306600	c6::GrowthRates::size	tests/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
-0x29fb720	c6::GrowthRates::GetCount	tests/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
-0x20a3030	c6::GrowthBuilding::GetTypeHash	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x21d5410	c6::GrowthBuilding::IsBlocksCoastalFlooding	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x28696c0	c6::GrowthBuilding::IsBridge	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x277ebc0	c6::GrowthBuilding::GetBuildingTypeHash	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x2a3e3f0	c6::GrowthBuilding::IsCanalWonder	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x285f830	c6::GrowthBuilding::GetCostMultiplierPerSeaLevel	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x285f820	c6::GrowthBuilding::GetCostMultiplierPerTile	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x242d240	c6::GrowthBuilding::IsNuclearReactor	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x28e1190	c6::GrowthBuilding::IsPillage	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x2dea3d0	c6::GrowthBuilding::IsPreventsFloods	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x21d5400	c6::GrowthBuilding::GetRequiredPower	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
-0x20a1270	c6::GrowthBuilding::GetResourceTypeConvertedToPowerReference	tests/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied definition references. No database resolution.
-0x1fe6ab0	c6::GrowthPlots::At	tests/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
-0x2b74a20	c6::GrowthPlots::FindIndex	tests/growth.cpp CheckGrowthPlots	implemented	Caller populates collection indices. Assumes unique hashes.
-0x1ff90b0	c6::GrowthPlots::size	tests/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
-0x1fe3fa0	c6::GrowthPlots::GetCount	tests/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
-0x1fe2770	c6::ProjectAmenities::GetCollectionIndex	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x1fe2840	c6::ProjectAmenities::GetTypeHash	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x20e2c50	c6::ProjectAmenities::GetTypeName	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x20a0f90	c6::ProjectAmenities::GetCost	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x285f860	c6::ProjectAmenities::GetCostProgressionModelHash	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x285f870	c6::ProjectAmenities::GetCostProgressionParam1	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x1fe2780	c6::ProjectAmenities::GetMaxPlayerInstances	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x21d60e0	c6::ProjectAmenities::IsOuterDefenseRepair	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x1fe4b30	c6::ProjectAmenities::GetProjectType	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x21d5fc0	c6::ProjectAmenities::GetProjectTypeHash	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x29e1310	c6::ProjectAmenities::GetShortName	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x20a0f80	c6::ProjectAmenities::IsSpaceRace	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x1fe2850	c6::ProjectAmenities::IsUnlocksFromEffect	tests/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
-0x21d6080	c6::ProjectAmenities::GetGreatPersonPointsReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
-0x1fe28a0	c6::ProjectAmenities::GetPrereqCivicReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
-0x1fe28d0	c6::ProjectAmenities::GetPrereqDistrictReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
-0x1fe28f0	c6::ProjectAmenities::GetPrereqProjectCollectionReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
-0x21d5ff0	c6::ProjectAmenities::GetPrereqResourceReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
-0x1fe28c0	c6::ProjectAmenities::GetPrereqTechReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
-0x1fe28e0	c6::ProjectAmenities::GetRequiredBuildingReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
-0x285f750	c6::ProjectAmenities::GetYieldConversionsCollectionReference	tests/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fcd1a0	c6::GrowthPlots::GetResourceType	tests/c6/growth.cpp CheckGrowthPlots	implemented	Signed 16-bit raw map value.
+0x1fe7d80	c6::GrowthPlots::FindResource	tests/c6/growth.cpp CheckGrowthPlots	implemented	Direct index then type hash in definition order. Assumes unique type hashes.
+0x20a0de0	c6::GrowthPlots::GetResourceClassTypeHash	tests/c6/growth.cpp CheckGrowthPlots	implemented	-
+0x2143460	c6::GrowthPlots::GetWorkingCity	tests/c6/growth.cpp CheckGrowthPlots	implemented	Plot overload. Reads the plot owner and working city ID.
+0x21d5ee0	c6::ImprovementHousingRule::GetHousing	tests/c6/growth.cpp CheckGrowthPlots	implemented	-
+0x21d5ef0	c6::ImprovementHousingRule::GetTilesRequired	tests/c6/growth.cpp CheckGrowthPlots	implemented	-
+0x241f9b0	c6::AmenitySources::ChangeAddAmenityPerAdjacentLuxury	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x241fb10	c6::HousingSources::ChangeHousingFromBuildingsModifier	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x241ffc0	c6::AmenitySources::ChangeAmenitiesFromCityStates	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x241ffe0	c6::AmenitySources::ChangeAmenitiesFromGreatPeople	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2420000	c6::AmenitySources::ChangeAmenitiesFromReligion	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x24200a0	c6::AmenitySources::ChangeAmenitiesFromEntertainmentModified	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2420100	c6::CityGrowth::ChangeOtherGrowthModifier	tests/c6/growth.cpp CheckGrowthRates	implemented	-
+0x2420230	c6::HousingSources::ChangeHousingFromGreatPeopleModifier	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2420250	c6::HousingSources::ChangeHousingFromGreatWorksModifier	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2420cf0	c6::AmenitySources::ChangeAmenitiesFromDistricts	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2420df0	c6::HousingSources::ChangeHousingFromDistrictsModifier	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2421420	c6::HousingSources::ChangeHousingFromImprovementsModifier	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x24214c0	c6::HousingSources::ChangeNoFreshWaterHousing	tests/c6/growth.cpp CheckContributionChanges	implemented	Always increments by one, ignoring the supplied delta.
+0x24221b0	c6::AmenitySources::ChangeAmenitiesFromCivics	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x24221d0	c6::HousingSources::ChangeHousingFromCivicsModifier	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x24232b0	c6::HousingSources::ChangeHousingFromWaterModifier	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x24284b0	c6::AmenitySources::ChangeAmenitiesFromGovernors	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2428990	c6::AmenitySources::ChangeAmenitiesFromImprovements	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2428ee0	c6::AmenitySources::ChangeAmenitiesFromTraits	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x242b2f0	c6::AmenitySources::ChangeExtraAmenityModifier	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x242bfb0	c6::AmenitySources::ChangeAmenitiesFromNaturalWonders	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x242cb50	c6::AmenitySources::ChangeAmenitiesFromReligionAmenitiesFollowers	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x242cb60	c6::AmenitySources::ChangeAmenitiesFromReligionMinimumFollowers	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x271a210	c6::HousingSources::GetHousingFromCivics	tests/c6/growth.cpp CheckHousingSources	implemented	-
+0x271a220	c6::HousingSources::GetHousingFromGreatPeople	tests/c6/growth.cpp CheckHousingSources	implemented	-
+0x271a230	c6::HousingSources::GetHousingFromStartingEra	tests/c6/growth.cpp CheckHousingSources	implemented	-
+0x271a240	c6::HousingSources::GetHousingFromGreatWorks	tests/c6/growth.cpp CheckHousingSources	implemented	-
+0x271a250	c6::CityGrowth::GetCity	tests/c6/found_city/city_state.cpp startup, tests/c6/growth.cpp CheckGrowthPlots	implemented	Bound founding record.
+0x271a260	c6::AmenitySources::GetAmenitiesFromEntertainmentModified	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a270	c6::AmenitySources::GetAmenitiesFromCivics	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a280	c6::AmenitySources::GetAmenitiesFromGreatPeople	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a290	c6::AmenitySources::GetAmenitiesFromCityStates	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a2a0	c6::AmenitySources::GetAmenitiesFromStartingEra	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a2b0	c6::AmenitySources::GetAmenitiesFromImprovements	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a2c0	c6::AmenitySources::GetAmenitiesFromNationalParks	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a2e0	c6::AmenitySources::GetAmenitiesFromGovernors	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a2f0	c6::AmenitySources::GetAmenitiesFromDistricts	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a300	c6::AmenitySources::GetAmenitiesFromNaturalWonders	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x271a310	c6::AmenitySources::GetAmenitiesFromTraits	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x288a180	c6::CityGrowth::CityGrowth	tests/c6/growth.cpp CheckGrowthConstruction	implemented	Default construction. The founding record binds the parent separately.
+0x288a250	c6::CityGrowth::~CityGrowth	tests/c6/growth.cpp CheckGrowthDestruction	implemented	The appeal vector owns its storage. The parent is borrowed.
+0x288b040	c6::CityGrowth::GetOccupationGrowthModifier	tests/c6/growth.cpp CheckGrowthModifiers	implemented	Float parameter defaults to stock zero. Queried separately from overall growth.
+0x288bf80	c6::CityGrowth::GetAmenitiesLostFromWarWeariness	tests/c6/growth.cpp CheckLiveAmenities	implemented	Owner diplomacy binding or resolved penalty.
+0x288bfe0	c6::CityGrowth::GetAmenitiesNeeded	tests/c6/growth.cpp CheckLiveAmenities	implemented	Stock economic demand rules.
+0x288c1c0	c6::CityGrowth::BroadcastPopulationChange	tests/c6/growth.cpp CheckPopulationBroadcast	implemented	Caller supplies report delivery. The visual restore caller is excluded. Gameplay emits the same payload independently.
+0x288c450	c6::AdjacentLuxuryVisitor::operator()	tests/c6/growth.cpp CheckGrowthPlots	implemented	Expects each nonempty resource to resolve.
+0x288c5d0	c6::CityGrowth::EditCity	tests/c6/growth.cpp CheckGrowthEditCity	implemented	Guards a missing parent. AddGrowth uses this accessor for gains and losses.
+0x288c670	c6::HousingSources::GetNoFreshWaterHousing	tests/c6/growth.cpp CheckHousingSources	implemented	-
+0x288c720	c6::AmenitySources::GetAddAmenityPerAdjacentLuxury	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x288c730	c6::AmenitySources::GetExtraAmenityModifier	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x288c740	c6::GrowthBuilding::GetEntertainmentBonusWithPower	tests/c6/growth.cpp CheckEntertainment	implemented	Joined Building_XP2 column.
+0x288c750	c6::RegionalBuilding::GetExtraRegionalRange	tests/c6/growth.cpp CheckEntertainment	implemented	Source district column.
+0x288c760	c6::RegionalBuilding::GetExtraRegionalEntertainment	tests/c6/growth.cpp CheckEntertainment	implemented	Source district column.
+0x288c770	c6::DistrictEntertainment::GetExtraEntertainment	tests/c6/growth.cpp CheckEntertainment	implemented	-
+0x288c780	c6::ProjectAmenities::GetAmenitiesWhileActive	tests/c6/growth.cpp CheckEntertainment	implemented	-
+0x288c7a0	c6::AmenitySources::GetAmenitiesFromReligionAmenitiesFollowers	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x288c7b0	c6::AmenitySources::GetAmenitiesFromReligionMinimumFollowers	tests/c6/growth.cpp CheckAmenitySources	implemented	-
+0x28ada90	c6::CityGrowth::operator=	tests/c6/growth.cpp CheckGrowthAssignment	implemented	Copies persistent fields and the parent. Local receiver bindings stay in place. Archive reset itself is outside this entry.
+0x28c68f0	c6::GrowthPlots::CountLocalResourceTypes	tests/c6/growth.cpp CheckGrowthPlots	implemented	Supplied plot layers and visibility rules. Only the working city ID is compared.
+0x28e5c10	c6::GrowthRates::FindStartEra	tests/c6/growth.cpp CheckGrowthRates	implemented	Direct index then unique type hash. Returns the growth column of the matching row.
+0x2a092b0	c6::AmenitySources::ChangeAmenitiesFromNationalParks	tests/c6/growth.cpp CheckContributionChanges	implemented	-
+0x2a41d20	c6::GrowthPlots::GetWorkingCity	tests/c6/growth.cpp CheckGrowthPlots	implemented	Coordinate overload. Supply matching founding plots and city roster.
+0x2aaebc0	c6::CityWarWeariness::GetCityWarWeariness	tests/c6/growth.cpp CheckLiveAmenities	implemented	Owner city weariness rows supplied by diplomacy.
+0x2b2be90	c6::GrowthRates::GetGrowthRate	tests/c6/growth.cpp CheckGrowthRates	implemented	Initialized Era and StartEra collections with aligned rate column. Missing definition returns 1.
+0x29d4460	c6::GrowthRates::At	tests/c6/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
+0x2306600	c6::GrowthRates::size	tests/c6/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
+0x29fb720	c6::GrowthRates::GetCount	tests/c6/growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
+0x20a3030	c6::GrowthBuilding::GetTypeHash	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x21d5410	c6::GrowthBuilding::IsBlocksCoastalFlooding	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x28696c0	c6::GrowthBuilding::IsBridge	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x277ebc0	c6::GrowthBuilding::GetBuildingTypeHash	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x2a3e3f0	c6::GrowthBuilding::IsCanalWonder	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x285f830	c6::GrowthBuilding::GetCostMultiplierPerSeaLevel	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x285f820	c6::GrowthBuilding::GetCostMultiplierPerTile	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x242d240	c6::GrowthBuilding::IsNuclearReactor	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x28e1190	c6::GrowthBuilding::IsPillage	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x2dea3d0	c6::GrowthBuilding::IsPreventsFloods	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x21d5400	c6::GrowthBuilding::GetRequiredPower	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied Building_XP2 row.
+0x20a1270	c6::GrowthBuilding::GetResourceTypeConvertedToPowerReference	tests/c6/growth.cpp CheckGrowthBuildingDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe6ab0	c6::GrowthPlots::At	tests/c6/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
+0x2b74a20	c6::GrowthPlots::FindIndex	tests/c6/growth.cpp CheckGrowthPlots	implemented	Caller populates collection indices. Assumes unique hashes.
+0x1ff90b0	c6::GrowthPlots::size	tests/c6/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
+0x1fe3fa0	c6::GrowthPlots::GetCount	tests/c6/growth.cpp CheckGrowthPlots	implemented	Uses dense resource rows.
+0x1fe2770	c6::ProjectAmenities::GetCollectionIndex	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x1fe2840	c6::ProjectAmenities::GetTypeHash	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x20e2c50	c6::ProjectAmenities::GetTypeName	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x20a0f90	c6::ProjectAmenities::GetCost	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x285f860	c6::ProjectAmenities::GetCostProgressionModelHash	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x285f870	c6::ProjectAmenities::GetCostProgressionParam1	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x1fe2780	c6::ProjectAmenities::GetMaxPlayerInstances	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x21d60e0	c6::ProjectAmenities::IsOuterDefenseRepair	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x1fe4b30	c6::ProjectAmenities::GetProjectType	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x21d5fc0	c6::ProjectAmenities::GetProjectTypeHash	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x29e1310	c6::ProjectAmenities::GetShortName	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x20a0f80	c6::ProjectAmenities::IsSpaceRace	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x1fe2850	c6::ProjectAmenities::IsUnlocksFromEffect	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied base project row.
+0x21d6080	c6::ProjectAmenities::GetGreatPersonPointsReference	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28a0	c6::ProjectAmenities::GetPrereqCivicReference	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28d0	c6::ProjectAmenities::GetPrereqDistrictReference	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28f0	c6::ProjectAmenities::GetPrereqProjectCollectionReference	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x21d5ff0	c6::ProjectAmenities::GetPrereqResourceReference	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28c0	c6::ProjectAmenities::GetPrereqTechReference	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x1fe28e0	c6::ProjectAmenities::GetRequiredBuildingReference	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.
+0x285f750	c6::ProjectAmenities::GetYieldConversionsCollectionReference	tests/c6/growth.cpp CheckProjectDefinition	implemented	Supplied definition references. No database resolution.

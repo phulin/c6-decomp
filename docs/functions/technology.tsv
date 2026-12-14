@@ -1,72 +1,72 @@
 rva	implementation	test	status	limits
-0x1fcca30	c6::research::TechnologyCollection::At	tests/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
-0x1fcccc0	c6::research::Boost::GetUnit2Reference	tests/research.cpp CheckBoostDefinition	implemented	Resolved index with -1 for null.
-0x1fcec00	c6::research::Technology::GetTechnologyType	tests/research.cpp CheckCanTriggerBoost	implemented	-
-0x200e200	c6::research::stream::WriteIndexToHash	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2016480	c6::research::stream::HashToIndex	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x20164b0	c6::research::GameTechs::FindTechnology	tests/research_init.cpp validate_techs	implemented	Resolves the auxiliary hash index by scanning definitions. Assumes unique type hashes.
-0x20165d0	c6::research::Technology::GetTypeHash	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x20166e0	c6::research::stream::IndexToHash	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2016730	c6::research::TechnologyCollection::GetCount	tests/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
-0x2016740	c6::research::TechnologyCollection::size	tests/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
-0x2189530	c6::research::GameTechs::begin	tests/research_init.cpp validate_techs	implemented	-
-0x2189540	c6::research::GameTechs::end	tests/research_init.cpp validate_techs	implemented	-
-0x23adfb0	c6::research_effects::GrantBoostWithGreatPerson::Initialize	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x23ae080	c6::research_effects::GrantBoostWithGreatPerson::Apply	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x23ae0b0	c6::research_effects::GrantBoostWithGreatPerson::Remove	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2431780	c6::research_effects::AdjustCivicBoost::SupportsRemove	tests/research_effects.cpp adjustments	implemented	-
-0x2432a20	c6::research_effects::AdjustTechnologyBoost::SupportsRemove	tests/research_effects.cpp adjustments	implemented	-
-0x264c060	c6::components::Game::GetComponentByIndex	tests/research_init.cpp tech_component	implemented	-
-0x276a270	c6::research::TechNode::GetType	tests/research_init.cpp nodes	implemented	-
-0x276a280	c6::research::TechNode::GetCost	tests/research_init.cpp nodes	implemented	-
-0x276a2a0	c6::research::TechNode::GetPrereqs	tests/research_init.cpp nodes	implemented	-
-0x2a2c0c0	c6::research::stream::WriteNode	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2c120	c6::research::stream::ReadNode	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2c1b0	c6::research::stream::WriteTechs	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2c200	c6::research::stream::ReadTechs	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2c290	c6::research::GameTechs::ValidateTechs	tests/research_init.cpp validate_techs	implemented	-
-0x2a2c3f0	c6::research::GameTechs::Get	tests/research_init.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c410	c6::research::GameTechs::Edit	tests/research_init.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c430	c6::research::GameTechs::RegisterComponent	tests/research_init.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c4b0	c6::research::GameTechs::CreateComponent	tests/research_init.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c520	c6::research::TechNode::TechNode()	tests/research_init.cpp nodes	implemented	-
-0x2a2c550	c6::research::TechNode::TechNode(TechId,bool,int32_t)	tests/research_init.cpp nodes	implemented	-
-0x2a2c6c0	c6::research::GameTechs::GameTechs	tests/research_init.cpp tech_component	implemented	Archive identity and graph storage. No engine sync machinery.
-0x2a2c8b0	c6::research::GameTechs::Initialize	tests/research_init.cpp tech_component	implemented	Game binding represented by its gameplay stream.
-0x2a2c8c0	c6::research::GameTechs::Uninitialize	tests/research_init.cpp tech_component	implemented	Game binding represented by its gameplay stream.
-0x2a2d120	c6::research::GameTechs::InitializePostLoad	tests/research_init.cpp tech_component	implemented	Game binding represented by its gameplay stream.
-0x2a2d730	c6::research::detail::MatchesPrereq	tests/research_init.cpp nodes	implemented	-
-0x2a2d740	c6::research::detail::MatchesTech	tests/research_init.cpp nodes	implemented	-
-0x2a2d760	c6::research::detail::MatchesEditableTech	tests/research_init.cpp nodes	implemented	-
-0x2a2e040	c6::research::detail::InvalidTechNode	tests/research_init.cpp validate_techs	implemented	-
-0x2a2e100	c6::research::detail::InvalidIterationTech	tests/research_init.cpp validate_techs	implemented	-
-0x2a2e1c0	c6::research::detail::InvalidPrereq	tests/research_init.cpp validate_techs	implemented	-
-0x2a2e1e0	c6::research::stream::WriteNodes	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2e240	c6::research::stream::ReadNodes	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2e460	c6::research::TechNode::IsActive	tests/research_init.cpp nodes	implemented	-
-0x2a2e470	c6::research::Technology::GetCost	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2a2e480	c6::research::GameTechs::TechCostPercentChangeAfterGameEra	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2a2e490	c6::research::GameTechs::TechCostPercentChangeBeforeGameEra	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2a2e560	c6::research::Technology::GetTechnologyTypeHash	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2b13690	c6::great_people::GreatPeoplePoints::AddGreatPersonEarnedBoost	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2b136c0	c6::great_people::GreatPeoplePoints::RemoveGreatPersonEarnedBoost	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2b13920	c6::great_people::GreatPersonEarnedBoost::operator==	tests/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2b8a400	c6::research::PlayerTechs::PlayerTechs	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8a8a0	c6::research::PlayerTechs::Initialize	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8a940	c6::research::PlayerTechs::Uninitialize	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8c830	c6::research::PlayerTechs::NumTechs	tests/research_init.cpp tech_owner	implemented	-
-0x2b8c840	c6::research::PlayerTechs::HasTechForUnit	tests/research.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
-0x2b8c940	c6::research::PlayerTechs::HasTechForBuilding	tests/research.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
-0x2b8ca40	c6::research::PlayerTechs::HasTechForImprovement	tests/research.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
-0x2b8cb40	c6::research::PlayerTechs::HasTechForDistrict	tests/research.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
-0x2b8cc40	c6::research::PlayerTechs::CanTriggerBoost	tests/research.cpp CheckCanTriggerBoost	implemented	Resolved references, object prerequisites and available district count. An omitted name uses the resolved technology index.
-0x2b8dc70	c6::research::detail::UnitTechMatches	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2b8dc90	c6::research::detail::BuildingTechMatches	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2b8dcb0	c6::research::detail::ImprovementTechMatches	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2b8dcd0	c6::research::detail::DistrictTechMatches	tests/research.cpp CheckObjectPrerequisites	implemented	-
-0x2b8e280	c6::research::PlayerTechs::GetPlayer	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8e6a0	c6::research::PlayerTechs::EditPlayer	tests/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8e830	c6::research::Boost::GetTechnologyType	tests/research.cpp CheckCanTriggerBoost	implemented	-
-0x2b8e8e0	c6::research::PlayerTechs::GetFreeTechBoostWonderEra	tests/research.cpp CheckTechnologyCollection	implemented	Signed modifier read by the wonder event listener.
-0x2d4eef0	c6::research::stream::WriteTechnology	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2d4ef20	c6::research::stream::ReadTechnology	tests/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x1fcca30	c6::research::TechnologyCollection::At	tests/c6/research/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
+0x1fcccc0	c6::research::Boost::GetUnit2Reference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved index with -1 for null.
+0x1fcec00	c6::research::Technology::GetTechnologyType	tests/c6/research/research.cpp CheckCanTriggerBoost	implemented	-
+0x200e200	c6::research::stream::WriteIndexToHash	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2016480	c6::research::stream::HashToIndex	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x20164b0	c6::research::GameTechs::FindTechnology	tests/c6/research/research_init.cpp validate_techs	implemented	Resolves the auxiliary hash index by scanning definitions. Assumes unique type hashes.
+0x20165d0	c6::research::Technology::GetTypeHash	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x20166e0	c6::research::stream::IndexToHash	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2016730	c6::research::TechnologyCollection::GetCount	tests/c6/research/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
+0x2016740	c6::research::TechnologyCollection::size	tests/c6/research/research.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
+0x2189530	c6::research::GameTechs::begin	tests/c6/research/research_init.cpp validate_techs	implemented	-
+0x2189540	c6::research::GameTechs::end	tests/c6/research/research_init.cpp validate_techs	implemented	-
+0x23adfb0	c6::research_effects::GrantBoostWithGreatPerson::Initialize	tests/c6/research_effects/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x23ae080	c6::research_effects::GrantBoostWithGreatPerson::Apply	tests/c6/research_effects/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x23ae0b0	c6::research_effects::GrantBoostWithGreatPerson::Remove	tests/c6/research_effects/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2431780	c6::research_effects::AdjustCivicBoost::SupportsRemove	tests/c6/research_effects/research_effects.cpp adjustments	implemented	-
+0x2432a20	c6::research_effects::AdjustTechnologyBoost::SupportsRemove	tests/c6/research_effects/research_effects.cpp adjustments	implemented	-
+0x264c060	c6::components::Game::GetComponentByIndex	tests/c6/research/research_init.cpp tech_component	implemented	-
+0x276a270	c6::research::TechNode::GetType	tests/c6/research/research_init.cpp nodes	implemented	-
+0x276a280	c6::research::TechNode::GetCost	tests/c6/research/research_init.cpp nodes	implemented	-
+0x276a2a0	c6::research::TechNode::GetPrereqs	tests/c6/research/research_init.cpp nodes	implemented	-
+0x2a2c0c0	c6::research::stream::WriteNode	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2c120	c6::research::stream::ReadNode	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2c1b0	c6::research::stream::WriteTechs	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2c200	c6::research::stream::ReadTechs	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2c290	c6::research::GameTechs::ValidateTechs	tests/c6/research/research_init.cpp validate_techs	implemented	-
+0x2a2c3f0	c6::research::GameTechs::Get	tests/c6/research/research_init.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c410	c6::research::GameTechs::Edit	tests/c6/research/research_init.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c430	c6::research::GameTechs::RegisterComponent	tests/c6/research/research_init.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c4b0	c6::research::GameTechs::CreateComponent	tests/c6/research/research_init.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c520	c6::research::TechNode::TechNode()	tests/c6/research/research_init.cpp nodes	implemented	-
+0x2a2c550	c6::research::TechNode::TechNode(TechId,bool,int32_t)	tests/c6/research/research_init.cpp nodes	implemented	-
+0x2a2c6c0	c6::research::GameTechs::GameTechs	tests/c6/research/research_init.cpp tech_component	implemented	Archive identity and graph storage. No engine sync machinery.
+0x2a2c8b0	c6::research::GameTechs::Initialize	tests/c6/research/research_init.cpp tech_component	implemented	Game binding represented by its gameplay stream.
+0x2a2c8c0	c6::research::GameTechs::Uninitialize	tests/c6/research/research_init.cpp tech_component	implemented	Game binding represented by its gameplay stream.
+0x2a2d120	c6::research::GameTechs::InitializePostLoad	tests/c6/research/research_init.cpp tech_component	implemented	Game binding represented by its gameplay stream.
+0x2a2d730	c6::research::detail::MatchesPrereq	tests/c6/research/research_init.cpp nodes	implemented	-
+0x2a2d740	c6::research::detail::MatchesTech	tests/c6/research/research_init.cpp nodes	implemented	-
+0x2a2d760	c6::research::detail::MatchesEditableTech	tests/c6/research/research_init.cpp nodes	implemented	-
+0x2a2e040	c6::research::detail::InvalidTechNode	tests/c6/research/research_init.cpp validate_techs	implemented	-
+0x2a2e100	c6::research::detail::InvalidIterationTech	tests/c6/research/research_init.cpp validate_techs	implemented	-
+0x2a2e1c0	c6::research::detail::InvalidPrereq	tests/c6/research/research_init.cpp validate_techs	implemented	-
+0x2a2e1e0	c6::research::stream::WriteNodes	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2e240	c6::research::stream::ReadNodes	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2e460	c6::research::TechNode::IsActive	tests/c6/research/research_init.cpp nodes	implemented	-
+0x2a2e470	c6::research::Technology::GetCost	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x2a2e480	c6::research::GameTechs::TechCostPercentChangeAfterGameEra	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x2a2e490	c6::research::GameTechs::TechCostPercentChangeBeforeGameEra	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x2a2e560	c6::research::Technology::GetTechnologyTypeHash	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x2b13690	c6::great_people::GreatPeoplePoints::AddGreatPersonEarnedBoost	tests/c6/research_effects/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b136c0	c6::great_people::GreatPeoplePoints::RemoveGreatPersonEarnedBoost	tests/c6/research_effects/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b13920	c6::great_people::GreatPersonEarnedBoost::operator==	tests/c6/research_effects/research_effects.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b8a400	c6::research::PlayerTechs::PlayerTechs	tests/c6/research/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8a8a0	c6::research::PlayerTechs::Initialize	tests/c6/research/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8a940	c6::research::PlayerTechs::Uninitialize	tests/c6/research/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8c830	c6::research::PlayerTechs::NumTechs	tests/c6/research/research_init.cpp tech_owner	implemented	-
+0x2b8c840	c6::research::PlayerTechs::HasTechForUnit	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
+0x2b8c940	c6::research::PlayerTechs::HasTechForBuilding	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
+0x2b8ca40	c6::research::PlayerTechs::HasTechForImprovement	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
+0x2b8cb40	c6::research::PlayerTechs::HasTechForDistrict	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
+0x2b8cc40	c6::research::PlayerTechs::CanTriggerBoost	tests/c6/research/research.cpp CheckCanTriggerBoost	implemented	Resolved references, object prerequisites and available district count. An omitted name uses the resolved technology index.
+0x2b8dc70	c6::research::detail::UnitTechMatches	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x2b8dc90	c6::research::detail::BuildingTechMatches	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x2b8dcb0	c6::research::detail::ImprovementTechMatches	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x2b8dcd0	c6::research::detail::DistrictTechMatches	tests/c6/research/research.cpp CheckObjectPrerequisites	implemented	-
+0x2b8e280	c6::research::PlayerTechs::GetPlayer	tests/c6/research/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8e6a0	c6::research::PlayerTechs::EditPlayer	tests/c6/research/research_init.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8e830	c6::research::Boost::GetTechnologyType	tests/c6/research/research.cpp CheckCanTriggerBoost	implemented	-
+0x2b8e8e0	c6::research::PlayerTechs::GetFreeTechBoostWonderEra	tests/c6/research/research.cpp CheckTechnologyCollection	implemented	Signed modifier read by the wonder event listener.
+0x2d4eef0	c6::research::stream::WriteTechnology	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2d4ef20	c6::research::stream::ReadTechnology	tests/c6/research/research_init.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 
 #include <array>
@@ -36,7 +37,6 @@ struct ResourceDefinition {
 struct LuxuryCity;
 struct PowerCity;
 struct PowerNetwork;
-struct PlotCoord;
 struct ConvertResourceResults;
 struct PowerFuel;
 
@@ -105,31 +105,6 @@ struct ResourceConsumption {
     void SetResourceType(const char* value);
     [[nodiscard]] std::optional<std::int32_t> GetTechnologyReference() const noexcept;
 
-#if 0 // XP2 scaffold
-// GameCore::Definition::Resource_Consumption
-public:
-    // XP2 declaration 0x226c610
-    ResourceConsumption();
-    // XP2 declaration 0x227fdd0
-    // XP2 declaration 0x227fe00
-    virtual ~ResourceConsumption();  // virtual slot 0
-    // No separate body
-    ResourceConsumption(const GameCore::Definition::Resource_Consumption &);
-    // No separate body
-    ResourceConsumption(GameCore::Definition::Resource_Consumption &&);
-    // No separate body
-    GameCore::Definition::Resource_Consumption & operator=(const GameCore::Definition::Resource_Consumption &);
-    // No separate body
-    GameCore::Definition::Resource_Consumption & operator=(GameCore::Definition::Resource_Consumption &&);
-    // No separate body
-    uint32 GetCollectionIndex() const;
-    // No separate body
-    const char * GetObsoleteTech() const;
-    // No separate body
-    const char * GetResourceType() const;
-    // XP2 declaration 0x231de30
-    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-#endif // XP2 scaffold
 };
 
 struct ResourceCity;
@@ -328,12 +303,6 @@ private:
     [[nodiscard]] bool HasDefinition(std::int32_t id) const noexcept;
     [[nodiscard]] std::int32_t Extraction(const ResourceCity& city, const ResourcePlot& plot) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Player::Resources
-public:
-    // XP2 declaration 0x2b6c440
-    ~PlayerResources();
-#endif // XP2 scaffold
 };
 
 }  // namespace c6

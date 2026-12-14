@@ -1,42 +1,42 @@
 rva	implementation	test	status	limits
-0x1fd0e40	c6::initialization::Player::GetCityManager	tests/ai_cities.cpp activation	implemented	Borrowed listener registered with the activation roster.
-0x20bd090	c6::found_city::Record::IsDelayedDeath	tests/city_state.cpp identifiers, tests/city_transfer.cpp liberation_commands, coastal_cleanup	implemented	Shares the queue's death flag. Destruction sets it before dispatch.
-0x241f9a0	c6::found_city::Record::EditGrowth	tests/city_state.cpp startup	implemented	-
-0x286dd00	c6::map::CityManager::GetCityAt(Hash)	tests/map_instance.cpp city_manager	implemented	Live player mapping and city slots.
-0x286dd70	c6::map::CityManager::GetCity(Core, NotificationTarget)	tests/map_instance.cpp city_manager	implemented	Caller selects the live or supplied cached view. Returns the borrowed record behind the export wrapper.
-0x286de80	c6::map::CityManager::GetCityAt(Core, PlotCoord)	tests/map_instance.cpp city_manager	implemented	Uses the selected map and player view.
-0x286dee0	c6::map::CityManager::GetCityAt(Core, Hash)	tests/map_instance.cpp city_manager	implemented	Uses the selected map and player view.
-0x286dfc0	c6::map::CityManager::EditCityAt(PlotCoord)	tests/map_instance.cpp city_manager	implemented	Live player mapping and city slots.
-0x286e040	c6::map::CityManager::EditCityAt(Hash)	tests/map_instance.cpp city_manager	implemented	Live player mapping and city slots.
-0x286e240	c6::district_placement::World::EditDistrict(NotificationTarget)	tests/district_placement.cpp city_roster	implemented	-
-0x286e280	c6::district_placement::World::EditDistrict(Id, Hash)	tests/district_placement.cpp city_roster	implemented	Bind the valid players' district rosters.
-0x286e340	c6::district_placement::World::EditDistrictAt(Hash)	tests/district_placement.cpp city_roster	implemented	Live district IDs and plot owners.
-0x286e3b0	c6::found_city::World::GetAttributes(const Map::Plot*)	tests/found_city.cpp test_attributes	implemented	-
-0x286e3d0	c6::found_city::World::GetAttributes(Id)	tests/found_city.cpp test_attributes	implemented	-
-0x286e400	c6::found_city::World::GetAttributes(Id, Id)	tests/found_city.cpp test_attributes	implemented	Flat index arithmetic.
-0x286e430	c6::found_city::World::GetAttributes(PlotCoord)	tests/found_city.cpp test_attributes	implemented	Flat index arithmetic.
-0x286e450	c6::found_city::World::EditAttributes(const Map::Plot*)	tests/found_city.cpp test_attributes	implemented	Requires a plot.
-0x286e460	c6::found_city::World::EditAttributes(Id)	tests/found_city.cpp test_attributes	implemented	Requires a valid plot index.
-0x286e480	c6::found_city::World::EditAttributes(Id, Id)	tests/found_city.cpp test_attributes	implemented	Requires a valid flat index.
-0x286e4b0	c6::found_city::World::EditAttributes(PlotCoord)	tests/found_city.cpp test_attributes	implemented	Requires a valid flat index.
-0x286e590	c6::found_city::World::GetOwnerCivilizationAdjective	tests/found_city.cpp test_district_owner	implemented	Bind plot rules, player slots and configuration.
-0x286e620	c6::found_city::World::GetName	tests/city_state.cpp identifiers	implemented	The stored city name always has string storage.
-0x286e710	c6::found_city::World::GetLocation(const Record*)	tests/city_state.cpp identifiers	implemented	-
-0x286e740	c6::found_city::World::GetLocation(const DistrictWork*, const Map&)	tests/city_state.cpp identifiers	implemented	-
-0x286e770	c6::found_city::World::GetComponentID(const Record*)	tests/city_state.cpp identifiers	implemented	-
-0x286e790	c6::found_city::World::GetComponentID(const DistrictWork*, const plot_yield::Rules&)	tests/city_state.cpp identifiers	implemented	Plot owner determines the district owner.
-0x28870b0	c6::found_city::EventManager::~EventManager	tests/found_city.cpp test_city_events	implemented	Destruction releases the resource-trade handle.
-0x28870c0	c6::found_city::EventManager::Initialize	tests/found_city.cpp test_city_events	implemented	Shared resource trade signal.
-0x2887170	c6::found_city::EventManager::Uninitialize	tests/found_city.cpp test_city_events	implemented	-
-0x2887180	c6::found_city::EventManager::OnResourceTraded	tests/found_city.cpp test_city_events	implemented	Empty return.
-0x288a270	c6::CityGrowth::Initialize	tests/city_state.cpp startup	implemented	-
-0x288a2a0	c6::CityGrowth::DoFoundCity	tests/city_state.cpp startup	implemented	Empty return.
-0x2892010	c6::found_city::Record::Record(WorkerCityID, PlayerReligion, CityConstruction)	tests/found_city.cpp test_city_construction, test_city_archive, tests/player_cities_stream.cpp loaded_subscriptions	implemented	Ordered registration, component initialization, signal subscriptions, priority 2 and full-payload delta union. Borrowed definitions, local slot key, shared yield owner and transfer lookup by key.
-0x28939b0	c6::found_city::Record::SubscribeToSignals	tests/found_city.cpp test_city_subscriptions, tests/envoy_orders.cpp city_effects, tests/great_activation.cpp tiles	implemented	Two game signals. Requires a bound city world and an envoy manager for token processing. Explicit rebind disconnects previous handles locally.
-0x28bdee0	c6::found_city::Record::EditTurnManager	tests/city_state.cpp startup	implemented	-
-0x28be6a0	c6::CityPower::Initialize	tests/city_state.cpp startup	implemented	-
-0x28c0130	c6::CityPower::GetCity	tests/city_state.cpp startup	implemented	Requires bound parent.
-0x28c8f30	c6::CityTurnManager::Initialize	tests/city_state.cpp startup	implemented	Borrows the record's turn state.
-0x28c8f40	c6::CityTurnManager::DoFoundCity	tests/city_state.cpp startup	implemented	Empty return.
-0x28eb270	c6::initialization::Slot::GetCivilizationAdjective	tests/found_city.cpp test_district_owner	implemented	Supplied configuration string, empty when absent.
-0x2b31ad0	c6::initialization::Player::GetCivilizationAdjective	tests/found_city.cpp test_district_owner	implemented	Live slot by player ID.
+0x1fd0e40	c6::initialization::Player::GetCityManager	tests/c6/ai_cities/ai_cities.cpp activation	implemented	Borrowed listener registered with the activation roster.
+0x20bd090	c6::found_city::Record::IsDelayedDeath	tests/c6/found_city/city_state.cpp identifiers, tests/c6/city_transfer/city_transfer.cpp liberation_commands, coastal_cleanup	implemented	Shares the queue's death flag. Destruction sets it before dispatch.
+0x241f9a0	c6::found_city::Record::EditGrowth	tests/c6/found_city/city_state.cpp startup	implemented	-
+0x286dd00	c6::map::CityManager::GetCityAt(Hash)	tests/c6/map/instance.cpp city_manager	implemented	Live player mapping and city slots.
+0x286dd70	c6::map::CityManager::GetCity(Core, NotificationTarget)	tests/c6/map/instance.cpp city_manager	implemented	Caller selects the live or supplied cached view. Returns the borrowed record behind the export wrapper.
+0x286de80	c6::map::CityManager::GetCityAt(Core, PlotCoord)	tests/c6/map/instance.cpp city_manager	implemented	Uses the selected map and player view.
+0x286dee0	c6::map::CityManager::GetCityAt(Core, Hash)	tests/c6/map/instance.cpp city_manager	implemented	Uses the selected map and player view.
+0x286dfc0	c6::map::CityManager::EditCityAt(PlotCoord)	tests/c6/map/instance.cpp city_manager	implemented	Live player mapping and city slots.
+0x286e040	c6::map::CityManager::EditCityAt(Hash)	tests/c6/map/instance.cpp city_manager	implemented	Live player mapping and city slots.
+0x286e240	c6::district_placement::World::EditDistrict(NotificationTarget)	tests/c6/district_placement.cpp city_roster	implemented	-
+0x286e280	c6::district_placement::World::EditDistrict(Id, Hash)	tests/c6/district_placement.cpp city_roster	implemented	Bind the valid players' district rosters.
+0x286e340	c6::district_placement::World::EditDistrictAt(Hash)	tests/c6/district_placement.cpp city_roster	implemented	Live district IDs and plot owners.
+0x286e3b0	c6::found_city::World::GetAttributes(const Map::Plot*)	tests/c6/found_city/found_city.cpp test_attributes	implemented	-
+0x286e3d0	c6::found_city::World::GetAttributes(Id)	tests/c6/found_city/found_city.cpp test_attributes	implemented	-
+0x286e400	c6::found_city::World::GetAttributes(Id, Id)	tests/c6/found_city/found_city.cpp test_attributes	implemented	Flat index arithmetic.
+0x286e430	c6::found_city::World::GetAttributes(PlotCoord)	tests/c6/found_city/found_city.cpp test_attributes	implemented	Flat index arithmetic.
+0x286e450	c6::found_city::World::EditAttributes(const Map::Plot*)	tests/c6/found_city/found_city.cpp test_attributes	implemented	Requires a plot.
+0x286e460	c6::found_city::World::EditAttributes(Id)	tests/c6/found_city/found_city.cpp test_attributes	implemented	Requires a valid plot index.
+0x286e480	c6::found_city::World::EditAttributes(Id, Id)	tests/c6/found_city/found_city.cpp test_attributes	implemented	Requires a valid flat index.
+0x286e4b0	c6::found_city::World::EditAttributes(PlotCoord)	tests/c6/found_city/found_city.cpp test_attributes	implemented	Requires a valid flat index.
+0x286e590	c6::found_city::World::GetOwnerCivilizationAdjective	tests/c6/found_city/found_city.cpp test_district_owner	implemented	Bind plot rules, player slots and configuration.
+0x286e620	c6::found_city::World::GetName	tests/c6/found_city/city_state.cpp identifiers	implemented	The stored city name always has string storage.
+0x286e710	c6::found_city::World::GetLocation(const Record*)	tests/c6/found_city/city_state.cpp identifiers	implemented	-
+0x286e740	c6::found_city::World::GetLocation(const DistrictWork*, const Map&)	tests/c6/found_city/city_state.cpp identifiers	implemented	-
+0x286e770	c6::found_city::World::GetComponentID(const Record*)	tests/c6/found_city/city_state.cpp identifiers	implemented	-
+0x286e790	c6::found_city::World::GetComponentID(const DistrictWork*, const plot_yield::Rules&)	tests/c6/found_city/city_state.cpp identifiers	implemented	Plot owner determines the district owner.
+0x28870b0	c6::found_city::EventManager::~EventManager	tests/c6/found_city/found_city.cpp test_city_events	implemented	Destruction releases the resource-trade handle.
+0x28870c0	c6::found_city::EventManager::Initialize	tests/c6/found_city/found_city.cpp test_city_events	implemented	Shared resource trade signal.
+0x2887170	c6::found_city::EventManager::Uninitialize	tests/c6/found_city/found_city.cpp test_city_events	implemented	-
+0x2887180	c6::found_city::EventManager::OnResourceTraded	tests/c6/found_city/found_city.cpp test_city_events	implemented	Empty return.
+0x288a270	c6::CityGrowth::Initialize	tests/c6/found_city/city_state.cpp startup	implemented	-
+0x288a2a0	c6::CityGrowth::DoFoundCity	tests/c6/found_city/city_state.cpp startup	implemented	Empty return.
+0x2892010	c6::found_city::Record::Record(WorkerCityID, PlayerReligion, CityConstruction)	tests/c6/found_city/found_city.cpp test_city_construction, test_city_archive, tests/c6/found_city/player_cities_stream.cpp loaded_subscriptions	implemented	Ordered registration, component initialization, signal subscriptions, priority 2 and full-payload delta union. Borrowed definitions, local slot key, shared yield owner and transfer lookup by key.
+0x28939b0	c6::found_city::Record::SubscribeToSignals	tests/c6/found_city/found_city.cpp test_city_subscriptions, tests/c6/influence/envoy_orders.cpp city_effects, tests/c6/great_people/great_activation.cpp tiles	implemented	Two game signals. Requires a bound city world and an envoy manager for token processing. Explicit rebind disconnects previous handles locally.
+0x28bdee0	c6::found_city::Record::EditTurnManager	tests/c6/found_city/city_state.cpp startup	implemented	-
+0x28be6a0	c6::CityPower::Initialize	tests/c6/found_city/city_state.cpp startup	implemented	-
+0x28c0130	c6::CityPower::GetCity	tests/c6/found_city/city_state.cpp startup	implemented	Requires bound parent.
+0x28c8f30	c6::CityTurnManager::Initialize	tests/c6/found_city/city_state.cpp startup	implemented	Borrows the record's turn state.
+0x28c8f40	c6::CityTurnManager::DoFoundCity	tests/c6/found_city/city_state.cpp startup	implemented	Empty return.
+0x28eb270	c6::initialization::Slot::GetCivilizationAdjective	tests/c6/found_city/found_city.cpp test_district_owner	implemented	Supplied configuration string, empty when absent.
+0x2b31ad0	c6::initialization::Player::GetCivilizationAdjective	tests/c6/found_city/found_city.cpp test_district_owner	implemented	Live slot by player ID.

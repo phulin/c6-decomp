@@ -2,7 +2,7 @@
 
 [Function records](functions/unit_modifiers.tsv) cover 72 state methods, 34
 effects with three methods each, and three combat strength queries. The
-[direct tests](../tests/unit_modifiers.cpp) use synthetic units and effects.
+[direct tests](../tests/c6/movement/unit_modifiers.cpp) use synthetic units and effects.
 
 ## Shared state
 
@@ -65,7 +65,7 @@ positive preview entries.
 ## Combat proposals, support and range
 
 The [combat effect records](functions/combat_effects.tsv) cover 49 additional
-addresses. The [proposal tests](../tests/combat_effects.cpp) bind the
+addresses. The [proposal tests](../tests/c6/combat/combat_effects.cpp) bind the
 `ProposalBindings::Factory` effects to the live player combat collection.
 Supply the owner interface lookups, unit and yield definition indices and
 any numeric argument functions. Keep the bindings and game alive through

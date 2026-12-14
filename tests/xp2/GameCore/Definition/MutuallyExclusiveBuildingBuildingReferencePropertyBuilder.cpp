@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/MutuallyExclusiveBuildingBuildingReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2299df0 MutuallyExclusiveBuildingBuildingReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2299e20 MutuallyExclusiveBuildingBuildingReferencePropertyBuilder::AssignProperty

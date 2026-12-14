@@ -1,9 +1,9 @@
 #pragma once
 
-#include "c6/city_transfer.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
 #include "c6/production_stream.hpp"
-#include "c6/property_stream.hpp"
-#include "c6/tourism.hpp"
+#include "c6/message_stream/property_stream.hpp"
+#include "c6/tourism/tourism.hpp"
 
 namespace c6 {
 

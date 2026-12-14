@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerYieldModifierPerEarnedGreatPerson.hpp"
+
+// XP2 test 0x2352af0 AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName
+// XP2 test 0x2352b00 AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeInfo
+// XP2 test 0x2432740 AdjustPlayerYieldModifierPerEarnedGreatPerson::~AdjustPlayerYieldModifierPerEarnedGreatPerson
+// XP2 test 0x24a60d0 AdjustPlayerYieldModifierPerEarnedGreatPerson::AdjustPlayerYieldModifierPerEarnedGreatPerson

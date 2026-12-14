@@ -1,70 +1,70 @@
 rva	implementation	test	status	limits
-0x2002b20	c6::relics::Buildings::GetGreatWorkBuildings	tests/city_transfer.cpp building_components	implemented	Borrowed slot rows.
-0x2345420	c6::purchase_effects::AdjustBuildingPurchaseCost::Initialize	tests/purchase_effects.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23454f0	c6::purchase_effects::AdjustBuildingPurchaseCost::Apply	tests/purchase_effects.cpp buildings	implemented	Bind the owner building manager.
-0x2345550	c6::purchase_effects::AdjustBuildingPurchaseCost::Remove	tests/purchase_effects.cpp buildings	implemented	Bind the owner building manager.
-0x2352e10	c6::purchase_effects::AdjustPlotPurchaseCost::Initialize	tests/purchase.cpp CheckLivePrices	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x2352e90	c6::purchase_effects::AdjustPlotPurchaseCost::Apply	tests/purchase.cpp CheckLivePrices	implemented	-
-0x2352eb0	c6::purchase_effects::AdjustPlotPurchaseCost::Remove	tests/purchase.cpp CheckLivePrices	implemented	-
-0x235ab00	c6::purchase_effects::AdjustUnitPurchaseCost::Initialize	tests/purchase_effects.cpp units	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x235ac60	c6::purchase_effects::AdjustUnitPurchaseCost::Apply	tests/purchase_effects.cpp units	implemented	Bind the owner replacement list.
-0x235ad50	c6::purchase_effects::AdjustUnitPurchaseCost::Remove	tests/purchase_effects.cpp units	implemented	Bind the owner replacement list.
-0x2369510	c6::purchase_effects::EnableBuildingFaithPurchase::Initialize	tests/purchase_effects.cpp faith	implemented	Decoded tag or definition index.
-0x2369590	c6::purchase_effects::EnableBuildingFaithPurchase::Apply	tests/purchase_effects.cpp faith	implemented	-
-0x23695b0	c6::purchase_effects::EnableBuildingFaithPurchase::Remove	tests/purchase_effects.cpp faith	implemented	-
-0x23695f0	c6::purchase_effects::EnableSpecificBuildingFaithPurchase::Initialize	tests/purchase_effects.cpp faith	implemented	Decoded tag or definition index.
-0x2369670	c6::purchase_effects::EnableSpecificBuildingFaithPurchase::Apply	tests/purchase_effects.cpp faith	implemented	-
-0x2369690	c6::purchase_effects::EnableSpecificBuildingFaithPurchase::Remove	tests/purchase_effects.cpp faith	implemented	-
-0x23696d0	c6::purchase_effects::EnableUnitFaithPurchase::Initialize	tests/purchase_effects.cpp faith	implemented	Decoded tag or definition index.
-0x23697c0	c6::purchase_effects::EnableUnitFaithPurchase::Apply	tests/purchase_effects.cpp faith	implemented	Supply tag and hero data.
-0x23697f0	c6::purchase_effects::EnableUnitFaithPurchase::Remove	tests/purchase_effects.cpp faith	implemented	Supply tag and hero data.
-0x23a17e0	c6::purchase_effects::AdjustAllBuildingsPurchaseCost::Initialize	tests/purchase_effects.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23a1860	c6::purchase_effects::AdjustAllBuildingsPurchaseCost::Apply	tests/purchase_effects.cpp buildings	implemented	Initialized dense collection indices.
-0x23a18e0	c6::purchase_effects::AdjustAllBuildingsPurchaseCost::Remove	tests/purchase_effects.cpp buildings	implemented	Initialized dense collection indices.
-0x23a2d70	c6::purchase_effects::AdjustCityGoldFromCitizens::Initialize	tests/purchase_effects.cpp citizen_yield	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23a2df0	c6::purchase_effects::AdjustCityGoldFromCitizens::Apply	tests/purchase_effects.cpp citizen_yield	implemented	-
-0x23a2e10	c6::purchase_effects::AdjustCityGoldFromCitizens::Remove	tests/purchase_effects.cpp citizen_yield	implemented	-
-0x23cd150	c6::purchase_effects::AdjustAllDistrictsPurchaseCost::Initialize	tests/purchase_effects.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23cd1d0	c6::purchase_effects::AdjustAllDistrictsPurchaseCost::Apply	tests/purchase_effects.cpp buildings	implemented	Initialized dense collection indices.
-0x23cd250	c6::purchase_effects::AdjustAllDistrictsPurchaseCost::Remove	tests/purchase_effects.cpp buildings	implemented	Initialized dense collection indices.
-0x23cd4b0	c6::purchase_effects::AdjustAllUnitsPurchaseCost::Initialize	tests/purchase_effects.cpp units	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23cd620	c6::purchase_effects::AdjustAllUnitsPurchaseCost::Apply	tests/purchase_effects.cpp units	implemented	Resolved formation class and nullable domain name.
-0x23cd7e0	c6::purchase_effects::AdjustAllUnitsPurchaseCost::Remove	tests/purchase_effects.cpp units	implemented	Resolved formation class and nullable domain name.
-0x23d5ff0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Initialize	tests/purchase.cpp CheckLivePrices	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23d60b0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Apply	tests/purchase.cpp CheckLivePrices	implemented	-
-0x23d60d0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Remove	tests/purchase.cpp CheckLivePrices	implemented	-
-0x241fea0	c6::found_city::Record::EditGold	tests/purchase_effects.cpp gold_lifetime, tests/city_transfer.cpp transfer_gold	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x241feb0	c6::CityGold::ChangeBuildingCostModifier	tests/purchase_effects.cpp gold_state	implemented	-
-0x2423020	c6::CityGold::ChangeUnitCostModifier	tests/purchase_effects.cpp gold_state	implemented	-
-0x2428540	c6::CityGold::ChangeGoldFromCitizens	tests/purchase_effects.cpp gold_state	implemented	-
-0x242ae40	c6::CityGold::ChangeDistrictCostModifier	tests/purchase_effects.cpp gold_state	implemented	-
-0x28631a0	c6::CityBuildings::Reset	tests/city_transfer.cpp building_components	implemented	Supplied Unit_BuildingPrereq rows and optional live yield and work lists. Extra slots persist.
-0x28638e0	c6::city_transfer::BuildingEntry::BuildingEntry	tests/city_transfer.cpp building_components	implemented	Temporary copy used by Transfer. Definition count follows the source entries.
-0x2863bf0	c6::CityBuildings::Initialize	tests/city_transfer.cpp building_components	implemented	Supplied building definition count and prerequisite references.
-0x2863e60	c6::CityBuildings::DoFoundCity	tests/city_transfer.cpp building_components	implemented	Empty return.
-0x2863ed0	c6::CityBuildings::HasAnyWonders	tests/city_transfer.cpp building_components	implemented	Definitions in collection order.
-0x2864760	c6::CityBuildings::GetNumWonders	tests/city_transfer.cpp building_components	implemented	Definitions in collection order.
-0x2864880	c6::CityBuildings::CopyBuildings	tests/city_transfer.cpp building_components	implemented	Moves names, slots, building state and two ordinary yield lists. Parent stays with the destination.
-0x28692a0	c6::CityBuildings::GetCity	tests/city_transfer.cpp building_components	implemented	Requires an initialized parent.
-0x286e990	c6::CityCitizens::Construct	tests/player_cities_stream.cpp citizen_lifetime	implemented	In-place on aggregate storage. Supplied yield count, null parent and 37 city indices.
-0x286ea40	c6::CityCitizens::Initialize	tests/city_transfer.cpp citizen_components, tests/player_cities_stream.cpp citizen_lifetime	implemented	Nullable parent and supplied yield count. Focus flags preserve the old prefix on resize.
-0x286eb20	c6::CityCitizens::~CityCitizens	tests/player_cities_stream.cpp citizen_lifetime	implemented	C++ destroys paired focus and worker vectors. The parent pointer borrows the city.
-0x2870f60	c6::CityCitizens::GetCity	tests/city_transfer.cpp citizen_components	implemented	Requires an initialized parent.
-0x2887930	c6::CityGold::Construct	tests/purchase_effects.cpp gold_lifetime	implemented	Null parent and six empty vectors. Local zero defaults for scalars that XP2 first initializes in Initialize.
-0x2887a00	c6::CityGold::~CityGold	tests/purchase_effects.cpp gold_lifetime	implemented	Reverse vector release. Parent is borrowed.
-0x2887a50	c6::CityGold::Initialize	tests/purchase_effects.cpp gold_state	implemented	Supplied unit, building, district and terrain definition counts.
-0x2887bb0	c6::CityGold::DoFoundCity	tests/purchase_effects.cpp gold_founding	implemented	Empty return. No call in the XP2 placement sequence.
-0x2888100	c6::CityGold::SetUnitFaithPurchaseByTag	tests/purchase_effects.cpp faith	implemented	Supply the unit collection, tag repository, hero classes and mode flag.
-0x28881d0	c6::CityGold::SetBuildingFaithPurchaseEnabled	tests/purchase_effects.cpp faith	implemented	Resolved building index.
-0x2888220	c6::CityGold::SetBuildingFaithPurchaseByDistrict	tests/purchase_effects.cpp faith	implemented	Resolved prerequisite references.
-0x2888410	c6::CityGold::IsUnitFaithPurchaseEnabled	tests/purchase_effects.cpp faith	implemented	Resolved unit index.
-0x2888460	c6::CityGold::IsBuildingFaithPurchaseEnabled	tests/purchase_effects.cpp faith	implemented	Resolved building index.
-0x2889700	c6::CityGold::GetCity	tests/purchase_effects.cpp gold_state	implemented	Requires an initialized parent.
-0x289c470	c6::CityCitizens::GetNumUnassignedCitizens	tests/city_transfer.cpp citizen_components	implemented	-
-0x28b14e0	c6::CityCitizens::ResetVariable	tests/player_cities_stream.cpp citizen_reset	implemented	Archive field reset assigns a fresh unbound temporary. Host archive traversal is external.
-0x28b1760	c6::CityCitizens::operator=	tests/player_cities_stream.cpp citizen_assignment	implemented	Copies the source parent, worker and focus rows, counts and post-load flag. Allocator details omitted.
-0x28acce0	c6::CityGold::Reset	tests/purchase_effects.cpp gold_assignment	implemented	Registered Gold reset assigns a temporary. Supply its unwritten scalar tail or use deterministic zeros until initialization.
-0x28acf60	c6::CityGold::operator=	tests/purchase_effects.cpp gold_assignment	implemented	Copies parent, six signed vectors and four scalar fields. Treasury and yield query bindings stay with the receiver.
-0x28bcf50	c6::CityBuildings::SetEraCreated	tests/city_transfer.cpp building_components	implemented	Signed low 16 bits.
-0x2869290	c6::CityBuildings::EditCity	tests/city_transfer.cpp building_components	implemented	Requires an initialized parent.
-0x2864660	c6::CityBuildings::GetNumBuildings	tests/production.cpp CheckBuildingRecords	implemented	Supplied definitions in collection index order.
+0x2002b20	c6::relics::Buildings::GetGreatWorkBuildings	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Borrowed slot rows.
+0x2345420	c6::purchase_effects::AdjustBuildingPurchaseCost::Initialize	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x23454f0	c6::purchase_effects::AdjustBuildingPurchaseCost::Apply	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Bind the owner building manager.
+0x2345550	c6::purchase_effects::AdjustBuildingPurchaseCost::Remove	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Bind the owner building manager.
+0x2352e10	c6::purchase_effects::AdjustPlotPurchaseCost::Initialize	tests/c6/purchase.cpp CheckLivePrices	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x2352e90	c6::purchase_effects::AdjustPlotPurchaseCost::Apply	tests/c6/purchase.cpp CheckLivePrices	implemented	-
+0x2352eb0	c6::purchase_effects::AdjustPlotPurchaseCost::Remove	tests/c6/purchase.cpp CheckLivePrices	implemented	-
+0x235ab00	c6::purchase_effects::AdjustUnitPurchaseCost::Initialize	tests/c6/purchase_effects/purchase_effects.cpp units	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x235ac60	c6::purchase_effects::AdjustUnitPurchaseCost::Apply	tests/c6/purchase_effects/purchase_effects.cpp units	implemented	Bind the owner replacement list.
+0x235ad50	c6::purchase_effects::AdjustUnitPurchaseCost::Remove	tests/c6/purchase_effects/purchase_effects.cpp units	implemented	Bind the owner replacement list.
+0x2369510	c6::purchase_effects::EnableBuildingFaithPurchase::Initialize	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Decoded tag or definition index.
+0x2369590	c6::purchase_effects::EnableBuildingFaithPurchase::Apply	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	-
+0x23695b0	c6::purchase_effects::EnableBuildingFaithPurchase::Remove	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	-
+0x23695f0	c6::purchase_effects::EnableSpecificBuildingFaithPurchase::Initialize	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Decoded tag or definition index.
+0x2369670	c6::purchase_effects::EnableSpecificBuildingFaithPurchase::Apply	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	-
+0x2369690	c6::purchase_effects::EnableSpecificBuildingFaithPurchase::Remove	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	-
+0x23696d0	c6::purchase_effects::EnableUnitFaithPurchase::Initialize	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Decoded tag or definition index.
+0x23697c0	c6::purchase_effects::EnableUnitFaithPurchase::Apply	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Supply tag and hero data.
+0x23697f0	c6::purchase_effects::EnableUnitFaithPurchase::Remove	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Supply tag and hero data.
+0x23a17e0	c6::purchase_effects::AdjustAllBuildingsPurchaseCost::Initialize	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x23a1860	c6::purchase_effects::AdjustAllBuildingsPurchaseCost::Apply	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Initialized dense collection indices.
+0x23a18e0	c6::purchase_effects::AdjustAllBuildingsPurchaseCost::Remove	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Initialized dense collection indices.
+0x23a2d70	c6::purchase_effects::AdjustCityGoldFromCitizens::Initialize	tests/c6/purchase_effects/purchase_effects.cpp citizen_yield	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x23a2df0	c6::purchase_effects::AdjustCityGoldFromCitizens::Apply	tests/c6/purchase_effects/purchase_effects.cpp citizen_yield	implemented	-
+0x23a2e10	c6::purchase_effects::AdjustCityGoldFromCitizens::Remove	tests/c6/purchase_effects/purchase_effects.cpp citizen_yield	implemented	-
+0x23cd150	c6::purchase_effects::AdjustAllDistrictsPurchaseCost::Initialize	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x23cd1d0	c6::purchase_effects::AdjustAllDistrictsPurchaseCost::Apply	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Initialized dense collection indices.
+0x23cd250	c6::purchase_effects::AdjustAllDistrictsPurchaseCost::Remove	tests/c6/purchase_effects/purchase_effects.cpp buildings	implemented	Initialized dense collection indices.
+0x23cd4b0	c6::purchase_effects::AdjustAllUnitsPurchaseCost::Initialize	tests/c6/purchase_effects/purchase_effects.cpp units	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x23cd620	c6::purchase_effects::AdjustAllUnitsPurchaseCost::Apply	tests/c6/purchase_effects/purchase_effects.cpp units	implemented	Resolved formation class and nullable domain name.
+0x23cd7e0	c6::purchase_effects::AdjustAllUnitsPurchaseCost::Remove	tests/c6/purchase_effects/purchase_effects.cpp units	implemented	Resolved formation class and nullable domain name.
+0x23d5ff0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Initialize	tests/c6/purchase.cpp CheckLivePrices	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x23d60b0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Apply	tests/c6/purchase.cpp CheckLivePrices	implemented	-
+0x23d60d0	c6::purchase_effects::AdjustPlotPurchaseCostTerrain::Remove	tests/c6/purchase.cpp CheckLivePrices	implemented	-
+0x241fea0	c6::found_city::Record::EditGold	tests/c6/purchase_effects/purchase_effects.cpp gold_lifetime, tests/c6/city_transfer/city_transfer.cpp transfer_gold	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x241feb0	c6::CityGold::ChangeBuildingCostModifier	tests/c6/purchase_effects/purchase_effects.cpp gold_state	implemented	-
+0x2423020	c6::CityGold::ChangeUnitCostModifier	tests/c6/purchase_effects/purchase_effects.cpp gold_state	implemented	-
+0x2428540	c6::CityGold::ChangeGoldFromCitizens	tests/c6/purchase_effects/purchase_effects.cpp gold_state	implemented	-
+0x242ae40	c6::CityGold::ChangeDistrictCostModifier	tests/c6/purchase_effects/purchase_effects.cpp gold_state	implemented	-
+0x28631a0	c6::CityBuildings::Reset	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Supplied Unit_BuildingPrereq rows and optional live yield and work lists. Extra slots persist.
+0x28638e0	c6::city_transfer::BuildingEntry::BuildingEntry	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Temporary copy used by Transfer. Definition count follows the source entries.
+0x2863bf0	c6::CityBuildings::Initialize	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Supplied building definition count and prerequisite references.
+0x2863e60	c6::CityBuildings::DoFoundCity	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Empty return.
+0x2863ed0	c6::CityBuildings::HasAnyWonders	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Definitions in collection order.
+0x2864760	c6::CityBuildings::GetNumWonders	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Definitions in collection order.
+0x2864880	c6::CityBuildings::CopyBuildings	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Moves names, slots, building state and two ordinary yield lists. Parent stays with the destination.
+0x28692a0	c6::CityBuildings::GetCity	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Requires an initialized parent.
+0x286e990	c6::CityCitizens::Construct	tests/c6/found_city/player_cities_stream.cpp citizen_lifetime	implemented	In-place on aggregate storage. Supplied yield count, null parent and 37 city indices.
+0x286ea40	c6::CityCitizens::Initialize	tests/c6/city_transfer/city_transfer.cpp citizen_components, tests/c6/found_city/player_cities_stream.cpp citizen_lifetime	implemented	Nullable parent and supplied yield count. Focus flags preserve the old prefix on resize.
+0x286eb20	c6::CityCitizens::~CityCitizens	tests/c6/found_city/player_cities_stream.cpp citizen_lifetime	implemented	C++ destroys paired focus and worker vectors. The parent pointer borrows the city.
+0x2870f60	c6::CityCitizens::GetCity	tests/c6/city_transfer/city_transfer.cpp citizen_components	implemented	Requires an initialized parent.
+0x2887930	c6::CityGold::Construct	tests/c6/purchase_effects/purchase_effects.cpp gold_lifetime	implemented	Null parent and six empty vectors. Local zero defaults for scalars that XP2 first initializes in Initialize.
+0x2887a00	c6::CityGold::~CityGold	tests/c6/purchase_effects/purchase_effects.cpp gold_lifetime	implemented	Reverse vector release. Parent is borrowed.
+0x2887a50	c6::CityGold::Initialize	tests/c6/purchase_effects/purchase_effects.cpp gold_state	implemented	Supplied unit, building, district and terrain definition counts.
+0x2887bb0	c6::CityGold::DoFoundCity	tests/c6/purchase_effects/purchase_effects.cpp gold_founding	implemented	Empty return. No call in the XP2 placement sequence.
+0x2888100	c6::CityGold::SetUnitFaithPurchaseByTag	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Supply the unit collection, tag repository, hero classes and mode flag.
+0x28881d0	c6::CityGold::SetBuildingFaithPurchaseEnabled	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Resolved building index.
+0x2888220	c6::CityGold::SetBuildingFaithPurchaseByDistrict	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Resolved prerequisite references.
+0x2888410	c6::CityGold::IsUnitFaithPurchaseEnabled	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Resolved unit index.
+0x2888460	c6::CityGold::IsBuildingFaithPurchaseEnabled	tests/c6/purchase_effects/purchase_effects.cpp faith	implemented	Resolved building index.
+0x2889700	c6::CityGold::GetCity	tests/c6/purchase_effects/purchase_effects.cpp gold_state	implemented	Requires an initialized parent.
+0x289c470	c6::CityCitizens::GetNumUnassignedCitizens	tests/c6/city_transfer/city_transfer.cpp citizen_components	implemented	-
+0x28b14e0	c6::CityCitizens::ResetVariable	tests/c6/found_city/player_cities_stream.cpp citizen_reset	implemented	Archive field reset assigns a fresh unbound temporary. Host archive traversal is external.
+0x28b1760	c6::CityCitizens::operator=	tests/c6/found_city/player_cities_stream.cpp citizen_assignment	implemented	Copies the source parent, worker and focus rows, counts and post-load flag. Allocator details omitted.
+0x28acce0	c6::CityGold::Reset	tests/c6/purchase_effects/purchase_effects.cpp gold_assignment	implemented	Registered Gold reset assigns a temporary. Supply its unwritten scalar tail or use deterministic zeros until initialization.
+0x28acf60	c6::CityGold::operator=	tests/c6/purchase_effects/purchase_effects.cpp gold_assignment	implemented	Copies parent, six signed vectors and four scalar fields. Treasury and yield query bindings stay with the receiver.
+0x28bcf50	c6::CityBuildings::SetEraCreated	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Signed low 16 bits.
+0x2869290	c6::CityBuildings::EditCity	tests/c6/city_transfer/city_transfer.cpp building_components	implemented	Requires an initialized parent.
+0x2864660	c6::CityBuildings::GetNumBuildings	tests/c6/production.cpp CheckBuildingRecords	implemented	Supplied definitions in collection index order.

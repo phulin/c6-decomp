@@ -1,70 +1,70 @@
 rva	implementation	test	status	limits
-0x2399290	c6::modifiers::collections::AllianceCities::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x23992b0	c6::modifiers::collections::AllianceCities::GetItems	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x2399570	c6::modifiers::collections::AllianceCities::OnInitialize	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x23996b0	c6::modifiers::collections::AllianceCities::OnCityBuildOrDestroyed	tests/diplomatic_collections.cpp alliances	implemented	-
-0x2399ab0	c6::modifiers::collections::AllianceDistricts::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x2399ad0	c6::modifiers::collections::AllianceDistricts::GetItems	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x2399d10	c6::modifiers::collections::AllianceDistricts::OnInitialize	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x2399e50	c6::modifiers::collections::AllianceDistricts::OnDistrictBuiltOrDestroyed	tests/diplomatic_collections.cpp alliances	implemented	-
-0x2399f40	c6::modifiers::collections::AlliancePlayers::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x2399f60	c6::modifiers::collections::AlliancePlayers::GetItems	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239a0a0	c6::modifiers::collections::AlliancePlayers::OnInitialize	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239a1b0	c6::modifiers::collections::AlliancePlayers::OnPlayerRemovedFromOrAddedToGame	tests/diplomatic_collections.cpp alliances	implemented	-
-0x239ac50	c6::modifiers::collections::AllianceTrainedUnits::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x239ac70	c6::modifiers::collections::AllianceTrainedUnits::IsStreamingCollection	tests/diplomatic_collections.cpp alliances	implemented	-
-0x239ac80	c6::modifiers::collections::AllianceTrainedUnits::OnInitialize	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239ad60	c6::modifiers::collections::AllianceTrainedUnits::OnUnitCreated	tests/diplomatic_collections.cpp alliances	implemented	-
-0x239add0	c6::modifiers::collections::AllianceTrainedUnits::GetItems	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239ae70	c6::modifiers::collections::AllianceUnits::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x239ae90	c6::modifiers::collections::AllianceUnits::GetItems	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239b130	c6::modifiers::collections::AllianceUnits::OnInitialize	tests/diplomatic_collections.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239b270	c6::modifiers::collections::AllianceUnits::OnUnitCreatedOrDestroyed	tests/diplomatic_collections.cpp alliances	implemented	-
-0x239b920	c6::modifiers::collections::EmergencyCapitalCities::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x239b940	c6::modifiers::collections::EmergencyCapitalCities::GetItems	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239bae0	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239bc20	c6::modifiers::collections::EmergencyCapitalCities::OnPlayerCapitalCityChanged	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239bc30	c6::modifiers::collections::EmergencyCapitalCities::OnPlayerRemovedFromGame	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239bcd0	c6::modifiers::collections::EmergencyCities::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x239bcf0	c6::modifiers::collections::EmergencyCities::GetItems	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239bfb0	c6::modifiers::collections::EmergencyCities::OnInitialize	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239c0f0	c6::modifiers::collections::EmergencyCities::OnCityBuilt	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239c160	c6::modifiers::collections::EmergencyCities::ObjectRelevant	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239c1d0	c6::modifiers::collections::EmergencyCities::OnCityDestroyed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239c640	c6::modifiers::collections::EmergencyDistricts::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x239c660	c6::modifiers::collections::EmergencyDistricts::GetItems	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239c920	c6::modifiers::collections::EmergencyDistricts::OnInitialize	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239ca60	c6::modifiers::collections::EmergencyDistricts::OnDistrictBuilt	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239cae0	c6::modifiers::collections::EmergencyDistricts::ObjectRelevant	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239cb50	c6::modifiers::collections::EmergencyDistricts::OnDistrictDestroyed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239cc50	c6::modifiers::collections::EmergencyPlayers::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x239cc70	c6::modifiers::collections::EmergencyPlayers::GetItems	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239ce00	c6::modifiers::collections::EmergencyPlayers::OnInitialize	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239cf10	c6::modifiers::collections::EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239dad0	c6::modifiers::collections::EmergencyUnits::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x239daf0	c6::modifiers::collections::EmergencyUnits::GetItems	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239de50	c6::modifiers::collections::EmergencyUnits::OnInitialize	tests/diplomatic_collections.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239df90	c6::modifiers::collections::EmergencyUnits::OnUnitCreated	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239e030	c6::modifiers::collections::EmergencyUnits::OnUnitDestroyed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x239e160	c6::modifiers::collections::PlayerAlliances::GetTypeName	tests/diplomatic_collections.cpp factories	implemented	-
-0x239e180	c6::modifiers::collections::PlayerAlliances::GetItems	tests/diplomatic_collections.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239e340	c6::modifiers::collections::MakeAllianceReference	tests/diplomatic_collections.cpp player_alliances	implemented	-
-0x239e370	c6::modifiers::collections::PlayerAlliances::OnInitialize	tests/diplomatic_collections.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x240b020	c6::modifiers::collections::AllianceCities::OnInitialize lambda built	tests/diplomatic_collections.cpp alliances	implemented	-
-0x240b120	c6::modifiers::collections::AllianceCities::OnInitialize lambda city_destroyed	tests/diplomatic_collections.cpp alliances	implemented	-
-0x240b300	c6::modifiers::collections::AllianceDistricts::OnInitialize lambda constructed	tests/diplomatic_collections.cpp alliances	implemented	-
-0x240b3e0	c6::modifiers::collections::AllianceDistricts::OnInitialize lambda district_destroyed	tests/diplomatic_collections.cpp alliances	implemented	-
-0x240b4c0	c6::modifiers::collections::AlliancePlayers::OnInitialize lambda player_destroyed/player_initialized	tests/diplomatic_collections.cpp alliances	implemented	-
-0x240be90	c6::modifiers::collections::AllianceUnits::OnInitialize lambda unit_created	tests/diplomatic_collections.cpp alliances	implemented	-
-0x240bf70	c6::modifiers::collections::AllianceUnits::OnInitialize lambda unit_destroyed	tests/diplomatic_collections.cpp alliances	implemented	-
-0x240c4b0	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize lambda capital_changed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240c590	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize lambda player_destroyed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240c670	c6::modifiers::collections::EmergencyCities::OnInitialize lambda built	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240c770	c6::modifiers::collections::EmergencyCities::OnInitialize lambda city_destroyed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240c950	c6::modifiers::collections::EmergencyDistricts::OnInitialize lambda constructed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240ca30	c6::modifiers::collections::EmergencyDistricts::OnInitialize lambda district_destroyed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240cb10	c6::modifiers::collections::EmergencyPlayers::OnInitialize lambda player_destroyed/player_initialized	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240d4c0	c6::modifiers::collections::EmergencyUnits::OnInitialize lambda unit_created	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240d5a0	c6::modifiers::collections::EmergencyUnits::OnInitialize lambda unit_destroyed	tests/diplomatic_collections.cpp emergencies	implemented	-
-0x240d680	c6::modifiers::collections::PlayerAlliances::OnInitialize lambda declared	tests/diplomatic_collections.cpp player_alliances	implemented	-
-0x240d800	c6::modifiers::collections::PlayerAlliances::OnInitialize lambda ended	tests/diplomatic_collections.cpp player_alliances	implemented	-
+0x2399290	c6::modifiers::collections::AllianceCities::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x23992b0	c6::modifiers::collections::AllianceCities::GetItems	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x2399570	c6::modifiers::collections::AllianceCities::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x23996b0	c6::modifiers::collections::AllianceCities::OnCityBuildOrDestroyed	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x2399ab0	c6::modifiers::collections::AllianceDistricts::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x2399ad0	c6::modifiers::collections::AllianceDistricts::GetItems	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x2399d10	c6::modifiers::collections::AllianceDistricts::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x2399e50	c6::modifiers::collections::AllianceDistricts::OnDistrictBuiltOrDestroyed	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x2399f40	c6::modifiers::collections::AlliancePlayers::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x2399f60	c6::modifiers::collections::AlliancePlayers::GetItems	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239a0a0	c6::modifiers::collections::AlliancePlayers::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239a1b0	c6::modifiers::collections::AlliancePlayers::OnPlayerRemovedFromOrAddedToGame	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x239ac50	c6::modifiers::collections::AllianceTrainedUnits::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x239ac70	c6::modifiers::collections::AllianceTrainedUnits::IsStreamingCollection	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x239ac80	c6::modifiers::collections::AllianceTrainedUnits::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239ad60	c6::modifiers::collections::AllianceTrainedUnits::OnUnitCreated	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x239add0	c6::modifiers::collections::AllianceTrainedUnits::GetItems	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239ae70	c6::modifiers::collections::AllianceUnits::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x239ae90	c6::modifiers::collections::AllianceUnits::GetItems	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239b130	c6::modifiers::collections::AllianceUnits::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239b270	c6::modifiers::collections::AllianceUnits::OnUnitCreatedOrDestroyed	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x239b920	c6::modifiers::collections::EmergencyCapitalCities::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x239b940	c6::modifiers::collections::EmergencyCapitalCities::GetItems	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239bae0	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239bc20	c6::modifiers::collections::EmergencyCapitalCities::OnPlayerCapitalCityChanged	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239bc30	c6::modifiers::collections::EmergencyCapitalCities::OnPlayerRemovedFromGame	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239bcd0	c6::modifiers::collections::EmergencyCities::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x239bcf0	c6::modifiers::collections::EmergencyCities::GetItems	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239bfb0	c6::modifiers::collections::EmergencyCities::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239c0f0	c6::modifiers::collections::EmergencyCities::OnCityBuilt	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239c160	c6::modifiers::collections::EmergencyCities::ObjectRelevant	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239c1d0	c6::modifiers::collections::EmergencyCities::OnCityDestroyed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239c640	c6::modifiers::collections::EmergencyDistricts::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x239c660	c6::modifiers::collections::EmergencyDistricts::GetItems	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239c920	c6::modifiers::collections::EmergencyDistricts::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239ca60	c6::modifiers::collections::EmergencyDistricts::OnDistrictBuilt	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239cae0	c6::modifiers::collections::EmergencyDistricts::ObjectRelevant	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239cb50	c6::modifiers::collections::EmergencyDistricts::OnDistrictDestroyed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239cc50	c6::modifiers::collections::EmergencyPlayers::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x239cc70	c6::modifiers::collections::EmergencyPlayers::GetItems	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239ce00	c6::modifiers::collections::EmergencyPlayers::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239cf10	c6::modifiers::collections::EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239dad0	c6::modifiers::collections::EmergencyUnits::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x239daf0	c6::modifiers::collections::EmergencyUnits::GetItems	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239de50	c6::modifiers::collections::EmergencyUnits::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239df90	c6::modifiers::collections::EmergencyUnits::OnUnitCreated	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239e030	c6::modifiers::collections::EmergencyUnits::OnUnitDestroyed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x239e160	c6::modifiers::collections::PlayerAlliances::GetTypeName	tests/c6/modifiers/collections/diplomatic.cpp factories	implemented	-
+0x239e180	c6::modifiers::collections::PlayerAlliances::GetItems	tests/c6/modifiers/collections/diplomatic.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239e340	c6::modifiers::collections::MakeAllianceReference	tests/c6/modifiers/collections/diplomatic.cpp player_alliances	implemented	-
+0x239e370	c6::modifiers::collections::PlayerAlliances::OnInitialize	tests/c6/modifiers/collections/diplomatic.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x240b020	c6::modifiers::collections::AllianceCities::OnInitialize lambda built	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x240b120	c6::modifiers::collections::AllianceCities::OnInitialize lambda city_destroyed	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x240b300	c6::modifiers::collections::AllianceDistricts::OnInitialize lambda constructed	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x240b3e0	c6::modifiers::collections::AllianceDistricts::OnInitialize lambda district_destroyed	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x240b4c0	c6::modifiers::collections::AlliancePlayers::OnInitialize lambda player_destroyed/player_initialized	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x240be90	c6::modifiers::collections::AllianceUnits::OnInitialize lambda unit_created	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x240bf70	c6::modifiers::collections::AllianceUnits::OnInitialize lambda unit_destroyed	tests/c6/modifiers/collections/diplomatic.cpp alliances	implemented	-
+0x240c4b0	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize lambda capital_changed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240c590	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize lambda player_destroyed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240c670	c6::modifiers::collections::EmergencyCities::OnInitialize lambda built	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240c770	c6::modifiers::collections::EmergencyCities::OnInitialize lambda city_destroyed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240c950	c6::modifiers::collections::EmergencyDistricts::OnInitialize lambda constructed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240ca30	c6::modifiers::collections::EmergencyDistricts::OnInitialize lambda district_destroyed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240cb10	c6::modifiers::collections::EmergencyPlayers::OnInitialize lambda player_destroyed/player_initialized	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240d4c0	c6::modifiers::collections::EmergencyUnits::OnInitialize lambda unit_created	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240d5a0	c6::modifiers::collections::EmergencyUnits::OnInitialize lambda unit_destroyed	tests/c6/modifiers/collections/diplomatic.cpp emergencies	implemented	-
+0x240d680	c6::modifiers::collections::PlayerAlliances::OnInitialize lambda declared	tests/c6/modifiers/collections/diplomatic.cpp player_alliances	implemented	-
+0x240d800	c6::modifiers::collections::PlayerAlliances::OnInitialize lambda ended	tests/c6/modifiers/collections/diplomatic.cpp player_alliances	implemented	-

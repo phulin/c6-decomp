@@ -1,6 +1,6 @@
 # Barbarian and Free Cities activation
 
-[Implementation](../src/npc.cpp) · [State and callbacks](../include/c6/npc.hpp) · [Tests](../tests/npc.cpp) · [Native function records](functions/npc.tsv)
+[Implementation](../src/c6/npc.cpp) · [State and callbacks](../include/c6/npc.hpp) · [Tests](../tests/c6/npc.cpp) · [Native function records](functions/npc.tsv)
 
 ## Dispatch and evidence
 
@@ -81,37 +81,37 @@ Whenever the queue is empty, try fully pillaged districts in definition order be
 
 ## Verification limits
 
-The focused C++ checks use synthetic fixtures. They assert branch order, state changes and exact gameplay seed and call counts, including a rejected second camp after five draws. The [builder fixture](../tests/tribe_lifecycle.cpp) starts with seed 1 and checks seed 662824084 after the region, site and name draws. Placement, occupancy rejection and validation failure leave that count at three. The [sight fixture](../tests/unit_sight.cpp) verifies target mutation, callback order and no draws on rediscovery. The unsigned shuffle at `0x28e8a90` is shared with [leader setup](../tests/leader_setup.cpp). Its signed count and shrinking 16-bit bound include a zero-bound draw at 65,536 elements. These new checks use synthetic inputs. No live engine execution or recorded turn-output comparison was performed for these functions. Region data, definitions, indexes, availability and callbacks must reflect the current world. Logging, display strings and asynchronous scheduling are omitted. The model assumes initialized in-map coordinates for distance queries and ordinary nonnegative radii. Empty tags represent absent definitions. The [function records](functions/npc.tsv) identify supplied dependencies per address.
+The focused C++ checks use synthetic fixtures. They assert branch order, state changes and exact gameplay seed and call counts, including a rejected second camp after five draws. The [builder fixture](../tests/c6/tribe_lifecycle.cpp) starts with seed 1 and checks seed 662824084 after the region, site and name draws. Placement, occupancy rejection and validation failure leave that count at three. The [sight fixture](../tests/c6/unit_sight/unit_sight.cpp) verifies target mutation, callback order and no draws on rediscovery. The unsigned shuffle at `0x28e8a90` is shared with [leader setup](../tests/c6/initialization/leader_setup.cpp). Its signed count and shrinking 16-bit bound include a zero-bound draw at 65,536 elements. These new checks use synthetic inputs. No live engine execution or recorded turn-output comparison was performed for these functions. Region data, definitions, indexes, availability and callbacks must reflect the current world. Logging, display strings and asynchronous scheduling are omitted. The model assumes initialized in-map coordinates for distance queries and ordinary nonnegative radii. Empty tags represent absent definitions. The [function records](functions/npc.tsv) identify supplied dependencies per address.
 
-## Optional policy scope
+## Autonomous barbarians and city-states
 
-For autonomous barbarians and city-states, run
-`python3 -B tools/npc_scope.py` after the [graph analysis](graph.md).
-It writes `target/graph/npc_policy.tsv` for inspection, keeping policy
-separate from the callback queue. The screen groups missing AI methods
-by subsystem. It skips constructors, destructors, archive helpers,
-logging and template owners. These estimates use the 20,456 implemented
-addresses at `982b214f` as the comparison point.
+Autonomous barbarian and city-state decisions are in scope. Keep major
+civilization strategy external. The current driver still needs supplied
+orders for these NPCs while their decision paths are being reconstructed.
 
-| Subsystem | Additional addresses | Excluding $ closures |
-|---|---:|---:|
-| Shared control, targeting, tactics and behavior tree services | 404 | 368 |
-| Operations, barbarian knowledge, recruitment and raid nodes | 210 | 162 |
-| City management, construction, production and homeland actions | 226 | 191 |
-| Other possible dependencies including evaluation, preferences, planning, research and diplomacy | 565 | 436 |
+After [graph analysis](graph.md), run `python3 -B tools/npc_scope.py`.
+The script joins the barbarian listener from the saved turn to behavior
+trees selected by the XP2 tribe and trait tables. It combines the minor
+trait trees with callers observed in archived city-state events. For each
+configured node it follows the registered update functions. A broader
+search adds the turn dispatcher, post-load handlers and saved listeners.
 
-The first three rows total 840 addresses and 302,910 bytes. Including
-the last row gives 1,405 addresses and 501,897 bytes, compared with
-2,992,159 implemented bytes. Code size is a rough indicator of work.
-There are direct calls from the first three groups to 96 addresses in
-the last group. Branches may depend on the player type. The operation
-layer is counted once even when a city-state also uses it.
+In `target/graph/`, inspect `npc_roots.tsv` for entry evidence,
+`npc_policy.tsv` for individual paths and `npc_summary.tsv` for counts.
+Each column after Roots counts additional runtime and catalog addresses
+outside the stock walk. Walks are cumulative from left to right.
 
-The XP2 database assigns 11 tactical actions, five homeland actions
-and two upgrade triggers through the minor civilization lists in
-`AiFavoredItems`. Barbarian operation definitions select trees including
-Raid City, Barbarian City Attack and Escort Worker To Camp. These
-selections motivate the groups. Entire subsystems may contain unrelated
-methods and the screen misses dependencies outside those owners.
-The estimates are neither bounds nor a trace of the two player types.
-They exclude full major-player strategy and optional Clans policy.
+| Scenario | Roots | Direct calls and jumps | Virtual targets | Registered callbacks | Stack descendants |
+|---|---:|---:|---:|---:|---:|
+| Barbarian | 42 | 347 | 540 | 567 | 782 |
+| City-state | 21 | 534 | 683 | 709 | 905 |
+| Either | 59 | 658 | 800 | 829 | 1,025 |
+| Either plus general listeners | 88 | 1,096 | 1,230 | 1,290 | 1,433 |
+
+After folding helpers and excluding recorded or diagnostic routines,
+the [worklist](runtime_worklist.md) retains 899 specific owners. Of these,
+596 appear for both player types, 89 only for barbarians and 214 only
+for city-states. The 334 additional listener candidates need evidence
+of use by one of these players. Verify player-type guards and the actual
+dispatch target before following a shared path. Sampled stacks can omit
+intermediate calls and cannot establish which branch ran.

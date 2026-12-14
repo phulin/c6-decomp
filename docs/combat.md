@@ -162,7 +162,7 @@ and domain 1 as air. Stock values below come from
 
 ## Verification
 
-`tests/combat.cpp` checks both directions of the recorded wrapper call in
+`tests/c6/combat.cpp` checks both directions of the recorded wrapper call in
 `c6-re/evidence/linux/melee-damage-wrapper-60916.json`. The referenced
 `damage.jsonl` has SHA-256
 `82b6a7e56ac08b22779cffa57d94c4c7e164b6ee3bab766e6efac7f04f07e6e1`.

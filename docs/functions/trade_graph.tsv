@@ -1,72 +1,72 @@
 rva	implementation	test	status	limits
-0x2430020	c6::trade::Manager::EditRoute	tests/trade.cpp graph_indexes	implemented	-
-0x2430070	c6::trade::Manager::GetRoute	tests/trade.cpp graph_indexes	implemented	-
-0x2be3de0	c6::trade::Manager::CalculateTradeRouteOriginYields	tests/trade.cpp batch_yields	implemented	Definition-sized local buffer. Missing player skips the multiplier pass.
-0x2be4380	c6::trade::Manager::CalculateTradeRouteDestinationYields	tests/trade.cpp batch_yields	implemented	Definition-sized local buffer. Missing player skips the multiplier pass.
-0x2bf5770	c6::trade::Add	tests/trade.cpp batch_yields	implemented	-
-0x2bf85f0	c6::trade::Vertex::Vertex	tests/trade.cpp graph_indexes	implemented	-
-0x2bf9740	c6::trade::Graph::Graph	tests/trade.cpp graph_indexes	implemented	Logical storage. Native allocator and synchronization archive excluded.
-0x2bf99a0	c6::trade::Graph::Initialize	tests/trade.cpp graph_indexes	implemented	Local job set replaces platform list.
-0x2bf99c0	c6::trade::Graph::Clear	tests/trade.cpp graph_indexes	implemented	-
-0x2bf9aa0	c6::trade::Graph::Uninitialize	tests/trade.cpp graph_indexes	implemented	Releases local job set after completed cache jobs.
-0x2bf9dc0	c6::trade::Graph::RemoveRouteByUnit	tests/trade.cpp graph_removals	implemented	City vertices in graph storage order.
-0x2bf9f00	c6::trade::Graph::RemoveRoutesByCity	tests/trade.cpp graph_removals	implemented	City vertices in graph storage order.
-0x2bfa0c0	c6::trade::Graph::RemoveRoutesByPlayer	tests/trade.cpp graph_removals	implemented	City vertices in graph storage order.
-0x2bfa270	c6::trade::Graph::HasActiveRoute	tests/trade.cpp road_queries	implemented	-
-0x2bfa340	c6::trade::Graph::GetPlotRouteConnectivity	tests/trade.cpp road_queries	implemented	Valid paths have at least two nodes. Shared-area portal source supplied. Horizontal wrapping map.
-0x2bfa860	c6::trade::Graph::IterateRoutes	tests/trade.cpp graph_indexes	implemented	Graph storage order replaces native hash order.
-0x2bfabd0	c6::trade::Graph::CountOutgoingRoutes(CityID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfad00	c6::trade::Graph::CountIncomingRoutes(CityID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfae30	c6::trade::Graph::CountOutgoingRoutesYield(Manager&, CityID, Int)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfafb0	c6::trade::Graph::CountIncomingRoutesYield(Manager&, CityID, Int)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfb680	c6::trade::Graph::AddRouteToCity	tests/trade.cpp graph_indexes	implemented	-
-0x2bfb740	c6::trade::Graph::HasRouteToCity(CityID, CityID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfb7c0	c6::trade::Graph::HasRouteToCity(CityID, CityID, UnitID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfb890	c6::trade::Graph::EditRoute(CityID, CityID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfb930	c6::trade::Graph::GetRoute(CityID, CityID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfb9d0	c6::trade::Graph::CountRouteToCityStarts	tests/trade.cpp graph_indexes	implemented	-
-0x2bfba40	c6::trade::Graph::CountRouteStarts	tests/trade.cpp graph_indexes	implemented	-
-0x2bfba60	c6::trade::Graph::CountRouteToCityCompletions	tests/trade.cpp graph_indexes	implemented	-
-0x2bfbad0	c6::trade::Graph::CountRouteCompletions	tests/trade.cpp graph_indexes	implemented	-
-0x2bfbe00	c6::trade::Graph::RemoveEdgeByID	tests/trade.cpp graph_indexes	implemented	Position indices are updated after erasure. Existing references may be invalidated.
-0x2bfc1d0	c6::trade::Graph::GetEdge(CityID, CityID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfc2d0	c6::trade::Graph::EditEdge(CityID, CityID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfc3d0	c6::trade::Graph::AddEdge(CityID, CityID)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfc5f0	c6::trade::Graph::EditEdge(Int)	tests/trade.cpp graph_indexes	implemented	-
-0x2bfc680	c6::trade::Graph::HasPath	tests/trade.cpp graph_indexes	implemented	-
-0x2bfc690	c6::trade::Graph::Validate	tests/trade.cpp graph_indexes	implemented	Logical storage and both directed city indexes, without native allocator internals.
-0x2c05300	c6::trade::Manager::Manager	tests/trade.cpp lifecycle	implemented	Manager owns graph and subscriptions. Synchronization archive excluded.
-0x2c054f0	c6::trade::Manager::~Manager	tests/trade.cpp lifecycle	implemented	Local signal handles and automatic C++ member teardown.
-0x2c05590	c6::trade::Manager::Initialize	tests/trade.cpp lifecycle	implemented	Signals represent the attached game. Logging excluded.
-0x2c05670	c6::trade::Manager::SubscribeToSignals	tests/trade.cpp lifecycle	implemented	Local synchronous signal adapter. Caller supplies game events.
-0x2c058a0	c6::trade::Manager::Uninitialize	tests/trade.cpp lifecycle	implemented	-
-0x2c058e0	c6::trade::Manager::UnsubscribeFromSignals	tests/trade.cpp lifecycle	implemented	Local synchronous signal handles.
-0x2c05930	c6::trade::Manager::Reset	tests/trade.cpp lifecycle	implemented	-
-0x2c066b0	c6::trade::Manager::IsInstantRoadPlacement	tests/trade.cpp road_queries	implemented	-
-0x2c08780	c6::trade::Manager::CalculateOriginYieldsFromPotentialRoute	tests/trade.cpp batch_yields	implemented	Resolved district counts and yield definition rows.
-0x2c089a0	c6::trade::Manager::CalculateDestinationYieldsFromPotentialRoute	tests/trade.cpp batch_yields	implemented	-
-0x2c089f0	c6::trade::Manager::CalculateOriginYieldsFromAttachingResource	tests/trade.cpp batch_yields	implemented	-
-0x2c08a40	c6::trade::Manager::CalculateDestinationYieldsFromAttachingResource	tests/trade.cpp batch_yields	implemented	-
-0x2c09140	c6::trade::Manager::CalculateOriginYieldsFromPath	tests/trade.cpp batch_yields	implemented	Resolved transportation inputs, cache or trade path search.
-0x2c095c0	c6::trade::Manager::CalculateDestinationYieldsFromPath	tests/trade.cpp batch_yields	implemented	-
-0x2c0b460	c6::trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute	tests/trade.cpp pressure	implemented	Bound city religion. Supplied parameter and origin owner modifier.
-0x2c0b570	c6::trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute	tests/trade.cpp pressure	implemented	Bound city religion. Supplied parameter and origin owner modifier.
-0x2c0bc00	c6::trade::Manager::HasActiveRoute(Map::Plot)	tests/trade.cpp road_queries	implemented	-
-0x2c0bc20	c6::trade::Manager::HasActiveRoute(Int)	tests/trade.cpp road_queries	implemented	-
-0x2c0bc30	c6::trade::Manager::HasActiveRoute(PlotCoord)	tests/trade.cpp road_queries	implemented	-
-0x2c0bc60	c6::trade::Manager::GetPlotRouteConnectivity	tests/trade.cpp road_queries	implemented	-
-0x2c0bc90	c6::trade::Manager::BestPathConnectingValue	tests/trade.cpp road_queries	implemented	Initialized map and directed cache.
-0x2c0bd40	c6::trade::Manager::CheckRoadAlongPath	tests/trade.cpp road_queries	implemented	Initialized map. Supplied road placement values.
-0x2c0c1d0	c6::trade::Manager::OnUnitDestroyed	tests/trade.cpp destruction	implemented	Live unit and owner flags. Host supplies destroy event.
-0x2c0c2d0	c6::trade::Manager::OnCityDestroyed	tests/trade.cpp destruction	implemented	City and unit roster order, placement and operation callbacks. Horizontal wrapping map.
-0x2c0c600	c6::trade::Manager::OnPlayerDestroyed	tests/trade.cpp destruction	implemented	Host supplies destroy event before dropping player roster.
-0x2c0c690	c6::trade::Manager::OnWarDeclared	tests/trade.cpp lifecycle, recorded_interruption	implemented	Storage order within each direction. External event relay. Archived position and RNG fields only.
-0x2c0c8d0	c6::trade::Manager::GetTempRoute	tests/trade.cpp graph_indexes	implemented	-
-0x2c0ca40	c6::trade::ModifierCounts::DestinationSpecialties	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
-0x2c0cb40	c6::trade::ModifierCounts::DestinationStrategic	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
-0x2c0cc30	c6::trade::ModifierCounts::DestinationLuxury	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
-0x2c0cd20	c6::trade::ModifierCounts::OriginSpecialties	tests/trade.cpp batch_yields	implemented	Captured city and resolved count.
-0x2c0ce20	c6::trade::ModifierCounts::OriginBonus	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
-0x2c0cf10	c6::trade::ModifierCounts::OriginLuxury	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
-0x2c0d000	c6::trade::ModifierCounts::OriginStrategic	tests/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
-0x2c66d40	c6::trade::Manager::IterateRoutes	tests/trade.cpp graph_indexes	implemented	-
+0x2430020	c6::trade::Manager::EditRoute	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2430070	c6::trade::Manager::GetRoute	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2be3de0	c6::trade::Manager::CalculateTradeRouteOriginYields	tests/c6/trade/trade.cpp batch_yields	implemented	Definition-sized local buffer. Missing player skips the multiplier pass.
+0x2be4380	c6::trade::Manager::CalculateTradeRouteDestinationYields	tests/c6/trade/trade.cpp batch_yields	implemented	Definition-sized local buffer. Missing player skips the multiplier pass.
+0x2bf5770	c6::trade::Add	tests/c6/trade/trade.cpp batch_yields	implemented	-
+0x2bf85f0	c6::trade::Vertex::Vertex	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bf9740	c6::trade::Graph::Graph	tests/c6/trade/trade.cpp graph_indexes	implemented	Logical storage. Native allocator and synchronization archive excluded.
+0x2bf99a0	c6::trade::Graph::Initialize	tests/c6/trade/trade.cpp graph_indexes	implemented	Local job set replaces platform list.
+0x2bf99c0	c6::trade::Graph::Clear	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bf9aa0	c6::trade::Graph::Uninitialize	tests/c6/trade/trade.cpp graph_indexes	implemented	Releases local job set after completed cache jobs.
+0x2bf9dc0	c6::trade::Graph::RemoveRouteByUnit	tests/c6/trade/trade.cpp graph_removals	implemented	City vertices in graph storage order.
+0x2bf9f00	c6::trade::Graph::RemoveRoutesByCity	tests/c6/trade/trade.cpp graph_removals	implemented	City vertices in graph storage order.
+0x2bfa0c0	c6::trade::Graph::RemoveRoutesByPlayer	tests/c6/trade/trade.cpp graph_removals	implemented	City vertices in graph storage order.
+0x2bfa270	c6::trade::Graph::HasActiveRoute	tests/c6/trade/trade.cpp road_queries	implemented	-
+0x2bfa340	c6::trade::Graph::GetPlotRouteConnectivity	tests/c6/trade/trade.cpp road_queries	implemented	Valid paths have at least two nodes. Shared-area portal source supplied. Horizontal wrapping map.
+0x2bfa860	c6::trade::Graph::IterateRoutes	tests/c6/trade/trade.cpp graph_indexes	implemented	Graph storage order replaces native hash order.
+0x2bfabd0	c6::trade::Graph::CountOutgoingRoutes(CityID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfad00	c6::trade::Graph::CountIncomingRoutes(CityID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfae30	c6::trade::Graph::CountOutgoingRoutesYield(Manager&, CityID, Int)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfafb0	c6::trade::Graph::CountIncomingRoutesYield(Manager&, CityID, Int)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfb680	c6::trade::Graph::AddRouteToCity	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfb740	c6::trade::Graph::HasRouteToCity(CityID, CityID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfb7c0	c6::trade::Graph::HasRouteToCity(CityID, CityID, UnitID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfb890	c6::trade::Graph::EditRoute(CityID, CityID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfb930	c6::trade::Graph::GetRoute(CityID, CityID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfb9d0	c6::trade::Graph::CountRouteToCityStarts	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfba40	c6::trade::Graph::CountRouteStarts	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfba60	c6::trade::Graph::CountRouteToCityCompletions	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfbad0	c6::trade::Graph::CountRouteCompletions	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfbe00	c6::trade::Graph::RemoveEdgeByID	tests/c6/trade/trade.cpp graph_indexes	implemented	Position indices are updated after erasure. Existing references may be invalidated.
+0x2bfc1d0	c6::trade::Graph::GetEdge(CityID, CityID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfc2d0	c6::trade::Graph::EditEdge(CityID, CityID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfc3d0	c6::trade::Graph::AddEdge(CityID, CityID)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfc5f0	c6::trade::Graph::EditEdge(Int)	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfc680	c6::trade::Graph::HasPath	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2bfc690	c6::trade::Graph::Validate	tests/c6/trade/trade.cpp graph_indexes	implemented	Logical storage and both directed city indexes, without native allocator internals.
+0x2c05300	c6::trade::Manager::Manager	tests/c6/trade/trade.cpp lifecycle	implemented	Manager owns graph and subscriptions. Synchronization archive excluded.
+0x2c054f0	c6::trade::Manager::~Manager	tests/c6/trade/trade.cpp lifecycle	implemented	Local signal handles and automatic C++ member teardown.
+0x2c05590	c6::trade::Manager::Initialize	tests/c6/trade/trade.cpp lifecycle	implemented	Signals represent the attached game. Logging excluded.
+0x2c05670	c6::trade::Manager::SubscribeToSignals	tests/c6/trade/trade.cpp lifecycle	implemented	Local synchronous signal adapter. Caller supplies game events.
+0x2c058a0	c6::trade::Manager::Uninitialize	tests/c6/trade/trade.cpp lifecycle	implemented	-
+0x2c058e0	c6::trade::Manager::UnsubscribeFromSignals	tests/c6/trade/trade.cpp lifecycle	implemented	Local synchronous signal handles.
+0x2c05930	c6::trade::Manager::Reset	tests/c6/trade/trade.cpp lifecycle	implemented	-
+0x2c066b0	c6::trade::Manager::IsInstantRoadPlacement	tests/c6/trade/trade.cpp road_queries	implemented	-
+0x2c08780	c6::trade::Manager::CalculateOriginYieldsFromPotentialRoute	tests/c6/trade/trade.cpp batch_yields	implemented	Resolved district counts and yield definition rows.
+0x2c089a0	c6::trade::Manager::CalculateDestinationYieldsFromPotentialRoute	tests/c6/trade/trade.cpp batch_yields	implemented	-
+0x2c089f0	c6::trade::Manager::CalculateOriginYieldsFromAttachingResource	tests/c6/trade/trade.cpp batch_yields	implemented	-
+0x2c08a40	c6::trade::Manager::CalculateDestinationYieldsFromAttachingResource	tests/c6/trade/trade.cpp batch_yields	implemented	-
+0x2c09140	c6::trade::Manager::CalculateOriginYieldsFromPath	tests/c6/trade/trade.cpp batch_yields	implemented	Resolved transportation inputs, cache or trade path search.
+0x2c095c0	c6::trade::Manager::CalculateDestinationYieldsFromPath	tests/c6/trade/trade.cpp batch_yields	implemented	-
+0x2c0b460	c6::trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute	tests/c6/trade/trade.cpp pressure	implemented	Bound city religion. Supplied parameter and origin owner modifier.
+0x2c0b570	c6::trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute	tests/c6/trade/trade.cpp pressure	implemented	Bound city religion. Supplied parameter and origin owner modifier.
+0x2c0bc00	c6::trade::Manager::HasActiveRoute(Map::Plot)	tests/c6/trade/trade.cpp road_queries	implemented	-
+0x2c0bc20	c6::trade::Manager::HasActiveRoute(Int)	tests/c6/trade/trade.cpp road_queries	implemented	-
+0x2c0bc30	c6::trade::Manager::HasActiveRoute(PlotCoord)	tests/c6/trade/trade.cpp road_queries	implemented	-
+0x2c0bc60	c6::trade::Manager::GetPlotRouteConnectivity	tests/c6/trade/trade.cpp road_queries	implemented	-
+0x2c0bc90	c6::trade::Manager::BestPathConnectingValue	tests/c6/trade/trade.cpp road_queries	implemented	Initialized map and directed cache.
+0x2c0bd40	c6::trade::Manager::CheckRoadAlongPath	tests/c6/trade/trade.cpp road_queries	implemented	Initialized map. Supplied road placement values.
+0x2c0c1d0	c6::trade::Manager::OnUnitDestroyed	tests/c6/trade/trade.cpp destruction	implemented	Live unit and owner flags. Host supplies destroy event.
+0x2c0c2d0	c6::trade::Manager::OnCityDestroyed	tests/c6/trade/trade.cpp destruction	implemented	City and unit roster order, placement and operation callbacks. Horizontal wrapping map.
+0x2c0c600	c6::trade::Manager::OnPlayerDestroyed	tests/c6/trade/trade.cpp destruction	implemented	Host supplies destroy event before dropping player roster.
+0x2c0c690	c6::trade::Manager::OnWarDeclared	tests/c6/trade/trade.cpp lifecycle, recorded_interruption	implemented	Storage order within each direction. External event relay. Archived position and RNG fields only.
+0x2c0c8d0	c6::trade::Manager::GetTempRoute	tests/c6/trade/trade.cpp graph_indexes	implemented	-
+0x2c0ca40	c6::trade::ModifierCounts::DestinationSpecialties	tests/c6/trade/trade.cpp batch_yields	implemented	Captured city and resolved count.
+0x2c0cb40	c6::trade::ModifierCounts::DestinationStrategic	tests/c6/trade/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
+0x2c0cc30	c6::trade::ModifierCounts::DestinationLuxury	tests/c6/trade/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
+0x2c0cd20	c6::trade::ModifierCounts::OriginSpecialties	tests/c6/trade/trade.cpp batch_yields	implemented	Captured city and resolved count.
+0x2c0ce20	c6::trade::ModifierCounts::OriginBonus	tests/c6/trade/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
+0x2c0cf10	c6::trade::ModifierCounts::OriginLuxury	tests/c6/trade/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
+0x2c0d000	c6::trade::ModifierCounts::OriginStrategic	tests/c6/trade/trade.cpp batch_yields	implemented	Live city resource count or supplied count.
+0x2c66d40	c6::trade::Manager::IterateRoutes	tests/c6/trade/trade.cpp graph_indexes	implemented	-

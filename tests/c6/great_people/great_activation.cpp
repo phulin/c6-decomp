@@ -1,0 +1,541 @@
+#include "c6/great_people/great_activation.hpp"
+
+#include "c6/eras/eras.hpp"
+#include "c6/visibility/visibility.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6;
+using namespace c6::great_people;
+namespace init = initialization;
+namespace rel = religion;
+namespace ops = skip_turn;
+namespace cmd = unit_commands;
+
+constexpr PlotCoord here{3, 3}, east{4, 3};
+constexpr Hash city_id = 17;
+constexpr bool founders[]{true};
+constexpr rel::Site holy[]{{true, true}};
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Reporter, ops::Effects {
+    init::Configuration config;
+    Processor processor;
+    Random gameplay, map_random;
+    Map map{12, 10, true, false};
+    init::Initializer setup{config, processor, gameplay, map_random, *this, &map};
+    research::GameTechs techs;
+    civics::GameCulture civics;
+    policies::Rules policies;
+    world::Religion faith;
+    init::StartingGrants units{setup, techs, civics, policies, faith, *this, *this};
+    rel::GameReligion religion{map, *this};
+    found_city::World world{units, religion};
+    GreatPeople people{.classes = {{.unit = 0, .district = 0}}, .individuals = {{0, 0, 2}}};
+    score::Eras scores;
+    eras::GameEras eras{setup, people, techs, civics, scores};
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GreatGrants grants{units, eras, defs};
+    relics::Rules rules;
+    relics::Culture culture{gameplay, rules, 31};
+    GreatActivation state{people, world, culture};
+    religious_units::FoundingRules founding{world, *this, founders};
+    religious_units::FoundReligion prophet{founding};
+    ops::Context context{0, 0, 0, -1, 31, 17, 8, true, true, true, false, false, true, true, 1, 1};
+    cmd::Manager registry;
+    cmd::Request request;
+    Unit* unit = nullptr;
+    const Int center = map.GetPlotIndex(here), neighbor = map.GetPlotIndex(east);
+    std::string trace;
+    std::vector<ops::Event> events;
+
+    Fixture() {
+        gameplay.Initialize(123);
+        config.slots[0].level = init::major;
+        setup.players[0].location = here;
+        units.types = {{.hash = 21, .base_moves = 3, .action_charges = 7}, {.hash = 22, .base_moves = 2}};
+        units.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{.city_domain_valid = true}; };
+        defs.districts = {{111}};
+        people.grants = &grants;
+        people.turn = 31;
+        people.gameplay = &gameplay;
+        grants.created = [&](Unit& u) { unit = &u; };
+        Entry entry{0, none, 0, 0, 12};
+        NewPersonInitializationParameters params;
+        params.outside_timeline = true;
+        check(people.GrantPerson(entry, 0, params) && unit && unit->operations.location == here, "grant");
+        context.unit_id = unit->id;
+        context.map = &map;
+        world.plots.resize(map.GetPlotCount());
+        auto& city = *world.players[0].CreateAt(city_id, player().religion, {.world = &world});
+        city.identity.location = city.view.location = here;
+        city.faith.Initialize(city.view);
+        city.buildings.entries.resize(2);
+        world.plots[center].owner = 0;
+        world.plots[center].purchased = city.key;
+        world.workers = [](auto&) { return WorkerInputs{.food_surplus_q8 = [] { return 0; }}; };
+        world.dispatch = [&](found_city::Step step, auto*, auto*, Int) {
+            if (step == found_city::Step::delayed_death) trace += 'd';
+            if (step == found_city::Step::annexed) trace += 't';
+        };
+        state.actions.resize(1);
+        state.types.resize(2);
+        state.founding = &prophet;
+        state.holy_site = 3;
+        state.at_war = [](Int a, Int b) { return a == 0 && b == 2; };
+        registry.worlds.great_people = &state;
+        registry.Initialize();
+        check(dynamic_cast<ActivateGreatPerson*>(registry.GetHandlerFromHash(activate_great_person)),
+              "registered great person command");
+        auto original = registry.GetHandlerIDFromHash(activate_great_person);
+        ActivateGreatPerson::Register(registry, state);
+        check(original >= 0 && registry.MakeRequest(activate_great_person, {}, request) &&
+              request.runtime_id == original && !request.parameters, "in-place command registration");
+        trace.clear();
+    }
+    init::GrantPlayer& player() { return units.players.at(0); }
+    movement::Unit& moving() { return player().movement.units.at(unit->id); }
+    ops::Manager manager() { return {moving(), unit->operations, nullptr, context, *this}; }
+    Action& rule() { return state.actions[0]; }
+    found_city::Record& city() { return world.players.at(0).cities.at(city_id); }
+    bool valid() {
+        ActivationResults r;
+        return state.CanActivate(0, 0, false, here, r);
+    }
+    Unit& occupant(Int owner, PlotCoord where) {
+        auto& p = units.State(owner);
+        const Hash id = Hash(100 + owner);
+        auto& u = p.units.emplace(id, Unit{owner, 1, id}).first->second;
+        p.movement.units[id].domain = 2;
+        units.occupants.AddUnit({owner, id}, where, 0, map);
+        return u;
+    }
+
+    void Run(init::Step, Int, Int) override {}
+    bool AIActive() const override { return false; }
+    Hash ComponentCount() const override { return 0; }
+    Int EngineLocalPlayer() const override { return 0; }
+    Int HistoricalAgenda(Int) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Int) override {}
+    init::Script ResolveScriptPath() override { return init::Script::lua; }
+    bool GenerateRandomMap() override { return true; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
+    bool CanTrain(Hash, Int) override { return false; }
+    bool CanConstruct(Hash, Int) override { return false; }
+    Int PurchaseCost(Hash, rel::FaithItem, Int, Int) override { return 0; }
+    void NotifyPurchase(Int, rel::FaithItem, Int) override {}
+    void Notify(Int, rel::FaithNotice) override {}
+    void PurchaseSignal(Int, Int, Int) override {}
+    void BalanceSignal(Int, Int) override {}
+    void Report(Int, rel::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Int, Int) override {}
+    void CityChangedReligion(rel::CityReligion&, Int, Int) override {}
+    void ReportReligion(const rel::CityReligion&, Int) override {}
+    void PlayerSignal(Int, Int, Int) override {}
+    void SetHasCityConvertedBy(Int, Int, const rel::CityReligion&) override {}
+    void ReportFollowers(const rel::CityReligion&) override {}
+    bool ReligiousAlliance(Int, Int) const override { return false; }
+    Int TradePressure(const rel::CityReligion&, const rel::CityReligion&, Int, bool) const override { return 0; }
+    void Send(movement::Event event) override {
+        if (event.type == movement::EventType::unit_exhausted) trace += 'm';
+    }
+    std::optional<bool> CanStartOperation(Int, Int, Int) override { return true; }
+    void Send(Int owner, Hash id, ops::Event event) override {
+        check(owner == 0 && id == unit->id, "actor");
+        events.push_back(event);
+        trace += 'e';
+    }
+    void ProcessPending() override {}
+    void UpdateEndTurnBlockingState(Int) override {}
+    void BeliefAdded(Int, Int, Int) override {}
+    void CityPantheonChanged(rel::CityReligion&, Int, Int) override {}
+    void ReportPantheon(Int, Int) override {}
+    void PantheonFounded(Int, Int) override {}
+    void ReportHolyCity(const rel::CityReligion&) override {}
+    void ReportFounding(Int, Int) override {}
+    void ReligionFounded(Int, Int) override {}
+    void ReportBelief(Int, Int) override {}
+    void FoundedReligionAIEvent(Int) override {}
+    void BeliefEarned(Int) override {}
+    void ReportBeliefsEarned(Int) override {}
+    void ReportOperation(Int, Hash) override {}
+    void FounderActivated(Unit&, Int) override {}
+    void FounderChosen(Int) override {}
+};
+
+void command() {
+    Fixture f;
+    auto& game = f.state;
+    auto& u = *f.unit;
+    auto& gold = f.player().treasury;
+    auto op = f.manager();
+    cmd::Actor actor{op, u};
+    ActivateGreatPerson handler(game);
+    auto created = ActivateGreatPerson::Create(game);
+    check(handler.GetHash() == activate_great_person && &created->game == &game &&
+          dynamic_cast<ActivateGreatPerson*>(f.registry.GetHandler(f.request.runtime_id)), "handler");
+    check(game.GetClass(u) == 0 && game.GetIndividual(u) == 0 &&
+          game.GetClassDefinition(u) == &f.people.classes[0] &&
+          game.GetIndividualDefinition(u) == &f.people.individuals[0], "live component");
+    Unit empty{0, 0, 777};
+    ActivationResults r;
+    check(!game.GetClassDefinition(empty) && !game.GetIndividualDefinition(empty) &&
+          !game.CanActivate(empty, here, r) && r.hidden, "empty component");
+    f.rule().gold = 10;
+    gold.SetGoldBalance(2559);
+    r = {};
+    check(!game.CanActivate(u, here, r) && r.gold_shortfall == 1 && !r.hidden, "fractional shortfall");
+    check(handler.CanStart(actor, f.request, true, nullptr) && !handler.CanStart(actor, f.request, false, nullptr),
+          "preview accepts unmet visible requirement");
+    const auto calls = f.gameplay.calls;
+    const auto moves = f.moving().remaining_q8;
+    f.registry.Execute(actor, f.request);
+    check(f.trace.empty() && gold.GetGoldBalance() == 2559 && u.great_person_charges == 2 &&
+          f.moving().remaining_q8 == moves && f.gameplay.calls == calls, "rejected execution");
+    f.world.plots[f.center].impassable = true;
+    check(!handler.CanStart(actor, f.request, true, nullptr), "impassable hidden");
+    f.world.plots[f.center].impassable = false;
+    f.context.has_plot = false;
+    check(!handler.CanStart(actor, f.request, true, nullptr), "missing plot");
+    f.context.has_plot = true;
+    f.context.friendly_count = 2;
+    check(!handler.CanStart(actor, f.request, true, nullptr), "overstacked");
+    f.context.friendly_count = 1;
+    auto formation = f.moving().formation;
+    f.moving().formation.reset();
+    check(!handler.CanStart(actor, f.request, true, nullptr), "formation required");
+    f.moving().formation = formation;
+    u.great_person_charges = 0;
+    check(!handler.CanStart(actor, f.request, true, nullptr), "no works or charges");
+    u.great_person_charges = 2;
+    gold.SetGoldBalance(5120);
+    gold.gold_signal = [&](Int, Int) { f.trace += 'g'; };
+    f.grants.report_unit = [&](const Unit&) { f.trace += 'c'; };
+    game.activated = [&](Unit& person, Int individual) {
+        check(&u == &person && individual == 0 && gold.GetGoldBalance() == u.great_person_charges * 2560
+              && !u.operations.IsDelayedDeath(), "paid and decremented before signal");
+        f.trace += 'a';
+    };
+    game.observer_can_see = [](Int owner) { return owner == 0; };
+    game.visible_to_local = [](PlotCoord p) { return p == here; };
+    check(handler.CanStart(actor, f.request, false, nullptr), "eligible");
+    handler.Start(actor, f.request);
+    check(f.trace == "egcaeeme" && !f.moving().CanMove() && !u.operations.IsDelayedDeath()
+          && u.GetActionCharges() == 7 && u.great_person_charges == 1, "first charge order");
+    check(f.events == std::vector<ops::Event>{{ops::EventType(0x0379681d), 0, 0, 0},
+          {ops::EventType(0xb6b48d9c), 0, here.x, here.y}, {ops::EventType(0x981a9186), 0x124a351f},
+          {cmd::command_started, activate_great_person}}, "event payloads");
+    check(!f.registry.CanStart(actor, f.request, true), "out of moves");
+    f.player().movement.RestoreUnitMovement(u.id, f);
+    f.trace.clear();
+    f.registry.Execute(actor, f.request);
+    check(f.trace == "egcaeeede" && u.great_person_charges == 0 && !gold.GetGoldBalance() &&
+          u.operations.IsDelayedDeath() && u.health.delayed_death && !u.operations.location.IsValid() &&
+          !f.units.occupants.GetUnitCount(here) && f.player().FindByID(u.id) == &u, "last charge order");
+    f.registry.Execute(actor, f.request);
+    check(f.trace == "egcaeeede" && f.gameplay.calls == calls, "repeat rejected without RNG");
+}
+
+void sites() {
+    Fixture f;
+    auto& game = f.state;
+    auto& rule = f.rule();
+    auto& tile = f.world.plots[f.center];
+    auto& east_tile = f.world.plots[f.neighbor];
+    ActivationResults r;
+    check(game.CanActivate(none, 0, false, init::invalid, r) && !r.allowed && !r.hidden,
+          "invalid coordinate bypasses requirements");
+    check(!game.CanActivate(0, 0, false, {100, 90}, r) && r.hidden, "off map hidden");
+    r = {};
+    check(!game.CanActivate(none, 0, false, here, r) && !r.hidden, "missing individual");
+    rule.unowned = rule.enemy = rule.non_hostile = rule.city_state = rule.suzerain = rule.adjacent_owned = true;
+    check(!game.CanActivate(0, 0, false, here, r) && r.unowned && r.enemy && r.non_hostile &&
+          r.city_state && r.suzerain && r.adjacent_owned, "collect all failures including own territory");
+    f.config.slots[1].level = rel::minor_level;
+    f.processor.players[1].valid = true;
+    game.suzerain = [](Int minor) { return minor == 1 ? 0 : none; };
+    tile.owner = 1;
+    rule.unowned = rule.enemy = false;
+    east_tile.owner = 0;
+    bool found = false;
+    game.InspectOwner(nullptr, 0, found);
+    check(!found, "null plot");
+    game.InspectOwner(f.map.GetPlot(east), 0, found);
+    check(found && f.valid(), "peaceful minor territory and adjacent owner");
+    tile.owner = 2;
+    rule = {.enemy = true};
+    check(f.valid(), "at war");
+    tile.owner = none;
+    rule = {.unowned = true};
+    check(f.valid(), "unowned tile");
+    rule = {.owned = true};
+    check(!f.valid(), "owner mismatch");
+
+    tile.owner = 0;
+    rule = {.incomplete_wonder = true, .district = 0};
+    const ZoningDefinition defs[2]{};
+    const Int replacements[]{1, 1};
+    PlayerDistrictProduction districts{defs, {}};
+    districts.build_districts = replacements;
+    game.districts[0] = &districts;
+    game.wonder_district = 0;
+    auto& site = game.sites[f.center];
+    plot_yield::DistrictState data{1, true};
+    DistrictWork district{data, f.center};
+    site.district = &district;
+    site.wonder = 4;
+    f.city().queue.entries = {{{ProductionKind::building, 4}}};
+    check(f.valid(), "replacement and active wonder");
+    site.wonder_complete = data.pillaged = true;
+    r = {};
+    check(!game.CanActivate(0, 0, false, here, r) && r.incomplete_wonder && r.district == 1,
+          "finished wonder and pillaged replacement");
+    rule.incomplete_wonder = data.pillaged = false;
+    data.type = 0;
+    check(f.valid(), "base district accepted with replacement");
+    data.complete = false;
+    check(!f.valid(), "incomplete district");
+    rule = {.space_project = true, .missing_building = 1};
+    f.city().buildings.SetBuildingLocation(1, f.center);
+    r = {};
+    check(!game.CanActivate(0, 0, false, here, r) && r.space_project && r.building == 1, "city queue gates");
+    f.city().queue.entries = {{{ProductionKind::project, 2}}};
+    game.space_projects = {2};
+    f.city().buildings.SetBuildingLocation(1, none);
+    check(f.valid(), "space race front");
+    rule = {.visible_luxury = true, .adjacent_mountain = true, .natural_wonder = true, .feature = 7};
+    game.visible_luxury = [&](Int player, Int plot) { return player == 0 && plot == f.center; };
+    f.units.types[0].domain = 0;
+    r = {};
+    check(!game.CanActivate(0, 0, false, here, r) && r.mountain && r.natural_wonder &&
+          r.feature == 7 && r.visible_luxury, "sea domain needs water");
+    tile.water = true;
+    game.sites[f.neighbor].mountain = site.natural_wonder = true;
+    east_tile.feature = 7;
+    check(f.valid(), "mixed near and on features");
+    tile.owner = 1;
+    check(!f.valid(), "foreign district blocks luxury");
+}
+
+void nearby() {
+    Fixture f;
+    auto& game = f.state;
+    auto& rule = f.rule();
+    auto& ally = f.occupant(0, here);
+    auto& move = f.player().movement.units.at(ally.id);
+    move.ranged_combat = 12;
+    ally.military_formation = 1;
+    rule.military_domain = 2;
+    rule.military_formation = 1;
+    rule.gain_experience = true;
+    game.can_earn_experience = [](const Unit&) { return false; };
+    ActivationResults r;
+    check(!game.CanActivate(*f.unit, here, r) && r.experience && !r.military,
+          "experience failure separate from missing unit");
+    game.can_earn_experience = [](const Unit&) { return true; };
+    check(f.valid(), "military and formation match");
+    game.types[1].can_form = false;
+    check(!f.valid(), "XP2 ban");
+    game.types[1].can_form = game.types[1].max_melee_trained = true;
+    check(!f.valid(), "max melee trained exclusion");
+    move.domain = 0;
+    r = {};
+    check(!game.CanActivate(*f.unit, here, r) && r.military && r.domain == 2 && r.formation == 1
+          && r.experience, "separate failures");
+    rule = {.no_military = true};
+    check(f.valid(), "other domain ignored");
+    move.domain = 2;
+    check(!f.valid(), "same domain combat unit");
+
+    const auto* center = f.map.GetPlot(here);
+    const auto* other = f.map.GetPlot(east);
+    bool found = false;
+    game.InspectLandUnit(*center, 0, found);
+    check(found, "land visitor");
+    found = false;
+    game.types[1].tags = {8};
+    game.InspectTagA(*center, 0, 9, found);
+    check(!found, "tag A miss");
+    game.InspectTagB(*center, 0, 8, found);
+    check(found, "tag B hit");
+    rule = {.tag_a = 9, .tag_b = 8, .land_range = 0, .enemy_range = -1};
+    check(f.valid(), "one tag sufficient, radius zero includes self, negative skipped");
+    rule.tag_b = 10;
+    check(!f.valid(), "neither tag");
+    f.occupant(2, east);
+    f.config.slots[2].level = init::barbarian;
+    f.processor.players[2].valid = true;
+    found = false;
+    game.InspectEnemy(*other, 0, found);
+    check(found, "enemy visitor accepts civilian");
+    rule = {.adjacent_barbarian = true, .enemy_range = 1};
+    check(f.valid(), "adjacent barbarian");
+    rule.enemy_range = 0;
+    check(!f.valid(), "enemy out of range");
+}
+
+void plots() {
+    Fixture f;
+    auto& game = f.state;
+    f.setup.allocation = f.setup.lists.ever_alive = {0};
+    visibility::Manager sight(f.setup);
+    sight.Initialize(12, 10, true, false);
+    f.setup.visibility = &sight;
+    auto& view = sight.EditVisibility(0);
+    std::vector<Hash> out{123};
+    ActivationResults r;
+    game.InspectActivationPlot(f.map.GetPlot(here), 0, 0, false, r, out);
+    check(out.size() == 1, "unrevealed");
+    view.SetGroupRevealed(visibility::combined, f.neighbor, true);
+    view.SetGroupRevealed(visibility::combined, f.center, true);
+    game.InspectActivationPlot(f.map.GetPlot(here), 0, 0, false, r, out);
+    check(out == std::vector<Hash>{123, Hash(f.center)}, "visitor appends");
+    game.GetActivationPlots(0, 0, out);
+    check(out == std::vector<Hash>{Hash(f.center), Hash(f.neighbor)}, "clear and visit in plot order");
+    f.people.classes[0].max_player_instances = 1;
+    game.GetActivationPlots(0, 0, out);
+    check(out.empty(), "positive player cap selects founding checks for static query");
+    f.state.types[0].found_religion = true;
+    f.unit->great_person_charges = 0;
+    r = {};
+    check(!game.CanActivate(*f.unit, here, r) && r.no_pantheon && r.district == 3 && !r.hidden,
+          "founder without pantheon or site");
+    f.faith.players[0].pantheon = 0;
+    f.city().view.buildings = holy;
+    f.city().buildings.SetBuildingLocation(0, f.center);
+    game.GetActivationPlots(0, 0, out);
+    check(out == std::vector<Hash>{Hash(f.center)} && game.CanActivate(*f.unit, here, r), "holy city");
+    auto op = f.manager();
+    cmd::Actor actor{op, *f.unit};
+    check(!f.registry.CanStart(actor, f.request, true), "founding has its own operation");
+}
+
+void tiles() {
+    Fixture f;
+    great_people::ActivationCity listener{f.city()};
+    AddExpendedGreatPersonTiles effect;
+    check(effect.Initialize({}) && effect.amount == 0 && effect.Initialize(511) && effect.amount == 1,
+          "Amount defaults to zero and floors");
+    listener.ChangeExpendedGreatPersonTiles(-1);
+    check(effect.Apply(listener) && !listener.GetExpendedGreatPersonTiles(), "signed modifier");
+    auto calls = f.gameplay.calls;
+    listener.OnGreatPersonExpended(f.world, *f.unit, 0);
+    check(effect.Apply(listener) && listener.GetExpendedGreatPersonTiles() == 1, "positive modifier");
+    listener.OnActivation(f.world, nullptr, 0);
+    Unit other{1, 0, 9};
+    listener.OnActivation(f.world, &other, 0);
+    f.world.plots[f.center].purchased->id = 99;
+    listener.OnActivation(f.world, f.unit, 0);
+    check(f.gameplay.calls == calls, "no award to other city");
+    f.world.plots[f.center].purchased = f.city().key;
+    f.world.buyable = [&](auto&) { return std::vector<Int>{f.neighbor}; };
+    auto op = f.manager();
+    cmd::Actor actor{op, *f.unit};
+    f.state.activated = [&](Unit&, Int) { f.trace += 'a'; };
+    f.registry.Execute(actor, f.request);
+    check(f.trace == "etame" && f.world.plots[f.neighbor].purchased == f.city().key &&
+          f.city().turn.culture.plots_acquired == 1 && f.gameplay.calls == calls + 1,
+          "first charge triggers city acquisition through shared gameplay RNG");
+    check(effect.Remove(listener) && listener.GetExpendedGreatPersonTiles() == 0, "remove effect");
+}
+
+void works() {
+    Fixture f;
+    auto& game = f.state;
+    auto& u = *f.unit;
+    auto& culture = f.culture;
+    auto& city = f.city();
+    auto& rule = f.rule();
+    u.great_person_charges = 0;
+    rule.type = init::MakeHash("PERSON");
+    rule.works = {none, 3, 2};
+    rule.gold = 1;
+    f.player().treasury.SetGoldBalance(256);
+    f.rules.definitions = {{.object = 4}, {.object = 4, .person = "OTHER"},
+                           {.object = 4, .person = "PERSON"}, {.object = 4, .person = "PERSON"}};
+    f.rules.valid = {{9, 4}};
+    f.rules.buildings.resize(2);
+    f.rules.buildings[1].rows = {{9, 2, 1}};
+    f.rules.relic_object = 4;
+    f.rules.relic_buildings = {1};
+    relics::Buildings slots{city.identity, city.buildings, {{0, {{9}}}, {1, {{9}, {9}}}}};
+    relics::Player player{f.player().religion, f.map, culture, {&slots, 1}};
+    game.relic_players[0] = &player;
+    city.buildings.SetBuildingLocation(0, f.neighbor);
+    const auto calls = f.gameplay.calls;
+    check(!game.CanAddGreatWork(none) && game.CanAddGreatWork(0) &&
+          game.GetFreeGreatWorkForSlot(0, 9, 88) == 2 && game.GetFreeGreatWorkForSlot(0, 8) == none,
+          "definition order, author hash and slot compatibility");
+    rule.relic_slot = true;
+    rule.work_object = 4;
+    ActivationResults r;
+    check(!game.CanActivate(u, here, r) && r.work_object == 4 && r.relic_slot && r.work_slot,
+          "missing work, no relic slot and no building here");
+    Int building = 123;
+    check(!game.CanAddGreatWorkToBuilding(slots, 0, here) &&
+          game.AddGreatWorkToBuilding(slots, 0, here, building) == none && building == 123,
+          "location filter preserves output");
+    check(game.CanAddGreatWorkToTile(0, 0, east) && game.CanAddGreatWorkToTile(1, 0, here) &&
+          !game.CanAddGreatWorkToTile(0, 0, here), "only owned city checks local slots");
+    game.AddGreatWorkToTile(u, 0, east);
+    check(culture.works.empty(), "no write outside owned city");
+    city.buildings.SetBuildingLocation(1, f.center);
+    check(game.CanAddGreatWorkToBuilding(slots, 0, here) &&
+          game.AddGreatWorkToBuilding(slots, 0, here, building) == 2 &&
+          building == 1 && slots.GetGreatWorkInSlot(1, 0) == 0 && culture.works.empty(),
+          "slot reserves next global index");
+    slots.works[1].slots[0].work = none;
+    city.identity.great_works = 0;
+    rule.work_object.reset();
+    check(f.valid(), "vacant relic slot");
+    rule.relic_slot = false;
+    game.unit_name = [](const Unit&) { return "Writer"; };
+    culture.themed = [&](const auto&, Int b) {
+        check(b == 1 && culture.works.size() == 2, "theming after append");
+        f.trace += 'h';
+    };
+    culture.report = [&](relics::Report report) {
+        check(report.unit == u.id && report.city == here && report.building == 1 &&
+              report.work == Int(culture.works.size()) - 1, "work report");
+        f.trace += 'w';
+    };
+    game.activated = [&](Unit&, Int) { f.trace += 'a'; };
+    auto op = f.manager();
+    cmd::Actor actor{op, u};
+    f.registry.Execute(actor, f.request);
+    check(f.trace == "ewame" && culture.works.size() == 1 && culture.works[0].type == 2 &&
+          culture.works[0].turn == 31 && culture.works[0].name == "Writer" && city.identity.great_works == 1 &&
+          game.CanAddGreatWork(0) && game.GetFreeGreatWorkForSlot(0, 9) == 3 &&
+          !u.operations.IsDelayedDeath() && !f.moving().CanMove(), "first work");
+    rule.work_object = 4;
+    f.player().movement.RestoreUnitMovement(u.id, f);
+    f.trace.clear();
+    f.registry.Execute(actor, f.request);
+    check(f.trace == "ehwaede" && !game.CanAddGreatWork(0) && !game.CanAddGreatWorkToTile(0, 0, east) &&
+          culture.works.size() == 2 && culture.works[1].type == 3 && slots.GetGreatWorkInSlot(1, 1) == 1 &&
+          city.identity.great_works == 2 && u.operations.IsDelayedDeath() &&
+          f.player().treasury.GetGoldBalance() == 256 && f.gameplay.calls == calls,
+          "last work exhausts artist without payment or RNG");
+}
+
+} // namespace
+
+int main() {
+    try {
+        command();
+        sites();
+        nearby();
+        plots();
+        tiles();
+        works();
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

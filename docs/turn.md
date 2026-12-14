@@ -47,7 +47,7 @@ false. The game supplies the gameplay stream, map component count, current
 turn and living major order. A different processor rejects the binding
 before starting a round. This guard is local.
 
-The [registry adapters](../include/c6/world_turn.hpp) borrow initialized
+The [registry adapters](../include/c6/components/world_turn.hpp) borrow initialized
 managers. Keep those managers, their player records and their rules alive
 while in use. Set up the same Congress instance with
 `session.Initialize(&owner.state->world.congress)`. Use the game's
@@ -68,7 +68,7 @@ See the [function records](functions/world_turn.tsv) for the map
 queries and registration and edit calls. The adapters and the binding
 method are local.
 
-The [two-player test](../tests/game_stream.cpp) runs an advancing turn
+The [two-player test](../tests/c6/initialization/game_stream.cpp) runs an advancing turn
 through the processor. It checks map expiry before climate, route cleanup
 before timeline selection, pantheon priority in allocation order, quest
 archival, grievance decay, an era change and emergency cleanup before
@@ -118,7 +118,7 @@ timer ignores the requested ID and reads the first living player. For that
 inactive player with wait time enabled it multiplies the base limit by the
 unrestricted count, using one for zero. The product wraps at 32 bits.
 
-The [turn tests](../tests/turn.cpp) inject a pending delegation and deliver
+The [turn tests](../tests/c6/turn.cpp) inject a pending delegation and deliver
 an invalid response followed by the matching response. The latter queues
 an update that finishes human activation. This single-player case, the
 query edge cases and timer arithmetic use synthetic inputs. The six-round
@@ -413,7 +413,7 @@ its own activation hook and gives no native comparison of this upkeep.
 
 ## Verification
 
-`tests/turn.cpp` checks the handoffs, activation predicates, counter wrap,
+`tests/c6/turn.cpp` checks the handoffs, activation predicates, counter wrap,
 callback ordering, rejected requests, automation and phase transitions. It
 uses injected effects to check that a change to a city and a gameplay RNG
 draw happen once when requested. Other tests check all three local streams
@@ -448,7 +448,7 @@ world state, all RNG streams and command legality remain unverified.
 
 ## Player manager integration
 
-Bind a `PlayerUpkeep` from `c6/upkeep.hpp` to `PlayerTurnManager::upkeep`.
+Bind a `PlayerUpkeep` from `c6/quests/upkeep.hpp` to `PlayerTurnManager::upkeep`.
 The scheduler sets `turn` before activation. Set it manually for standalone calls. When `scoring` is bound, a first activation
 calculates the [score](score.md) after the begin signal and before the
 barbarian check. The Granary fixture scores seven points, then nine on
@@ -543,7 +543,7 @@ The unready reasons in priority order are single-player diplomacy
 (`0xfc731e25`), the non-network engine request (`0xd60b7e54`), and unit
 attention (`0x05006dda`). Successful approval clears completion and
 reactivates the player without another activation signal. See
-`test_unit_automation` and the operation checks in `tests/skip_turn.cpp`.
+`test_unit_automation` and the operation checks in `tests/c6/skip_turn/skip_turn.cpp`.
 
 ## From player deactivation to round completion
 

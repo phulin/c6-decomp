@@ -61,7 +61,7 @@ median sampling change at 42 rows at `0x2b72310`, and the heap fallback at
 ## Checks and limits
 
 - [Function coverage](functions/resources.tsv) counts the four common resource
-  queries once. `CheckSharedStock` in `tests/luxury.cpp` exercises an owned
+  queries once. `CheckSharedStock` in `tests/c6/luxury.cpp` exercises an owned
   luxury, a reservation, a strategic grant on activation and a luxury import.
   The allocation callback reads the same player's stock after each change.
 - The archived `c6-re/artifacts/linux-plantation-luxury/native-1/action/`

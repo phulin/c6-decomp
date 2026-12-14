@@ -96,7 +96,7 @@ restoration sets the active flag and fills slots without the policy
 enactment dispatch at `0x2a761a4`. Government adoption at `0x2a72378`
 attaches the Palace effect.
 
-[The hotseat test](../tests/hotseat_policies.cpp) compares those city
+[The hotseat test](../tests/c6/hotseat_policies.cpp) compares those city
 fields, slots and rates after the same choices. It checks that each
 command preserves the earned balance and the three RNG streams. Its
 starting balances and activation schedule differ from the archive.

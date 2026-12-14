@@ -2,8 +2,8 @@
 
 #include "c6/improvement_capture.hpp"
 #include "c6/production.hpp"
-#include "c6/starting_grants.hpp"
-#include "c6/stats.hpp"
+#include "c6/initialization/starting_grants.hpp"
+#include "c6/stats/stats.hpp"
 
 namespace c6 {
 namespace found_city { struct World; }

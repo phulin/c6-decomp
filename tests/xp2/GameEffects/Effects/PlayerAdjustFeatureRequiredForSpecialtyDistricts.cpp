@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/PlayerAdjustFeatureRequiredForSpecialtyDistricts.hpp"
+
+// XP2 test 0x236fe90 PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeName
+// XP2 test 0x236fea0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeInfo
+// XP2 test 0x2434ba0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::~PlayerAdjustFeatureRequiredForSpecialtyDistricts
+// XP2 test 0x24f5bd0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::PlayerAdjustFeatureRequiredForSpecialtyDistricts

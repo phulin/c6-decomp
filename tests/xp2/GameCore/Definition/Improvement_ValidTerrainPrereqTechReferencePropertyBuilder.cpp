@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/Improvement_ValidTerrainPrereqTechReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2298f60 Improvement_ValidTerrainPrereqTechReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2298f70 Improvement_ValidTerrainPrereqTechReferencePropertyBuilder::AssignProperty

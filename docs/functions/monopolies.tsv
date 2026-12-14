@@ -1,39 +1,39 @@
 rva	implementation	test	status	limits
-0x2646f40	c6::monopolies::Manager::Reset	tests/monopolies.cpp TestReset	implemented	Resource definitions initialized before reset
-0x26471c0	c6::monopolies::Manager::IsActive	tests/monopolies.cpp TestGate	implemented	Supplied capability query
-0x26472c0	c6::monopolies::Manager::RecalculateValues	tests/monopolies.cpp TestTurn	implemented	Requires map totals, live city plots and capability state for active mode
-0x26472e0	c6::monopolies::Manager::CalculatePlayerControlledResources	tests/monopolies.cpp TestControl	implemented	Live initialized rosters, shared purchased plots and builder tiles. Plot yield players supply suzerain and visibility
-0x2647770	c6::monopolies::Manager::CalculateResourceMonopolies	tests/monopolies.cpp TestTurn	implemented	Synchronous signal consumers supplied. Diagnostics omitted
-0x26481c0	c6::monopolies::Manager::OnImprovementPillaged	tests/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
-0x2648290	c6::monopolies::Manager::OnImprovementRepaired	tests/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
-0x2648360	c6::monopolies::Manager::OnImprovementDestroyed	tests/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
-0x2648c00	c6::monopolies::Manager::OnResourceVisibilityChanged	tests/monopolies.cpp TestTurn	implemented	Live tile resource visibility signal
-0x2648c10	c6::monopolies::Manager::EstablishIndustry	tests/monopolies.cpp TestImprovements	implemented	Map resource present. Diagnostics omitted
-0x26498a0	c6::monopolies::Manager::GetCorporationPlayer	tests/monopolies.cpp TestBusinesses	implemented	Last matching corporation
-0x2649920	c6::monopolies::Manager::GetNumControlledResources	tests/monopolies.cpp TestControl	implemented	Valid player and resource indices
-0x2649940	c6::monopolies::Manager::DeactivateIndustry	tests/monopolies.cpp TestImprovements	implemented	No persistent flag write
-0x26499e0	c6::monopolies::Manager::DeactivateCorporation	tests/monopolies.cpp TestImprovements	implemented	No persistent flag write
-0x2649ad0	c6::monopolies::Manager::ReactivateIndustry	tests/monopolies.cpp TestImprovements	implemented	No persistent flag write
-0x2649b70	c6::monopolies::Manager::ReactivateCorporation	tests/monopolies.cpp TestImprovements	implemented	No persistent flag write
-0x2649c60	c6::monopolies::Manager::RemoveIndustry	tests/monopolies.cpp TestImprovements	implemented	First matching player and site resource
-0x2649d20	c6::monopolies::Manager::RemoveCorporation	tests/monopolies.cpp TestImprovements	implemented	First matching player and site resource
-0x2649de0	c6::monopolies::Manager::HasIndustryOf	tests/monopolies.cpp TestBusinesses	implemented	Includes deactivated entries
-0x2649f70	c6::monopolies::Manager::GetMapResources	tests/monopolies.cpp TestReset	implemented	Supplied map totals in definition order
-0x2649fe0	c6::monopolies::Manager::GetResourceMonopolies	tests/monopolies.cpp TestTurn	implemented	Cached summaries
-0x264a3e0	c6::monopolies::Manager::IsAllowedToUse	tests/monopolies.cpp TestGate	implemented	Live configuration and player slots with supplied allowance
-0x264a470	c6::monopolies::Manager::HasResourceMonopoly	tests/monopolies.cpp TestThresholds	implemented	All classes with Q8 floor
-0x264a5c0	c6::monopolies::Manager::HasResourceMonopolyOf	tests/monopolies.cpp TestThresholds	implemented	Luxury class with Q8 ceiling
-0x264abb0	c6::monopolies::Manager::HasIndustry	tests/monopolies.cpp TestBusinesses	implemented	Includes deactivated entries
-0x264ac00	c6::monopolies::Manager::HasCorporation	tests/monopolies.cpp TestBusinesses	implemented	Includes deactivated entries
-0x264ac50	c6::monopolies::Manager::HasCorporationOf	tests/monopolies.cpp TestBusinesses	implemented	Includes deactivated entries
-0x264b680	c6::monopolies::Manager::GetPlayerControlledResources	tests/monopolies.cpp TestReset	implemented	Deep copy of initialized rows
-0x264b790	c6::monopolies::Manager::GetNumIndustries	tests/monopolies.cpp TestBusinesses	implemented	Filter argument unused
-0x264b7e0	c6::monopolies::Manager::GetNumCorporations	tests/monopolies.cpp TestBusinesses	implemented	Filter argument unused
-0x264b860	c6::monopolies::Manager::IsResourceMonopoly	tests/monopolies.cpp TestTurn	implemented	Cached summaries
-0x264b8a0	c6::monopolies::Manager::GetResourceMonopolyPlayer	tests/monopolies.cpp TestTurn	implemented	Cached summaries
-0x264b8e0	c6::monopolies::Manager::GetGoldFromMonopolies	tests/monopolies.cpp TestBonuses	implemented	Initialized parameter values. Missing trade graph means no routes
-0x264ba80	c6::monopolies::Manager::GetTourismFromMonopolies	tests/monopolies.cpp TestBonuses	implemented	Living majors and initialized business records
-0x264ccc0	c6::monopolies::Manager::GetNumResourceType	tests/monopolies.cpp TestReset	implemented	Supplied map totals in definition order
-0x264f800	c6::monopolies::ResourceMonopolySummary::ResourceMonopolySummary	tests/monopolies.cpp TestReset	implemented	Resource definitions initialized before reset
-0x2b6cc40	c6::monopolies::IsResourceExtractableAt	tests/monopolies.cpp TestControl	implemented	Bound builder extraction
-0x2c0b8f0	c6::monopolies::HasRouteTo	tests/monopolies.cpp TestBonuses	implemented	Bound trade graph and city roster
+0x2646f40	c6::monopolies::Manager::Reset	tests/c6/monopolies/monopolies.cpp TestReset	implemented	Resource definitions initialized before reset
+0x26471c0	c6::monopolies::Manager::IsActive	tests/c6/monopolies/monopolies.cpp TestGate	implemented	Supplied capability query
+0x26472c0	c6::monopolies::Manager::RecalculateValues	tests/c6/monopolies/monopolies.cpp TestTurn	implemented	Requires map totals, live city plots and capability state for active mode
+0x26472e0	c6::monopolies::Manager::CalculatePlayerControlledResources	tests/c6/monopolies/monopolies.cpp TestControl	implemented	Live initialized rosters, shared purchased plots and builder tiles. Plot yield players supply suzerain and visibility
+0x2647770	c6::monopolies::Manager::CalculateResourceMonopolies	tests/c6/monopolies/monopolies.cpp TestTurn	implemented	Synchronous signal consumers supplied. Diagnostics omitted
+0x26481c0	c6::monopolies::Manager::OnImprovementPillaged	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
+0x2648290	c6::monopolies::Manager::OnImprovementRepaired	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
+0x2648360	c6::monopolies::Manager::OnImprovementDestroyed	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
+0x2648c00	c6::monopolies::Manager::OnResourceVisibilityChanged	tests/c6/monopolies/monopolies.cpp TestTurn	implemented	Live tile resource visibility signal
+0x2648c10	c6::monopolies::Manager::EstablishIndustry	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	Map resource present. Diagnostics omitted
+0x26498a0	c6::monopolies::Manager::GetCorporationPlayer	tests/c6/monopolies/monopolies.cpp TestBusinesses	implemented	Last matching corporation
+0x2649920	c6::monopolies::Manager::GetNumControlledResources	tests/c6/monopolies/monopolies.cpp TestControl	implemented	Valid player and resource indices
+0x2649940	c6::monopolies::Manager::DeactivateIndustry	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	No persistent flag write
+0x26499e0	c6::monopolies::Manager::DeactivateCorporation	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	No persistent flag write
+0x2649ad0	c6::monopolies::Manager::ReactivateIndustry	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	No persistent flag write
+0x2649b70	c6::monopolies::Manager::ReactivateCorporation	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	No persistent flag write
+0x2649c60	c6::monopolies::Manager::RemoveIndustry	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	First matching player and site resource
+0x2649d20	c6::monopolies::Manager::RemoveCorporation	tests/c6/monopolies/monopolies.cpp TestImprovements	implemented	First matching player and site resource
+0x2649de0	c6::monopolies::Manager::HasIndustryOf	tests/c6/monopolies/monopolies.cpp TestBusinesses	implemented	Includes deactivated entries
+0x2649f70	c6::monopolies::Manager::GetMapResources	tests/c6/monopolies/monopolies.cpp TestReset	implemented	Supplied map totals in definition order
+0x2649fe0	c6::monopolies::Manager::GetResourceMonopolies	tests/c6/monopolies/monopolies.cpp TestTurn	implemented	Cached summaries
+0x264a3e0	c6::monopolies::Manager::IsAllowedToUse	tests/c6/monopolies/monopolies.cpp TestGate	implemented	Live configuration and player slots with supplied allowance
+0x264a470	c6::monopolies::Manager::HasResourceMonopoly	tests/c6/monopolies/monopolies.cpp TestThresholds	implemented	All classes with Q8 floor
+0x264a5c0	c6::monopolies::Manager::HasResourceMonopolyOf	tests/c6/monopolies/monopolies.cpp TestThresholds	implemented	Luxury class with Q8 ceiling
+0x264abb0	c6::monopolies::Manager::HasIndustry	tests/c6/monopolies/monopolies.cpp TestBusinesses	implemented	Includes deactivated entries
+0x264ac00	c6::monopolies::Manager::HasCorporation	tests/c6/monopolies/monopolies.cpp TestBusinesses	implemented	Includes deactivated entries
+0x264ac50	c6::monopolies::Manager::HasCorporationOf	tests/c6/monopolies/monopolies.cpp TestBusinesses	implemented	Includes deactivated entries
+0x264b680	c6::monopolies::Manager::GetPlayerControlledResources	tests/c6/monopolies/monopolies.cpp TestReset	implemented	Deep copy of initialized rows
+0x264b790	c6::monopolies::Manager::GetNumIndustries	tests/c6/monopolies/monopolies.cpp TestBusinesses	implemented	Filter argument unused
+0x264b7e0	c6::monopolies::Manager::GetNumCorporations	tests/c6/monopolies/monopolies.cpp TestBusinesses	implemented	Filter argument unused
+0x264b860	c6::monopolies::Manager::IsResourceMonopoly	tests/c6/monopolies/monopolies.cpp TestTurn	implemented	Cached summaries
+0x264b8a0	c6::monopolies::Manager::GetResourceMonopolyPlayer	tests/c6/monopolies/monopolies.cpp TestTurn	implemented	Cached summaries
+0x264b8e0	c6::monopolies::Manager::GetGoldFromMonopolies	tests/c6/monopolies/monopolies.cpp TestBonuses	implemented	Initialized parameter values. Missing trade graph means no routes
+0x264ba80	c6::monopolies::Manager::GetTourismFromMonopolies	tests/c6/monopolies/monopolies.cpp TestBonuses	implemented	Living majors and initialized business records
+0x264ccc0	c6::monopolies::Manager::GetNumResourceType	tests/c6/monopolies/monopolies.cpp TestReset	implemented	Supplied map totals in definition order
+0x264f800	c6::monopolies::ResourceMonopolySummary::ResourceMonopolySummary	tests/c6/monopolies/monopolies.cpp TestReset	implemented	Resource definitions initialized before reset
+0x2b6cc40	c6::monopolies::IsResourceExtractableAt	tests/c6/monopolies/monopolies.cpp TestControl	implemented	Bound builder extraction
+0x2c0b8f0	c6::monopolies::HasRouteTo	tests/c6/monopolies/monopolies.cpp TestBonuses	implemented	Bound trade graph and city roster

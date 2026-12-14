@@ -1,13 +1,13 @@
 # Player espionage saves
 
 The [24 native addresses](functions/player_spy_stream.tsv) cover the Linux XP2
-[component and record streams](../src/player_spy_stream.cpp), promotion
+[component and record streams](../src/c6/initialization/player_spy_stream.cpp), promotion
 vectors, mission results and operation references. The version word at
 `0x2f5dfe0` is 17. The writer at `0x2af04c0` and the reader at
 `0x2af0580` run between culture and religion in the player stream.
 
-Bind [PlayerRecords](../include/c6/player_stream.hpp) through `spy_stream`.
-[PlayerSpyStream](../include/c6/player_spy_stream.hpp) borrows the player's
+Bind [PlayerRecords](../include/c6/initialization/player_stream.hpp) through `spy_stream`.
+[PlayerSpyStream](../include/c6/initialization/player_spy_stream.hpp) borrows the player's
 [espionage state](espionage.md), the corresponding captivity list, the
 unit command codec for promotions and the operation definitions used for
 missions. The caller supplies the same objects used at activation and in
@@ -36,7 +36,7 @@ ordinals. Unit type, previous ID and controller are unsigned words.
 
 ## Verification
 
-[Direct checks](../tests/player_spy_stream.cpp) cover versions 1 through 17,
+[Direct checks](../tests/c6/initialization/player_spy_stream.cpp) cover versions 1 through 17,
 independent child versions, byte order, invalid references, short streams,
 failed writes, binding mismatches and unchanged gameplay RNG. A synthetic
 activation expires a source and returns a spy with a pending choice. The

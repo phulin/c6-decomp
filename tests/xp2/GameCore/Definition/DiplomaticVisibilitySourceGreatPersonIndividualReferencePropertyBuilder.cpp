@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228cc40 DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228ccd0 DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder::AssignProperty

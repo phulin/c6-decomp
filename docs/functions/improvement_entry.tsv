@@ -1,22 +1,22 @@
 rva	implementation	test	status	limits
-0x1fe2430	c6::plot_yield::Plot::GetImprovementType	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x242e6d0	c6::found_city::Plot::GetImprovementOwner	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x1fe2440	c6::plot_yield::Plot::IsImprovementPillaged	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d310	c6::plot_yield::Improvement::IsGoody	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2bca510	c6::plot_yield::Plot::IsGoodyHut	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x28325a0	c6::builder::Improvement::IsBarbarianCamp	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2bec0e0	c6::builder::Improvement::IsRemoveOnEntry	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263dac0	c6::builder::Improvement::GetDispersalGold	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d1d0	c6::builder::Improvement::GetImprovementOnRemoveHash	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2a3d0b0	c6::builder::World::GetBarbarianCampImprovement	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2c27420	c6::initialization::StartingUnit::IsBarbarian	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x200ddf0	c6::initialization::UnitType::IsMakeTradeRoute	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d2f0	c6::initialization::GrantPlayer::GetModifiedGoody	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263dad0	c6::Treasury::GetGoldDispersalForImprovmenet	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d2e0	c6::religion::PlayerReligion::GetFaithFromDispersal	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d330	c6::initialization::GrantPlayer::GetHealingFromDispersal	tests/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2bebd00	c6::improvement_entry::Rules::HandleImprovementVisUpdates	tests/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
-0x2bebfa0	c6::improvement_entry::Rules::ApplyDamageAt	tests/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
-0x2beb550	c6::improvement_entry::Rules::UnitTakeMovementDamage	tests/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
-0x2bea9e0	c6::improvement_entry::Rules::UnitActivateImprovement	tests/improvement_entry.cpp activation, owner_and_placement, live_entry, annex	implemented	Live village and clan handlers or host callbacks. Optional stats. Localized reports omitted.
-0x2bea990	c6::improvement_entry::Rules::UnitMoved	tests/improvement_entry.cpp owner_and_placement	implemented	Live roster, activation and damage.
+0x1fe2430	c6::plot_yield::Plot::GetImprovementType	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x242e6d0	c6::found_city::Plot::GetImprovementOwner	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x1fe2440	c6::plot_yield::Plot::IsImprovementPillaged	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d310	c6::plot_yield::Improvement::IsGoody	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2bca510	c6::plot_yield::Plot::IsGoodyHut	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x28325a0	c6::builder::Improvement::IsBarbarianCamp	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2bec0e0	c6::builder::Improvement::IsRemoveOnEntry	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263dac0	c6::builder::Improvement::GetDispersalGold	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d1d0	c6::builder::Improvement::GetImprovementOnRemoveHash	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2a3d0b0	c6::builder::World::GetBarbarianCampImprovement	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2c27420	c6::initialization::StartingUnit::IsBarbarian	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x200ddf0	c6::initialization::UnitType::IsMakeTradeRoute	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d2f0	c6::initialization::GrantPlayer::GetModifiedGoody	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263dad0	c6::Treasury::GetGoldDispersalForImprovmenet	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d2e0	c6::religion::PlayerReligion::GetFaithFromDispersal	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d330	c6::initialization::GrantPlayer::GetHealingFromDispersal	tests/c6/improvement_entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2bebd00	c6::improvement_entry::Rules::HandleImprovementVisUpdates	tests/c6/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
+0x2bebfa0	c6::improvement_entry::Rules::ApplyDamageAt	tests/c6/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
+0x2beb550	c6::improvement_entry::Rules::UnitTakeMovementDamage	tests/c6/improvement_entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
+0x2bea9e0	c6::improvement_entry::Rules::UnitActivateImprovement	tests/c6/improvement_entry.cpp activation, owner_and_placement, live_entry, annex	implemented	Live village and clan handlers or host callbacks. Optional stats. Localized reports omitted.
+0x2bea990	c6::improvement_entry::Rules::UnitMoved	tests/c6/improvement_entry.cpp owner_and_placement	implemented	Live roster, activation and damage.

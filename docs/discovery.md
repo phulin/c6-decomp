@@ -21,7 +21,7 @@ count again after each creation request. Only a first discovery with
 current sight can award circumnavigation. It requires at least one revealed
 plot per column, independent of map wrapping.
 
-[Tests](../tests/discovery.cpp) exercise zero-delta revelation like the
+[Tests](../tests/c6/initialization/discovery.cpp) exercise zero-delta revelation like the
 capital discovery described in `c6-re/docs/linux-first-contact-cities.md`,
 then positive sight on the same plot, missing units, a changing relic
 count, and discovery across a non-wrapping map. These are synthetic checks

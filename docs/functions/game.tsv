@@ -1,12 +1,12 @@
 rva	implementation	test	status	limits
-0x1fe7230	c6::SyncRandomVariable::edit	tests/game.cpp test_sync_access	implemented	Single-variable archive membership.
-0x2661cb0	c6::Game::IsTurnProcessing	tests/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
-0x2661cc0	c6::Game::IsHumanFirstActivated	tests/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
-0x2661cd0	c6::Game::GetCurrentTurnPhase	tests/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
-0x2661ce0	c6::Game::IsAllowStrategicCommands	tests/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
-0x2661cf0	c6::Game::IsAllowTacticalCommands	tests/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
-0x2661d10	c6::Game::GetCurrentTurnSegment	tests/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
-0x2662460	c6::Game::EditSyncRandom	tests/game.cpp test_sync_access	implemented	Single-variable archive membership.
-0x28e8af0	c6::Game::GetSyncRandom	tests/game.cpp test_sync_access	implemented	Single-variable archive membership.
-0x29642b0	c6::GetStartYear	tests/calendar.cpp test_start_year	implemented	Era type hash and definition rows supplied.
-0x2d7b4d0	c6::Game::GetSyncRandom const	tests/game.cpp test_sync_access	implemented	-
+0x1fe7230	c6::SyncRandomVariable::edit	tests/c6/game.cpp test_sync_access	implemented	Single-variable archive membership.
+0x2661cb0	c6::Game::IsTurnProcessing	tests/c6/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
+0x2661cc0	c6::Game::IsHumanFirstActivated	tests/c6/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
+0x2661cd0	c6::Game::GetCurrentTurnPhase	tests/c6/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
+0x2661ce0	c6::Game::IsAllowStrategicCommands	tests/c6/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
+0x2661cf0	c6::Game::IsAllowTacticalCommands	tests/c6/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
+0x2661d10	c6::Game::GetCurrentTurnSegment	tests/c6/game.cpp test_phase_access	implemented	Phase processor supplied explicitly.
+0x2662460	c6::Game::EditSyncRandom	tests/c6/game.cpp test_sync_access	implemented	Single-variable archive membership.
+0x28e8af0	c6::Game::GetSyncRandom	tests/c6/game.cpp test_sync_access	implemented	Single-variable archive membership.
+0x29642b0	c6::GetStartYear	tests/c6/calendar.cpp test_start_year	implemented	Era type hash and definition rows supplied.
+0x2d7b4d0	c6::Game::GetSyncRandom const	tests/c6/game.cpp test_sync_access	implemented	-

@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/NamedLakeCivilizationNamedLakeReferencePropertyBuilder.hpp"
+
+// XP2 test 0x229a060 NamedLakeCivilizationNamedLakeReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x229a0f0 NamedLakeCivilizationNamedLakeReferencePropertyBuilder::AssignProperty

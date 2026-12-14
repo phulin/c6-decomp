@@ -131,7 +131,7 @@ The native default constructor leaves the message
 scalars unset. Local defaults are action zero and players −1. Debug output,
 allocator bookkeeping and localized reason maps are omitted.
 
-[Direct tests](../tests/deal_messages.cpp) use synthetic byte expectations,
+[Direct tests](../tests/c6/deal_messages/deal_messages.cpp) use synthetic byte expectations,
 legacy version gates, an invalid acceptance, external responses, queue
 delivery, recording and replay. The accepted offer pays four gold and
 exports two resource units for two turns. The replay checks the same

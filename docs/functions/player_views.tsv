@@ -1,65 +1,65 @@
 rva	implementation	test	status	limits
-0x1fcc140	c6::initialization::Player::GetID	tests/initialization.cpp test_player_identity	implemented	-
-0x1fccc20	c6::initialization::Player::GetCities	tests/city_transfer.cpp player_views	implemented	Existing founding-world player container.
-0x1fccc70	c6::initialization::Player::GetUnits	tests/city_transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
-0x1fcccd0	c6::initialization::Player::GetDistricts	tests/city_transfer.cpp player_views	implemented	Supplied district production manager.
-0x1fcd0f0	c6::initialization::Player::GetTrade	tests/city_transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
-0x1fcd110	c6::initialization::Player::GetTechs	tests/city_transfer.cpp player_views, district_modifiers, tests/research_stream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
-0x1fcd190	c6::initialization::Player::GetResources	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x1fe27b0	c6::initialization::Player::GetStats	tests/city_transfer.cpp player_views	implemented	Upkeep or training statistics.
-0x1fe28b0	c6::initialization::Player::GetCulture	tests/city_transfer.cpp player_views, district_modifiers, tests/research_stream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
-0x1fe4d90	c6::initialization::Player::EditUnits	tests/city_transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
-0x1fe51f0	c6::initialization::Player::GetReligion	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x1fe5670	c6::initialization::Player::GetDiplomacy	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x1ff7290	c6::plot_yield::FindYield	tests/city_transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
-0x2020310	c6::initialization::Player::EditTargets	tests/initialization.cpp test_target_binding	implemented	Borrowed opaque manager supplied externally. No decision logic.
-0x2036930	c6::initialization::Player::GetEras	tests/city_transfer.cpp player_views	implemented	Bound player era manager.
-0x2037910	c6::initialization::Player::EditCulture	tests/city_transfer.cpp player_views, district_modifiers, tests/research_stream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
-0x206da80	c6::initialization::Player::EditDiplomacy	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x206f260	c6::initialization::Player::GetEspionage	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x206f340	c6::initialization::Player::GetTreasury	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x208ec20	c6::initialization::Player::GetInfluence	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x208ec80	c6::initialization::Player::EditInfluence	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x20a1090	c6::initialization::Player::GetGreatPeoplePoints	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x20a8cb0	c6::initialization::Player::EditCities	tests/city_transfer.cpp player_views	implemented	Existing founding-world player container.
-0x20e0980	c6::initialization::Player::GetImprovements	tests/city_transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
-0x2189e70	c6::initialization::Player::EditTechs	tests/city_transfer.cpp player_views, district_modifiers, tests/research_stream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
-0x21de240	c6::initialization::Player::GetAgendas	tests/initialization.cpp test_player_identity	implemented	-
-0x241f780	c6::initialization::Player::EditReligion	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x24204c0	c6::initialization::Player::EditTrade	tests/city_transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
-0x24212e0	c6::initialization::Player::EditTreasury	tests/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x2421350	c6::initialization::Player::EditGreatPeoplePoints	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x24215d0	c6::initialization::Player::EditEspionage	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x2421650	c6::initialization::Player::EditResources	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x2421870	c6::initialization::Player::EditDynamicProperties	tests/initialization.cpp test_player_ownership, tests/player_property_stream.cpp archive	implemented	Uses the live map and an optional archive change set.
-0x2421a10	c6::initialization::Player::GetDynamicProperties	tests/initialization.cpp test_player_ownership, tests/player_property_stream.cpp archive	implemented	Read-only access bypasses the archive change set.
-0x2423e20	c6::initialization::Player::EditStats	tests/city_transfer.cpp player_views	implemented	Upkeep or training statistics.
-0x24243d0	c6::initialization::Player::EditDistricts	tests/city_transfer.cpp player_views	implemented	Supplied district production manager.
-0x2428ac0	c6::initialization::Player::EditCulturalIdentity	tests/city_transfer.cpp player_views	implemented	Uses the live or inactive identity from the attached city roster. Null when unbound.
-0x263d320	c6::initialization::Player::EditGoodyHut	tests/improvement_entry.cpp live_entry	implemented	Borrows the village manager attached to live improvement entry. Null when unbound.
-0x263d8e0	c6::initialization::Player::EditEras	tests/city_transfer.cpp player_views	implemented	Bound player era manager.
-0x26b0d20	c6::initialization::Player::EditFormations	tests/city_transfer.cpp player_views	implemented	Movement formation table of the same roster.
-0x27e3600	c6::initialization::Player::GetCulturalIdentity	tests/city_transfer.cpp player_views	implemented	Borrowed from the transfer world, including its inactive roster.
-0x27ffd10	c6::initialization::Player::GetFormations	tests/city_transfer.cpp player_views	implemented	Movement formation table of the same roster.
-0x2907230	c6::initialization::Player::EditScoring	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x299e450	c6::initialization::Player::EditTurnManager	tests/city_transfer.cpp player_views	implemented	Borrowed from the active roster.
-0x2b1c5e0	c6::components::PlayerComponents::PlayerComponents	tests/initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
-0x2b1c600	c6::components::PlayerComponents::~PlayerComponents	tests/initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
-0x2b2f450	c6::initialization::Player::SetModifierObject	tests/initialization.cpp test_player_ownership	implemented	-
-0x2b315a0	c6::initialization::Player::GetLevel	tests/initialization.cpp test_player_identity	implemented	Decoded live configuration.
-0x2b315b0	c6::initialization::Player::IsFreeCities	tests/initialization.cpp test_player_identity	implemented	Decoded live configuration.
-0x2b31610	c6::initialization::Player::GetMinorCivBonus	tests/initialization.cpp test_player_identity	implemented	Supplied base leader collection and XP2 bonus mappings.
-0x2b31770	c6::initialization::Player::GetEra	tests/city_transfer.cpp player_views	implemented	Reads the same player field directly before eras are bound.
-0x2b31a00	c6::initialization::Player::GetVisibilityForAgenda	tests/initialization.cpp test_player_identity	implemented	Parallel agenda and visibility vectors.
-0x2b31be0	c6::initialization::Player::GetYieldRate	tests/city_transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
-0x2b31c90	c6::initialization::Player::ChangeYieldRate	tests/city_transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
-0x2b31d70	c6::initialization::Player::HasFoundAnyNewContinent	tests/initialization.cpp test_player_identity	implemented	-
-0x2b31ef0	c6::initialization::Player::GetVisibility	tests/initialization.cpp test_player_identity	implemented	Supplied visibility manager.
-0x2b31f00	c6::initialization::Player::EditVisibility	tests/initialization.cpp test_player_identity	implemented	Supplied visibility manager.
-0x2b32de0	c6::initialization::Player::GetModifierObject	tests/initialization.cpp test_player_ownership	implemented	-
-0x2b32e10	c6::initialization::Player::GetFavor	tests/city_transfer.cpp player_views	implemented	Supplied Congress player table.
-0x2b34bc0	c6::initialization::Player::EditQuests	tests/city_transfer.cpp player_views	implemented	Live player upkeep binding.
-0x2b34bd0	c6::initialization::Player::EditImprovements	tests/city_transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
-0x2b35520	c6::plot_yield::FindYieldIndex	tests/city_transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
-0x2b502f0	c6::initialization::Player::GetGoodyHut	tests/improvement_entry.cpp live_entry	implemented	Same live village manager as mutable access. Null when unbound.
-0x2be2330	c6::initialization::Player::HasCombatAdjacency	tests/initialization.cpp test_player_identity	implemented	-
+0x1fcc140	c6::initialization::Player::GetID	tests/c6/initialization/initialization.cpp test_player_identity	implemented	-
+0x1fccc20	c6::initialization::Player::GetCities	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Existing founding-world player container.
+0x1fccc70	c6::initialization::Player::GetUnits	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
+0x1fcccd0	c6::initialization::Player::GetDistricts	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Supplied district production manager.
+0x1fcd0f0	c6::initialization::Player::GetTrade	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
+0x1fcd110	c6::initialization::Player::GetTechs	tests/c6/city_transfer/city_transfer.cpp player_views, district_modifiers, tests/c6/research/stream/research_stream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
+0x1fcd190	c6::initialization::Player::GetResources	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x1fe27b0	c6::initialization::Player::GetStats	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Upkeep or training statistics.
+0x1fe28b0	c6::initialization::Player::GetCulture	tests/c6/city_transfer/city_transfer.cpp player_views, district_modifiers, tests/c6/research/stream/research_stream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
+0x1fe4d90	c6::initialization::Player::EditUnits	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
+0x1fe51f0	c6::initialization::Player::GetReligion	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x1fe5670	c6::initialization::Player::GetDiplomacy	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x1ff7290	c6::plot_yield::FindYield	tests/c6/city_transfer/city_transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
+0x2020310	c6::initialization::Player::EditTargets	tests/c6/initialization/initialization.cpp test_target_binding	implemented	Borrowed opaque manager supplied externally. No decision logic.
+0x2036930	c6::initialization::Player::GetEras	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Bound player era manager.
+0x2037910	c6::initialization::Player::EditCulture	tests/c6/city_transfer/city_transfer.cpp player_views, district_modifiers, tests/c6/research/stream/research_stream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
+0x206da80	c6::initialization::Player::EditDiplomacy	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x206f260	c6::initialization::Player::GetEspionage	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x206f340	c6::initialization::Player::GetTreasury	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x208ec20	c6::initialization::Player::GetInfluence	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x208ec80	c6::initialization::Player::EditInfluence	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x20a1090	c6::initialization::Player::GetGreatPeoplePoints	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x20a8cb0	c6::initialization::Player::EditCities	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Existing founding-world player container.
+0x20e0980	c6::initialization::Player::GetImprovements	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
+0x2189e70	c6::initialization::Player::EditTechs	tests/c6/city_transfer/city_transfer.cpp player_views, district_modifiers, tests/c6/research/stream/research_stream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
+0x21de240	c6::initialization::Player::GetAgendas	tests/c6/initialization/initialization.cpp test_player_identity	implemented	-
+0x241f780	c6::initialization::Player::EditReligion	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x24204c0	c6::initialization::Player::EditTrade	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
+0x24212e0	c6::initialization::Player::EditTreasury	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x2421350	c6::initialization::Player::EditGreatPeoplePoints	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x24215d0	c6::initialization::Player::EditEspionage	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x2421650	c6::initialization::Player::EditResources	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x2421870	c6::initialization::Player::EditDynamicProperties	tests/c6/initialization/initialization.cpp test_player_ownership, tests/c6/initialization/player_property_stream.cpp archive	implemented	Uses the live map and an optional archive change set.
+0x2421a10	c6::initialization::Player::GetDynamicProperties	tests/c6/initialization/initialization.cpp test_player_ownership, tests/c6/initialization/player_property_stream.cpp archive	implemented	Read-only access bypasses the archive change set.
+0x2423e20	c6::initialization::Player::EditStats	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Upkeep or training statistics.
+0x24243d0	c6::initialization::Player::EditDistricts	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Supplied district production manager.
+0x2428ac0	c6::initialization::Player::EditCulturalIdentity	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Uses the live or inactive identity from the attached city roster. Null when unbound.
+0x263d320	c6::initialization::Player::EditGoodyHut	tests/c6/improvement_entry.cpp live_entry	implemented	Borrows the village manager attached to live improvement entry. Null when unbound.
+0x263d8e0	c6::initialization::Player::EditEras	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Bound player era manager.
+0x26b0d20	c6::initialization::Player::EditFormations	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Movement formation table of the same roster.
+0x27e3600	c6::initialization::Player::GetCulturalIdentity	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Borrowed from the transfer world, including its inactive roster.
+0x27ffd10	c6::initialization::Player::GetFormations	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Movement formation table of the same roster.
+0x2907230	c6::initialization::Player::EditScoring	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x299e450	c6::initialization::Player::EditTurnManager	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Borrowed from the active roster.
+0x2b1c5e0	c6::components::PlayerComponents::PlayerComponents	tests/c6/initialization/initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
+0x2b1c600	c6::components::PlayerComponents::~PlayerComponents	tests/c6/initialization/initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
+0x2b2f450	c6::initialization::Player::SetModifierObject	tests/c6/initialization/initialization.cpp test_player_ownership	implemented	-
+0x2b315a0	c6::initialization::Player::GetLevel	tests/c6/initialization/initialization.cpp test_player_identity	implemented	Decoded live configuration.
+0x2b315b0	c6::initialization::Player::IsFreeCities	tests/c6/initialization/initialization.cpp test_player_identity	implemented	Decoded live configuration.
+0x2b31610	c6::initialization::Player::GetMinorCivBonus	tests/c6/initialization/initialization.cpp test_player_identity	implemented	Supplied base leader collection and XP2 bonus mappings.
+0x2b31770	c6::initialization::Player::GetEra	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Reads the same player field directly before eras are bound.
+0x2b31a00	c6::initialization::Player::GetVisibilityForAgenda	tests/c6/initialization/initialization.cpp test_player_identity	implemented	Parallel agenda and visibility vectors.
+0x2b31be0	c6::initialization::Player::GetYieldRate	tests/c6/city_transfer/city_transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
+0x2b31c90	c6::initialization::Player::ChangeYieldRate	tests/c6/city_transfer/city_transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
+0x2b31d70	c6::initialization::Player::HasFoundAnyNewContinent	tests/c6/initialization/initialization.cpp test_player_identity	implemented	-
+0x2b31ef0	c6::initialization::Player::GetVisibility	tests/c6/initialization/initialization.cpp test_player_identity	implemented	Supplied visibility manager.
+0x2b31f00	c6::initialization::Player::EditVisibility	tests/c6/initialization/initialization.cpp test_player_identity	implemented	Supplied visibility manager.
+0x2b32de0	c6::initialization::Player::GetModifierObject	tests/c6/initialization/initialization.cpp test_player_ownership	implemented	-
+0x2b32e10	c6::initialization::Player::GetFavor	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Supplied Congress player table.
+0x2b34bc0	c6::initialization::Player::EditQuests	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Live player upkeep binding.
+0x2b34bd0	c6::initialization::Player::EditImprovements	tests/c6/city_transfer/city_transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
+0x2b35520	c6::plot_yield::FindYieldIndex	tests/c6/city_transfer/city_transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
+0x2b502f0	c6::initialization::Player::GetGoodyHut	tests/c6/improvement_entry.cpp live_entry	implemented	Same live village manager as mutable access. Null when unbound.
+0x2be2330	c6::initialization::Player::HasCombatAdjacency	tests/c6/initialization/initialization.cpp test_player_identity	implemented	-

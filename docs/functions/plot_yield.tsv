@@ -1,70 +1,70 @@
 rva	implementation	test	status	limits
-0x2003940	c6::plot_yield::Players::GetValidPlayer	tests/plot_yield.cpp CheckNamesAndPlayers	implemented	-
-0x2004fc0	c6::plot_yield::Players::IsValid	tests/plot_yield.cpp CheckNamesAndPlayers	implemented	Supplied player slot mapping
-0x2005000	c6::plot_yield::Players::IsValidRange	tests/plot_yield.cpp CheckNamesAndPlayers	implemented	-
-0x206f0d0	c6::plot_yield::Property::AsInt	tests/plot_yield.cpp CheckProperties	implemented	-
-0x206f270	c6::plot_yield::Property::AsUnsigned	tests/plot_yield.cpp CheckProperties	implemented	-
-0x206fd60	c6::plot_yield::Property::Set	tests/plot_effects.cpp properties	implemented	Logical scalar and flags. Omits native allocation metadata.
-0x21c4950	c6::plot_yield::Definitions::NormalizeYields	tests/plot_yield.cpp CheckBonuses	implemented	Supplied strategic bonus when a player is present, finite in-range definition weights
-0x21f1070	c6::plot_yield::YieldTypes::NameToYieldType	tests/plot_yield.cpp CheckNamesAndPlayers	implemented	Supplied global yield indices
-0x23f1cb0	c6::plot_yield::PlotYieldData::GetPlotYield	tests/plot_yield.cpp CheckBase	implemented	-
-0x2421440	c6::plot_yield::ImprovementInstance::IsValid	tests/plot_yield.cpp CheckProperties	implemented	-
-0x24295b0	c6::plot_yield::Property::Clear	tests/plot_effects.cpp properties	implemented	-
-0x26ad560	c6::plot_yield::Definitions::AreSameOrReplacement	tests/plot_yield.cpp CheckDrought	implemented	-
-0x27f7e80	c6::plot_yield::CachedPlot::IsFinalKindOf	tests/plot_yield.cpp CheckCachedPlot	implemented	-
-0x28645d0	c6::plot_yield::Rules::GetBuildingsAtLocation	tests/plot_yield.cpp CheckDistricts	implemented	Inline-vector overload
-0x2870f70	c6::plot_yield::Player::GetTerrainWorkImpassable	tests/plot_yield.cpp CheckNamesAndPlayers	implemented	-
-0x2885790	c6::plot_yield::CityState::HasDistrict	tests/plot_yield.cpp CheckDrought	implemented	District IDs resolved in city order
-0x288b060	c6::plot_yield::Rules::HasDroughtPrevention	tests/plot_yield.cpp CheckDrought	implemented	Supplied city hexspace plots and XP2 rules
-0x28980d0	c6::plot_yield::CityState::GetCityTerrainAdjacentImprovementModifier	tests/plot_yield.cpp CheckLateBonuses	implemented	Returns Q8
-0x2898170	c6::plot_yield::CityState::HasCityTerrainAdjacentImprovementModifier	tests/plot_yield.cpp CheckLateBonuses	implemented	-
-0x2898490	c6::plot_yield::CityState::GetYieldPerTerrainClassCitiesImprovement	tests/plot_yield.cpp CheckLateBonuses	implemented	-
-0x28e3e40	c6::plot_yield::Property::AsMap	tests/plot_yield.cpp CheckProperties	implemented	Resolved map pointer for type tag 10.
-0x2969e40	c6::plot_yield::Climate::GetActiveDroughtTypeAtPlot	tests/plot_yield.cpp CheckDrought	implemented	Supplied drought ID resolutions and plot lists
-0x29cec50	c6::plot_yield::GreatPeople::CountPeopleReceivedByPlayer	tests/plot_yield.cpp CheckLateBonuses	implemented	Class overload
-0x2a3e750	c6::plot_yield::ImprovementInstance::GetType	tests/plot_yield.cpp CheckProperties	implemented	-
-0x2a3e790	c6::plot_yield::ImprovementInstance::IsPillaged	tests/plot_yield.cpp CheckProperties	implemented	-
-0x2a3e7a0	c6::plot_yield::ImprovementInstance::HasDirection	tests/plot_yield.cpp CheckProperties	implemented	-
-0x2a3e7d0	c6::plot_yield::ImprovementInstance::GetProperties	tests/plot_yield.cpp CheckProperties	implemented	-
-0x2a3e7f0	c6::plot_yield::ImprovementInstance::GetDirections	tests/plot_yield.cpp CheckProperties	implemented	-
-0x2a3e8c0	c6::plot_yield::ImprovementInstance::EditProperties	tests/plot_effects.cpp properties	implemented	Requires a mutable improvement handle.
-0x2a3ed90	c6::plot_yield::Rules::GetYieldFrom	tests/plot_yield.cpp CheckBonuses	implemented	Uses political owner
-0x2a3ee50	c6::plot_yield::Rules::GetPlayerYieldFrom	tests/plot_yield.cpp CheckBonuses	implemented	Improvement overload with prehashed contribution IDs
-0x2a3f150	c6::plot_yield::Rules::GetPlayerYieldFrom	tests/plot_yield.cpp CheckAdjacency	implemented	Adjacency overload with resolved district and visibility data
-0x2a3fc60	c6::plot_yield::Rules::GetPlayerBonusYieldFromModifiers	tests/plot_yield.cpp CheckAdjacency	implemented	Caller binds temporary effects manager, returns Q8
-0x2a3fd30	c6::plot_yield::Rules::GetPlayerBonusTechYieldFrom	tests/plot_yield.cpp CheckBonuses	implemented	Initialized technology graph, returns Q8
-0x2a3fe40	c6::plot_yield::Rules::GetPlayerBonusCivicYieldFrom	tests/plot_yield.cpp CheckBonuses	implemented	Initialized civic graph, returns Q8
-0x2a3ff50	c6::plot_yield::Rules::IsBonusValid	tests/plot_yield.cpp CheckAdjacency	implemented	Supplied civilization and leader traits
-0x2a41070	c6::plot_yield::MapChange::MatchesOtherDistrictPlot	tests/plot_yield.cpp CheckAdjacency	implemented	Caller supplies map changes.
-0x2a41090	c6::plot_yield::MapChange::MatchesSpecificDistrictPlot	tests/plot_yield.cpp CheckAdjacency	implemented	Caller supplies map changes.
-0x2b13060	c6::plot_yield::Player::GetYieldChangePerEarnedGreatPersonClassOnResource	tests/plot_yield.cpp CheckLateBonuses	implemented	-
-0x2b130e0	c6::plot_yield::Rules::CalculateYieldChangePerEarnedGreatPersonClassOnResource	tests/plot_yield.cpp CheckLateBonuses	implemented	Game timeline and class definitions supplied
-0x2b6c6c0	c6::plot_yield::Rules::IsResourceVisible	tests/plot_yield.cpp CheckVisibility	implemented	Initialized unlock masks and acyclic suzerain links
-0x2b6c8b0	c6::plot_yield::Rules::GetPlayerVisibleResource	tests/plot_yield.cpp CheckVisibility	implemented	-
-0x2b80470	c6::plot_yield::Rules::GetNumDifferentTerrainTypesForCities	tests/plot_yield.cpp CheckLateBonuses	implemented	Requires all city centers and terrain class references
-0x2bc1990	c6::plot_yield::Player::GetRevealedResourceType	tests/plot_yield.cpp CheckNamesAndPlayers	implemented	Resolved visibility layer
-0x2bc8100	c6::plot_yield::Rules::IsWonderComplete	tests/plot_yield.cpp CheckAdjacency	implemented	Resolved city buildings
-0x2bc8170	c6::plot_yield::Plot::IsCity	tests/plot_yield.cpp CheckDistricts	implemented	CityAttributes on valid district definitions
-0x2bc81b0	c6::plot_yield::Plot::GetDistrictType	tests/plot_yield.cpp CheckDistricts	implemented	Resolved district instance
-0x2bc8200	c6::plot_yield::Plot::IsDistrictComplete	tests/plot_yield.cpp CheckDistricts	implemented	Resolved district instance
-0x2bc8250	c6::plot_yield::Plot::IsDistrictPillaged	tests/plot_yield.cpp CheckDistricts	implemented	Resolved district instance
-0x2bc8d80	c6::plot_yield::Plot::IsFinalKindOf	tests/plot_yield.cpp CheckCachedPlot	implemented	-
-0x2bc9650	c6::plot_yield::Rules::GetPlotYield	tests/plot_yield.cpp CheckVisibility	implemented	Explicit player and natural-only flag
-0x2bc9690	c6::plot_yield::Rules::GetPlotYield	tests/plot_yield.cpp CheckVisibility	implemented	Supplied local observer
-0x2bc96c0	c6::plot_yield::Rules::GetAppeal	tests/plot_yield.cpp CheckBonuses	implemented	Use appeal::Instance::BindMap or supply unowned calculation.
-0x2bc97d0	c6::plot_yield::Plot::IsWater	tests/plot_yield.cpp CheckBase	implemented	-
-0x2bca640	c6::plot_yield::Plot::IsNaturalWonder	tests/plot_yield.cpp CheckBase	implemented	-
-0x2bca6d0	c6::plot_yield::Plot::GetImprovement	tests/plot_yield.cpp CheckProperties	implemented	-
-0x2bca7f0	c6::plot_yield::Plot::GetDynamicProperties	tests/plot_yield.cpp CheckProperties	implemented	-
-0x2bca810	c6::plot_yield::Plot::GetDynamicProperties	tests/plot_yield.cpp CheckProperties	implemented	Keyed containers supplied as resolved maps. Host accepts type tags 10 and 22.
-0x2bca850	c6::plot_yield::Plot::EditDynamicProperties	tests/plot_effects.cpp properties	implemented	-
-0x2bca8d0	c6::plot_yield::Plot::EditDynamicProperties	tests/plot_effects.cpp properties	implemented	Standard mutable keyed containers. Existing incompatible values return null.
-0x2bcaa30	c6::plot_yield::Plot::EditImprovement	tests/plot_effects.cpp properties	implemented	-
-0x2bcae70	c6::plot_yield::ImprovementInstance::ImprovementInstance	tests/plot_yield.cpp CheckProperties	implemented	-
-0x2bcba20	c6::plot_yield::Rules::GetVisibleResource	tests/plot_yield.cpp CheckVisibility	implemented	Player index and observer bypass
-0x2bcba50	c6::plot_yield::Rules::GetVisibleResource	tests/plot_yield.cpp CheckVisibility	implemented	Player reference overload
-0x2bf5ad0	c6::plot_yield::Rules::GetYield	tests/plot_yield.cpp CheckBase, CheckDistricts, CheckLateBonuses, CheckDrought, CheckBonuses, CheckCachedPlot, CheckProperties	implemented	Live and cached plots with valid map coordinates. Initialized rule data and standard typed properties.
-0x2bf6b70	c6::plot_yield::CityState::GetYieldPerFlood	tests/plot_yield.cpp CheckLateBonuses	implemented	-
-0x2dd39b0	c6::plot_yield::FeatureManager::GetPlotYield	tests/plot_yield.cpp CheckBase	implemented	Initialized sparse data and default list
-0x2de4080	c6::plot_yield::River::GetFloods	tests/plot_yield.cpp CheckLateBonuses	implemented	Supplied flood history
-0x1fcd1c0	c6::plot_yield::Resource::GetCollectionIndex	tests/plot_yield.cpp CheckResourceIndex	implemented	Supplied collection index.
+0x2003940	c6::plot_yield::Players::GetValidPlayer	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	-
+0x2004fc0	c6::plot_yield::Players::IsValid	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	Supplied player slot mapping
+0x2005000	c6::plot_yield::Players::IsValidRange	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	-
+0x206f0d0	c6::plot_yield::Property::AsInt	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x206f270	c6::plot_yield::Property::AsUnsigned	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x206fd60	c6::plot_yield::Property::Set	tests/c6/plot_effects.cpp properties	implemented	Logical scalar and flags. Omits native allocation metadata.
+0x21c4950	c6::plot_yield::Definitions::NormalizeYields	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Supplied strategic bonus when a player is present, finite in-range definition weights
+0x21f1070	c6::plot_yield::YieldTypes::NameToYieldType	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	Supplied global yield indices
+0x23f1cb0	c6::plot_yield::PlotYieldData::GetPlotYield	tests/c6/plot_yield/plot_yield.cpp CheckBase	implemented	-
+0x2421440	c6::plot_yield::ImprovementInstance::IsValid	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x24295b0	c6::plot_yield::Property::Clear	tests/c6/plot_effects.cpp properties	implemented	-
+0x26ad560	c6::plot_yield::Definitions::AreSameOrReplacement	tests/c6/plot_yield/plot_yield.cpp CheckDrought	implemented	-
+0x27f7e80	c6::plot_yield::CachedPlot::IsFinalKindOf	tests/c6/plot_yield/plot_yield.cpp CheckCachedPlot	implemented	-
+0x28645d0	c6::plot_yield::Rules::GetBuildingsAtLocation	tests/c6/plot_yield/plot_yield.cpp CheckDistricts	implemented	Inline-vector overload
+0x2870f70	c6::plot_yield::Player::GetTerrainWorkImpassable	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	-
+0x2885790	c6::plot_yield::CityState::HasDistrict	tests/c6/plot_yield/plot_yield.cpp CheckDrought	implemented	District IDs resolved in city order
+0x288b060	c6::plot_yield::Rules::HasDroughtPrevention	tests/c6/plot_yield/plot_yield.cpp CheckDrought	implemented	Supplied city hexspace plots and XP2 rules
+0x28980d0	c6::plot_yield::CityState::GetCityTerrainAdjacentImprovementModifier	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	Returns Q8
+0x2898170	c6::plot_yield::CityState::HasCityTerrainAdjacentImprovementModifier	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	-
+0x2898490	c6::plot_yield::CityState::GetYieldPerTerrainClassCitiesImprovement	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	-
+0x28e3e40	c6::plot_yield::Property::AsMap	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	Resolved map pointer for type tag 10.
+0x2969e40	c6::plot_yield::Climate::GetActiveDroughtTypeAtPlot	tests/c6/plot_yield/plot_yield.cpp CheckDrought	implemented	Supplied drought ID resolutions and plot lists
+0x29cec50	c6::plot_yield::GreatPeople::CountPeopleReceivedByPlayer	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	Class overload
+0x2a3e750	c6::plot_yield::ImprovementInstance::GetType	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x2a3e790	c6::plot_yield::ImprovementInstance::IsPillaged	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x2a3e7a0	c6::plot_yield::ImprovementInstance::HasDirection	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x2a3e7d0	c6::plot_yield::ImprovementInstance::GetProperties	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x2a3e7f0	c6::plot_yield::ImprovementInstance::GetDirections	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x2a3e8c0	c6::plot_yield::ImprovementInstance::EditProperties	tests/c6/plot_effects.cpp properties	implemented	Requires a mutable improvement handle.
+0x2a3ed90	c6::plot_yield::Rules::GetYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Uses political owner
+0x2a3ee50	c6::plot_yield::Rules::GetPlayerYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Improvement overload with prehashed contribution IDs
+0x2a3f150	c6::plot_yield::Rules::GetPlayerYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckAdjacency	implemented	Adjacency overload with resolved district and visibility data
+0x2a3fc60	c6::plot_yield::Rules::GetPlayerBonusYieldFromModifiers	tests/c6/plot_yield/plot_yield.cpp CheckAdjacency	implemented	Caller binds temporary effects manager, returns Q8
+0x2a3fd30	c6::plot_yield::Rules::GetPlayerBonusTechYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Initialized technology graph, returns Q8
+0x2a3fe40	c6::plot_yield::Rules::GetPlayerBonusCivicYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Initialized civic graph, returns Q8
+0x2a3ff50	c6::plot_yield::Rules::IsBonusValid	tests/c6/plot_yield/plot_yield.cpp CheckAdjacency	implemented	Supplied civilization and leader traits
+0x2a41070	c6::plot_yield::MapChange::MatchesOtherDistrictPlot	tests/c6/plot_yield/plot_yield.cpp CheckAdjacency	implemented	Caller supplies map changes.
+0x2a41090	c6::plot_yield::MapChange::MatchesSpecificDistrictPlot	tests/c6/plot_yield/plot_yield.cpp CheckAdjacency	implemented	Caller supplies map changes.
+0x2b13060	c6::plot_yield::Player::GetYieldChangePerEarnedGreatPersonClassOnResource	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	-
+0x2b130e0	c6::plot_yield::Rules::CalculateYieldChangePerEarnedGreatPersonClassOnResource	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	Game timeline and class definitions supplied
+0x2b6c6c0	c6::plot_yield::Rules::IsResourceVisible	tests/c6/plot_yield/plot_yield.cpp CheckVisibility	implemented	Initialized unlock masks and acyclic suzerain links
+0x2b6c8b0	c6::plot_yield::Rules::GetPlayerVisibleResource	tests/c6/plot_yield/plot_yield.cpp CheckVisibility	implemented	-
+0x2b80470	c6::plot_yield::Rules::GetNumDifferentTerrainTypesForCities	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	Requires all city centers and terrain class references
+0x2bc1990	c6::plot_yield::Player::GetRevealedResourceType	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	Resolved visibility layer
+0x2bc8100	c6::plot_yield::Rules::IsWonderComplete	tests/c6/plot_yield/plot_yield.cpp CheckAdjacency	implemented	Resolved city buildings
+0x2bc8170	c6::plot_yield::Plot::IsCity	tests/c6/plot_yield/plot_yield.cpp CheckDistricts	implemented	CityAttributes on valid district definitions
+0x2bc81b0	c6::plot_yield::Plot::GetDistrictType	tests/c6/plot_yield/plot_yield.cpp CheckDistricts	implemented	Resolved district instance
+0x2bc8200	c6::plot_yield::Plot::IsDistrictComplete	tests/c6/plot_yield/plot_yield.cpp CheckDistricts	implemented	Resolved district instance
+0x2bc8250	c6::plot_yield::Plot::IsDistrictPillaged	tests/c6/plot_yield/plot_yield.cpp CheckDistricts	implemented	Resolved district instance
+0x2bc8d80	c6::plot_yield::Plot::IsFinalKindOf	tests/c6/plot_yield/plot_yield.cpp CheckCachedPlot	implemented	-
+0x2bc9650	c6::plot_yield::Rules::GetPlotYield	tests/c6/plot_yield/plot_yield.cpp CheckVisibility	implemented	Explicit player and natural-only flag
+0x2bc9690	c6::plot_yield::Rules::GetPlotYield	tests/c6/plot_yield/plot_yield.cpp CheckVisibility	implemented	Supplied local observer
+0x2bc96c0	c6::plot_yield::Rules::GetAppeal	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Use appeal::Instance::BindMap or supply unowned calculation.
+0x2bc97d0	c6::plot_yield::Plot::IsWater	tests/c6/plot_yield/plot_yield.cpp CheckBase	implemented	-
+0x2bca640	c6::plot_yield::Plot::IsNaturalWonder	tests/c6/plot_yield/plot_yield.cpp CheckBase	implemented	-
+0x2bca6d0	c6::plot_yield::Plot::GetImprovement	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x2bca7f0	c6::plot_yield::Plot::GetDynamicProperties	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x2bca810	c6::plot_yield::Plot::GetDynamicProperties	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	Keyed containers supplied as resolved maps. Host accepts type tags 10 and 22.
+0x2bca850	c6::plot_yield::Plot::EditDynamicProperties	tests/c6/plot_effects.cpp properties	implemented	-
+0x2bca8d0	c6::plot_yield::Plot::EditDynamicProperties	tests/c6/plot_effects.cpp properties	implemented	Standard mutable keyed containers. Existing incompatible values return null.
+0x2bcaa30	c6::plot_yield::Plot::EditImprovement	tests/c6/plot_effects.cpp properties	implemented	-
+0x2bcae70	c6::plot_yield::ImprovementInstance::ImprovementInstance	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x2bcba20	c6::plot_yield::Rules::GetVisibleResource	tests/c6/plot_yield/plot_yield.cpp CheckVisibility	implemented	Player index and observer bypass
+0x2bcba50	c6::plot_yield::Rules::GetVisibleResource	tests/c6/plot_yield/plot_yield.cpp CheckVisibility	implemented	Player reference overload
+0x2bf5ad0	c6::plot_yield::Rules::GetYield	tests/c6/plot_yield/plot_yield.cpp CheckBase, CheckDistricts, CheckLateBonuses, CheckDrought, CheckBonuses, CheckCachedPlot, CheckProperties	implemented	Live and cached plots with valid map coordinates. Initialized rule data and standard typed properties.
+0x2bf6b70	c6::plot_yield::CityState::GetYieldPerFlood	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	-
+0x2dd39b0	c6::plot_yield::FeatureManager::GetPlotYield	tests/c6/plot_yield/plot_yield.cpp CheckBase	implemented	Initialized sparse data and default list
+0x2de4080	c6::plot_yield::River::GetFloods	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	Supplied flood history
+0x1fcd1c0	c6::plot_yield::Resource::GetCollectionIndex	tests/c6/plot_yield/plot_yield.cpp CheckResourceIndex	implemented	Supplied collection index.

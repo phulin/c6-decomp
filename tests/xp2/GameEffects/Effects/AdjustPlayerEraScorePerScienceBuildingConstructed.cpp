@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerEraScorePerScienceBuildingConstructed.hpp"
+
+// XP2 test 0x23a6ff0 AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeName
+// XP2 test 0x23a7000 AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeInfo
+// XP2 test 0x24361d0 AdjustPlayerEraScorePerScienceBuildingConstructed::~AdjustPlayerEraScorePerScienceBuildingConstructed
+// XP2 test 0x258c0d0 AdjustPlayerEraScorePerScienceBuildingConstructed::AdjustPlayerEraScorePerScienceBuildingConstructed

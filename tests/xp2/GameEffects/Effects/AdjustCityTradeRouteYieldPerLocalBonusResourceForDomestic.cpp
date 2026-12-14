@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic.hpp"
+
+// XP2 test 0x23487b0 AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeName
+// XP2 test 0x23487c0 AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeInfo
+// XP2 test 0x24315c0 AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::~AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic
+// XP2 test 0x247ba90 AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic

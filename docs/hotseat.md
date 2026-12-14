@@ -120,7 +120,7 @@ The [three definition getters](functions/hotseat_units.tsv) read signed
 movement getter at `0x2bed651` and initialization reads build charges at
 `0x2c26ec8`. The unit base movement query ends in the definition getter
 at `0x2c27a81`. The scenario resolves this last value during unit creation.
-The commands and connections in `src/hotseat_units.cpp` are local glue.
+The commands and connections in `src/c6/hotseat_units.cpp` are local glue.
 The research starting points were `c6-re/docs/linux-unit-placement.md`,
 `linux-unit-restore-movement.md` and `linux-move-to-native-contract.md`.
 
@@ -131,19 +131,19 @@ research and civic queues by reference. The pinned Linux XP2 ELF returns
 the addresses of the members at offsets 0xc8 and 0x3f0 respectively.
 The session, command syntax and scenario bindings are local code.
 
-`tests/game.cpp` checks 15 turns of computed gameplay, including 30
+`tests/c6/game.cpp` checks 15 turns of computed gameplay, including 30
 border choices, completed buildings, research and civic progression,
 worker locks on newly acquired land, focus changes, rejected orders and
 forced overflow cleanup. A second scenario sets treasury balances to test
 purchase thresholds, changes in land prices and building unlocks after
 research. These are synthetic checks.
-`tests/turn.cpp --trace` compares this driver with both existing fixture
+`tests/c6/turn.cpp --trace` compares this driver with both existing fixture
 passes. `tests/turn.py` compares the resulting scheduling fields at 54
 boundaries to the pinned six-round Plantation captures. The capture checks
 neither city and player values nor the scenario's RNG sequence. No engine
 was run.
 
-`tests/hotseat_units.cpp` checks signed definition reads, first placement,
+`tests/c6/hotseat_units.cpp` checks signed definition reads, first placement,
 movement by both humans, rejected orders, occupied destinations and
 restoration across six rounds. It compares scheduler output and all three
 random streams with an otherwise identical unitless session. The inputs

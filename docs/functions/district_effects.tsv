@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x20dd540	c6::modifiers::ArgumentProcessor::GetYieldIndex	tests/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
-0x20ddf50	c6::modifiers::ArgumentProcessor::GetImprovementIndex	tests/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
-0x20df550	c6::modifiers::ArgumentProcessor::GetFeatureIndex	tests/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
-0x2351da0	c6::modifiers::AdjustPlayerUnitDistrictPercent::GetTypeName	tests/world_effects.cpp district_charges	implemented	-
-0x2351dc0	c6::modifiers::AdjustPlayerUnitDistrictPercent::Initialize	tests/world_effects.cpp district_charges	implemented	Signed Q8 Amount from ArgumentProcessor.
-0x2351e40	c6::modifiers::AdjustPlayerUnitDistrictPercent::Apply	tests/world_effects.cpp district_charges	implemented	Requires bound production command world.
-0x2351e60	c6::modifiers::AdjustPlayerUnitDistrictPercent::Remove	tests/world_effects.cpp district_charges	implemented	Requires bound production command world.
-0x2370340	c6::modifiers::PlayerAdjustYieldFromDelegations::GetTypeName	tests/diplomacy_state.cpp diplomatic_quarter	implemented	-
-0x2370360	c6::modifiers::PlayerAdjustYieldFromDelegations::Initialize	tests/diplomacy_state.cpp diplomatic_quarter	implemented	Signed Q8 Amount from ArgumentProcessor. Host supplies yield names in collection order. XP2 removes the Diplomatic Quarter yield attachment in ethiopia_removedata_expansion2.xml.
-0x2370420	c6::modifiers::PlayerAdjustYieldFromDelegations::Apply	tests/diplomacy_state.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.
-0x2370440	c6::modifiers::PlayerAdjustYieldFromDelegations::Remove	tests/diplomacy_state.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.
-0x2370460	c6::modifiers::PlayerAdjustYieldFromEmbassies::GetTypeName	tests/diplomacy_state.cpp diplomatic_quarter	implemented	-
-0x2370480	c6::modifiers::PlayerAdjustYieldFromEmbassies::Initialize	tests/diplomacy_state.cpp diplomatic_quarter	implemented	Signed Q8 Amount from ArgumentProcessor. Host supplies yield names in collection order. XP2 removes the Diplomatic Quarter yield attachment in ethiopia_removedata_expansion2.xml.
-0x2370540	c6::modifiers::PlayerAdjustYieldFromEmbassies::Apply	tests/diplomacy_state.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.
-0x2370560	c6::modifiers::PlayerAdjustYieldFromEmbassies::Remove	tests/diplomacy_state.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.
-0x23831a0	c6::requirements::PlayerHasImprovement::OnInitialize	tests/effect_owners.cpp player_improvement	implemented	Host binds builder, improvement names in collection order and context resolver. Four game signals. Missing type uses -1, which can match an unimproved plot.
-0x2383420	c6::requirements::PlayerHasImprovement::~PlayerHasImprovement	tests/effect_owners.cpp player_improvement	implemented	Unsubscribes all listeners in native order.
-0x2383510	c6::requirements::PlayerHasImprovement::Test	tests/effect_owners.cpp player_improvement	implemented	Uses builder world implementation of player stats count. Missing player interface also returns NotMet.
-0x2383560	c6::requirements::PlayerHasImprovement::OnImprovementConstructedOrDestroyed	tests/effect_owners.cpp player_improvement	implemented	Matches type only.
-0x2402fd0	c6::requirements::PlayerHasImprovement::OnInitialize construction callback	tests/effect_owners.cpp player_improvement	implemented	Reads only the constructed type.
-0x24030f0	c6::requirements::PlayerHasImprovement::OnInitialize destruction callback	tests/effect_owners.cpp player_improvement	implemented	XP2 uses previous owner as improvement type and ignores the actual removed type.
-0x2403210	c6::requirements::PlayerHasImprovement::OnInitialize pillage and repair callback	tests/effect_owners.cpp player_improvement	implemented	Test emits both game signals against changed live plots.
-0x24208a0	c6::modifiers::ArgumentProcessor::GetCivicIndex	tests/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
-0x242ea20	c6::modifiers::events::ImprovementReference::Create	tests/effect_owners.cpp other_owners	implemented	Bound city world resolves live plot ownership.
-0x2525e80	c6::builder::Parameters::Parameters	tests/effect_owners.cpp other_owners	implemented	Type-only overload.
+0x20dd540	c6::modifiers::ArgumentProcessor::GetYieldIndex	tests/c6/modifiers/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
+0x20ddf50	c6::modifiers::ArgumentProcessor::GetImprovementIndex	tests/c6/modifiers/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
+0x20df550	c6::modifiers::ArgumentProcessor::GetFeatureIndex	tests/c6/modifiers/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
+0x2351da0	c6::modifiers::AdjustPlayerUnitDistrictPercent::GetTypeName	tests/c6/modifiers/world_effects.cpp district_charges	implemented	-
+0x2351dc0	c6::modifiers::AdjustPlayerUnitDistrictPercent::Initialize	tests/c6/modifiers/world_effects.cpp district_charges	implemented	Signed Q8 Amount from ArgumentProcessor.
+0x2351e40	c6::modifiers::AdjustPlayerUnitDistrictPercent::Apply	tests/c6/modifiers/world_effects.cpp district_charges	implemented	Requires bound production command world.
+0x2351e60	c6::modifiers::AdjustPlayerUnitDistrictPercent::Remove	tests/c6/modifiers/world_effects.cpp district_charges	implemented	Requires bound production command world.
+0x2370340	c6::modifiers::PlayerAdjustYieldFromDelegations::GetTypeName	tests/c6/diplomacy/state.cpp diplomatic_quarter	implemented	-
+0x2370360	c6::modifiers::PlayerAdjustYieldFromDelegations::Initialize	tests/c6/diplomacy/state.cpp diplomatic_quarter	implemented	Signed Q8 Amount from ArgumentProcessor. Host supplies yield names in collection order. XP2 removes the Diplomatic Quarter yield attachment in ethiopia_removedata_expansion2.xml.
+0x2370420	c6::modifiers::PlayerAdjustYieldFromDelegations::Apply	tests/c6/diplomacy/state.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.
+0x2370440	c6::modifiers::PlayerAdjustYieldFromDelegations::Remove	tests/c6/diplomacy/state.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.
+0x2370460	c6::modifiers::PlayerAdjustYieldFromEmbassies::GetTypeName	tests/c6/diplomacy/state.cpp diplomatic_quarter	implemented	-
+0x2370480	c6::modifiers::PlayerAdjustYieldFromEmbassies::Initialize	tests/c6/diplomacy/state.cpp diplomatic_quarter	implemented	Signed Q8 Amount from ArgumentProcessor. Host supplies yield names in collection order. XP2 removes the Diplomatic Quarter yield attachment in ethiopia_removedata_expansion2.xml.
+0x2370540	c6::modifiers::PlayerAdjustYieldFromEmbassies::Apply	tests/c6/diplomacy/state.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.
+0x2370560	c6::modifiers::PlayerAdjustYieldFromEmbassies::Remove	tests/c6/diplomacy/state.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.
+0x23831a0	c6::requirements::PlayerHasImprovement::OnInitialize	tests/c6/modifiers/events/effect_owners.cpp player_improvement	implemented	Host binds builder, improvement names in collection order and context resolver. Four game signals. Missing type uses -1, which can match an unimproved plot.
+0x2383420	c6::requirements::PlayerHasImprovement::~PlayerHasImprovement	tests/c6/modifiers/events/effect_owners.cpp player_improvement	implemented	Unsubscribes all listeners in native order.
+0x2383510	c6::requirements::PlayerHasImprovement::Test	tests/c6/modifiers/events/effect_owners.cpp player_improvement	implemented	Uses builder world implementation of player stats count. Missing player interface also returns NotMet.
+0x2383560	c6::requirements::PlayerHasImprovement::OnImprovementConstructedOrDestroyed	tests/c6/modifiers/events/effect_owners.cpp player_improvement	implemented	Matches type only.
+0x2402fd0	c6::requirements::PlayerHasImprovement::OnInitialize construction callback	tests/c6/modifiers/events/effect_owners.cpp player_improvement	implemented	Reads only the constructed type.
+0x24030f0	c6::requirements::PlayerHasImprovement::OnInitialize destruction callback	tests/c6/modifiers/events/effect_owners.cpp player_improvement	implemented	XP2 uses previous owner as improvement type and ignores the actual removed type.
+0x2403210	c6::requirements::PlayerHasImprovement::OnInitialize pillage and repair callback	tests/c6/modifiers/events/effect_owners.cpp player_improvement	implemented	Test emits both game signals against changed live plots.
+0x24208a0	c6::modifiers::ArgumentProcessor::GetCivicIndex	tests/c6/modifiers/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
+0x242ea20	c6::modifiers::events::ImprovementReference::Create	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	Bound city world resolves live plot ownership.
+0x2525e80	c6::builder::Parameters::Parameters	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	Type-only overload.

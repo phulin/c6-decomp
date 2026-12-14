@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational.hpp"
+
+// XP2 test 0x23d5bf0 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeName
+// XP2 test 0x23d5c00 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeInfo
+// XP2 test 0x2438160 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::~AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational
+// XP2 test 0x26081e0 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational

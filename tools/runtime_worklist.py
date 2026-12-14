@@ -1,10 +1,11 @@
-"""Generate a deduplicated XP2 function queue from the runtime audit and DLC rules."""
+"""Generate a deduplicated XP2 function queue from graph, callback, script and sampling evidence."""
 import csv
 from collections import Counter, defaultdict
 import re
 
 from effect_coverage import rule_names, xml_rules
 from graph import ROOT, read, require, table
+from graph_scope import RUNTIME
 from stitch_audit import MARKERS
 
 OUTPUT = ROOT / "docs/runtime_worklist.tsv"
@@ -13,7 +14,8 @@ FAMILIES = ("GameEffects::Requirements::", "GameEffects::Collections::", "GameEf
 # evidence when a method is referenced by more than one data file.
 TIERS = ("stock", "dlc", "expansion1", "mode", "scenario")
 COLUMNS = ("tier area rva owner method evidence entry_hits dispatch_hits bytes "
-           "source test token example related_rvas origin").split()
+           "source test token example related_rvas origin barbarian city_state listeners lua "
+           "unvisited sample folded_rvas role families confidence npc_root scaffold").split()
 
 
 def tier(path):
@@ -61,10 +63,167 @@ def homes(addresses):
     return result
 
 
+def enclosing(scope, candidates, outside, symbols):
+    """Fold lambdas and local class helpers only on a unique full signature."""
+    parents = {r["rva"]: r["home"].split("#")[1] for r in outside
+               if r["disposition"] == "lambda" and r["rva"] in candidates}
+    signatures = {}
+    for a in candidates - parents.keys():
+        name = scope[a]["symbol"]
+        owner = re.split(r"(?<=\))::|(?<=\) const)::", name, maxsplit=1)[0]
+        if owner != name:
+            signatures[a] = owner
+    matches = {name: set() for name in signatures.values()}
+    for row in symbols:
+        if row["symbol"] in matches:
+            matches[row["symbol"]].add(row["rva"])
+    for a, signature in signatures.items():
+        if len(matches[signature]) == 1:
+            parents[a] = next(iter(matches[signature]))
+    return parents
+
+
+# Keep these diagnostic routines in the accounting table. Do not filter by
+# prefix. MayhemTracker::LogCapture writes the tally at 0x20f58a6 before logging.
+NPC_DIAGNOSTICS = {
+    "0x1fff270", "0x1fff520", "0x1fd9060", "0x1ffeab0", "0x2002070", "0x1fff9f0",
+    "0x200e750", "0x200bf70", "0x20601d0", "0x200e650", "0x2031270", "0x20602e0",
+    "0x20605d0", "0x2117660", "0x21b9040", "0x2163cf0", "0x2160330", "0x21760c0",
+    "0x2186410", "0x200c7a0", "0x21d9740",
+}
+NPC = ("direct", "virtual", "callback", "stack")
+LUA = ("current", "selected", "non-ui", "registered", "all")
+ORDER = ("stock", "class-stock-path", "sample", "npc-direct", "npc-virtual", "npc-callback", "npc-stack",
+         *TIERS[1:], "lua", "class-conditional", "class-review", "unvisited", "listeners", "lua-review")
+
+
+def earliest(rows, key, levels):
+    # Traversals are cumulative. Keep the narrowest search that found the
+    # address, then a shortest representative path, even after folding.
+    return min(rows, key=lambda r: (levels.index(r[key]), int(r["depth"]), r["path"]), default=None)
+
+
+def root_kind(evidence):
+    if "@0x" in evidence:
+        return "recorded-caller"
+    if "/" in evidence:
+        return "configured-node"
+    return "listener"
+
+
+def split_method(symbol):
+    """Separate the method outside template arguments and strip demangled return types."""
+    head = symbol.partition("(")[0]
+    depth = start = 0
+    separator = -1
+    for i, char in enumerate(head):
+        if char == "<":
+            depth += 1
+        elif char == ">" and depth:
+            depth -= 1
+        elif not depth and head.startswith("::", i):
+            separator = i
+        elif not depth and char.isspace():
+            start = i + 1
+    if separator < start:
+        return "", head[start:]
+    return head[start:separator], head[separator + 2:]
+
+
+def expand(work, scope, done):
+    npc = defaultdict(list)
+    lua = defaultdict(list)
+    for r in read("npc_policy"):
+        if r["screened"] == "1":
+            npc[r["rva"]].append(r)
+    for r in read("lua_review"):
+        lua[r["rva"]].append(r)
+    unseen = {r["rva"]: r for r in read("unvisited") if r["role"] in RUNTIME or
+              r["category"] in ("behavior-review", "access-adapter", "unconfigured-rule")}
+    sample = {r["rva"]: r for r in read("sampling", ROOT / "docs")}
+    expansion = defaultdict(list)
+    for r in read("sampling_expansion"):
+        a = r["rva"]
+        chain = r["path"].split()
+        require(chain and chain[0] == r["root"] and chain[-1] == a, f"invalid expansion path at {a}")
+        expansion[a].append(r)
+    candidates = npc.keys() | lua.keys() | unseen.keys() | sample.keys() | expansion.keys()
+    parents = enclosing(scope, candidates, read("scaffold_outside", ROOT / "docs"), read("symbols"))
+    members = defaultdict(set)
+    for a in candidates:
+        members[parents.get(a, a)].add(a)
+    roots = {(r["scenario"], r["rva"]): r["evidence"] for r in read("npc_roots")}
+    details = {}
+    audit = []
+    for a, raw in sorted(members.items()):
+        policy = [r for x in raw for r in npc.get(x, ())]
+        stages = {case: earliest((r for r in policy if r["scenario"] == case), "tier", NPC)
+                  for case in ("barbarian", "city-state", "combined", "listeners")}
+        specific = stages["combined"]
+        general = stages["listeners"]
+        script = earliest((r for x in raw for r in lua.get(x, ())), "mode", LUA)
+        paths = [r for x in sorted(raw) for r in expansion.get(x, ())]
+        selected = earliest(paths, "confidence", ("stock-path", "conditional", "review"))
+        draws = sorted(x for x in raw if x in sample and sample[x]["candidate"] == "1")
+        unvisited = [unseen[x] for x in sorted(raw) if x in unseen]
+        review = [r for r in unvisited if r["category"] not in ("archive", "bindings-output")
+                  and sample.get(r["rva"], {}).get("skip") != "1"]
+        if a not in done and a not in work and a not in NPC_DIAGNOSTICS:
+            owner, method = split_method(scope[a]["symbol"])
+            batch = owner.partition("<")[0].rpartition("::")[2]
+            if specific or general:
+                row = specific or general
+                group = "npc-" + row["tier"] if specific else "listeners"
+                evidence = row["scenario"] + "-" + row["tier"]
+                example = roots[row["scenario"], row["root"]] + " / " + row["path"]
+                path = "npc_policy.tsv"
+            elif draws:
+                group, evidence = "sample", "sample-review"
+                example, path = sample[draws[0]]["finding"], "sampling.tsv"
+            elif selected and (not script or script["mode"] not in LUA[:3]):
+                group, batch = "class-" + selected["confidence"], selected["family"]
+                evidence = selected["cause"]
+                example = selected["evidence"] + " / " + selected["path"]
+                path = "sampling_expansion.tsv"
+            elif script:
+                group = "lua" if script["mode"] in LUA[:3] else "lua-review"
+                evidence = "lua-" + script["mode"]
+                example, path = script["binding"] + " / " + script["path"], "lua_review.tsv"
+            elif review:
+                row = next((r for r in review if r["rva"] == a), review[0])
+                group, evidence = "unvisited", row["category"]
+                example, path = row["callers"] or "caller screen not applied", "unvisited.tsv"
+            else:
+                group = None
+            if group:
+                work[a] = (group, batch, owner, method, evidence, "", example, path)
+        roles = {r["role"] for r in policy + unvisited + paths}
+        if script:
+            roles.add(script["role"])
+        root = roots.get(("combined", a), roots.get(("listeners", a)))
+        details[a] = (*(stages[k]["tier"] if stages[k] else "" for k in ("barbarian", "city-state", "listeners")),
+                      script["mode"] if script else "", ",".join(sorted({r["category"] for r in unvisited})),
+                      ",".join(draws), ",".join(sorted(raw - {a})), ",".join(sorted(roles)),
+                      ",".join(sorted({r["family"] for r in paths})), selected["confidence"] if selected else "",
+                      root_kind(root) if root else "")
+        for x in sorted(raw):
+            result = ("implemented" if a in done else work[a][0] if a in work else
+                      "npc-diagnostic" if a in NPC_DIAGNOSTICS else
+                      "sample-excluded" if x in sample else unseen[x]["category"])
+            audit.append((x, a, result, int(any(r["scenario"] == "combined" for r in npc.get(x, ()))),
+                          int(x in npc), int(x in lua), int(x in unseen), int(x in sample), int(x in expansion)))
+    table("runtime_accounting", "rva owner_rva disposition combined listeners lua unvisited sample expansion", audit)
+    require(len(audit) == len(candidates), "incomplete review accounting")
+    return details
+
+
 def main():
     scope = {r["rva"]: r for r in read("scope")}
-    done = {r["rva"] for path in (ROOT / "docs/functions").glob("*.tsv")
-            for r in read(path.stem, path.parent) if r["status"] == "implemented"}
+    records = defaultdict(set)
+    for path in (ROOT / "docs/functions").glob("*.tsv"):
+        for row in read(path.stem, path.parent):
+            records[row["rva"]].add(row["status"])
+    done = {a for a, states in records.items() if states == {"implemented"}}
     stock = {r["owner_rva"] for r in read("implementation")
              if r["mode"] == "stock" and r["owner_status"] == "pending"} - done
     seeds = {r["target"] for r in read("runtime_siblings") if r["status"] == "absent"} - done
@@ -135,22 +294,24 @@ def main():
         owner, _, method = r["symbol"].rpartition("::")
         work[a] = (r["tier"], r["area"], owner, method, "trigger", "", r["trigger"], "runtime_triggers.tsv")
 
+    original = set(work)
+    details = expand(work, scope, done)
     paths = homes(work)
     rows = []
     for a, (group, batch, owner, method, evidence, token, key, path) in work.items():
         related = parents[a] if evidence == "direct-callee" else links[a]
+        source, test = paths.get((a, "pending"), ""), paths.get((a, "test"), "")
+        require(bool(source) == bool(test) and (source or a not in original), f"incomplete scaffold {a}")
         rows.append((group, batch, a, owner, method, evidence, hits[a]["entry"], hits[a]["dispatch"],
-                     scope[a]["bytes"], paths[a, "pending"], paths[a, "test"], token, key,
-                     ",".join(sorted(related)), path))
-    rows.sort(key=lambda r: (TIERS.index(r[0]), r[1], r[5] != "direct-callee", r[3],
+                     scope[a]["bytes"], source, test, token, key, ",".join(sorted(related)), path,
+                     *details.get(a, ("",) * 11), "pending" if source else "missing"))
+    rows.sort(key=lambda r: (ORDER.index(r[0]), not r[-2], r[1], r[5] != "direct-callee", r[3],
                              not r[4].endswith("Initialize"), r[2]))
     review = []
     for a in sorted((seeds | dlc | stock | {x for x, n in hits.items() if n}) - done - work.keys()):
         r = scope[a]
         reason = r["reason"] if r["group"] == "excluded" else "slot-only"
-        if a == "0x28c6a40":
-            reason = "AI-city-knowledge"
-        elif a in stock:
+        if a in stock:
             reason = "review-stock"
         elif a in dlc and r["group"] != "excluded":
             reason = "review-xml"
@@ -163,6 +324,7 @@ def main():
         writer.writerow(COLUMNS)
         writer.writerows(rows)
     print(len(rows), Counter(r[0] for r in rows), Counter(r[5] for r in rows))
+    print("scaffolds", Counter(r[-1] for r in rows), "NPC roots", Counter(r[-2] for r in rows if r[-2]))
     print("review", len(review), Counter(r[1] for r in review))
 
 

@@ -1,25 +1,25 @@
 rva	implementation	test	status	limits
-0x2a599e0	c6::city_transfer::Player::EditCapitalCity	tests/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
-0x2a59cb0	c6::city_transfer::Player::GetNextCapturedCityID	tests/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
-0x2a59d70	c6::city_transfer::Player::GetNextRebelledCityID	tests/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
-0x2a5af60	c6::city_transfer::Player::GetNumCapturedCityStates	tests/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
-0x2a5b040	c6::city_transfer::Player::GetNumOriginalCities	tests/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
-0x2518d40	c6::requirements::PlayerConqueredXCityStates::PlayerConqueredXCityStates	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x237cec0	c6::requirements::PlayerConqueredXCityStates::~PlayerConqueredXCityStates	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x237cc50	c6::requirements::PlayerConqueredXCityStates::GetTypeName	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x237cd90	c6::requirements::PlayerConqueredXCityStates::OnInitialize	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2400350	c6::requirements::PlayerConqueredXCityStates::OnInitialize conquest callback	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x237cf50	c6::requirements::PlayerConqueredXCityStates::Test	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x237d020	c6::requirements::PlayerConqueredXCityStates::OnCityConquered	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2550710	c6::requirements::TeamConqueredXCityStates::TeamConqueredXCityStates	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2391e50	c6::requirements::TeamConqueredXCityStates::~TeamConqueredXCityStates	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2391a60	c6::requirements::TeamConqueredXCityStates::GetTypeName	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2391bf0	c6::requirements::TeamConqueredXCityStates::OnInitialize	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2407f80	c6::requirements::TeamConqueredXCityStates::OnInitialize conquest callback	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2408060	c6::requirements::TeamConqueredXCityStates::OnInitialize cession callback	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2408140	c6::requirements::TeamConqueredXCityStates::OnInitialize return callback	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2391f40	c6::requirements::TeamConqueredXCityStates::Test	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2408150	c6::requirements::TeamConqueredXCityStates::Test member callback	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2392060	c6::requirements::TeamConqueredXCityStates::OnCityConquered	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x2392120	c6::requirements::TeamConqueredXCityStates::OnCityCeded	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
-0x23921e0	c6::requirements::TeamConqueredXCityStates::OnCityReturned	tests/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2a599e0	c6::city_transfer::Player::EditCapitalCity	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
+0x2a59cb0	c6::city_transfer::Player::GetNextCapturedCityID	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
+0x2a59d70	c6::city_transfer::Player::GetNextRebelledCityID	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
+0x2a5af60	c6::city_transfer::Player::GetNumCapturedCityStates	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
+0x2a5b040	c6::city_transfer::Player::GetNumOriginalCities	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Live city roster and player configuration
+0x2518d40	c6::requirements::PlayerConqueredXCityStates::PlayerConqueredXCityStates	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x237cec0	c6::requirements::PlayerConqueredXCityStates::~PlayerConqueredXCityStates	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x237cc50	c6::requirements::PlayerConqueredXCityStates::GetTypeName	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x237cd90	c6::requirements::PlayerConqueredXCityStates::OnInitialize	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2400350	c6::requirements::PlayerConqueredXCityStates::OnInitialize conquest callback	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x237cf50	c6::requirements::PlayerConqueredXCityStates::Test	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x237d020	c6::requirements::PlayerConqueredXCityStates::OnCityConquered	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2550710	c6::requirements::TeamConqueredXCityStates::TeamConqueredXCityStates	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2391e50	c6::requirements::TeamConqueredXCityStates::~TeamConqueredXCityStates	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2391a60	c6::requirements::TeamConqueredXCityStates::GetTypeName	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2391bf0	c6::requirements::TeamConqueredXCityStates::OnInitialize	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2407f80	c6::requirements::TeamConqueredXCityStates::OnInitialize conquest callback	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2408060	c6::requirements::TeamConqueredXCityStates::OnInitialize cession callback	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2408140	c6::requirements::TeamConqueredXCityStates::OnInitialize return callback	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2391f40	c6::requirements::TeamConqueredXCityStates::Test	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2408150	c6::requirements::TeamConqueredXCityStates::Test member callback	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2392060	c6::requirements::TeamConqueredXCityStates::OnCityConquered	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x2392120	c6::requirements::TeamConqueredXCityStates::OnCityCeded	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals
+0x23921e0	c6::requirements::TeamConqueredXCityStates::OnCityReturned	tests/c6/city_transfer/city_transfer.cpp conquest_requirements	implemented	Bound modifier interfaces and live game signals

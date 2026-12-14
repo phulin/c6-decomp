@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x1fe2a10	c6::requirements::Results::Results	tests/production.cpp CheckProductionDiagnostics	implemented	Construction and zoning share the XP2 defaults.
-0x2325c30	c6::modifiers::ArgumentFunction::Add	tests/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.
-0x2325c80	c6::modifiers::ArgumentFunction::Remove	tests/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.
-0x2325ce0	c6::modifiers::ArgumentFunction::GetFunctions	tests/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.
-0x2326200	c6::modifiers::ArgumentProcessor::ArgumentProcessor	tests/modifier_arguments.cpp	implemented	Host resolves the requirement context to a live modifier object.
-0x2451050	c6::requirements::CollectionRequirement::CollectionRequirement	tests/collection_requirements.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2467f50	c6::modifiers::collections::UnitCombat::UnitCombat	tests/combat_collections.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2522d50	c6::requirements::PlayerHasCompletedProject::PlayerHasCompletedProject	tests/player_requirements.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2543620	c6::cleanup_orders::PlotHasFallout::PlotHasFallout	tests/cleanup_orders.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x254eea0	c6::requirements::RequirementSetIsMet::RequirementSetIsMet	tests/collection_requirements.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2551950	c6::victory::TeamHasHighestScore::TeamHasHighestScore	tests/team_victory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x25dba50	c6::victory::TeamDominationVictory::TeamDominationVictory	tests/team_victory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x1fe2a10	c6::requirements::Results::Results	tests/c6/production.cpp CheckProductionDiagnostics	implemented	Construction and zoning share the XP2 defaults.
+0x2325c30	c6::modifiers::ArgumentFunction::Add	tests/c6/modifiers/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.
+0x2325c80	c6::modifiers::ArgumentFunction::Remove	tests/c6/modifiers/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.
+0x2325ce0	c6::modifiers::ArgumentFunction::GetFunctions	tests/c6/modifiers/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.
+0x2326200	c6::modifiers::ArgumentProcessor::ArgumentProcessor	tests/c6/modifiers/modifier_arguments.cpp	implemented	Host resolves the requirement context to a live modifier object.
+0x2451050	c6::requirements::CollectionRequirement::CollectionRequirement	tests/c6/requirements/collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2467f50	c6::modifiers::collections::UnitCombat::UnitCombat	tests/c6/modifiers/collections/combat.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2522d50	c6::requirements::PlayerHasCompletedProject::PlayerHasCompletedProject	tests/c6/requirements/player.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2543620	c6::cleanup_orders::PlotHasFallout::PlotHasFallout	tests/c6/cleanup_orders/cleanup_orders.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x254eea0	c6::requirements::RequirementSetIsMet::RequirementSetIsMet	tests/c6/requirements/collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2551950	c6::victory::TeamHasHighestScore::TeamHasHighestScore	tests/c6/victory/team_victory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x25dba50	c6::victory::TeamDominationVictory::TeamDominationVictory	tests/c6/victory/team_victory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.

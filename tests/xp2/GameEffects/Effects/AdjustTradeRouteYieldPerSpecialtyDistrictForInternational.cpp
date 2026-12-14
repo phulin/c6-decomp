@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustTradeRouteYieldPerSpecialtyDistrictForInternational.hpp"
+
+// XP2 test 0x23a8bc0 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeName
+// XP2 test 0x23a8bd0 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeInfo
+// XP2 test 0x2436450 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::~AdjustTradeRouteYieldPerSpecialtyDistrictForInternational
+// XP2 test 0x2592d20 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational

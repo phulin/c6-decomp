@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity.hpp"
+
+// XP2 test 0x234efd0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeName
+// XP2 test 0x234efe0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeInfo
+// XP2 test 0x2432170 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::~AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
+// XP2 test 0x24972c0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity

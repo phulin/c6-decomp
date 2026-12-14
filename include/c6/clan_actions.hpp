@@ -38,18 +38,6 @@ struct HireClan final : BaseHandler {
     [[nodiscard]] const Map::Plot* FindSpawnPlot(const BarbarianTribe&, const initialization::StartingUnit*) const;
     void Start() override;
 
-#if 0 // XP2 scaffold
-// GameCore::Player::Operations::HireClan
-public:
-    // XP2 declaration 0x26a58b0
-    virtual ~HireClan();  // virtual slot 0
-    // XP2 declaration 0x26a5620
-    virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;  // virtual slot 9
-    // XP2 declaration 0x26a5780
-    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 7
-    // XP2 declaration 0x26a5790
-    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 8
-#endif // XP2 scaffold
 };
 
 struct InciteClan final : BaseHandler {
@@ -61,18 +49,6 @@ struct InciteClan final : BaseHandler {
     bool CanStart(bool preview, Parameters*) const override;
     void Start() override;
 
-#if 0 // XP2 scaffold
-// GameCore::Player::Operations::InciteClan
-public:
-    // XP2 declaration 0x26a6230
-    virtual ~InciteClan();  // virtual slot 0
-    // XP2 declaration 0x26a5fc0
-    virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const;  // virtual slot 9
-    // XP2 declaration 0x26a60e0
-    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 7
-    // XP2 declaration 0x26a60f0
-    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 8
-#endif // XP2 scaffold
 };
 
 struct RansomClan final : BaseHandler {
@@ -83,18 +59,6 @@ struct RansomClan final : BaseHandler {
     bool CanStart(bool preview, Parameters*) const override;
     void Start() override;
 
-#if 0 // XP2 scaffold
-// GameCore::Player::Operations::RansomClan
-public:
-    // XP2 declaration 0x26a6b50
-    virtual ~RansomClan();  // virtual slot 0
-    // XP2 declaration 0x26a6950
-    virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;  // virtual slot 9
-    // XP2 declaration 0x26a6a20
-    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 7
-    // XP2 declaration 0x26a6a30
-    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 8
-#endif // XP2 scaffold
 };
 
 } // namespace c6::player_operations

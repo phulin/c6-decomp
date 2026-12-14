@@ -1,21 +1,21 @@
 rva	implementation	test	status	limits
-0x20dfe20	c6::monopolies::CityGrantRandomResourceProduct::GetDefinitionIndex	tests/monopolies.cpp TestProducts	implemented	-
-0x235eda0	c6::monopolies::CityGrantRandomResourceProduct::GetTypeName	tests/monopolies.cpp TestProducts	implemented	-
-0x235edf0	c6::monopolies::CityGrantRandomResourceProduct::Initialize	tests/monopolies.cpp TestProducts	implemented	-
-0x235ee60	c6::monopolies::CityGrantRandomResourceProduct::Apply	tests/monopolies.cpp TestProducts	implemented	-
-0x235eea0	c6::monopolies::CityGrantRandomResourceProduct::Remove	tests/monopolies.cpp TestProducts	implemented	-
-0x235eeb0	c6::monopolies::CityGrantRandomResourceProduct::SupportsRemove	tests/monopolies.cpp TestProducts	implemented	-
-0x26469b0	c6::monopolies::Manager::Initialize	tests/monopolies.cpp TestLifecycle	implemented	Diagnostics log registration excluded.
-0x2646a50	c6::monopolies::Manager::SubscribeToSignals	tests/monopolies.cpp TestLifecycle	implemented	Eight live game signals or a host subscription adapter.
-0x2646e50	c6::monopolies::Manager::Uninitialize	tests/monopolies.cpp TestLifecycle	implemented	-
-0x2646ed0	c6::monopolies::Manager::UnsubscribeFromSignals	tests/monopolies.cpp TestLifecycle	implemented	-
-0x2648440	c6::monopolies::Manager::OnImprovementDestroyedByUnit	tests/monopolies.cpp TestIndustryChanges	implemented	-
-0x2648a80	c6::monopolies::Manager::OnCityTransferred	tests/monopolies.cpp TestIndustryChanges	implemented	-
-0x2649e50	c6::monopolies::Manager::OnPlotAnnexed	tests/monopolies.cpp TestIndustryChanges	implemented	-
-0x264a030	c6::monopolies::Manager::GetPlayerIndustries	tests/monopolies.cpp TestLifecycle	implemented	-
-0x264a1b0	c6::monopolies::Manager::CityHasResourceCorporation	tests/monopolies.cpp TestProducts	implemented	Resolved corporation index. Diagnostic uses its localization key.
-0x264ad20	c6::monopolies::Manager::CanCreateNewProduct	tests/monopolies.cpp TestProducts	implemented	Resolved great work object and resource joins.
-0x264ae20	c6::monopolies::Manager::GrantRandomProduct	tests/monopolies.cpp TestProducts	implemented	Signal, report and notification sinks supplied. No localized text.
-0x264b5d0	c6::monopolies::Manager::HasAvailableBuildingForProduct	tests/monopolies.cpp TestProducts	implemented	-
-0x2977590	c6::relics::GreatWork::GreatWork	tests/monopolies.cpp TestProducts	implemented	-
-0x2978790	c6::relics::Culture::FindOrAddGreatWork	tests/monopolies.cpp TestProducts	implemented	-
+0x20dfe20	c6::monopolies::CityGrantRandomResourceProduct::GetDefinitionIndex	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-
+0x235eda0	c6::monopolies::CityGrantRandomResourceProduct::GetTypeName	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-
+0x235edf0	c6::monopolies::CityGrantRandomResourceProduct::Initialize	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-
+0x235ee60	c6::monopolies::CityGrantRandomResourceProduct::Apply	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-
+0x235eea0	c6::monopolies::CityGrantRandomResourceProduct::Remove	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-
+0x235eeb0	c6::monopolies::CityGrantRandomResourceProduct::SupportsRemove	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-
+0x26469b0	c6::monopolies::Manager::Initialize	tests/c6/monopolies/monopolies.cpp TestLifecycle	implemented	Diagnostics log registration excluded.
+0x2646a50	c6::monopolies::Manager::SubscribeToSignals	tests/c6/monopolies/monopolies.cpp TestLifecycle	implemented	Eight live game signals or a host subscription adapter.
+0x2646e50	c6::monopolies::Manager::Uninitialize	tests/c6/monopolies/monopolies.cpp TestLifecycle	implemented	-
+0x2646ed0	c6::monopolies::Manager::UnsubscribeFromSignals	tests/c6/monopolies/monopolies.cpp TestLifecycle	implemented	-
+0x2648440	c6::monopolies::Manager::OnImprovementDestroyedByUnit	tests/c6/monopolies/monopolies.cpp TestIndustryChanges	implemented	-
+0x2648a80	c6::monopolies::Manager::OnCityTransferred	tests/c6/monopolies/monopolies.cpp TestIndustryChanges	implemented	-
+0x2649e50	c6::monopolies::Manager::OnPlotAnnexed	tests/c6/monopolies/monopolies.cpp TestIndustryChanges	implemented	-
+0x264a030	c6::monopolies::Manager::GetPlayerIndustries	tests/c6/monopolies/monopolies.cpp TestLifecycle	implemented	-
+0x264a1b0	c6::monopolies::Manager::CityHasResourceCorporation	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	Resolved corporation index. Diagnostic uses its localization key.
+0x264ad20	c6::monopolies::Manager::CanCreateNewProduct	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	Resolved great work object and resource joins.
+0x264ae20	c6::monopolies::Manager::GrantRandomProduct	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	Signal, report and notification sinks supplied. No localized text.
+0x264b5d0	c6::monopolies::Manager::HasAvailableBuildingForProduct	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-
+0x2977590	c6::relics::GreatWork::GreatWork	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-
+0x2978790	c6::relics::Culture::FindOrAddGreatWork	tests/c6/monopolies/monopolies.cpp TestProducts	implemented	-

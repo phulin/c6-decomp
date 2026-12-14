@@ -1,27 +1,27 @@
 rva	implementation	test	status	limits
-0x23282d0	c6::modifiers::Instance::Instance	tests/game_effects_instance.cpp main	implemented	Host supplies registry, logging, validation, event bindings and ordered database population callees.
-0x2328480	c6::modifiers::Instance::Initialize	tests/game_effects_instance.cpp main	implemented	Host supplies registry, logging, validation, event bindings and ordered database population callees.
-0x2328d60	c6::modifiers::DatabaseUtility::Initialize	tests/game_effects_instance.cpp main	implemented	Host supplies registry, logging, validation, event bindings and ordered database population callees.
-0x23291c0	c6::modifiers::Instance::GetModifierSystem	tests/game_effects_instance.cpp main	implemented	-
-0x23291d0	c6::modifiers::Instance::GetModifierSystem	tests/game_effects_instance.cpp main	implemented	-
-0x23291e0	c6::modifiers::Instance::GetRequirementSystem	tests/game_effects_instance.cpp main	implemented	-
-0x23291f0	c6::modifiers::Instance::GetRequirementSystem	tests/game_effects_instance.cpp main	implemented	-
-0x2329220	c6::modifiers::Instance::GetGameEventHandler	tests/game_effects_instance.cpp main	implemented	-
-0x2329230	c6::modifiers::Instance::GetGameEventHandler	tests/game_effects_instance.cpp main	implemented	-
-0x2329240	c6::modifiers::Instance::GetMetaDataProvider	tests/game_effects_instance.cpp main	implemented	-
-0x2329250	c6::modifiers::Instance::GetMetaDataProvider	tests/game_effects_instance.cpp main	implemented	-
-0x2329260	c6::modifiers::Instance::GetTextProvider	tests/game_effects_instance.cpp main	implemented	-
-0x2329270	c6::modifiers::Instance::GetTextProvider	tests/game_effects_instance.cpp main	implemented	-
-0x2329280	c6::modifiers::Instance::GetDatabaseUtility	tests/game_effects_instance.cpp main	implemented	-
-0x2329290	c6::modifiers::Instance::GetDatabaseUtility	tests/game_effects_instance.cpp main	implemented	-
-0x23292a0	c6::modifiers::Instance::GetCombatProposals	tests/game_effects_instance.cpp main	implemented	-
-0x23292b0	c6::modifiers::Instance::GetCombatProposals	tests/game_effects_instance.cpp main	implemented	-
-0x23292c0	c6::modifiers::Instance::GetPlotYields	tests/game_effects_instance.cpp main	implemented	-
-0x23292d0	c6::modifiers::Instance::GetPlotYields	tests/game_effects_instance.cpp main	implemented	-
-0x232eab0	c6::modifiers::MetaDataProvider::MetaDataProvider	tests/game_effects_instance.cpp main	implemented	-
-0x2336130	c6::modifiers::RequirementLibrary::RequirementLibrary	tests/game_effects_instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
-0x23362d0	c6::modifiers::RequirementLibrary::GetRequirementFactoryByType	tests/game_effects_instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
-0x2336380	c6::modifiers::RequirementLibrary::GetRequirementSetFactoryByType	tests/game_effects_instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
-0x233b940	c6::modifiers::TextProvider::TextProvider	tests/game_effects_instance.cpp main	implemented	-
-0x233d5b0	c6::modifiers::Validation::Validation	tests/game_effects_instance.cpp main	implemented	-
-0x23cab80	c6::modifiers::DatabaseUtility::DatabaseUtility	tests/game_effects_instance.cpp main	implemented	-
+0x23282d0	c6::modifiers::Instance::Instance	tests/c6/modifiers/instance.cpp main	implemented	Host supplies registry, logging, validation, event bindings and ordered database population callees.
+0x2328480	c6::modifiers::Instance::Initialize	tests/c6/modifiers/instance.cpp main	implemented	Host supplies registry, logging, validation, event bindings and ordered database population callees.
+0x2328d60	c6::modifiers::DatabaseUtility::Initialize	tests/c6/modifiers/instance.cpp main	implemented	Host supplies registry, logging, validation, event bindings and ordered database population callees.
+0x23291c0	c6::modifiers::Instance::GetModifierSystem	tests/c6/modifiers/instance.cpp main	implemented	-
+0x23291d0	c6::modifiers::Instance::GetModifierSystem	tests/c6/modifiers/instance.cpp main	implemented	-
+0x23291e0	c6::modifiers::Instance::GetRequirementSystem	tests/c6/modifiers/instance.cpp main	implemented	-
+0x23291f0	c6::modifiers::Instance::GetRequirementSystem	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2329220	c6::modifiers::Instance::GetGameEventHandler	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2329230	c6::modifiers::Instance::GetGameEventHandler	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2329240	c6::modifiers::Instance::GetMetaDataProvider	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2329250	c6::modifiers::Instance::GetMetaDataProvider	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2329260	c6::modifiers::Instance::GetTextProvider	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2329270	c6::modifiers::Instance::GetTextProvider	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2329280	c6::modifiers::Instance::GetDatabaseUtility	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2329290	c6::modifiers::Instance::GetDatabaseUtility	tests/c6/modifiers/instance.cpp main	implemented	-
+0x23292a0	c6::modifiers::Instance::GetCombatProposals	tests/c6/modifiers/instance.cpp main	implemented	-
+0x23292b0	c6::modifiers::Instance::GetCombatProposals	tests/c6/modifiers/instance.cpp main	implemented	-
+0x23292c0	c6::modifiers::Instance::GetPlotYields	tests/c6/modifiers/instance.cpp main	implemented	-
+0x23292d0	c6::modifiers::Instance::GetPlotYields	tests/c6/modifiers/instance.cpp main	implemented	-
+0x232eab0	c6::modifiers::MetaDataProvider::MetaDataProvider	tests/c6/modifiers/instance.cpp main	implemented	-
+0x2336130	c6::modifiers::RequirementLibrary::RequirementLibrary	tests/c6/modifiers/instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
+0x23362d0	c6::modifiers::RequirementLibrary::GetRequirementFactoryByType	tests/c6/modifiers/instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
+0x2336380	c6::modifiers::RequirementLibrary::GetRequirementSetFactoryByType	tests/c6/modifiers/instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
+0x233b940	c6::modifiers::TextProvider::TextProvider	tests/c6/modifiers/instance.cpp main	implemented	-
+0x233d5b0	c6::modifiers::Validation::Validation	tests/c6/modifiers/instance.cpp main	implemented	-
+0x23cab80	c6::modifiers::DatabaseUtility::DatabaseUtility	tests/c6/modifiers/instance.cpp main	implemented	-

@@ -1,6 +1,6 @@
 # Game capabilities
 
-The [manager](../include/c6/capabilities.hpp) answers two different questions.
+The [manager](../include/c6/capabilities/capabilities.hpp) answers two different questions.
 `HasCapability` checks membership in the loaded rules. `GetAllowance` returns
 a 32-bit value for one player, even for capabilities outside those rules.
 
@@ -44,7 +44,7 @@ and performs no RNG draws.
 ## Evidence
 
 The [function records](functions/capabilities.tsv) list the disassembled
-Linux XP2 entry points and their [direct tests](../tests/capabilities.cpp).
+Linux XP2 entry points and their [direct tests](../tests/c6/capabilities/capabilities.cpp).
 The database queries are referenced at `0x29653e0` and `0x29653f8`. Both
 utility calls use virtual offset `0x168`. The utility itself remains external.
 The economic gate agrees with the hash recorded in

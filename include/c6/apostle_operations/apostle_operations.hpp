@@ -1,0 +1,96 @@
+#pragma once
+
+#include "c6/religion/found_religion.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+
+namespace c6::unit_owner { struct Manager; }
+
+namespace c6::apostle_operations {
+
+namespace ops = skip_turn;
+using unit_operations::Hash;
+using unit_operations::Id;
+using unit_operations::Registry;
+using Unit = initialization::StartingUnit;
+
+struct Definition {
+    bool evangelize = false, inquisition = false;
+    [[nodiscard]] bool IsEvangelizeBelief() const;
+    void SetIsEvangelizeBelief(bool);
+    [[nodiscard]] bool IsLaunchInquisition() const;
+    void SetIsLaunchInquisition(bool);
+};
+
+struct AdjustInquisitionStartCharges {
+    Id amount = -1;
+    bool Initialize(std::optional<religion::Q8> amount_q8 = {});
+    bool Apply(religion::PlayerReligion&) const;
+    bool Remove(religion::PlayerReligion&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+
+};
+
+struct AdjustUnitConvertsBarbarians {
+    Id converts = 0;
+    bool Initialize(std::optional<bool> value = {});
+    bool Apply(Unit&) const;
+    bool Remove(Unit&) const;
+
+};
+
+enum class Failure { charges, territory };
+
+struct Rules {
+    found_city::World& world;
+    religion::FoundingEffects& effects;
+    std::span<const Definition> definitions; // Indexed as in StartingGrants::types.
+    std::function<void(Id owner, Id religion)> inquisition_launched{};
+    unit_owner::Manager* transfer = nullptr;
+    bool observer_can_see_player = false;
+    bool visible_to_local_player = false;
+    std::vector<Failure>* failures = nullptr; // Optional reports for key 0x87150719.
+};
+
+struct EvangelizeBelief final : ops::BaseHandler {
+    explicit EvangelizeBelief(Rules&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<EvangelizeBelief> Create(Rules&);
+    static bool Register(Registry&, Rules&);
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+private:
+    Rules& rules;
+
+};
+
+struct LaunchInquisition final : ops::BaseHandler {
+    explicit LaunchInquisition(Rules&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<LaunchInquisition> Create(Rules&);
+    static bool Register(Registry&, Rules&);
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+private:
+    Rules& rules;
+
+};
+
+struct ConvertBarbarians final : ops::BaseHandler {
+    explicit ConvertBarbarians(Rules&);
+    static Hash GetOperationHash();
+    static Id GetOperationType(const ops::Context&);
+    static std::unique_ptr<ConvertBarbarians> Create(Rules&);
+    static bool Register(Registry&, Rules&);
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+
+private:
+    Rules& rules;
+
+};
+
+} // namespace c6::apostle_operations

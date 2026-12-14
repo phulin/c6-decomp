@@ -2,7 +2,7 @@
 
 [Function records](functions/combat_requirements.tsv) cover the Linux XP2
 leaves, their type names, attacker plot listeners, and the prerequisite era
-lookup. The [tests](../tests/combat_requirements.cpp) use synthetic units,
+lookup. The [tests](../tests/c6/requirements/combat.cpp) use synthetic units,
 plots, proposals and results. Static evidence comes from the pinned XP2
 library identified in the [handoff](../HANDOFF.md). The prior research in
 `c6-re/docs/linux-combat-proposal-unit-on-coast.md` identifies the proposal

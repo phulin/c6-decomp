@@ -1,23 +1,23 @@
 rva	implementation	test	status	limits
-0x23811d0	c6::requirements::PlayerHasDesiredLuxury::OnInitialize	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x23817d0	c6::requirements::PlayerHasDesiredLuxury::Test	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x23818f0	c6::requirements::PlayerHasDesiredLuxury::OnLuxuriesChanged	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x2381990	c6::requirements::PlayerHasDesiredLuxury::OnTradeDealChanged	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x2384ef0	c6::requirements::PlayerHasResourceVisibility::OnInitialize	tests/resource_requirements.cpp ownership	implemented	Resolved resource index and player visibility data.
-0x2385080	c6::requirements::PlayerHasResourceVisibility::Test	tests/resource_requirements.cpp ownership	implemented	Resolved resource index and player visibility data.
-0x23850d0	c6::requirements::PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged	tests/resource_requirements.cpp ownership	implemented	Resolved resource index and player visibility data.
-0x23be420	c6::requirements::PlayerHasResourceOwned::OnInitialize	tests/resource_requirements.cpp ownership	implemented	Live stock and resolved resource index.
-0x23be5b0	c6::requirements::PlayerHasResourceOwned::Test	tests/resource_requirements.cpp ownership	implemented	Live stock and resolved resource index.
-0x23be600	c6::requirements::PlayerHasResourceOwned::OnPlayerResourcesChanged	tests/resource_requirements.cpp ownership	implemented	Live stock and resolved resource index.
-0x23f30b0	c6::requirements::PlayerHasResourceImproved::OnInitialize	tests/resource_requirements.cpp improvements	implemented	Resolved resource index and city growth plots in roster order.
-0x23f3240	c6::requirements::PlayerHasResourceImproved::Test	tests/resource_requirements.cpp improvements	implemented	Resolved resource index and city growth plots in roster order.
-0x23f3330	c6::requirements::PlayerHasResourceImproved::OnPlayerResourcesChanged	tests/resource_requirements.cpp improvements	implemented	Resolved resource index and city growth plots in roster order.
-0x2401bd0	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnLuxuriesChanged	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x2401cb0	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnLuxuriesChanged	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x2401d90	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnLuxuriesChanged	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x2401e70	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnLuxuriesChanged	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x2401f60	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnTradeDealChanged	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x2402040	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnTradeDealChanged	tests/resource_requirements.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
-0x2403a30	c6::requirements::PlayerHasResourceVisibility::OnInitialize lambda OnPlayerResourceVisibilityChanged	tests/resource_requirements.cpp ownership	implemented	Resolved resource index and player visibility data.
-0x2414860	c6::requirements::PlayerHasResourceOwned::OnInitialize lambda OnPlayerResourcesChanged	tests/resource_requirements.cpp ownership	implemented	Live stock and resolved resource index.
-0x241a6e0	c6::requirements::PlayerHasResourceImproved::OnInitialize lambda OnPlayerResourcesChanged	tests/resource_requirements.cpp improvements	implemented	Resolved resource index and city growth plots in roster order.
+0x23811d0	c6::requirements::PlayerHasDesiredLuxury::OnInitialize	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x23817d0	c6::requirements::PlayerHasDesiredLuxury::Test	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x23818f0	c6::requirements::PlayerHasDesiredLuxury::OnLuxuriesChanged	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x2381990	c6::requirements::PlayerHasDesiredLuxury::OnTradeDealChanged	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x2384ef0	c6::requirements::PlayerHasResourceVisibility::OnInitialize	tests/c6/requirements/resource.cpp ownership	implemented	Resolved resource index and player visibility data.
+0x2385080	c6::requirements::PlayerHasResourceVisibility::Test	tests/c6/requirements/resource.cpp ownership	implemented	Resolved resource index and player visibility data.
+0x23850d0	c6::requirements::PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged	tests/c6/requirements/resource.cpp ownership	implemented	Resolved resource index and player visibility data.
+0x23be420	c6::requirements::PlayerHasResourceOwned::OnInitialize	tests/c6/requirements/resource.cpp ownership	implemented	Live stock and resolved resource index.
+0x23be5b0	c6::requirements::PlayerHasResourceOwned::Test	tests/c6/requirements/resource.cpp ownership	implemented	Live stock and resolved resource index.
+0x23be600	c6::requirements::PlayerHasResourceOwned::OnPlayerResourcesChanged	tests/c6/requirements/resource.cpp ownership	implemented	Live stock and resolved resource index.
+0x23f30b0	c6::requirements::PlayerHasResourceImproved::OnInitialize	tests/c6/requirements/resource.cpp improvements	implemented	Resolved resource index and city growth plots in roster order.
+0x23f3240	c6::requirements::PlayerHasResourceImproved::Test	tests/c6/requirements/resource.cpp improvements	implemented	Resolved resource index and city growth plots in roster order.
+0x23f3330	c6::requirements::PlayerHasResourceImproved::OnPlayerResourcesChanged	tests/c6/requirements/resource.cpp improvements	implemented	Resolved resource index and city growth plots in roster order.
+0x2401bd0	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnLuxuriesChanged	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x2401cb0	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnLuxuriesChanged	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x2401d90	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnLuxuriesChanged	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x2401e70	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnLuxuriesChanged	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x2401f60	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnTradeDealChanged	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x2402040	c6::requirements::PlayerHasDesiredLuxury::OnInitialize lambda OnTradeDealChanged	tests/c6/requirements/resource.cpp luxury	implemented	Bound resource definitions, stocks and plot events.
+0x2403a30	c6::requirements::PlayerHasResourceVisibility::OnInitialize lambda OnPlayerResourceVisibilityChanged	tests/c6/requirements/resource.cpp ownership	implemented	Resolved resource index and player visibility data.
+0x2414860	c6::requirements::PlayerHasResourceOwned::OnInitialize lambda OnPlayerResourcesChanged	tests/c6/requirements/resource.cpp ownership	implemented	Live stock and resolved resource index.
+0x241a6e0	c6::requirements::PlayerHasResourceImproved::OnInitialize lambda OnPlayerResourcesChanged	tests/c6/requirements/resource.cpp improvements	implemented	Resolved resource index and city growth plots in roster order.

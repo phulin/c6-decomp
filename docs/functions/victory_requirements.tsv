@@ -1,29 +1,29 @@
 rva	implementation	test	status	limits
-0x2385f90	c6::requirements::PlayerIsCloseToVictory::OnInitialize	tests/victory.cpp leaves::Threat	implemented	Host forwards gameplay signals.
-0x2386040	c6::requirements::PlayerIsCloseToVictory::GetTypeName	tests/victory.cpp leaves::Registration	implemented	-
-0x2386060	c6::requirements::PlayerIsCloseToVictory::Test	tests/victory.cpp leaves::Threat	implemented	Caller supplies major threat status.
-0x23860d0	c6::requirements::PlayerIsCloseToVictory::OnTurnStart	tests/victory.cpp leaves::Threat	implemented	-
-0x2395b90	c6::requirements::TouristsExceedStaycationers::GetTypeName	tests/victory.cpp leaves::Registration	implemented	-
-0x2395bb0	c6::requirements::TouristsExceedStaycationers::OnInitialize	tests/victory.cpp leaves::Tourism	implemented	Host forwards gameplay signals.
-0x2395ce0	c6::requirements::TouristsExceedStaycationers::Test	tests/victory.cpp leaves::Tourism	implemented	-
-0x2395db0	c6::requirements::TouristsExceedStaycationers::GetProgress	tests/victory.cpp leaves::Tourism	implemented	-
-0x2395ea0	c6::requirements::TouristsExceedStaycationers::OnPlayerTurnStarted	tests/victory.cpp leaves::Tourism	implemented	-
-0x23bdd30	c6::requirements::PlayerHasHighestRankInAnyVictory::GetTypeName	tests/victory.cpp leaves::Registration	implemented	-
-0x23bdd50	c6::requirements::PlayerHasHighestRankInAnyVictory::OnInitialize	tests/victory.cpp leaves::Ranking	implemented	Host forwards gameplay signals.
-0x23bde80	c6::requirements::PlayerHasHighestRankInAnyVictory::Test	tests/victory.cpp leaves::Ranking	implemented	-
-0x23be0f0	c6::requirements::PlayerHasHighestRankInAnyVictory::OnGameTurnIncremented	tests/victory.cpp leaves::Ranking	implemented	-
-0x23f3380	c6::requirements::PlayerHasScienceVP::GetTypeName	tests/victory.cpp leaves::Registration	implemented	-
-0x23f33a0	c6::requirements::PlayerHasScienceVP::GetProgress	tests/victory.cpp leaves::Science	implemented	-
-0x23f3520	c6::requirements::PlayerHasScienceVP::OnInitialize	tests/victory.cpp leaves::Science	implemented	Host forwards gameplay signals.
-0x23f3680	c6::requirements::PlayerHasScienceVP::Test	tests/victory.cpp leaves::Science	implemented	-
-0x23f3700	c6::requirements::PlayerHasScienceVP::OnScienceVPEarned	tests/victory.cpp leaves::Science	implemented	-
-0x2404180	c6::requirements::PlayerIsCloseToVictory::OnInitialize lambda OnTurnStart	tests/victory.cpp leaves::Threat	implemented	-
-0x2409670	c6::requirements::TouristsExceedStaycationers::OnInitialize lambda OnPlayerTurnStarted	tests/victory.cpp leaves::Tourism	implemented	-
-0x24146a0	c6::requirements::PlayerHasHighestRankInAnyVictory::OnInitialize lambda OnGameTurnIncremented	tests/victory.cpp leaves::Ranking	implemented	-
-0x241a7c0	c6::requirements::PlayerHasScienceVP::OnInitialize lambda OnScienceVPEarned	tests/victory.cpp leaves::Science	implemented	-
-0x25105e0	c6::victory::GameTurnMaxReached::GameTurnMaxReached	tests/elimination.cpp test_turn_limit	implemented	Supplied game subject and begin signal.
-0x2519da0	c6::victory::PlayerDefaultDefeat::PlayerDefaultDefeat	tests/victory.cpp CheckRequirementConstruction	implemented	Both event handles start empty. Bind supplies the roster.
-0x2631c80	c6::requirements::PlayerHasScienceVP::PlayerHasScienceVP	tests/victory.cpp leaves::Science	implemented	Uses supplied victory signals. The minimum VP field is unused by the stock test.
-0x2633ed0	c6::victory::TeamDiplomaticVictory::TeamDiplomaticVictory	tests/elimination.cpp test_diplomatic_victory	implemented	Supplied team, game, points and begin signal.
-0x2a35400	c6::victory::VictoryManager::DefeatRequirement::DefeatRequirement(DefeatRequirement&&)	tests/victory.cpp CheckRequirementConstruction	implemented	Subscription represented by a disconnect callback.
-0x2a356d0	c6::victory::VictoryManager::VictoryRequirement::VictoryRequirement(VictoryRequirement&&)	tests/victory.cpp CheckRequirementConstruction	implemented	Subscription represented by a disconnect callback.
+0x2385f90	c6::requirements::PlayerIsCloseToVictory::OnInitialize	tests/c6/victory/victory.cpp leaves::Threat	implemented	Host forwards gameplay signals.
+0x2386040	c6::requirements::PlayerIsCloseToVictory::GetTypeName	tests/c6/victory/victory.cpp leaves::Registration	implemented	-
+0x2386060	c6::requirements::PlayerIsCloseToVictory::Test	tests/c6/victory/victory.cpp leaves::Threat	implemented	Caller supplies major threat status.
+0x23860d0	c6::requirements::PlayerIsCloseToVictory::OnTurnStart	tests/c6/victory/victory.cpp leaves::Threat	implemented	-
+0x2395b90	c6::requirements::TouristsExceedStaycationers::GetTypeName	tests/c6/victory/victory.cpp leaves::Registration	implemented	-
+0x2395bb0	c6::requirements::TouristsExceedStaycationers::OnInitialize	tests/c6/victory/victory.cpp leaves::Tourism	implemented	Host forwards gameplay signals.
+0x2395ce0	c6::requirements::TouristsExceedStaycationers::Test	tests/c6/victory/victory.cpp leaves::Tourism	implemented	-
+0x2395db0	c6::requirements::TouristsExceedStaycationers::GetProgress	tests/c6/victory/victory.cpp leaves::Tourism	implemented	-
+0x2395ea0	c6::requirements::TouristsExceedStaycationers::OnPlayerTurnStarted	tests/c6/victory/victory.cpp leaves::Tourism	implemented	-
+0x23bdd30	c6::requirements::PlayerHasHighestRankInAnyVictory::GetTypeName	tests/c6/victory/victory.cpp leaves::Registration	implemented	-
+0x23bdd50	c6::requirements::PlayerHasHighestRankInAnyVictory::OnInitialize	tests/c6/victory/victory.cpp leaves::Ranking	implemented	Host forwards gameplay signals.
+0x23bde80	c6::requirements::PlayerHasHighestRankInAnyVictory::Test	tests/c6/victory/victory.cpp leaves::Ranking	implemented	-
+0x23be0f0	c6::requirements::PlayerHasHighestRankInAnyVictory::OnGameTurnIncremented	tests/c6/victory/victory.cpp leaves::Ranking	implemented	-
+0x23f3380	c6::requirements::PlayerHasScienceVP::GetTypeName	tests/c6/victory/victory.cpp leaves::Registration	implemented	-
+0x23f33a0	c6::requirements::PlayerHasScienceVP::GetProgress	tests/c6/victory/victory.cpp leaves::Science	implemented	-
+0x23f3520	c6::requirements::PlayerHasScienceVP::OnInitialize	tests/c6/victory/victory.cpp leaves::Science	implemented	Host forwards gameplay signals.
+0x23f3680	c6::requirements::PlayerHasScienceVP::Test	tests/c6/victory/victory.cpp leaves::Science	implemented	-
+0x23f3700	c6::requirements::PlayerHasScienceVP::OnScienceVPEarned	tests/c6/victory/victory.cpp leaves::Science	implemented	-
+0x2404180	c6::requirements::PlayerIsCloseToVictory::OnInitialize lambda OnTurnStart	tests/c6/victory/victory.cpp leaves::Threat	implemented	-
+0x2409670	c6::requirements::TouristsExceedStaycationers::OnInitialize lambda OnPlayerTurnStarted	tests/c6/victory/victory.cpp leaves::Tourism	implemented	-
+0x24146a0	c6::requirements::PlayerHasHighestRankInAnyVictory::OnInitialize lambda OnGameTurnIncremented	tests/c6/victory/victory.cpp leaves::Ranking	implemented	-
+0x241a7c0	c6::requirements::PlayerHasScienceVP::OnInitialize lambda OnScienceVPEarned	tests/c6/victory/victory.cpp leaves::Science	implemented	-
+0x25105e0	c6::victory::GameTurnMaxReached::GameTurnMaxReached	tests/c6/elimination/elimination.cpp test_turn_limit	implemented	Supplied game subject and begin signal.
+0x2519da0	c6::victory::PlayerDefaultDefeat::PlayerDefaultDefeat	tests/c6/victory/victory.cpp CheckRequirementConstruction	implemented	Both event handles start empty. Bind supplies the roster.
+0x2631c80	c6::requirements::PlayerHasScienceVP::PlayerHasScienceVP	tests/c6/victory/victory.cpp leaves::Science	implemented	Uses supplied victory signals. The minimum VP field is unused by the stock test.
+0x2633ed0	c6::victory::TeamDiplomaticVictory::TeamDiplomaticVictory	tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Supplied team, game, points and begin signal.
+0x2a35400	c6::victory::VictoryManager::DefeatRequirement::DefeatRequirement(DefeatRequirement&&)	tests/c6/victory/victory.cpp CheckRequirementConstruction	implemented	Subscription represented by a disconnect callback.
+0x2a356d0	c6::victory::VictoryManager::VictoryRequirement::VictoryRequirement(VictoryRequirement&&)	tests/c6/victory/victory.cpp CheckRequirementConstruction	implemented	Subscription represented by a disconnect callback.

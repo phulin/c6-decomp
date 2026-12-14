@@ -47,6 +47,6 @@ At `0x299595b` through `0x2995c2a`, the same subscriber is attached to ten offen
 
 ## Verification and limits
 
-[Direct tests](../tests/eras.cpp) use synthetic game state, including reordered era definitions, disabled nodes, missing references, threshold overflow, the two countdown boundaries, score snapshots, tied city ranks and signal ordering. The fixture consumes one gameplay draw in the supplied agenda callback. No direct RNG call was found in the era functions. Actual subscriber RNG remains external.
+[Direct tests](../tests/c6/eras/eras.cpp) use synthetic game state, including reordered era definitions, disabled nodes, missing references, threshold overflow, the two countdown boundaries, score snapshots, tied city ranks and signal ordering. The fixture consumes one gameplay draw in the supplied agenda callback. No direct RNG call was found in the era functions. Actual subscriber RNG remains external.
 
 The read-only catalog `c6-re/artifacts/linux-village-research-boost/native-3/rules/gameplay.sqlite` (SHA-256 `c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e`) supplies the checked XP2 defaults. These include base thresholds 28 and 14, Ancient adjustment −3, ten countdown turns, 40 and 60 turn bounds through Information, and the Quick scaling example. The tests verify the reconstructed logic against instruction-derived expectations. No live engine run or archived transition comparison was performed for this component.

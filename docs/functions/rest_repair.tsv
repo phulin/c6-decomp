@@ -1,37 +1,37 @@
 rva	implementation	test	status	limits
-0x291ee40	c6::rest_repair::District::GetYieldIncludingBuildings	tests/rest_repair.cpp religious_rate	implemented	Live district yields, building rows and owned locations. Null rows use yield -1.
-0x2ae2900	c6::rest_repair::GetReligionHealRate	tests/rest_repair.cpp religious_rate	implemented	Supplied owner district order and AllowsHolyCity flags.
-0x2d95650	c6::skip_turn::BaseHandler::GetHash	tests/rest_repair.cpp registration	implemented	-
-0x2d95770	c6::rest_repair::Alert::GetOperationType	tests/rest_repair.cpp registration	implemented	-
-0x2d957a0	c6::rest_repair::Alert::Alert	tests/rest_repair.cpp registration	implemented	-
-0x2d957d0	c6::rest_repair::Alert::CanStart	tests/rest_repair.cpp alert	implemented	Formation count and enemy sight queries.
-0x2d958d0	c6::rest_repair::Alert::Start	tests/rest_repair.cpp alert	implemented	Synchronous report.
-0x2d95920	c6::rest_repair::Alert::Update	tests/rest_repair.cpp alert	implemented	Resolved turn maximum.
-0x2d95990	c6::rest_repair::Alert::CheckComplete	tests/rest_repair.cpp alert	implemented	Uses activation sight.
-0x2d95a20	c6::rest_repair::Alert::Deactivate	tests/rest_repair.cpp alert	implemented	-
-0x2d95c70	c6::rest_repair::Alert::MakeRequest	tests/rest_repair.cpp registration	implemented	-
-0x2d95c90	c6::rest_repair::Alert::GetOperationHash	tests/rest_repair.cpp registration	implemented	-
-0x2d9de60	c6::rest_repair::Fortify::GetOperationType	tests/rest_repair.cpp registration	implemented	-
-0x2d9de90	c6::rest_repair::Fortify::Fortify	tests/rest_repair.cpp registration	implemented	-
-0x2d9e080	c6::rest_repair::Fortify::MakeRequest	tests/rest_repair.cpp registration	implemented	-
-0x2d9e0a0	c6::rest_repair::Fortify::GetOperationHash	tests/rest_repair.cpp registration	implemented	-
-0x2d9fc10	c6::rest_repair::Heal::GetOperationType	tests/rest_repair.cpp registration	implemented	-
-0x2d9fc40	c6::rest_repair::Heal::Heal	tests/rest_repair.cpp registration	implemented	-
-0x2d9fc70	c6::rest_repair::Heal::CanStart	tests/rest_repair.cpp heal	implemented	Live stacking and territory inputs. Localization excluded.
-0x2d9fdd0	c6::rest_repair::Heal::Update	tests/rest_repair.cpp heal	implemented	Resolved turn maximum.
-0x2d9fe30	c6::rest_repair::Heal::CheckComplete	tests/rest_repair.cpp heal	implemented	Current territory and owner prohibitions.
-0x2d9ff70	c6::rest_repair::Heal::GetOperationHash	tests/rest_repair.cpp registration	implemented	-
-0x2da1720	c6::skip_turn::Context::GetHandlerIDFromHash	tests/rest_repair.cpp registration	implemented	Unique runtime IDs and hashes. Inverts current registrations.
-0x2daaaf0	c6::rest_repair::RestRepair::GetOperationType	tests/rest_repair.cpp registration	implemented	-
-0x2daab20	c6::rest_repair::RestRepair::RestRepair	tests/rest_repair.cpp registration	implemented	-
-0x2daab50	c6::rest_repair::RestRepair::CanStart	tests/rest_repair.cpp repair_eligibility, religious_rate	implemented	Resolved strength, Great Person, territory, strategic access inputs and target plot. Localization excluded.
-0x2daafe0	c6::rest_repair::RestRepair::Start	tests/rest_repair.cpp repair_progress	implemented	Synchronous report.
-0x2dab030	c6::rest_repair::RestRepair::Update	tests/rest_repair.cpp repair_progress	implemented	Bound live player and movement reporter.
-0x2dab060	c6::rest_repair::RestRepair::CheckComplete	tests/rest_repair.cpp repair_progress	implemented	Current territory and prohibitions.
-0x2dab110	c6::rest_repair::RestRepair::MakeRequest	tests/rest_repair.cpp registration	implemented	-
-0x2dab1c0	c6::rest_repair::RestRepair::GetOperationHash	tests/rest_repair.cpp registration	implemented	-
-0x2dacaf0	c6::rest_repair::Sleep::GetOperationType	tests/rest_repair.cpp registration	implemented	-
-0x2dacb20	c6::rest_repair::Sleep::Sleep	tests/rest_repair.cpp registration	implemented	-
-0x2dacb50	c6::rest_repair::Sleep::Start	tests/rest_repair.cpp sleep_order	implemented	Synchronous report.
-0x2dacbc0	c6::rest_repair::Sleep::CanStart	tests/rest_repair.cpp sleep_order	implemented	Resolved strength and stacking inputs.
-0x2daccc0	c6::rest_repair::Sleep::GetOperationHash	tests/rest_repair.cpp registration	implemented	-
+0x291ee40	c6::rest_repair::District::GetYieldIncludingBuildings	tests/c6/rest_repair/rest_repair.cpp religious_rate	implemented	Live district yields, building rows and owned locations. Null rows use yield -1.
+0x2ae2900	c6::rest_repair::GetReligionHealRate	tests/c6/rest_repair/rest_repair.cpp religious_rate	implemented	Supplied owner district order and AllowsHolyCity flags.
+0x2d95650	c6::skip_turn::BaseHandler::GetHash	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d95770	c6::rest_repair::Alert::GetOperationType	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d957a0	c6::rest_repair::Alert::Alert	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d957d0	c6::rest_repair::Alert::CanStart	tests/c6/rest_repair/rest_repair.cpp alert	implemented	Formation count and enemy sight queries.
+0x2d958d0	c6::rest_repair::Alert::Start	tests/c6/rest_repair/rest_repair.cpp alert	implemented	Synchronous report.
+0x2d95920	c6::rest_repair::Alert::Update	tests/c6/rest_repair/rest_repair.cpp alert	implemented	Resolved turn maximum.
+0x2d95990	c6::rest_repair::Alert::CheckComplete	tests/c6/rest_repair/rest_repair.cpp alert	implemented	Uses activation sight.
+0x2d95a20	c6::rest_repair::Alert::Deactivate	tests/c6/rest_repair/rest_repair.cpp alert	implemented	-
+0x2d95c70	c6::rest_repair::Alert::MakeRequest	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d95c90	c6::rest_repair::Alert::GetOperationHash	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d9de60	c6::rest_repair::Fortify::GetOperationType	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d9de90	c6::rest_repair::Fortify::Fortify	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d9e080	c6::rest_repair::Fortify::MakeRequest	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d9e0a0	c6::rest_repair::Fortify::GetOperationHash	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d9fc10	c6::rest_repair::Heal::GetOperationType	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d9fc40	c6::rest_repair::Heal::Heal	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2d9fc70	c6::rest_repair::Heal::CanStart	tests/c6/rest_repair/rest_repair.cpp heal	implemented	Live stacking and territory inputs. Localization excluded.
+0x2d9fdd0	c6::rest_repair::Heal::Update	tests/c6/rest_repair/rest_repair.cpp heal	implemented	Resolved turn maximum.
+0x2d9fe30	c6::rest_repair::Heal::CheckComplete	tests/c6/rest_repair/rest_repair.cpp heal	implemented	Current territory and owner prohibitions.
+0x2d9ff70	c6::rest_repair::Heal::GetOperationHash	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2da1720	c6::skip_turn::Context::GetHandlerIDFromHash	tests/c6/rest_repair/rest_repair.cpp registration	implemented	Unique runtime IDs and hashes. Inverts current registrations.
+0x2daaaf0	c6::rest_repair::RestRepair::GetOperationType	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2daab20	c6::rest_repair::RestRepair::RestRepair	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2daab50	c6::rest_repair::RestRepair::CanStart	tests/c6/rest_repair/rest_repair.cpp repair_eligibility, religious_rate	implemented	Resolved strength, Great Person, territory, strategic access inputs and target plot. Localization excluded.
+0x2daafe0	c6::rest_repair::RestRepair::Start	tests/c6/rest_repair/rest_repair.cpp repair_progress	implemented	Synchronous report.
+0x2dab030	c6::rest_repair::RestRepair::Update	tests/c6/rest_repair/rest_repair.cpp repair_progress	implemented	Bound live player and movement reporter.
+0x2dab060	c6::rest_repair::RestRepair::CheckComplete	tests/c6/rest_repair/rest_repair.cpp repair_progress	implemented	Current territory and prohibitions.
+0x2dab110	c6::rest_repair::RestRepair::MakeRequest	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2dab1c0	c6::rest_repair::RestRepair::GetOperationHash	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2dacaf0	c6::rest_repair::Sleep::GetOperationType	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2dacb20	c6::rest_repair::Sleep::Sleep	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-
+0x2dacb50	c6::rest_repair::Sleep::Start	tests/c6/rest_repair/rest_repair.cpp sleep_order	implemented	Synchronous report.
+0x2dacbc0	c6::rest_repair::Sleep::CanStart	tests/c6/rest_repair/rest_repair.cpp sleep_order	implemented	Resolved strength and stacking inputs.
+0x2daccc0	c6::rest_repair::Sleep::GetOperationHash	tests/c6/rest_repair/rest_repair.cpp registration	implemented	-

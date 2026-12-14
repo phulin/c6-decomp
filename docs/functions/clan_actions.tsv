@@ -1,25 +1,25 @@
 rva	implementation	test	status	limits
-0x213d220	c6::initialization::GetUnitCount	tests/clan_actions.cpp spawn	implemented	Signed byte from the shared layer-zero plot count.
-0x2639bb0	c6::Clans::GetUniqueUnitClaimTribe	tests/clan_actions.cpp selection	implemented	Supplied ordered unique claims.
-0x263a9b0	c6::Clans::SelectBestTribeHireUnit	tests/clan_actions.cpp selection	implemented	Live NPC definitions and eligibility. Clan-specific training query supplied.
-0x26a4dc0	c6::player_operations::HireClan::HireClan	tests/clan_actions.cpp hire	implemented	Bound clan managers.
-0x26a4de0	c6::player_operations::HireClan::CanStart	tests/clan_actions.cpp hire	implemented	Decoded parameters. Omits localization.
-0x26a50a0	c6::player_operations::HireClan::Start	tests/clan_actions.cpp hire	implemented	Shared partial unit creation and placement. Requires a valid city center. Optional signal and report handlers.
-0x26a5390	c6::player_operations::HireClan::FindSpawnPlot	tests/clan_actions.cpp spawn	implemented	Shared placement queries. Missing city guarded locally.
-0x26a55d0	c6::player_operations::HireClan::MakeRequest	tests/clan_actions.cpp hire	implemented	Copies decoded parameters.
-0x26a57a0	c6::player_operations::HireClan::Create	tests/clan_actions.cpp hire	implemented	Local allocator and handler ownership.
-0x26a5960	c6::player_operations::InciteClan::InciteClan	tests/clan_actions.cpp incite	implemented	Bound clan managers.
-0x26a5980	c6::player_operations::InciteClan::CanStart	tests/clan_actions.cpp incite	implemented	Decoded parameters. Omits localization.
-0x26a5cc0	c6::player_operations::InciteClan::GetAgainstPlayer	tests/clan_actions.cpp incite	implemented	AI override or inverse human flag. Live contact data.
-0x26a5d60	c6::player_operations::InciteClan::Start	tests/clan_actions.cpp incite	implemented	Signal and report subscribers supplied.
-0x26a5f70	c6::player_operations::InciteClan::MakeRequest	tests/clan_actions.cpp incite	implemented	Copies decoded parameters.
-0x26a6100	c6::player_operations::InciteClan::Create	tests/clan_actions.cpp incite	implemented	Local allocator and handler ownership.
-0x26a63a0	c6::player_operations::RansomClan::RansomClan	tests/clan_actions.cpp ransom	implemented	Bound clan managers.
-0x26a63c0	c6::player_operations::RansomClan::CanStart	tests/clan_actions.cpp ransom	implemented	Decoded parameters. Omits localization.
-0x26a6590	c6::player_operations::RansomClan::Start	tests/clan_actions.cpp ransom	implemented	Also ransom_failures and dispatch. Shared partial placement. Controller lookup and signal listeners supplied.
-0x26a6900	c6::player_operations::RansomClan::MakeRequest	tests/clan_actions.cpp ransom	implemented	Copies decoded parameters.
-0x26a6a40	c6::player_operations::RansomClan::Create	tests/clan_actions.cpp ransom	implemented	Local allocator and handler ownership.
-0x26b0c20	c6::movement::Unit::GetOriginalOwner	tests/clan_actions.cpp prisoners	implemented	Shared original owner field.
-0x28281c0	c6::BarbarianTribe::SetRampageTarget	tests/clan_actions.cpp incite	implemented	-
-0x2828710	c6::BarbarianTribe::FindFirstRansomUnit	tests/clan_actions.cpp prisoners	implemented	Live barbarian GrantPlayer in recycled slot order.
-0x28289b0	c6::ClanPlayerStats::AddHiredUnit	tests/clan_actions.cpp selection	implemented	-
+0x213d220	c6::initialization::GetUnitCount	tests/c6/clan_actions.cpp spawn	implemented	Signed byte from the shared layer-zero plot count.
+0x2639bb0	c6::Clans::GetUniqueUnitClaimTribe	tests/c6/clan_actions.cpp selection	implemented	Supplied ordered unique claims.
+0x263a9b0	c6::Clans::SelectBestTribeHireUnit	tests/c6/clan_actions.cpp selection	implemented	Live NPC definitions and eligibility. Clan-specific training query supplied.
+0x26a4dc0	c6::player_operations::HireClan::HireClan	tests/c6/clan_actions.cpp hire	implemented	Bound clan managers.
+0x26a4de0	c6::player_operations::HireClan::CanStart	tests/c6/clan_actions.cpp hire	implemented	Decoded parameters. Omits localization.
+0x26a50a0	c6::player_operations::HireClan::Start	tests/c6/clan_actions.cpp hire	implemented	Shared partial unit creation and placement. Requires a valid city center. Optional signal and report handlers.
+0x26a5390	c6::player_operations::HireClan::FindSpawnPlot	tests/c6/clan_actions.cpp spawn	implemented	Shared placement queries. Missing city guarded locally.
+0x26a55d0	c6::player_operations::HireClan::MakeRequest	tests/c6/clan_actions.cpp hire	implemented	Copies decoded parameters.
+0x26a57a0	c6::player_operations::HireClan::Create	tests/c6/clan_actions.cpp hire	implemented	Local allocator and handler ownership.
+0x26a5960	c6::player_operations::InciteClan::InciteClan	tests/c6/clan_actions.cpp incite	implemented	Bound clan managers.
+0x26a5980	c6::player_operations::InciteClan::CanStart	tests/c6/clan_actions.cpp incite	implemented	Decoded parameters. Omits localization.
+0x26a5cc0	c6::player_operations::InciteClan::GetAgainstPlayer	tests/c6/clan_actions.cpp incite	implemented	AI override or inverse human flag. Live contact data.
+0x26a5d60	c6::player_operations::InciteClan::Start	tests/c6/clan_actions.cpp incite	implemented	Signal and report subscribers supplied.
+0x26a5f70	c6::player_operations::InciteClan::MakeRequest	tests/c6/clan_actions.cpp incite	implemented	Copies decoded parameters.
+0x26a6100	c6::player_operations::InciteClan::Create	tests/c6/clan_actions.cpp incite	implemented	Local allocator and handler ownership.
+0x26a63a0	c6::player_operations::RansomClan::RansomClan	tests/c6/clan_actions.cpp ransom	implemented	Bound clan managers.
+0x26a63c0	c6::player_operations::RansomClan::CanStart	tests/c6/clan_actions.cpp ransom	implemented	Decoded parameters. Omits localization.
+0x26a6590	c6::player_operations::RansomClan::Start	tests/c6/clan_actions.cpp ransom	implemented	Also ransom_failures and dispatch. Shared partial placement. Controller lookup and signal listeners supplied.
+0x26a6900	c6::player_operations::RansomClan::MakeRequest	tests/c6/clan_actions.cpp ransom	implemented	Copies decoded parameters.
+0x26a6a40	c6::player_operations::RansomClan::Create	tests/c6/clan_actions.cpp ransom	implemented	Local allocator and handler ownership.
+0x26b0c20	c6::movement::Unit::GetOriginalOwner	tests/c6/clan_actions.cpp prisoners	implemented	Shared original owner field.
+0x28281c0	c6::BarbarianTribe::SetRampageTarget	tests/c6/clan_actions.cpp incite	implemented	-
+0x2828710	c6::BarbarianTribe::FindFirstRansomUnit	tests/c6/clan_actions.cpp prisoners	implemented	Live barbarian GrantPlayer in recycled slot order.
+0x28289b0	c6::ClanPlayerStats::AddHiredUnit	tests/c6/clan_actions.cpp selection	implemented	-

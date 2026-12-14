@@ -1,12 +1,12 @@
 rva	implementation	test	status	limits
-0x2647070	c6::monopolies::Manager::InitializeVisualState	tests/monopolies.cpp TestRestore	implemented	-
-0x2647080	c6::monopolies::Manager::RestoreVisualState	tests/monopolies.cpp TestRestore	implemented	Loads gameplay totals only. Logging omitted.
-0x2647b60	c6::monopolies::Manager::OnImprovementConstructed	tests/monopolies.cpp TestOpportunities	implemented	Resolved improvement modes, notice IDs and recipients. Text omitted.
-0x2648580	c6::monopolies::Manager::OnTechResearched	tests/monopolies.cpp TestOpportunities	implemented	Both passes use TECH_CURRENCY. Notice text omitted.
-0x2648ce0	c6::monopolies::Manager::FoundCorporation	tests/monopolies.cpp TestCorporations	implemented	Live builder, synchronous destruction signal, supplied report and notice sinks.
-0x264a0c0	c6::monopolies::Manager::GetPlayerCorporations	tests/monopolies.cpp TestCorporations	implemented	-
-0x264bbe0	c6::monopolies::Manager::GetCorporationName	tests/monopolies.cpp TestCorporations	implemented	-
-0x264bcd0	c6::monopolies::Manager::SetCorporationName	tests/monopolies.cpp TestCorporations	implemented	Supplied report sink.
-0x264cb80	c6::monopolies::Business::Business	tests/monopolies.cpp TestCorporations	implemented	-
-0x264cbe0	c6::monopolies::PlayerCorporation::PlayerCorporation	tests/monopolies.cpp TestCorporations	implemented	-
-0x264cc20	c6::monopolies::PlayerCorporation::PlayerCorporation	tests/monopolies.cpp TestCorporations	implemented	-
+0x2647070	c6::monopolies::Manager::InitializeVisualState	tests/c6/monopolies/monopolies.cpp TestRestore	implemented	-
+0x2647080	c6::monopolies::Manager::RestoreVisualState	tests/c6/monopolies/monopolies.cpp TestRestore	implemented	Loads gameplay totals only. Logging omitted.
+0x2647b60	c6::monopolies::Manager::OnImprovementConstructed	tests/c6/monopolies/monopolies.cpp TestOpportunities	implemented	Resolved improvement modes, notice IDs and recipients. Text omitted.
+0x2648580	c6::monopolies::Manager::OnTechResearched	tests/c6/monopolies/monopolies.cpp TestOpportunities	implemented	Both passes use TECH_CURRENCY. Notice text omitted.
+0x2648ce0	c6::monopolies::Manager::FoundCorporation	tests/c6/monopolies/monopolies.cpp TestCorporations	implemented	Live builder, synchronous destruction signal, supplied report and notice sinks.
+0x264a0c0	c6::monopolies::Manager::GetPlayerCorporations	tests/c6/monopolies/monopolies.cpp TestCorporations	implemented	-
+0x264bbe0	c6::monopolies::Manager::GetCorporationName	tests/c6/monopolies/monopolies.cpp TestCorporations	implemented	-
+0x264bcd0	c6::monopolies::Manager::SetCorporationName	tests/c6/monopolies/monopolies.cpp TestCorporations	implemented	Supplied report sink.
+0x264cb80	c6::monopolies::Business::Business	tests/c6/monopolies/monopolies.cpp TestCorporations	implemented	-
+0x264cbe0	c6::monopolies::PlayerCorporation::PlayerCorporation	tests/c6/monopolies/monopolies.cpp TestCorporations	implemented	-
+0x264cc20	c6::monopolies::PlayerCorporation::PlayerCorporation	tests/c6/monopolies/monopolies.cpp TestCorporations	implemented	-

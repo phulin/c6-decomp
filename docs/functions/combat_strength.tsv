@@ -1,23 +1,23 @@
 rva	implementation	test	status	limits
-0x28c9750	c6::ranged_operations::World::Initialize	tests/melee_operations.cpp retreat_search	implemented	Registers combat log key through optional host service. CSV presentation omitted.
-0x28ceb00	c6::ranged_operations::World::IsEnemyOrZOC	tests/melee_operations.cpp retreat_search	implemented	Requires placement occupants, visibility, water and zone queries.
-0x28cf430	c6::ranged_operations::World::FindRetreatWhenKilledPlot	tests/melee_operations.cpp retreat_search	implemented	Resolved building and improvement indices. Bind player city and improvement rosters and placement.
-0x28d56d0	c6::ranged_operations::World::TryForcedRetreat	tests/melee_operations.cpp forced_retreat	implemented	Stock pushback strength. Requires formation movement and capture services. Status text omitted.
-0x291f950	c6::city_range_attack::District::GetBaseDefenseStrength	tests/city_range_attack.cpp district_strength	implemented	Stock militia modifier. Requires player stats and original owner.
-0x291fa60	c6::city_range_attack::District::GetBaseDefenseStrengthModifiers	tests/city_range_attack.cpp district_strength	implemented	Stock envoy rate. Bind definitions, placement, city lists and influence query. Preview text omitted.
-0x29200f0	c6::city_range_attack::District::GetDefenseStrength	tests/city_range_attack.cpp district_strength	implemented	Live district strength binding.
-0x29204f0	c6::city_range_attack::District::HasGarrisonedUnit	tests/city_range_attack.cpp district_strength	implemented	Bind placement or pre-resolved garrison.
-0x2920550	c6::city_range_attack::District::GetGarrisonedUnit	tests/city_range_attack.cpp district_strength	implemented	Bind placement and unit lookup or pre-resolved garrison.
-0x2bd8930	c6::combat::StrengthRules::Initialize	tests/combat.cpp check_strength_rules	implemented	Resets the single 32-bit field. Meaning unknown.
-0x2bd98f0	c6::combat::GetDefenseStrengthModifier(unit,unit,plot,context)	tests/combat.cpp check_strength_rules	implemented	Resolved plot and bound proposal manager.
-0x2bdbbd0	c6::combat::StrengthRules::GetDiplomaticCombatBonus	tests/combat.cpp check_strength_rules	implemented	Bound event turns and modifiers. Preview text omitted.
-0x2bdbce0	c6::combat::StrengthRules::GetEspionageCombatBonus	tests/combat.cpp check_strength_rules	implemented	Bound major status and diplomatic visibility. Preview text omitted.
-0x2bdc870	c6::combat::GetDefenseStrengthModifier(unit,district,plot,context)	tests/city_range_attack.cpp district_strength	implemented	Resolved plot and bound proposal manager.
-0x2bdc950	c6::combat::GetDefenseStrengthModifier(unit,owner,barbarian,context)	tests/city_range_attack.cpp damage, district_strength	implemented	Shared with city strikes. Supply territory, religion and policy queries. Preview text omitted.
-0x2bdd180	c6::combat::GetDefenseStrengthModifier(district,unit,context,proposals)	tests/ranged_operations.cpp district_modifiers	implemented	Null plot proposal.
-0x2bdd250	c6::combat::GetDefenseStrengthModifier(district,unit,context)	tests/ranged_operations.cpp district_modifiers	implemented	Live district or supplied garrison reduction. Supply terrain. Preview text omitted.
-0x2bde350	c6::combat::GetGovernorAgainstDistrictCombatBonus	tests/combat.cpp check_strength_rules	implemented	Reads the unit effect. Preview text omitted.
-0x2bde430	c6::combat::GetAttackStrengthModifier(unit,unit,plot,context)	tests/combat.cpp check_strength_rules	implemented	Resolved target plot and bound proposal manager.
-0x2bdf470	c6::combat::GetAttackStrengthModifier(unit,district,ignore,plot,context)	tests/ranged_operations.cpp district_modifiers	implemented	Resolved target plot and bound proposal manager.
-0x2bdf560	c6::combat::GetAttackStrengthModifier(unit,district,ignore,context)	tests/ranged_operations.cpp district_modifiers	implemented	Stock ranged penalty. Supply territory, religion and policy queries. Preview text omitted.
-0x2bd88a0	c6::combat::StrengthRules::Get	tests/combat.cpp check_strength_rules	implemented	COMBAT instance scoped to the supplied game rule manager. Null before creation.
+0x28c9750	c6::ranged_operations::World::Initialize	tests/c6/melee_operations/melee_operations.cpp retreat_search	implemented	Registers combat log key through optional host service. CSV presentation omitted.
+0x28ceb00	c6::ranged_operations::World::IsEnemyOrZOC	tests/c6/melee_operations/melee_operations.cpp retreat_search	implemented	Requires placement occupants, visibility, water and zone queries.
+0x28cf430	c6::ranged_operations::World::FindRetreatWhenKilledPlot	tests/c6/melee_operations/melee_operations.cpp retreat_search	implemented	Resolved building and improvement indices. Bind player city and improvement rosters and placement.
+0x28d56d0	c6::ranged_operations::World::TryForcedRetreat	tests/c6/melee_operations/melee_operations.cpp forced_retreat	implemented	Stock pushback strength. Requires formation movement and capture services. Status text omitted.
+0x291f950	c6::city_range_attack::District::GetBaseDefenseStrength	tests/c6/city_combat/city_range_attack.cpp district_strength	implemented	Stock militia modifier. Requires player stats and original owner.
+0x291fa60	c6::city_range_attack::District::GetBaseDefenseStrengthModifiers	tests/c6/city_combat/city_range_attack.cpp district_strength	implemented	Stock envoy rate. Bind definitions, placement, city lists and influence query. Preview text omitted.
+0x29200f0	c6::city_range_attack::District::GetDefenseStrength	tests/c6/city_combat/city_range_attack.cpp district_strength	implemented	Live district strength binding.
+0x29204f0	c6::city_range_attack::District::HasGarrisonedUnit	tests/c6/city_combat/city_range_attack.cpp district_strength	implemented	Bind placement or pre-resolved garrison.
+0x2920550	c6::city_range_attack::District::GetGarrisonedUnit	tests/c6/city_combat/city_range_attack.cpp district_strength	implemented	Bind placement and unit lookup or pre-resolved garrison.
+0x2bd8930	c6::combat::StrengthRules::Initialize	tests/c6/combat.cpp check_strength_rules	implemented	Resets the single 32-bit field. Meaning unknown.
+0x2bd98f0	c6::combat::GetDefenseStrengthModifier(unit,unit,plot,context)	tests/c6/combat.cpp check_strength_rules	implemented	Resolved plot and bound proposal manager.
+0x2bdbbd0	c6::combat::StrengthRules::GetDiplomaticCombatBonus	tests/c6/combat.cpp check_strength_rules	implemented	Bound event turns and modifiers. Preview text omitted.
+0x2bdbce0	c6::combat::StrengthRules::GetEspionageCombatBonus	tests/c6/combat.cpp check_strength_rules	implemented	Bound major status and diplomatic visibility. Preview text omitted.
+0x2bdc870	c6::combat::GetDefenseStrengthModifier(unit,district,plot,context)	tests/c6/city_combat/city_range_attack.cpp district_strength	implemented	Resolved plot and bound proposal manager.
+0x2bdc950	c6::combat::GetDefenseStrengthModifier(unit,owner,barbarian,context)	tests/c6/city_combat/city_range_attack.cpp damage, district_strength	implemented	Shared with city strikes. Supply territory, religion and policy queries. Preview text omitted.
+0x2bdd180	c6::combat::GetDefenseStrengthModifier(district,unit,context,proposals)	tests/c6/ranged_operations/ranged_operations.cpp district_modifiers	implemented	Null plot proposal.
+0x2bdd250	c6::combat::GetDefenseStrengthModifier(district,unit,context)	tests/c6/ranged_operations/ranged_operations.cpp district_modifiers	implemented	Live district or supplied garrison reduction. Supply terrain. Preview text omitted.
+0x2bde350	c6::combat::GetGovernorAgainstDistrictCombatBonus	tests/c6/combat.cpp check_strength_rules	implemented	Reads the unit effect. Preview text omitted.
+0x2bde430	c6::combat::GetAttackStrengthModifier(unit,unit,plot,context)	tests/c6/combat.cpp check_strength_rules	implemented	Resolved target plot and bound proposal manager.
+0x2bdf470	c6::combat::GetAttackStrengthModifier(unit,district,ignore,plot,context)	tests/c6/ranged_operations/ranged_operations.cpp district_modifiers	implemented	Resolved target plot and bound proposal manager.
+0x2bdf560	c6::combat::GetAttackStrengthModifier(unit,district,ignore,context)	tests/c6/ranged_operations/ranged_operations.cpp district_modifiers	implemented	Stock ranged penalty. Supply territory, religion and policy queries. Preview text omitted.
+0x2bd88a0	c6::combat::StrengthRules::Get	tests/c6/combat.cpp check_strength_rules	implemented	COMBAT instance scoped to the supplied game rule manager. Null before creation.

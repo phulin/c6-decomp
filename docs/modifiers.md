@@ -41,7 +41,7 @@ lexical order. Owned modifier IDs are unique and sorted numerically.
 
 The pinned Linux XP2 instructions at `0x2332b90` through `0x2334ff5`,
 the object methods at `0x2335920` through `0x2335d45` and the matching
-debug interfaces provide the control flow. The [tests](../tests/modifiers.cpp)
+debug interfaces provide the control flow. The [tests](../tests/c6/modifiers/modifiers.cpp)
 use synthetic objects and events. They send two modifier instances through
 the real city science yield adjustment documented in
 `c6-re/docs/linux-governor-base-effects.md`. The stack limit in that
@@ -86,7 +86,7 @@ inactive instances. A valid new modifier receives an ID and enters the
 instance map before activation. The initial ID is 1. If restoring a sequence
 manually, supply an unused next ID.
 
-The [tests](../tests/modifier_system.cpp) use a synthetic governor with a
+The [tests](../tests/c6/modifiers/modifier_system.cpp) use a synthetic governor with a
 city as primary object. Removing a modifier from the system drops the
 registry reference. An outstanding result or query can retain it, deferring
 cleanup until the last reference goes away. While retained, its affected
@@ -129,7 +129,7 @@ object wrappers, numeric function registrations and promotion class resolution.
 
 ## World effects
 
-The [world effect tests](../tests/world_effects.cpp) use the terrain fixture
+The [world effect tests](../tests/c6/modifiers/world_effects.cpp) use the terrain fixture
 and the effect factory. The host maps modifier objects to live player, game
 and plot state. The original game dispatch accepts exactly
 `GenerateLandAntiquities` and `GenerateSeaAntiquities`. The exploration
@@ -184,7 +184,7 @@ improvement uses its previous owner even if the plot has changed hands.
 `GameplayEvents::BindPlots` subscribes to movement, district and improvement
 changes. Other event producers call the named handlers directly. Provide
 definition hashes, loaded modifier names and component resolution for any
-extra object interfaces. The [tests](../tests/gameplay_events.cpp) exercise
+extra object interfaces. The [tests](../tests/c6/modifiers/events/gameplay_events.cpp) exercise
 the modifier system with synthetic entities. They do not cover database
 loading or all native event subscriptions.
 

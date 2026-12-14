@@ -1,0 +1,32 @@
+#pragma once
+
+#include "GameCore/Definition/references.hpp"
+#include "GameCore/Definition/i_properties.hpp"
+
+namespace GameCore::Definition {
+class Defeat : public IProperties {
+public:
+    std::string m_DefeatType{};
+    std::string m_RequirementSetId{};
+    bool m_EnabledByDefault{};
+    bool m_Global{};
+
+    // Linux XP2 RVA 0x2a34a10
+    [[nodiscard]] const char* GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
+    // Linux XP2 RVA 0x231b690
+    [[nodiscard]] const char* GetTypeName() const { return m_DefeatType.c_str(); }
+    // Linux XP2 RVA 0x2a349e0
+    [[nodiscard]] bool IsEnabledByDefault() const { return m_EnabledByDefault; }
+    // Linux XP2 RVA 0x2a34a00
+    [[nodiscard]] bool IsGlobal() const { return m_Global; }
+
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DefeatTypeHash{};
+
+    // Linux XP2 RVA 0x295c750
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22bc020
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DefeatTypeHash; }
+
+};
+}

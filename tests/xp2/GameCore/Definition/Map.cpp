@@ -1,0 +1,32 @@
+#include "xp2/GameCore/Definition/Map.hpp"
+
+// XP2 test 0x2201e50 Map::SetDescription
+// XP2 test 0x2201eb0 Map::SetMapSizeType
+// XP2 test 0x2201ef0 Map::SetName
+// XP2 test 0x223e600 Map::Map
+// XP2 test 0x223e690 Map::SetDatabaseRowId
+// XP2 test 0x223e6a0 Map::SetContinents
+// XP2 test 0x223e6b0 Map::SetDefaultPlayers
+// XP2 test 0x223e6c0 Map::SetEstimatedNumCities
+// XP2 test 0x223e6d0 Map::SetFeatureGrainChange
+// XP2 test 0x223e6e0 Map::SetFogTilesPerBarbarianCamp
+// XP2 test 0x223e6f0 Map::SetGridHeight
+// XP2 test 0x223e700 Map::SetGridWidth
+// XP2 test 0x223e710 Map::SetNumCitiesPolicyCostMod
+// XP2 test 0x223e720 Map::SetNumCitiesTechCostMod
+// XP2 test 0x223e730 Map::SetNumCitiesUnhealthPercent
+// XP2 test 0x223e740 Map::SetNumNaturalWonders
+// XP2 test 0x223e750 Map::SetPlateValue
+// XP2 test 0x223e760 Map::SetResearchPercent
+// XP2 test 0x223e770 Map::SetTargetNumCities
+// XP2 test 0x223e780 Map::SetTerrainGrainChange
+// XP2 test 0x223e790 Map::SetUnitNameModifier
+// XP2 test 0x227dda0 Map::~Map
+// XP2 test 0x227dde0 Map::~Map
+// XP2 test 0x22998b0 Map::GetDatabaseRowId
+// XP2 test 0x2299b90 Map::SetGreatPersonClassesReference
+// XP2 test 0x22e40f0 Map::SetCollectionIndex
+// XP2 test 0x231cdd0 Map::ResolveProperties
+// XP2 test 0x231ce00 Map::GetTypeName
+// XP2 test 0x2907330 Map::GetMapSizeType
+// XP2 test 0x295bce0 Map::GetName

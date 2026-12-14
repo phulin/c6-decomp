@@ -13,7 +13,7 @@ Linux XP2 library in [the handoff](../HANDOFF.md). The Cities vtable relocations
 GetCanalWonderDirection and OnPreCreateWonder. The base global parameters give
 a maximum lake size of nine and two free plots upon wonder completion.
 
-[Tests](../tests/wonders.cpp) use synthetic city, player and map records. They check
+[Tests](../tests/c6/wonders/wonders.cpp) use synthetic city, player and map records. They check
 acceptance, rejection, ordering, Q8 amounts, map and building state, gameplay
 RNG draws on annexation and unchanged counters on other paths. No original-engine comparisons were run.
 

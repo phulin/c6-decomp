@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x2660620	c6::components::Game::Get	tests/game_stream.cpp instance_lifetime	implemented	The initializer supplies the current game.
-0x2660630	c6::components::Game::Edit	tests/game_stream.cpp instance_lifetime	implemented	Requires an attached game.
-0x2660660	c6::components::Game::IsInstanced	tests/game_stream.cpp instance_lifetime	implemented	Tests the context's game pointer, independent of startup completion.
-0x2662470	c6::initialization::GameSignals::GameSignals	tests/player_events.cpp lifecycle	implemented	All 276 DWARF channels in order. Existing producers retain local payload adapters. Constructing a channel supplies no producer or subscriber.
-0x2667830	c6::components::Game::EditAnalysisManager	tests/game_stream.cpp instance_lifetime	implemented	Returns the owned service. The host supplies its implementation.
-0x26950f0	c6::components::Entry::Entry	tests/game_components.cpp registry_copies	implemented	Identifier, name and callable copied by value.
-0x2976d70	c6::components::Component::DoTurn	tests/game_components.cpp registry_copies	implemented	Empty virtual default.
-0x2976d80	c6::components::Component::Update	tests/game_components.cpp registry_copies	implemented	Empty virtual default.
-0x29962e0	c6::eras::GameEras::UnsubscribeFromSignals	tests/eras.cpp TestScoreSignals	implemented	Detached parent represented by the game attachment flag. Two Great Person sources share one native event and the logging-only channel is absent.
-0x29ff9a0	c6::components::NameManager::NameManager	tests/game_name_manager.cpp lifecycle	implemented	Game component ID and blank name tables. Sync archive transport is external.
-0x2a56620	c6::player_effects::BonusComponent::BonusComponent	tests/initialization.cpp test_bonus_components	implemented	Definition order supplied at construction. The flat bonus vector moves to the live player on initialization.
-0x2a58540	c6::found_city::Player::Player	tests/found_city.cpp test_city_slots	implemented	City container and owner. Initialization flag, lock, bans, overrides and defense state use the existing CityRules and production bindings.
-0x2a659e0	c6::congress::Player::Get	tests/congress.cpp test_registered_congress	implemented	Reference lookup through the per-game index. An unbound owner returns null.
-0x2a65a50	c6::congress::Player::Edit	tests/congress.cpp test_registered_congress	implemented	Mutable reference lookup returns the live ballot or null.
-0x2b061d0	c6::village::GoodyHut::GoodyHut	tests/village.cpp lifecycle	implemented	Stores parent and creates an empty reward history. Starting grants are supplied.
-0x2b1ce00	c6::builder::Player::Player	tests/builder.cpp placement	implemented	The constructor ignores its player argument. Initialize binds the parent later.
-0x2b34300	c6::initialization::PlayerSignals::PlayerSignals	tests/player_events.cpp lifecycle	implemented	30 empty local channels stored with the player's event manager. Non-void collector dispatch and external turn-control providers are separate.
-0x2b549a0	c6::components::PlayerComponentEntry::PlayerComponentEntry	tests/game_components.cpp registry_copies	implemented	Registration data only. No component created on copy.
-0x2b54e60	c6::components::AIPlayerComponentEntry::AIPlayerComponentEntry	tests/game_components.cpp registry_copies	implemented	Copies externally supplied factory metadata. No decision logic.
-0x2b5a3e0	c6::player_operations::CopyHandlerEntry	tests/player_operations.cpp registration	implemented	The map key stores the operation ID. Name and creator copy by value.
-0x2b6bd70	c6::PlayerResources::PlayerResources	tests/stockpile.cpp ResourceOwner	implemented	Empty account lists and deferred parent. Supplied definitions and game speed are separate simulator inputs.
-0x2b7dbc0	c6::stats::Stats::Construct	tests/stats.cpp TestLifecycle, tests/tribe_conversion.cpp convert	implemented	Owner and empty caches before initialization. Treasury and Congress state are borrowed. Observation storage uses fixed arrays.
-0x2bec6b0	c6::components::RuleManager::Set	tests/game_components.cpp registry_copies	implemented	Per-game ownership. Replacement releases the previous manager and same-pointer assignment preserves it.
-0x2becd80	c6::components::RuleEntry::RuleEntry	tests/game_components.cpp registry_copies	implemented	Copies identity and callable while sharing the live rule object through C++ shared ownership.
-0x2bf1370	c6::elimination::PlayerRules::Get	tests/elimination.cpp test_introduction, tests/tribe_conversion.cpp convert	implemented	Resolves PLAYERS in the supplied rule manager. Returns null when absent.
+0x2660620	c6::components::Game::Get	tests/c6/initialization/game_stream.cpp instance_lifetime	implemented	The initializer supplies the current game.
+0x2660630	c6::components::Game::Edit	tests/c6/initialization/game_stream.cpp instance_lifetime	implemented	Requires an attached game.
+0x2660660	c6::components::Game::IsInstanced	tests/c6/initialization/game_stream.cpp instance_lifetime	implemented	Tests the context's game pointer, independent of startup completion.
+0x2662470	c6::initialization::GameSignals::GameSignals	tests/c6/initialization/player_events.cpp lifecycle	implemented	All 276 DWARF channels in order. Existing producers retain local payload adapters. Constructing a channel supplies no producer or subscriber.
+0x2667830	c6::components::Game::EditAnalysisManager	tests/c6/initialization/game_stream.cpp instance_lifetime	implemented	Returns the owned service. The host supplies its implementation.
+0x26950f0	c6::components::Entry::Entry	tests/c6/components/game_components.cpp registry_copies	implemented	Identifier, name and callable copied by value.
+0x2976d70	c6::components::Component::DoTurn	tests/c6/components/game_components.cpp registry_copies	implemented	Empty virtual default.
+0x2976d80	c6::components::Component::Update	tests/c6/components/game_components.cpp registry_copies	implemented	Empty virtual default.
+0x29962e0	c6::eras::GameEras::UnsubscribeFromSignals	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Detached parent represented by the game attachment flag. Two Great Person sources share one native event and the logging-only channel is absent.
+0x29ff9a0	c6::components::NameManager::NameManager	tests/c6/components/game_name_manager.cpp lifecycle	implemented	Game component ID and blank name tables. Sync archive transport is external.
+0x2a56620	c6::player_effects::BonusComponent::BonusComponent	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	Definition order supplied at construction. The flat bonus vector moves to the live player on initialization.
+0x2a58540	c6::found_city::Player::Player	tests/c6/found_city/found_city.cpp test_city_slots	implemented	City container and owner. Initialization flag, lock, bans, overrides and defense state use the existing CityRules and production bindings.
+0x2a659e0	c6::congress::Player::Get	tests/c6/congress/congress.cpp test_registered_congress	implemented	Reference lookup through the per-game index. An unbound owner returns null.
+0x2a65a50	c6::congress::Player::Edit	tests/c6/congress/congress.cpp test_registered_congress	implemented	Mutable reference lookup returns the live ballot or null.
+0x2b061d0	c6::village::GoodyHut::GoodyHut	tests/c6/village/village.cpp lifecycle	implemented	Stores parent and creates an empty reward history. Starting grants are supplied.
+0x2b1ce00	c6::builder::Player::Player	tests/c6/builder/builder.cpp placement	implemented	The constructor ignores its player argument. Initialize binds the parent later.
+0x2b34300	c6::initialization::PlayerSignals::PlayerSignals	tests/c6/initialization/player_events.cpp lifecycle	implemented	30 empty local channels stored with the player's event manager. Non-void collector dispatch and external turn-control providers are separate.
+0x2b549a0	c6::components::PlayerComponentEntry::PlayerComponentEntry	tests/c6/components/game_components.cpp registry_copies	implemented	Registration data only. No component created on copy.
+0x2b54e60	c6::components::AIPlayerComponentEntry::AIPlayerComponentEntry	tests/c6/components/game_components.cpp registry_copies	implemented	Copies externally supplied factory metadata. No decision logic.
+0x2b5a3e0	c6::player_operations::CopyHandlerEntry	tests/c6/player_operations/player_operations.cpp registration	implemented	The map key stores the operation ID. Name and creator copy by value.
+0x2b6bd70	c6::PlayerResources::PlayerResources	tests/c6/stockpile.cpp ResourceOwner	implemented	Empty account lists and deferred parent. Supplied definitions and game speed are separate simulator inputs.
+0x2b7dbc0	c6::stats::Stats::Construct	tests/c6/stats/stats.cpp TestLifecycle, tests/c6/tribe_conversion.cpp convert	implemented	Owner and empty caches before initialization. Treasury and Congress state are borrowed. Observation storage uses fixed arrays.
+0x2bec6b0	c6::components::RuleManager::Set	tests/c6/components/game_components.cpp registry_copies	implemented	Per-game ownership. Replacement releases the previous manager and same-pointer assignment preserves it.
+0x2becd80	c6::components::RuleEntry::RuleEntry	tests/c6/components/game_components.cpp registry_copies	implemented	Copies identity and callable while sharing the live rule object through C++ shared ownership.
+0x2bf1370	c6::elimination::PlayerRules::Get	tests/c6/elimination/elimination.cpp test_introduction, tests/c6/tribe_conversion.cpp convert	implemented	Resolves PLAYERS in the supplied rule manager. Returns null when absent.

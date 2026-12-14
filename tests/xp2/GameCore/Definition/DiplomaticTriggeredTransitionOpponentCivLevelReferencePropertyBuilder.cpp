@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/DiplomaticTriggeredTransitionOpponentCivLevelReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228cb00 DiplomaticTriggeredTransitionOpponentCivLevelReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228cb10 DiplomaticTriggeredTransitionOpponentCivLevelReferencePropertyBuilder::AssignProperty

@@ -5,7 +5,7 @@ addresses. The research in
 `c6-re/tools/linux/research_acquisition_initial.rs` and
 `research_action_check.rs` identifies the technology and civic subscribers.
 The branches, jump tables, constants and ordering here come from the pinned
-Linux XP2 library. The checks in `tests/diplomacy_state.cpp` use synthetic
+Linux XP2 library. The checks in `tests/c6/diplomacy/state.cpp` use synthetic
 state. They include a comparison with an independently advanced simulator
 RNG. No new original-engine run or archived outcome comparison was made.
 

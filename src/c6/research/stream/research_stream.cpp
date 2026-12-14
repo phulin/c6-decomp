@@ -1,0 +1,747 @@
+#include "c6/research/stream/culture_stream.hpp"
+#include "c6/relics/relics.hpp"
+#include "c6/research/stream/research_stream.hpp"
+#include "c6/message_stream/message_stream.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::research::stream {
+namespace {
+using message_stream::Read;
+using message_stream::Write;
+using Int = std::int32_t;
+using Hash = std::uint32_t;
+
+Hash ReadCount(std::istream& in) {
+    Hash size;
+    Read(in, size);
+    return size;
+}
+
+template<class Rows, class Emit>
+void WriteList(std::ostream& out, const Rows& rows, Emit emit) {
+    Write(out, static_cast<Hash>(rows.size()));
+    for (const auto& row : rows) emit(row);
+}
+
+template<class T, class Extract>
+void ReadList(std::istream& in, std::vector<T>& rows, Extract extract) {
+    rows.clear();
+    for (auto left = ReadCount(in); left; --left) {
+        T row{};
+        extract(row);
+        rows.push_back(std::move(row));
+    }
+}
+
+template<class T, class Key>
+bool WriteIndexed(std::ostream& out, std::size_t count, const std::vector<T>& values, Key key) {
+    if (count != values.size()) throw std::invalid_argument("wrong definition array size");
+    Write(out, static_cast<Hash>(count));
+    for (std::size_t i = 0; i < count; ++i) {
+        Write(out, key(i));
+        Write(out, values[i]);
+    }
+    return true;
+}
+
+template<class T, class Lookup>
+bool ReadIndexed(std::istream& in, std::vector<T>& values, Lookup lookup) {
+    for (auto left = ReadCount(in); left; --left) {
+        Hash key;
+        Read(in, key);
+        const auto id = lookup(key);
+        T value;
+        Read(in, value);
+        if (id >= 0) values.at(id) = value;
+    }
+    return true;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2b8f680
+std::ostream& WriteTechQueue(std::ostream& out, const GameTechs& game, std::span<const TechId> queue) {
+    WriteList(out, queue, [&](TechId id) { WriteTechnology(out, game, id); });
+    return out;
+}
+
+// Linux XP2 RVA 0x2b8f610
+std::istream& ReadTechQueue(std::istream& in, const GameTechs& game, std::vector<TechId>& queue) {
+    ReadList(in, queue, [&](TechId& id) { ReadTechnology(in, game, id); });
+    return in;
+}
+
+// Linux XP2 RVA 0x218fe50
+bool WriteTechFlags(std::ostream& out, const GameTechs& game, const std::vector<bool>& flags) {
+    return WriteIndexed(out, game.definitions.size(), flags, [&](TechId id) { return IndexToHash(game, id); });
+}
+
+// Linux XP2 RVA 0x218fd60
+bool ReadTechFlags(std::istream& in, const GameTechs& game, std::vector<bool>& flags) {
+    return ReadIndexed(in, flags, [&](Hash h) { return HashToIndex(game, h); });
+}
+
+// Linux XP2 RVA 0x2b8dd50
+bool WriteTechProgress(std::ostream& out, const GameTechs& game, const std::vector<Int>& progress) {
+    return WriteIndexed(out, game.definitions.size(), progress, [&](TechId id) { return IndexToHash(game, id); });
+}
+
+// Linux XP2 RVA 0x2b8de60
+bool ReadTechProgress(std::istream& in, const GameTechs& game, std::vector<Int>& progress) {
+    return ReadIndexed(in, progress, [&](Hash h) { return HashToIndex(game, h); });
+}
+
+// Linux XP2 RVA 0x2ba09c0
+std::istream& ReadTreeManagement(std::istream& in, Int& completed) {
+    Int version;
+    Read(in, version);
+    return Read(in, completed);
+}
+
+// Linux XP2 RVA 0x2b89f90
+std::ostream& WritePlayerTechs(std::ostream& out, const GameTechs& game, const PlayerTechs& player) {
+    Write(out, 6);
+    WriteTechQueue(out, game, player.queue);
+    Write(out, player.overflow_q8);
+    Write(out, player.science_rate_change_q8);
+    Write(out, player.modified_boost);
+    WriteTechFlags(out, game, player.acquired);
+    WriteTechFlags(out, game, player.boost_triggered);
+    WriteTechProgress(out, game, player.progress_q8);
+    Write(out, player.free_boosts_on_new_era);
+    Write(out, player.repeated);
+    return Write(out, player.free_boost_wonder_era);
+}
+
+// Linux XP2 RVA 0x2b8a090
+std::istream& ReadPlayerTechs(std::istream& in, const GameTechs& game, PlayerTechs& player) {
+    Int version;
+    Read(in, version);
+    player.Reset(game);
+    ReadTechQueue(in, game, player.queue);
+    Read(in, player.overflow_q8);
+    Read(in, player.science_rate_change_q8);
+    if (version >= 3) Read(in, player.modified_boost);
+    ReadTechFlags(in, game, player.acquired);
+    ReadTechFlags(in, game, player.boost_triggered);
+    ReadTechProgress(in, game, player.progress_q8);
+    if (version >= 2) Read(in, player.free_boosts_on_new_era);
+    if (version <= 4) {
+        Int discarded;
+        ReadTreeManagement(in, discarded);
+    }
+    if (version >= 4) Read(in, player.repeated);
+    if (version >= 6) Read(in, player.free_boost_wonder_era);
+    return in;
+}
+
+namespace {
+using civics::GameCulture;
+using civics::CivicId;
+using policies::Rules;
+constexpr Int culture_version = 6;
+constexpr Int player_version = 45;
+
+Hash Key(Hash hash) { return hash; }
+Hash Key(const policies::Government& row) { return row.hash; }
+Hash Key(const policies::Policy& row) { return row.hash; }
+
+template<class Rows>
+Int Find(const Rows& rows, Hash hash) {
+    if (hash < rows.size()) return static_cast<Int>(hash);
+    auto it = std::ranges::find_if(rows, [&](const auto& row) { return Key(row) == hash; });
+    return it == rows.end() ? -1 : static_cast<Int>(it - rows.begin());
+}
+
+template<class Rows>
+void WriteId(std::ostream& out, const Rows& rows, Int id) {
+    const auto key = static_cast<Hash>(id);
+    if (key < rows.size()) Write(out, Key(rows[key]));
+    else Write(out, Find(rows, key) < 0 ? UINT32_MAX : key);
+}
+
+template<class Rows>
+void ReadId(std::istream& in, const Rows& rows, Int& id) {
+    Hash hash;
+    Read(in, hash);
+    id = Find(rows, hash);
+}
+
+void WriteCivicList(std::ostream& out, const GameCulture& game, std::span<const CivicId> list) {
+    WriteList(out, list, [&](CivicId id) { WriteCivic(out, game, id); });
+}
+
+void ReadCivicList(std::istream& in, const GameCulture& game, std::vector<CivicId>& list) {
+    ReadList(in, list, [&](CivicId& id) { ReadCivic(in, game, id); });
+}
+} // namespace
+
+// Linux XP2 RVA 0x2017150
+CivicId HashToIndex(const GameCulture& game, Hash hash) {
+    const auto* row = game.FindCivic(hash);
+    return row ? static_cast<CivicId>(row - game.definitions.data()) : civics::no_civic;
+}
+
+// Linux XP2 RVA 0x20173b0
+Hash IndexToHash(const GameCulture& game, CivicId id) {
+    const auto key = static_cast<Hash>(id);
+    if (key < game.definitions.size()) {
+        if (!game.definitions[key].present) throw std::invalid_argument("missing civic definition");
+        return game.definitions[key].hash;
+    }
+    return game.FindCivic(key) ? key : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2d4eb70
+std::ostream& WriteCivic(std::ostream& out, const GameCulture& game, CivicId id) {
+    return Write(out, IndexToHash(game, id));
+}
+
+// Linux XP2 RVA 0x2d4eba0
+std::istream& ReadCivic(std::istream& in, const GameCulture& game, CivicId& id) {
+    Hash hash;
+    Read(in, hash);
+    id = HashToIndex(game, hash);
+    return in;
+}
+
+// Linux XP2 RVA 0x2976e00
+std::ostream& WriteCivicNode(std::ostream& out, const GameCulture& game, const civics::CivicNode& node) {
+    Write(out, culture_version);
+    WriteCivic(out, game, node.type);
+    Write(out, node.active);
+    Write(out, node.cost_q8);
+    WriteCivicList(out, game, node.prerequisites);
+    return out;
+}
+
+// Linux XP2 RVA 0x2976e60
+std::istream& ReadCivicNode(std::istream& in, const GameCulture& game, civics::CivicNode& node) {
+    Int version;
+    Read(in, version);
+    ReadCivic(in, game, node.type);
+    Read(in, node.active);
+    if (version >= 6) Read(in, node.cost_q8);
+    else node.cost_q8 = -256;
+    ReadCivicList(in, game, node.prerequisites);
+    return in;
+}
+
+// Linux XP2 RVA 0x2976ee0
+std::ostream& WriteGreatWork(std::ostream& out, Hashes hashes, const relics::GreatWork& work) {
+    Write(out, culture_version);
+    WriteId(out, hashes, work.type);
+    Write(out, work.player);
+    Write(out, work.turn);
+    Write(out, static_cast<Hash>(work.name.size()));
+    if (!out.write(work.name.data(), work.name.size())) throw std::runtime_error("Great Work name write failed");
+    return out;
+}
+
+// Linux XP2 RVA 0x2976f40
+std::istream& ReadGreatWork(std::istream& in, Hashes hashes, relics::GreatWork& work) {
+    Int version;
+    Read(in, version);
+    ReadId(in, hashes, work.type);
+    if (version < 3) {
+        if (version == 1 && work.type >= 165) work.type -= 14;
+        if (work.type >= static_cast<Int>(hashes.size())) work.type = 0;
+    }
+    if (version == 3) {
+        Int discarded;
+        ReadId(in, hashes, discarded);
+    }
+    Read(in, work.player);
+    Read(in, work.turn);
+    // The short string reader leaves the destination alone at length zero.
+    if (auto length = ReadCount(in)) {
+        std::string name;
+        for (; length; --length) {
+            char byte;
+            Read(in, byte);
+            name.push_back(byte);
+        }
+        work.name = std::move(name);
+    }
+    return in;
+}
+
+// Linux XP2 RVA 0x2977030
+std::ostream& WriteCulture(std::ostream& out, const GameCulture& game, Hashes hashes) {
+    Write(out, culture_version);
+    WriteList(out, game.nodes, [&](const auto& node) { WriteCivicNode(out, game, node); });
+    WriteCivicList(out, game, game.iteration);
+    if (game.works)
+        WriteList(out, game.works->works, [&](const auto& work) { WriteGreatWork(out, hashes, work); });
+    else Write(out, 0u);
+    return out;
+}
+
+// Linux XP2 RVA 0x2977090
+std::istream& ReadCulture(std::istream& in, GameCulture& game, Hashes hashes) {
+    Int version;
+    Read(in, version);
+    game.ClearCivics();
+    if (version >= 5) {
+        ReadList(in, game.nodes, [&](auto& node) { ReadCivicNode(in, game, node); });
+        ReadCivicList(in, game, game.iteration);
+    }
+    if (game.works)
+        ReadList(in, game.works->works, [&](auto& work) { ReadGreatWork(in, hashes, work); });
+    else if (ReadCount(in)) throw std::invalid_argument("missing Great Work storage");
+    game.ValidateCivics();
+    return in;
+}
+
+// Linux XP2 RVA 0x2a8a7e0
+std::ostream& WriteCivicQueue(std::ostream& out, const GameCulture& game, std::span<const CivicId> queue) {
+    WriteCivicList(out, game, queue);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a8a770
+std::istream& ReadCivicQueue(std::istream& in, const GameCulture& game, std::vector<CivicId>& queue) {
+    ReadCivicList(in, game, queue);
+    return in;
+}
+
+// Linux XP2 RVA 0x2a7e1d0
+bool WriteCivicFlags(std::ostream& out, const GameCulture& game, const std::vector<bool>& flags) {
+    return WriteIndexed(out, game.definitions.size(), flags, [&](CivicId id) { return IndexToHash(game, id); });
+}
+
+// Linux XP2 RVA 0x2a7ead0
+bool ReadCivicFlags(std::istream& in, const GameCulture& game, std::vector<bool>& flags) {
+    return ReadIndexed(in, flags, [&](Hash h) { return HashToIndex(game, h); });
+}
+
+// Linux XP2 RVA 0x2a7e260
+bool WriteCivicProgress(std::ostream& out, const GameCulture& game, const std::vector<Int>& progress) {
+    return WriteIndexed(out, game.definitions.size(), progress, [&](CivicId id) { return IndexToHash(game, id); });
+}
+
+// Linux XP2 RVA 0x2a7eb70
+bool ReadCivicProgress(std::istream& in, const GameCulture& game, std::vector<Int>& progress) {
+    return ReadIndexed(in, progress, [&](Hash h) { return HashToIndex(game, h); });
+}
+
+// Linux XP2 RVA 0x2a6dd30
+std::ostream& WriteSlot(std::ostream& out, const Rules& rules, const policies::Slot& slot) {
+    WriteId(out, rules.policies, slot.policy);
+    return Write(out, slot.type);
+}
+
+// Linux XP2 RVA 0x2a6dd60
+std::istream& ReadSlot(std::istream& in, const Rules& rules, policies::Slot& slot) {
+    ReadId(in, rules.policies, slot.policy);
+    return Read(in, slot.type);
+}
+
+// Linux XP2 RVA 0x2a7e160
+bool WriteSlots(std::ostream& out, const Rules& rules, std::span<const policies::Slot> slots) {
+    WriteList(out, slots, [&](const auto& slot) { WriteSlot(out, rules, slot); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2a7ea50
+Int ReadSlots(std::istream& in, const Rules& rules, std::span<policies::Slot> slots) {
+    const auto count = ReadCount(in);
+    policies::Slot discarded;
+    for (Hash i = 0; i < count; ++i) ReadSlot(in, rules, i < slots.size() ? slots[i] : discarded);
+    return static_cast<Int>(count);
+}
+
+// Linux XP2 RVA 0x2a6dd90
+std::ostream& WriteReplacement(std::ostream& out, const policies::SlotReplacement& row) {
+    Write(out, player_version);
+    Write(out, row.from);
+    Write(out, row.to);
+    return Write(out, row.all);
+}
+
+// Linux XP2 RVA 0x2a6dde0
+std::istream& ReadReplacement(std::istream& in, policies::SlotReplacement& row) {
+    Int version;
+    Read(in, version);
+    Read(in, row.from);
+    Read(in, row.to);
+    if (version >= 27) Read(in, row.all);
+    else row.all = false;
+    return in;
+}
+
+// Linux XP2 RVA 0x2a6de50
+std::ostream& WriteSlotModifier(std::ostream& out, const Rules& rules, const policies::SlotModifier& row) {
+    Write(out, player_version);
+    WriteId(out, rules.governments, row.government);
+    Write(out, row.type);
+    return Write(out, row.delta);
+}
+
+// Linux XP2 RVA 0x2a6dea0
+std::istream& ReadSlotModifier(std::istream& in, const Rules& rules, policies::SlotModifier& row) {
+    Int version;
+    Read(in, version);
+    ReadId(in, rules.governments, row.government);
+    Read(in, row.type);
+    return Read(in, row.delta);
+}
+
+// Linux XP2 RVA 0x2a6def0
+std::ostream& WriteTourists(std::ostream& out, const Pair& row) {
+    Write(out, row.first);
+    return Write(out, row.second);
+}
+
+// Linux XP2 RVA 0x2a6df20
+std::istream& ReadTourists(std::istream& in, Pair& row) {
+    Read(in, row.first);
+    return Read(in, row.second);
+}
+
+// Linux XP2 RVA 0x2a6df50
+std::ostream& WriteLocation(std::ostream& out, const civics::TourismLocation& row) {
+    Write(out, row.plot);
+    Write(out, row.tourism);
+    Write(out, static_cast<Hash>(row.other_visitors.size() + row.visitors.has_value()));
+    if (row.visitors) WriteTourists(out, {row.visitor_player, *row.visitors});
+    for (const auto& other : row.other_visitors) WriteTourists(out, other);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a6df90
+std::istream& ReadLocation(std::istream& in, civics::TourismLocation& row) {
+    Read(in, row.plot);
+    Read(in, row.tourism);
+    row.visitors.reset();
+    row.visitor_player = -1;
+    row.other_visitors.clear();
+    if (auto count = ReadCount(in)) {
+        Pair first;
+        ReadTourists(in, first);
+        row.visitor_player = first.first;
+        row.visitors = first.second;
+        while (--count) ReadTourists(in, row.other_visitors.emplace_back());
+    }
+    return in;
+}
+
+// Linux XP2 RVA 0x2a6dfd0
+std::ostream& WriteTrigger(std::ostream& out, const CultureCatalog& defs, const civics::CultureBombTrigger& row) {
+    Write(out, player_version);
+    WriteId(out, defs.buildings, row.building);
+    WriteId(out, defs.districts, row.district);
+    WriteId(out, defs.improvements, row.improvement);
+    return Write(out, row.capture_owned);
+}
+
+// Linux XP2 RVA 0x2a6e030
+std::istream& ReadTrigger(std::istream& in, const CultureCatalog& defs, civics::CultureBombTrigger& row) {
+    Int version;
+    Read(in, version);
+    ReadId(in, defs.buildings, row.building);
+    ReadId(in, defs.districts, row.district);
+    ReadId(in, defs.improvements, row.improvement);
+    row.capture_owned = true;
+    if (version >= 44) Read(in, row.capture_owned);
+    return in;
+}
+
+// Linux XP2 RVA 0x2a6e090
+std::ostream& WriteUnlock(std::ostream& out, const CultureCatalog& defs, const Pair& row) {
+    Write(out, player_version);
+    WriteId(out, defs.features, row.first);
+    return WriteCivic(out, defs.game, row.second);
+}
+
+// Linux XP2 RVA 0x2a6e0d0
+std::istream& ReadUnlock(std::istream& in, const CultureCatalog& defs, Pair& row) {
+    Int version;
+    Read(in, version);
+    ReadId(in, defs.features, row.first);
+    return ReadCivic(in, defs.game, row.second);
+}
+
+// Linux XP2 RVA 0x2a6e110
+std::ostream& WriteTourismFavor(std::ostream& out, const Pair& row) {
+    Write(out, player_version);
+    Write(out, row.first);
+    return Write(out, row.second);
+}
+
+// Linux XP2 RVA 0x2a6e150
+std::istream& ReadTourismFavor(std::istream& in, Pair& row) {
+    Int version;
+    Read(in, version);
+    Read(in, row.first);
+    return Read(in, row.second);
+}
+
+// Linux XP2 RVA 0x2a6e190
+std::ostream& WriteTourismModifier(std::ostream& out, const civics::GreatWorkObjectTourismModifier& row) {
+    Write(out, player_version);
+    Write(out, row.type);
+    Write(out, row.modifier);
+    return Write(out, row.no_tourism);
+}
+
+// Linux XP2 RVA 0x2a6e1e0
+std::istream& ReadTourismModifier(std::istream& in, civics::GreatWorkObjectTourismModifier& row) {
+    Int version;
+    Read(in, version);
+    Read(in, row.type);
+    Read(in, row.modifier);
+    return Read(in, row.no_tourism);
+}
+
+// Linux XP2 RVA 0x2a6e230
+std::ostream& WritePolicyFavor(std::ostream& out, const Rules& rules, const Pair& row) {
+    Write(out, player_version);
+    WriteId(out, rules.policies, row.first);
+    return Write(out, row.second);
+}
+
+// Linux XP2 RVA 0x2a6e270
+std::istream& ReadPolicyFavor(std::istream& in, const Rules& rules, Pair& row) {
+    Int version;
+    Read(in, version);
+    ReadId(in, rules.policies, row.first);
+    return Read(in, row.second);
+}
+
+// Linux XP2 RVA 0x2a6e2b0
+std::ostream& WriteBuildingFavor(std::ostream& out, Hashes buildings, const Pair& row) {
+    Write(out, player_version);
+    WriteId(out, buildings, row.first);
+    return Write(out, row.second);
+}
+
+// Linux XP2 RVA 0x2a6e2f0
+std::istream& ReadBuildingFavor(std::istream& in, Hashes buildings, Pair& row) {
+    Int version;
+    Read(in, version);
+    ReadId(in, buildings, row.first);
+    return Read(in, row.second);
+}
+
+namespace {
+void WriteSlotList(std::ostream& out, const Rules& rules, std::span<const policies::Slot> slots) {
+    // The outer size reserves the destination. WriteArray supplies its own count.
+    Write(out, static_cast<Int>(slots.size()));
+    WriteSlots(out, rules, slots);
+}
+
+void WriteSlotChanges(std::ostream& out, const Rules& rules, std::span<const Int> changes) {
+    std::vector<policies::Slot> slots;
+    for (auto type : changes) slots.push_back({type, policies::none});
+    WriteSlotList(out, rules, slots);
+}
+
+void ReadSlotList(std::istream& in, const Rules& rules, std::vector<policies::Slot>& slots) {
+    Int count;
+    Read(in, count);
+    if (count < 0) throw std::invalid_argument("negative policy slot count");
+    slots.resize(count);
+    ReadSlots(in, rules, slots);
+}
+
+void ReadSlotChanges(std::istream& in, const Rules& rules, std::vector<Int>& changes) {
+    std::vector<policies::Slot> slots;
+    ReadSlotList(in, rules, slots);
+    changes.clear();
+    for (auto slot : slots) changes.push_back(slot.type);
+}
+
+template<class T>
+void WritePlayers(std::ostream& out, const std::array<T, 64>& values) {
+    WriteList(out, values, [&](T x) { Write(out, x); });
+}
+
+template<class T>
+void ReadPlayers(std::istream& in, std::array<T, 64>& values) {
+    if (ReadCount(in) != values.size()) throw std::invalid_argument("wrong tourism player count");
+    for (auto& x : values) Read(in, x);
+}
+} // namespace
+
+// Linux XP2 RVA 0x2a6e330
+std::ostream& WritePlayerCulture(std::ostream& out, const CultureCatalog& defs,
+                                 const civics::PlayerCulture& p, const policies::PlayerPolicies& state) {
+    const auto& rules = defs.rules;
+    const auto& game = defs.game;
+    Write(out, player_version);
+    WriteId(out, rules.governments, state.current);
+    WriteId(out, rules.governments, state.pending);
+    Write(out, state.anarchy_end);
+    Write(out, state.adopted);
+    Write(out, p.modified_boost);
+    Write(out, p.government_change_considered);
+
+    const auto government = [&](std::size_t i) { return rules.governments[i].hash; };
+    WriteIndexed(out, rules.governments.size(), state.government_grants, government);
+    WriteIndexed(out, rules.governments.size(), state.usage, government);
+    if (defs.tiers.size() != state.by_tier.size()) throw std::invalid_argument("wrong government tier count");
+    Write(out, static_cast<Hash>(defs.tiers.size()));
+    for (std::size_t i = 0; i < defs.tiers.size(); ++i) {
+        Write(out, defs.tiers[i]);
+        WriteId(out, rules.governments, state.by_tier[i]);
+    }
+    for (auto* flags : {&state.grants, &state.purchased, &state.enacted, &state.active, &state.banned})
+        WriteIndexed(out, rules.policies.size(), *flags, [&](std::size_t i) { return rules.policies[i].hash; });
+    WriteSlotList(out, rules, state.slots);
+    WriteSlotChanges(out, rules, state.additions);
+    WriteSlotChanges(out, rules, state.removals);
+
+    WriteCivicFlags(out, game, p.acquired);
+    WriteCivicFlags(out, game, p.boost_triggered);
+    WriteCivicProgress(out, game, p.progress_q8);
+    WriteCivicQueue(out, game, p.queue);
+    Write(out, p.overflow_q8);
+    Write(out, p.culture_rate_change_q8);
+    Write(out, p.completed_this_turn);
+    WriteCivic(out, game, p.completed_civic);
+    Write(out, state.policy_change_turn);
+    Write(out, p.free_boosts_on_new_era);
+    Write(out, p.free_civic_boost_wonder_era);
+
+    WritePlayers(out, p.tourism_on_q8);
+    WritePlayers(out, p.dominant_over);
+    WritePlayers(out, p.turns_until_dominant);
+    Write(out, p.tourism_modifier);
+    Write(out, p.alliance_tourism_q8);
+    Write(out, p.alliance_culture_q8);
+    Write(out, p.religious_tourism_reduction);
+    Write(out, p.overall_tourism_reduction);
+    Write(out, p.always_full_religious_tourism);
+    Write(out, p.lifetime_culture_q8);
+    Write(out, p.staycationers);
+    Write(out, p.last_turn_staycationers);
+    Write(out, p.last_turn_tourists_to);
+    WritePlayers(out, p.tourists_from);
+    Write(out, p.extra_trade_route_modifier);
+    WriteId(out, defs.buildings, p.auto_themed_building);
+    WriteList(out, p.locations, [&](const auto& row) { WriteLocation(out, row); });
+    WriteList(out, p.culture_bomb_triggers, [&](const auto& row) { WriteTrigger(out, defs, row); });
+    WriteList(out, p.tourism_into_favor, [&](const auto& row) { WriteTourismFavor(out, row); });
+    Write(out, p.culture_bomb_converts_city);
+    WriteList(out, p.feature_unlocks, [&](const auto& row) { WriteUnlock(out, defs, row); });
+    Write(out, p.national_park_tourism_modifier_q8);
+    WriteList(out, p.great_work_tourism, [&](const auto& row) { WriteTourismModifier(out, row); });
+    WriteList(out, state.policy_favor, [&](const auto& row) { WritePolicyFavor(out, rules, row); });
+    WriteList(out, p.building_favor, [&](const auto& row) { WriteBuildingFavor(out, defs.buildings, row); });
+    Write(out, p.other_government_intolerance_multiplier_q8);
+    Write(out, p.other_government_intolerance_modifier);
+    WriteSlotList(out, rules, state.previous);
+    Write(out, p.repeated);
+    Write(out, p.auto_themed_building_slots);
+    Write(out, p.auto_themed_wonder_slots);
+    Write(out, p.all_great_works_tourism_modifier);
+    Write(out, p.all_great_works_yield_modifier);
+    WriteList(out, state.replacements, [&](const auto& row) { WriteReplacement(out, row); });
+    WriteList(out, state.modifiers, [&](const auto& row) { WriteSlotModifier(out, rules, row); });
+    return out;
+}
+
+// Linux XP2 RVA 0x2a6e880
+std::istream& ReadPlayerCulture(std::istream& in, const CultureCatalog& defs,
+                                civics::PlayerCulture& p, policies::PlayerPolicies& state) {
+    const auto& rules = defs.rules;
+    const auto& game = defs.game;
+    Int version;
+    Read(in, version);
+    p.Reset(game, state, rules);
+    ReadId(in, rules.governments, state.current);
+    if (version >= 10) ReadId(in, rules.governments, state.pending);
+    if (version >= 14) Read(in, state.anarchy_end);
+    Read(in, state.adopted);
+    if (version >= 11) Read(in, p.modified_boost);
+    if (version >= 8) Read(in, p.government_change_considered);
+
+    const auto government = [&](Hash key) { return Find(rules.governments, key); };
+    ReadIndexed(in, state.government_grants, government);
+    if (version == 25) {
+        std::vector<bool> discarded(rules.governments.size());
+        ReadIndexed(in, discarded, government);
+    }
+    if (version >= 9) ReadIndexed(in, state.usage, government);
+    if (version >= 26) {
+        if (defs.tiers.size() != state.by_tier.size()) throw std::invalid_argument("wrong government tier count");
+        for (auto left = ReadCount(in); left; --left) {
+            Int tier, id;
+            ReadId(in, defs.tiers, tier);
+            ReadId(in, rules.governments, id);
+            if (tier >= 0) state.by_tier.at(tier) = id;
+        }
+    }
+    const auto policy = [&](Hash key) { return Find(rules.policies, key); };
+    for (auto* flags : {&state.grants, &state.purchased, &state.enacted, &state.active})
+        ReadIndexed(in, *flags, policy);
+    if (version >= 37) ReadIndexed(in, state.banned, policy);
+    else std::fill(state.banned.begin(), state.banned.end(), false);
+    ReadSlotList(in, rules, state.slots);
+    ReadSlotChanges(in, rules, state.additions);
+    if (version >= 38) ReadSlotChanges(in, rules, state.removals);
+
+    ReadCivicFlags(in, game, p.acquired);
+    ReadCivicFlags(in, game, p.boost_triggered);
+    ReadCivicProgress(in, game, p.progress_q8);
+    ReadCivicQueue(in, game, p.queue);
+    Read(in, p.overflow_q8);
+    Read(in, p.culture_rate_change_q8);
+    Read(in, p.completed_this_turn);
+    if (version >= 3) ReadCivic(in, game, p.completed_civic);
+    Read(in, state.policy_change_turn);
+    if (version <= 30) {
+        Int discarded;
+        ReadTreeManagement(in, discarded);
+    }
+    if (version >= 2) Read(in, p.free_boosts_on_new_era);
+    if (version >= 45) Read(in, p.free_civic_boost_wonder_era);
+
+    if (version >= 4) ReadPlayers(in, p.tourism_on_q8);
+    if (version >= 18) ReadPlayers(in, p.dominant_over);
+    if (version >= 41) ReadPlayers(in, p.turns_until_dominant);
+    if (version >= 5) Read(in, p.tourism_modifier);
+    if (version >= 24) Read(in, p.alliance_tourism_q8);
+    if (version >= 28) Read(in, p.alliance_culture_q8);
+    if (version >= 6) Read(in, p.religious_tourism_reduction);
+    if (version >= 35) Read(in, p.overall_tourism_reduction);
+    if (version >= 6) Read(in, p.always_full_religious_tourism);
+    if (version >= 7) Read(in, p.lifetime_culture_q8);
+    if (version >= 7) Read(in, p.staycationers);
+    if (version >= 41) Read(in, p.last_turn_staycationers);
+    if (version >= 41) Read(in, p.last_turn_tourists_to);
+    if (version >= 7) ReadPlayers(in, p.tourists_from);
+    if (version >= 12) Read(in, p.extra_trade_route_modifier);
+    if (version >= 19) ReadId(in, defs.buildings, p.auto_themed_building);
+    if (version >= 20) ReadList(in, p.locations, [&](auto& row) { ReadLocation(in, row); });
+    if (version >= 22) ReadList(in, p.culture_bomb_triggers, [&](auto& row) { ReadTrigger(in, defs, row); });
+    if (version >= 34) ReadList(in, p.tourism_into_favor, [&](auto& row) { ReadTourismFavor(in, row); });
+    if (version >= 23) Read(in, p.culture_bomb_converts_city);
+    if (version >= 43) ReadList(in, p.feature_unlocks, [&](auto& row) { ReadUnlock(in, defs, row); });
+    if (version >= 30) Read(in, p.national_park_tourism_modifier_q8);
+    if (version >= 36) {
+        ReadList(in, p.great_work_tourism, [&](auto& row) { ReadTourismModifier(in, row); });
+        if (version <= 38) {
+            p.great_work_tourism.clear();
+            for (auto type : game.great_work_object_types) p.great_work_tourism.emplace_back().type = type;
+        }
+    }
+    if (version >= 37) ReadList(in, state.policy_favor, [&](auto& row) { ReadPolicyFavor(in, rules, row); });
+    if (version >= 42) ReadList(in, p.building_favor, [&](auto& row) { ReadBuildingFavor(in, defs.buildings, row); });
+    if (version >= 15) Read(in, p.other_government_intolerance_multiplier_q8);
+    if (version >= 15) Read(in, p.other_government_intolerance_modifier);
+    if (version >= 13) ReadSlotList(in, rules, state.previous);
+    if (version >= 17) Read(in, p.repeated);
+    if (version >= 32) Read(in, p.auto_themed_building_slots);
+    else p.auto_themed_building_slots = 0;
+    if (version >= 40) Read(in, p.auto_themed_wonder_slots);
+    if (version >= 33) Read(in, p.all_great_works_tourism_modifier);
+    if (version >= 33) Read(in, p.all_great_works_yield_modifier);
+    if (version >= 21) ReadList(in, state.replacements, [&](auto& row) { ReadReplacement(in, row); });
+    if (version >= 38) ReadList(in, state.modifiers, [&](auto& row) { ReadSlotModifier(in, rules, row); });
+    return in;
+}
+
+} // namespace c6::research::stream

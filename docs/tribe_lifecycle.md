@@ -1,6 +1,6 @@
 # Barbarian tribe lifecycle
 
-[Implementation](../src/tribe_lifecycle.cpp) · [Bindings](../include/c6/tribe_lifecycle.hpp) · [Direct checks](../tests/tribe_lifecycle.cpp) · [Function records](functions/tribe_lifecycle.tsv)
+[Implementation](../src/c6/tribe_lifecycle.cpp) · [Bindings](../include/c6/tribe_lifecycle.hpp) · [Direct checks](../tests/c6/tribe_lifecycle.cpp) · [Function records](functions/tribe_lifecycle.tsv)
 
 ## Camp destruction and removal
 

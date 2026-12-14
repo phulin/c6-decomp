@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/Improvement_ValidAdjacentTerrainTerrainReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2298d10 Improvement_ValidAdjacentTerrainTerrainReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2298d20 Improvement_ValidAdjacentTerrainTerrainReferencePropertyBuilder::AssignProperty

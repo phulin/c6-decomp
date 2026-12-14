@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
-0x2539b40	c6::appeal::PlotRequirement::PlotRequirement	tests/appeal.cpp requirement	implemented	Subject queries are host bindings. Movement subscription is empty until initialization.
-0x2545160	c6::appeal::PlotIsAppealBetween::PlotIsAppealBetween	tests/appeal.cpp requirement	implemented	Rules and optional arguments are supplied. No subscription until initialization.
-0x2967930	c6::climate::Manager::PostUnserialize	tests/climate.cpp initialize	implemented	The stream supplies the current turn after loading climate records. Payload decoding remains external.
-0x2a426b0	c6::components::MapComponent::Update	tests/map_turn.cpp feature_slot	implemented	Empty base implementation.
-0x2a46850	c6::components::Map::ComponentEntry::ComponentEntry	tests/map_turn.cpp feature_slot	implemented	Copies map registration metadata and factory. The live component stays with its map.
-0x2a49ca0	c6::plot_views::Instance::Instance	tests/plot_views.cpp initialize	implemented	Copies reflected plot values and resolved object links from initialized map tables. The geometry is immutable. The simulator has no separate valid-found cache flag.
-0x2bcaae0	c6::plot_views::Instance::EditMap	tests/plot_views.cpp initialize	implemented	Requires a live map on the initializer.
-0x2bd34e0	c6::appeal::Instance::Get	tests/appeal.cpp loaded_player	implemented	Per-game binding on the city world. Null until bound.
-0x2bd7ac0	c6::terrain::Manager::ClearCoastalFlooding	tests/terrain.cpp flood_protection	implemented	Delegates to the climate component holding coastal records. Null city is passed through.
-0x2bef0e0	c6::components::PlacementRules::Get	tests/placement_rules.cpp lifecycle	implemented	The per-game rule registry supplies the instance. Absent or incompatible entries return null.
-0x2cf37d0	c6::regions::MergeRegion::MergeRegion	tests/regions.cpp triangulation	implemented	Borrows vertex source and moves all five vectors.
-0x2cf3890	c6::regions::MergeRegion::operator=	tests/regions.cpp triangulation	implemented	Self-assignment guarded. Uses standard vector move semantics.
-0x2cf4dc0	c6::regions::RegionCell::RegionCell	tests/regions.cpp cells	implemented	Chokepoint links are stored as ordered pairs.
-0x2cf4e50	c6::regions::RegionCell::operator=	tests/regions.cpp cells	implemented	Preserves Q8 fields and flags. Uses standard vector move semantics.
-0x2d02970	c6::regions::Chokepoint::Reset	tests/regions.cpp lines	implemented	Delegates to Uninitialize.
-0x2dd2c00	c6::map_turn::VolcanoManager::VolcanoManager	tests/plot_views.cpp eruption_risk	implemented	Full feature manager binds supplied plot rules, volcano records, ice and terrain lookup. No archive synchronization. Turn-only fixtures use its base interface.
-0x2defea0	c6::terrain::Manager::Manager	tests/terrain.cpp manager_access	implemented	Map geometry and live climate lowland handler are supplied. The five name lists start empty. Archive registration omitted.
+0x2539b40	c6::appeal::PlotRequirement::PlotRequirement	tests/c6/appeal.cpp requirement	implemented	Subject queries are host bindings. Movement subscription is empty until initialization.
+0x2545160	c6::appeal::PlotIsAppealBetween::PlotIsAppealBetween	tests/c6/appeal.cpp requirement	implemented	Rules and optional arguments are supplied. No subscription until initialization.
+0x2967930	c6::climate::Manager::PostUnserialize	tests/c6/climate/climate.cpp initialize	implemented	The stream supplies the current turn after loading climate records. Payload decoding remains external.
+0x2a426b0	c6::components::MapComponent::Update	tests/c6/map_turn.cpp feature_slot	implemented	Empty base implementation.
+0x2a46850	c6::components::Map::ComponentEntry::ComponentEntry	tests/c6/map_turn.cpp feature_slot	implemented	Copies map registration metadata and factory. The live component stays with its map.
+0x2a49ca0	c6::plot_views::Instance::Instance	tests/c6/plot_yield/plot_views.cpp initialize	implemented	Copies reflected plot values and resolved object links from initialized map tables. The geometry is immutable. The simulator has no separate valid-found cache flag.
+0x2bcaae0	c6::plot_views::Instance::EditMap	tests/c6/plot_yield/plot_views.cpp initialize	implemented	Requires a live map on the initializer.
+0x2bd34e0	c6::appeal::Instance::Get	tests/c6/appeal.cpp loaded_player	implemented	Per-game binding on the city world. Null until bound.
+0x2bd7ac0	c6::terrain::Manager::ClearCoastalFlooding	tests/c6/terrain/terrain.cpp flood_protection	implemented	Delegates to the climate component holding coastal records. Null city is passed through.
+0x2bef0e0	c6::components::PlacementRules::Get	tests/c6/found_city/placement_rules.cpp lifecycle	implemented	The per-game rule registry supplies the instance. Absent or incompatible entries return null.
+0x2cf37d0	c6::regions::MergeRegion::MergeRegion	tests/c6/regions/regions.cpp triangulation	implemented	Borrows vertex source and moves all five vectors.
+0x2cf3890	c6::regions::MergeRegion::operator=	tests/c6/regions/regions.cpp triangulation	implemented	Self-assignment guarded. Uses standard vector move semantics.
+0x2cf4dc0	c6::regions::RegionCell::RegionCell	tests/c6/regions/regions.cpp cells	implemented	Chokepoint links are stored as ordered pairs.
+0x2cf4e50	c6::regions::RegionCell::operator=	tests/c6/regions/regions.cpp cells	implemented	Preserves Q8 fields and flags. Uses standard vector move semantics.
+0x2d02970	c6::regions::Chokepoint::Reset	tests/c6/regions/regions.cpp lines	implemented	Delegates to Uninitialize.
+0x2dd2c00	c6::map_turn::VolcanoManager::VolcanoManager	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Full feature manager binds supplied plot rules, volcano records, ice and terrain lookup. No archive synchronization. Turn-only fixtures use its base interface.
+0x2defea0	c6::terrain::Manager::Manager	tests/c6/terrain/terrain.cpp manager_access	implemented	Map geometry and live climate lowland handler are supplied. The five name lists start empty. Archive registration omitted.

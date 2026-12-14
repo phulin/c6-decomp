@@ -2,8 +2,8 @@
 
 Linux XP2 `Player::TurnManager::DoTurnActivate` at `0x2ba0b60` calls the
 governor manager at `0x2ba0cd2`, after unit activation and before trade.
-[Governors::DoTurn](../src/governors.cpp) walks active slots in index order.
-See the [manager and effect records](functions/governors.tsv). [Tests](../tests/governors.cpp) exercise the manager directly.
+[Governors::DoTurn](../src/c6/governors/governors.cpp) walks active slots in index order.
+See the [manager and effect records](functions/governors.tsv). [Tests](../tests/c6/governors/governors.cpp) exercise the manager directly.
 The [modifier object](functions/governor_effects.tsv) and
 [requirements](functions/governor_requirements.tsv) have separate records.
 
@@ -136,7 +136,7 @@ directly. Society membership alone does not enable a promotion effect.
 
 ## Dynamic promotion bonuses
 
-[GovernorEffects](../include/c6/governor_effects.hpp) binds a player's
+[GovernorEffects](../include/c6/governors/governor_effects.hpp) binds a player's
 promotion rows to the [modifier manager](modifiers.md). Supply the
 modifier IDs on the promotion rows or provide corresponding definitions
 in row order. Repeated IDs refer to the same effect. Provide a requirement
@@ -162,9 +162,9 @@ subscriptions and owner destruction. Without a binding, resolved unconditional
 rows apply directly and are reversed at removal.
 
 The [function records](functions/governor_effects.tsv) cover the Linux
-object and player accessors. The [unit tests](../tests/governor_effects.cpp)
+object and player accessors. The [unit tests](../tests/c6/governors/governor_effects.cpp)
 check a requirement-gated pressure contribution, a promotion adding
-pressure per title, removal and reset. The [scheduler test](../tests/city_turn.cpp)
+pressure per title, removal and reset. The [scheduler test](../tests/c6/city_turn.cpp)
 attaches the two separate Librarian rows identified by
 `c6-re/docs/linux-governor-base-effects.md` through COLLECTION_OWNER.
 It verifies both +15 percent bonuses and explicitly delivers the removal
@@ -229,14 +229,14 @@ until another matching signal, even though testing again after the ID
 clears returns NotMet. The registry test covers assignment, five turns,
 promotion, removal and immediate reestablishment with retained site time.
 
-The [direct tests](../tests/governor_requirements.cpp) use synthetic
+The [direct tests](../tests/c6/governors/governor_requirements.cpp) use synthetic
 signals and an establishment call on a live governor. They cover city
 mismatch, subject and context lookup, title thresholds and subscription
 differences. Evidence comes from `c6-re/docs/linux-governor-base-effects.md`
 and the XP2 instructions at `0x23b1150`, `0x23b1660` and `0x23b1fc0`
 and their test and callback bodies. No native comparison ran.
 
-The [attachment test](../tests/governor_effects.cpp) puts the two-title
+The [attachment test](../tests/c6/governors/governor_effects.cpp) puts the two-title
 condition on a domestic pressure modifier. The live promotion signal
 activates the modifier through the cached requirement. A simulated removal
 signal reverses it while the independent per-title effect remains attached.
@@ -279,13 +279,13 @@ integer part by arithmetic right shift, with zero for a missing value.
   strictly positive count. The host resolves the city's assigned governor.
 
 These paths were checked against the pinned Linux disassembly and
-`c6-re/evidence/linux/governor-initialize.asm`. The [instance tests](../tests/governors.cpp)
+`c6-re/evidence/linux/governor-initialize.asm`. The [instance tests](../tests/c6/governors/governors.cpp)
 cover repeated initialization, copy lifetime, wrapped counters, duplicate
-removal and invalid divisions. The [modifier test](../tests/governor_effects.cpp)
+removal and invalid divisions. The [modifier test](../tests/c6/governors/governor_effects.cpp)
 checks establishment, promotion and unassignment using Amount 2, Score 1,
 Turns 1 and Prevent enabled. These are the three COLLECTION_OWNER bonuses
 in the archived `linux-small-trade-route/native-small-trade-route-2/rules/gameplay.sqlite`.
 The test combines the three promotions on one synthetic governor.
-The [relations](../tests/relations.cpp) and [disaster](../tests/disaster_damage.cpp)
+The [relations](../tests/c6/diplomacy/relations.cpp) and [disaster](../tests/c6/disaster_damage/disaster_damage.cpp)
 tests check the resulting point changes and damage roll suppression.
 These cases use synthetic inputs. No new original-engine comparison ran.

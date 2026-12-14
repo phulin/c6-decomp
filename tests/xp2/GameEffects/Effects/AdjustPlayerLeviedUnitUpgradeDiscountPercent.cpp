@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerLeviedUnitUpgradeDiscountPercent.hpp"
+
+// XP2 test 0x23d3d40 AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeName
+// XP2 test 0x23d3d50 AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeInfo
+// XP2 test 0x2437ea0 AdjustPlayerLeviedUnitUpgradeDiscountPercent::~AdjustPlayerLeviedUnitUpgradeDiscountPercent
+// XP2 test 0x2600af0 AdjustPlayerLeviedUnitUpgradeDiscountPercent::AdjustPlayerLeviedUnitUpgradeDiscountPercent

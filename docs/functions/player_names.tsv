@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
-0x2b54eb0	c6::initialization::operator<< NameManager	tests/player_names.cpp versions, player_body, archived	implemented	Version 2. Writes both counts and signed usage values.
-0x2b54f20	c6::initialization::operator>> NameManager	tests/player_names.cpp versions, player_body, archived	implemented	Discards the first v1 array. Rejects negative outer counts locally.
-0x2b55040	c6::initialization::NameManager::PadNameUsageCount	tests/player_names.cpp lifecycle	implemented	Resolved citizen name rows on GrantPlayer. An absent definition has no rows.
-0x2b550f0	c6::initialization::NameManager::NameManager	tests/player_names.cpp lifecycle	implemented	Player binding and empty usage. Synchronization metadata excluded.
-0x2b551b0	c6::initialization::NameManager::Initialize	tests/player_names.cpp lifecycle	implemented	Archive ID and live grant counters.
-0x2b55210	c6::initialization::NameManager::Uninitialize	tests/player_names.cpp lifecycle	implemented	Resets the archive ID only.
-0x2b55510	c6::initialization::NameManager::GetNextCitizenName	tests/player_names.cpp lookup	implemented	Uses the existing gameplay selector and supplied civilization keys.
-0x2b55540	c6::initialization::NameManager::GetCitizenNameFromIndex	tests/player_names.cpp lookup	implemented	Civilization keys in definition order.
-0x2b555d0	c6::initialization::NameManager::GetIndexFromCitizenName	tests/player_names.cpp lookup	implemented	Exact case-sensitive key. Null pointers rejected locally.
+0x2b54eb0	c6::initialization::operator<< NameManager	tests/c6/initialization/player_names.cpp versions, player_body, archived	implemented	Version 2. Writes both counts and signed usage values.
+0x2b54f20	c6::initialization::operator>> NameManager	tests/c6/initialization/player_names.cpp versions, player_body, archived	implemented	Discards the first v1 array. Rejects negative outer counts locally.
+0x2b55040	c6::initialization::NameManager::PadNameUsageCount	tests/c6/initialization/player_names.cpp lifecycle	implemented	Resolved citizen name rows on GrantPlayer. An absent definition has no rows.
+0x2b550f0	c6::initialization::NameManager::NameManager	tests/c6/initialization/player_names.cpp lifecycle	implemented	Player binding and empty usage. Synchronization metadata excluded.
+0x2b551b0	c6::initialization::NameManager::Initialize	tests/c6/initialization/player_names.cpp lifecycle	implemented	Archive ID and live grant counters.
+0x2b55210	c6::initialization::NameManager::Uninitialize	tests/c6/initialization/player_names.cpp lifecycle	implemented	Resets the archive ID only.
+0x2b55510	c6::initialization::NameManager::GetNextCitizenName	tests/c6/initialization/player_names.cpp lookup	implemented	Uses the existing gameplay selector and supplied civilization keys.
+0x2b55540	c6::initialization::NameManager::GetCitizenNameFromIndex	tests/c6/initialization/player_names.cpp lookup	implemented	Civilization keys in definition order.
+0x2b555d0	c6::initialization::NameManager::GetIndexFromCitizenName	tests/c6/initialization/player_names.cpp lookup	implemented	Exact case-sensitive key. Null pointers rejected locally.

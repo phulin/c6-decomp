@@ -1,7 +1,7 @@
 #pragma once
 
 #include "c6/geometry.hpp"
-#include "c6/game_components.hpp"
+#include "c6/components/game_components.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -95,28 +95,6 @@ struct River {
     bool RemovePlot(Index);
     void RebuildPlotList();
 
-#if 0 // XP2 scaffold
-// GameCore::Map::River::Instance
-public:
-    // XP2 declaration 0x2de9b90
-    ~River();
-    // No separate body
-    const GameCore::Map::River::PlotIndexVector & GetRiverPlots() const;
-    // No separate body
-    int GetPlotCount() const;
-    // XP2 declaration 0x2d72510
-    GameCore::Map::River::PlotIndexVector & EditPlots();
-    // XP2 declaration 0x21d5a00
-    const GameCore::Map::River::PlotIndexVector & GetRiverFloodplains() const;
-    // XP2 declaration 0x2d61460
-    int GetEdgeCount() const;
-    // XP2 declaration 0x2de3fa0
-    void Read(Serialization::IStream & kLoadFrom);
-    // XP2 declaration 0x2de3ee0
-    void Write(Serialization::OStream & kSaveTo) const;
-    // XP2 declaration 0x2dea3e0
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 } // namespace plot_yield
@@ -211,13 +189,6 @@ struct RiverDataModel {
         bool operational, Id player, Id& owner) const;
     [[nodiscard]] bool IsFlooded(Id plot, Id turn, plot_yield::Flood* out = nullptr) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Map::River::RiverDataModel
-public:
-    // XP2 declaration 0x2de4d20
-    // XP2 declaration 0x2de4dd0
-    virtual ~RiverDataModel();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct RiverManager : RiverDataModel {
@@ -302,73 +273,7 @@ struct RiverManager : RiverDataModel {
     [[nodiscard]] static Id GetDefaultFloodDuration(Id severity);
     void MarkFlooded(Id type, Id severity, Id turn, bool prevented);
 
-#if 0 // XP2 scaffold
-// GameCore::Map::River::Manager
-public:
-    // XP2 declaration 0x2dea460
-    // XP2 declaration 0x2dea490
-    virtual ~RiverManager();  // virtual slot 0
-    // XP2 declaration 0x2de61f0
-    static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2de6210
-    static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2de6250
-    static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2de6270
-    static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2de6300
-    static GameCore::Map::River::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
-    // No separate body
-    GameCore::XP2::Map::Instance & EditParent();
-    // XP2 declaration 0x2de6450
-    virtual bool Read(Serialization::IStream & loadFrom, uint uiBlockSize);  // virtual slot 9
-    // XP2 declaration 0x2de66e0
-    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 10
-    // XP2 declaration 0x2de8600
-    void SendNotification(GameCore::NamedRiverTypes eRiver, GameCore::RandomEventTypes eEvent, bool bMitigated, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
-    // No separate body
-    GameCore::Map::River::Instance * EditiverByIndex(uint);
-    // No separate body
-    const GameCore::Map::River::Instance * GetRiverByID(GameCore::Map::River::RiverID) const;
-    // No separate body
-    GameCore::NamedRiverTypes GetRiverTypeAtIndex(uint) const;
-    // XP2 declaration 0x2d61440
-    GameCore::Map::River::Instance * EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection);
-    // No separate body
-    Localization::String GetRiverNameString(int) const;
-    // XP2 declaration 0x29efc10
-    bool CanBeFlooded(int iPlotIndex) const;
-    // No separate body
-    bool IsFlooded(int, GameCore::Map::River::Flood *) const;
-    // XP2 declaration 0x21d5730
-    bool IsPlotFloodable(int plotIndex) const;
-    // XP2 declaration 0x21d5750
-    GameCore::FixedPoint GetFloodPeriod(int plotIndex, int minSeverity) const;
-#endif // XP2 scaffold
 };
 
 } // namespace map_turn
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement
-namespace GameCore::Utilities {
-struct WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement {
-public:
-    // XP2 declaration 0x2ded0a0
-    WeightedElement();
-    // XP2 declaration 0x2ded220
-    WeightedElement(const GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement & source);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-    GameCore::NamedRiverTypes m_Element;  // offset 0x0
-    int m_iWeight;  // offset 0x4
-    // No separate body
-    bool operator<(const GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>::WeightedElement &) const;
-};
-}
-#endif // XP2 scaffold

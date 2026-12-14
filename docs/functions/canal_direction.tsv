@@ -1,2 +1,2 @@
 rva	implementation	test	status	limits
-0x2bd5f10	c6::rules::cities::Instance::GetCanalWonderDirection	tests/rules_cities.cpp directions, precreation, rejection, flanks, outlets	implemented	Initialized district placement, city rosters, terrain sets and city domain bits. Synthetic maps only.
+0x2bd5f10	c6::rules::cities::Instance::GetCanalWonderDirection	tests/c6/rules/cities/cities.cpp directions, precreation, rejection, flanks, outlets	implemented	Initialized district placement, city rosters, terrain sets and city domain bits. Synthetic maps only.

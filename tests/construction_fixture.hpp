@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/wonders.hpp"
+#include "c6/wonders/wonders.hpp"
 
 #include <stdexcept>
 

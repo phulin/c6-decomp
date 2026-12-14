@@ -14,7 +14,7 @@ Map resource totals count deposits. Getters resolve the type to a collection ind
 
 ## Map layers
 
-[Layer records](functions/map_layers.tsv) cover city attributes, feature layouts, unit grids, territory storage, project resources and [observer visibility](visibility.md). The [direct checks](../tests/map_instance.cpp) use synthetic data. The Linux map state notes in `c6-re/docs/linux-map-state.md` describe the saved layout indices. Control flow, argument widths and recycling order come from the pinned Linux XP2 instructions. No native comparison was run for these additions.
+[Layer records](functions/map_layers.tsv) cover city attributes, feature layouts, unit grids, territory storage, project resources and [observer visibility](visibility.md). The [direct checks](../tests/c6/map/instance.cpp) use synthetic data. The Linux map state notes in `c6-re/docs/linux-map-state.md` describe the saved layout indices. Control flow, argument widths and recycling order come from the pinned Linux XP2 instructions. No native comparison was run for these additions.
 
 * `GetCity` returns a component ID only at a city center. A purchased plot can return a purchasing city elsewhere. Keep city attributes and the live district and ownership fields in the same plot rules synchronized. Bind the founding world's plot yields to read live effect objects.
 * `CanAccessResourceForProjectProduction` asks the city's owner for owned and then imported resources. Bind this query to `ProjectProduction::can_access_resource` for admission. Project start costs use the separate stockpile check.

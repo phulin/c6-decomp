@@ -1,19 +1,19 @@
 rva	implementation	test	status	limits
-0x20356f0	c6::initialization::CongressStream::WriteResolutionHash	tests/player_council_stream.cpp refunds	implemented	Dense resolution collection.
-0x203c620	c6::initialization::CongressStream::ResolutionHash	tests/player_council_stream.cpp refunds	implemented	Index, known hash or absent type. Supply unique resolution hashes.
-0x203c680	c6::initialization::CongressStream::ResolutionIndex	tests/player_council_stream.cpp refunds	implemented	Dense unique type hashes. Small keys address the collection directly.
-0x20e9ec0	c6::initialization::CongressStream::MinorBonusIndex	tests/player_council_stream.cpp tables	implemented	Dense unique type hashes. Small keys address the collection directly.
-0x28c8980	c6::message_stream::ReadVersionedYields	tests/player_council_stream.cpp tables	implemented	Integer fallback converts to Q8. Supply a dense yield collection.
-0x2a653e0	c6::initialization::CongressStream::WriteRefund	tests/player_council_stream.cpp refunds	implemented	Nonempty refund records tested synthetically.
-0x2a65430	c6::initialization::CongressStream::ReadRefund	tests/player_council_stream.cpp refunds	implemented	Independent version word ignored. Unknown resolution maps to -1.
-0x2a65480	c6::initialization::CongressStream::WriteCongress	tests/player_council_stream.cpp congress_versions, player_body, archived	implemented	Version 12. Bind the player's Congress, envoy, route and Great Person bonus records.
-0x2a65600	c6::initialization::CongressStream::ReadCongress	tests/player_council_stream.cpp congress_versions, player_body, archived	implemented	Versions 1 through 12. Requires initialized positional tables or complete overlays on growth. Archive dirty tracking excluded.
-0x2a67220	c6::initialization::CongressStream::WriteMinorBonuses	tests/player_council_stream.cpp tables	implemented	Must match the active minor bonus collection size.
-0x2a67360	c6::initialization::CongressStream::ReadVersionedBonuses	tests/player_council_stream.cpp tables	implemented	Assigns the supplied default for each definition before introduction.
-0x2a678a0	c6::initialization::CongressStream::ReadMinorBonuses	tests/player_council_stream.cpp tables	implemented	Unknown hashes consumed. Local guard rejects undefined values after growth.
-0x2a69590	c6::initialization::CongressStream::ReadRefunds	tests/player_council_stream.cpp refunds	implemented	Grows on demand without reserving an untrusted count.
-0x2a69a30	c6::initialization::CongressStream::WriteRefunds	tests/player_council_stream.cpp refunds	implemented	Ordered vector with unsigned count.
-0x2b1ed50	c6::initialization::InfluenceStream::WriteInfluence	tests/player_council_stream.cpp influence_versions, player_body, archived	implemented	Version 22. Uses the simulation's 64 player slots and variable length discount vector.
-0x2b1eff0	c6::initialization::InfluenceStream::ReadInfluence	tests/player_council_stream.cpp influence_versions, player_body, archived	implemented	Versions 1 through 22. Parent represented by slot ID. Requires 64 entries in each per-player vector. Archive dirty tracking excluded.
-0x2bf75a0	c6::initialization::CongressStream::WriteResolution	tests/player_council_stream.cpp refunds	implemented	Resolution definitions in collection order.
-0x2bf75d0	c6::initialization::CongressStream::ReadResolution	tests/player_council_stream.cpp refunds	implemented	Resolution definitions in collection order.
+0x20356f0	c6::initialization::CongressStream::WriteResolutionHash	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Dense resolution collection.
+0x203c620	c6::initialization::CongressStream::ResolutionHash	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Index, known hash or absent type. Supply unique resolution hashes.
+0x203c680	c6::initialization::CongressStream::ResolutionIndex	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Dense unique type hashes. Small keys address the collection directly.
+0x20e9ec0	c6::initialization::CongressStream::MinorBonusIndex	tests/c6/initialization/player_council_stream.cpp tables	implemented	Dense unique type hashes. Small keys address the collection directly.
+0x28c8980	c6::message_stream::ReadVersionedYields	tests/c6/initialization/player_council_stream.cpp tables	implemented	Integer fallback converts to Q8. Supply a dense yield collection.
+0x2a653e0	c6::initialization::CongressStream::WriteRefund	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Nonempty refund records tested synthetically.
+0x2a65430	c6::initialization::CongressStream::ReadRefund	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Independent version word ignored. Unknown resolution maps to -1.
+0x2a65480	c6::initialization::CongressStream::WriteCongress	tests/c6/initialization/player_council_stream.cpp congress_versions, player_body, archived	implemented	Version 12. Bind the player's Congress, envoy, route and Great Person bonus records.
+0x2a65600	c6::initialization::CongressStream::ReadCongress	tests/c6/initialization/player_council_stream.cpp congress_versions, player_body, archived	implemented	Versions 1 through 12. Requires initialized positional tables or complete overlays on growth. Archive dirty tracking excluded.
+0x2a67220	c6::initialization::CongressStream::WriteMinorBonuses	tests/c6/initialization/player_council_stream.cpp tables	implemented	Must match the active minor bonus collection size.
+0x2a67360	c6::initialization::CongressStream::ReadVersionedBonuses	tests/c6/initialization/player_council_stream.cpp tables	implemented	Assigns the supplied default for each definition before introduction.
+0x2a678a0	c6::initialization::CongressStream::ReadMinorBonuses	tests/c6/initialization/player_council_stream.cpp tables	implemented	Unknown hashes consumed. Local guard rejects undefined values after growth.
+0x2a69590	c6::initialization::CongressStream::ReadRefunds	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Grows on demand without reserving an untrusted count.
+0x2a69a30	c6::initialization::CongressStream::WriteRefunds	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Ordered vector with unsigned count.
+0x2b1ed50	c6::initialization::InfluenceStream::WriteInfluence	tests/c6/initialization/player_council_stream.cpp influence_versions, player_body, archived	implemented	Version 22. Uses the simulation's 64 player slots and variable length discount vector.
+0x2b1eff0	c6::initialization::InfluenceStream::ReadInfluence	tests/c6/initialization/player_council_stream.cpp influence_versions, player_body, archived	implemented	Versions 1 through 22. Parent represented by slot ID. Requires 64 entries in each per-player vector. Archive dirty tracking excluded.
+0x2bf75a0	c6::initialization::CongressStream::WriteResolution	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Resolution definitions in collection order.
+0x2bf75d0	c6::initialization::CongressStream::ReadResolution	tests/c6/initialization/player_council_stream.cpp refunds	implemented	Resolution definitions in collection order.

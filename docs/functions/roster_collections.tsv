@@ -1,102 +1,102 @@
 rva	implementation	test	status	limits
-0x233e7f0	c6::modifiers::collections::AllPlayers::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x233e810	c6::modifiers::collections::AllPlayers::GetItems	tests/roster_collections.cpp players	implemented	Caller supplies views, wrapper objects and signals.
-0x233e9e0	c6::modifiers::collections::AllPlayers::OnInitialize	tests/roster_collections.cpp players	implemented	Caller supplies views, wrapper objects and signals.
-0x233f3d0	c6::modifiers::collections::AllUnits::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x233f3f0	c6::modifiers::collections::AllUnits::GetItems	tests/roster_collections.cpp units	implemented	Caller supplies views, wrapper objects and signals.
-0x233f670	c6::modifiers::collections::AllUnits::OnInitialize	tests/roster_collections.cpp units	implemented	Caller supplies views, wrapper objects and signals.
-0x2340580	c6::modifiers::collections::MajorPlayers::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x23405a0	c6::modifiers::collections::MajorPlayers::GetItems	tests/roster_collections.cpp players	implemented	Caller supplies views, wrapper objects and signals.
-0x2340690	c6::modifiers::collections::MajorPlayers::OnInitialize	tests/roster_collections.cpp players	implemented	Caller supplies views, wrapper objects and signals.
-0x2340c00	c6::modifiers::collections::OwnerCity::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x2340c30	c6::modifiers::collections::OwnerCity::GetItems	tests/roster_collections.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x2340c90	c6::modifiers::collections::OwnerCity::OnInitialize	tests/roster_collections.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x2340ff0	c6::modifiers::collections::PlayerCapitalCity::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x2341010	c6::modifiers::collections::PlayerCapitalCity::GetItems	tests/roster_collections.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x2341150	c6::modifiers::collections::PlayerCapitalCity::OnInitialize	tests/roster_collections.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x2341290	c6::modifiers::collections::PlayerCapitalCity::OnPlayerCapitalCityChanged	tests/roster_collections.cpp cities	implemented	-
-0x23412e0	c6::modifiers::collections::PlayerCapitalCity::OnCityDestroyed	tests/roster_collections.cpp cities	implemented	-
-0x2342050	c6::modifiers::collections::PlayerUnits::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x2342070	c6::modifiers::collections::PlayerUnits::GetItems	tests/roster_collections.cpp units	implemented	Caller supplies views, wrapper objects and signals.
-0x23421b0	c6::modifiers::collections::PlayerUnits::OnInitialize	tests/roster_collections.cpp units	implemented	Caller supplies views, wrapper objects and signals.
-0x2398bf0	c6::modifiers::collections::AllCities::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x2398c10	c6::modifiers::collections::AllCities::GetItems	tests/roster_collections.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x2398d60	c6::modifiers::collections::AllCities::OnInitialize	tests/roster_collections.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x2398f30	c6::modifiers::collections::AllDistricts::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x2398f50	c6::modifiers::collections::AllDistricts::GetItems	tests/roster_collections.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
-0x23990c0	c6::modifiers::collections::AllDistricts::OnInitialize	tests/roster_collections.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
-0x239b310	c6::modifiers::collections::CityDistricts::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x239b330	c6::modifiers::collections::CityDistricts::GetItems	tests/roster_collections.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
-0x239b4a0	c6::modifiers::collections::CityDistricts::OnInitialize	tests/roster_collections.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
-0x239b770	c6::modifiers::collections::CityTrainedUnits::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x239b790	c6::modifiers::collections::CityTrainedUnits::IsStreamingCollection	tests/roster_collections.cpp streams	implemented	-
-0x239b7a0	c6::modifiers::collections::CityTrainedUnits::GetItems	tests/roster_collections.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
-0x239b7b0	c6::modifiers::collections::CityTrainedUnits::OnInitialize	tests/roster_collections.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
-0x239e550	c6::modifiers::collections::PlayerBuiltCities::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x239e570	c6::modifiers::collections::PlayerBuiltCities::IsStreamingCollection	tests/roster_collections.cpp streams	implemented	-
-0x239e580	c6::modifiers::collections::PlayerBuiltCities::GetItems	tests/roster_collections.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
-0x239e590	c6::modifiers::collections::PlayerBuiltCities::OnInitialize	tests/roster_collections.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
-0x239e670	c6::modifiers::collections::PlayerBuiltCities::OnCityCreated	tests/roster_collections.cpp streams	implemented	-
-0x239eb80	c6::modifiers::collections::PlayerCities::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x239eba0	c6::modifiers::collections::PlayerCities::GetItems	tests/roster_collections.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x239ece0	c6::modifiers::collections::PlayerCities::OnInitialize	tests/roster_collections.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x239ef50	c6::modifiers::collections::PlayerCityStateUnits::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x239ef70	c6::modifiers::collections::PlayerCityStateUnits::GetItems	tests/roster_collections.cpp units	implemented	Caller supplies views, wrapper objects and signals.
-0x239f120	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize	tests/roster_collections.cpp units	implemented	Caller supplies views, wrapper objects and signals.
-0x239f4c0	c6::modifiers::collections::PlayerDistricts::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x239f4e0	c6::modifiers::collections::PlayerDistricts::GetItems	tests/roster_collections.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
-0x239f610	c6::modifiers::collections::PlayerDistricts::OnInitialize	tests/roster_collections.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
-0x239f7f0	c6::modifiers::collections::PlayerGovernors::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x239f810	c6::modifiers::collections::PlayerGovernors::GetItems	tests/roster_collections.cpp players	implemented	Caller supplies views, wrapper objects and signals.
-0x239f970	c6::modifiers::collections::PlayerGovernors::OnInitialize	tests/roster_collections.cpp players	implemented	Caller supplies views, wrapper objects and signals.
-0x239fac0	c6::modifiers::collections::PlayerTrainedUnits::GetTypeName	tests/roster_collections.cpp factories	implemented	-
-0x239fae0	c6::modifiers::collections::PlayerTrainedUnits::IsStreamingCollection	tests/roster_collections.cpp streams	implemented	-
-0x239faf0	c6::modifiers::collections::PlayerTrainedUnits::GetItems	tests/roster_collections.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
-0x239fb00	c6::modifiers::collections::PlayerTrainedUnits::OnInitialize	tests/roster_collections.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
-0x23a0640	c6::modifiers::collections::UnitNearestOwnerCity::GetTypeName	tests/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
-0x23a0850	c6::modifiers::collections::UnitNearestOwnerCity::OnInitialize	tests/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
-0x23a09a0	c6::modifiers::collections::UnitNearestOwnerCity::OnCityBuiltOrDestroyed	tests/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
-0x23fa150	c6::modifiers::collections::AllPlayers::OnInitialize lambda player_destroyed	tests/roster_collections.cpp players	implemented	-
-0x23fa270	c6::modifiers::collections::AllPlayers::OnInitialize lambda player_initialized/revived	tests/roster_collections.cpp players	implemented	-
-0x23fa8b0	c6::modifiers::collections::AllUnits::OnInitialize lambda unit_created	tests/roster_collections.cpp units	implemented	-
-0x23fa9d0	c6::modifiers::collections::AllUnits::OnInitialize lambda unit_destroyed	tests/roster_collections.cpp units	implemented	-
-0x23fb210	c6::modifiers::collections::MajorPlayers::OnInitialize lambda player_destroyed	tests/roster_collections.cpp players	implemented	-
-0x23fb340	c6::modifiers::collections::MajorPlayers::OnInitialize lambda player_initialized/revived	tests/roster_collections.cpp players	implemented	-
-0x23fb6f0	c6::modifiers::collections::PlayerCapitalCity::OnInitialize lambda capital_changed	tests/roster_collections.cpp cities	implemented	-
-0x23fb7d0	c6::modifiers::collections::PlayerCapitalCity::OnInitialize lambda city_destroyed	tests/roster_collections.cpp cities	implemented	-
-0x23fc1c0	c6::modifiers::collections::PlayerUnits::OnInitialize lambda unit_created	tests/roster_collections.cpp units	implemented	-
-0x23fc2f0	c6::modifiers::collections::PlayerUnits::OnInitialize lambda unit_destroyed	tests/roster_collections.cpp units	implemented	-
-0x240ab80	c6::modifiers::collections::AllCities::OnInitialize lambda built	tests/roster_collections.cpp cities	implemented	-
-0x240aca0	c6::modifiers::collections::AllCities::OnInitialize lambda city_destroyed	tests/roster_collections.cpp cities	implemented	-
-0x240adc0	c6::modifiers::collections::AllDistricts::OnInitialize lambda constructed	tests/roster_collections.cpp districts	implemented	-
-0x240af00	c6::modifiers::collections::AllDistricts::OnInitialize lambda district_destroyed	tests/roster_collections.cpp districts	implemented	-
-0x240c080	c6::modifiers::collections::CityDistricts::OnInitialize lambda constructed	tests/roster_collections.cpp districts	implemented	-
-0x240c220	c6::modifiers::collections::CityDistricts::OnInitialize lambda district_destroyed	tests/roster_collections.cpp districts	implemented	-
-0x240c370	c6::modifiers::collections::CityTrainedUnits::OnInitialize lambda unit_initialized	tests/roster_collections.cpp streams	implemented	-
-0x240d970	c6::modifiers::collections::PlayerCities::OnInitialize lambda built	tests/roster_collections.cpp cities	implemented	-
-0x240dab0	c6::modifiers::collections::PlayerCities::OnInitialize lambda city_destroyed	tests/roster_collections.cpp cities	implemented	-
-0x240dbe0	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize lambda unit_created	tests/roster_collections.cpp units	implemented	-
-0x240dd40	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize lambda unit_destroyed	tests/roster_collections.cpp units	implemented	-
-0x240dea0	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize lambda token	tests/roster_collections.cpp units	implemented	-
-0x240e140	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize lambda player_destroyed/revived	tests/roster_collections.cpp units	implemented	-
-0x240e300	c6::modifiers::collections::PlayerDistricts::OnInitialize lambda constructed	tests/roster_collections.cpp districts	implemented	-
-0x240e450	c6::modifiers::collections::PlayerDistricts::OnInitialize lambda district_destroyed	tests/roster_collections.cpp districts	implemented	-
-0x240e580	c6::modifiers::collections::PlayerGovernors::OnInitialize lambda appointed	tests/roster_collections.cpp players	implemented	-
-0x240e6c0	c6::modifiers::collections::PlayerTrainedUnits::OnInitialize lambda unit_initialized	tests/roster_collections.cpp streams	implemented	-
-0x240eba0	c6::modifiers::collections::UnitNearestOwnerCity::OnInitialize lambda built	tests/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
-0x240ec80	c6::modifiers::collections::UnitNearestOwnerCity::OnInitialize lambda city_destroyed	tests/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
-0x233fd10	c6::modifiers::collections::MajorOpposingPlayers::GetTypeName	tests/game_effects_external_types.cpp opposing_players	implemented	-
-0x233fd50	c6::modifiers::collections::MajorOpposingPlayers::GetItems	tests/game_effects_external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
-0x233fe40	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize	tests/game_effects_external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
-0x23fad10	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize lambda player_destroyed	tests/game_effects_external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
-0x23fae50	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize lambda player_initialized/revived	tests/game_effects_external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
-0x2340910	c6::modifiers::collections::MajorTeams::GetTypeName	tests/game_effects_external_types.cpp major_teams	implemented	-
-0x2340930	c6::modifiers::collections::MajorTeams::GetItems	tests/game_effects_external_types.cpp major_teams	implemented	Uses pooled team wrappers. Pointer order depends on allocation.
-0x2340a40	c6::modifiers::collections::MajorTeams::OnInitialize	tests/game_effects_external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
-0x23fb540	c6::modifiers::collections::MajorTeams::OnInitialize lambda player change	tests/game_effects_external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
-0x2340be0	c6::modifiers::collections::MajorTeams::OnPlayerRemovedFromOrAddedToGame	tests/game_effects_external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
-0x2342c50	c6::modifiers::collections::TeamPlayers::GetTypeName	tests/game_effects_external_types.cpp team_players	implemented	-
-0x2342c70	c6::modifiers::collections::TeamPlayers::GetItems	tests/game_effects_external_types.cpp team_players	implemented	Caller supplies roster views and signals.
-0x2342d90	c6::modifiers::collections::TeamPlayers::OnInitialize	tests/game_effects_external_types.cpp team_players	implemented	Caller supplies roster views and signals.
-0x23fc720	c6::modifiers::collections::TeamPlayers::OnInitialize lambda player change	tests/game_effects_external_types.cpp team_players	implemented	Caller supplies roster views and signals.
-0x2342f30	c6::modifiers::collections::TeamPlayers::OnPlayerRemovedFromOrAddedToGame	tests/game_effects_external_types.cpp team_players	implemented	Caller supplies roster views and signals.
+0x233e7f0	c6::modifiers::collections::AllPlayers::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x233e810	c6::modifiers::collections::AllPlayers::GetItems	tests/c6/modifiers/collections/roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
+0x233e9e0	c6::modifiers::collections::AllPlayers::OnInitialize	tests/c6/modifiers/collections/roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
+0x233f3d0	c6::modifiers::collections::AllUnits::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x233f3f0	c6::modifiers::collections::AllUnits::GetItems	tests/c6/modifiers/collections/roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
+0x233f670	c6::modifiers::collections::AllUnits::OnInitialize	tests/c6/modifiers/collections/roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
+0x2340580	c6::modifiers::collections::MajorPlayers::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x23405a0	c6::modifiers::collections::MajorPlayers::GetItems	tests/c6/modifiers/collections/roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
+0x2340690	c6::modifiers::collections::MajorPlayers::OnInitialize	tests/c6/modifiers/collections/roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
+0x2340c00	c6::modifiers::collections::OwnerCity::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x2340c30	c6::modifiers::collections::OwnerCity::GetItems	tests/c6/modifiers/collections/roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x2340c90	c6::modifiers::collections::OwnerCity::OnInitialize	tests/c6/modifiers/collections/roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x2340ff0	c6::modifiers::collections::PlayerCapitalCity::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x2341010	c6::modifiers::collections::PlayerCapitalCity::GetItems	tests/c6/modifiers/collections/roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x2341150	c6::modifiers::collections::PlayerCapitalCity::OnInitialize	tests/c6/modifiers/collections/roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x2341290	c6::modifiers::collections::PlayerCapitalCity::OnPlayerCapitalCityChanged	tests/c6/modifiers/collections/roster.cpp cities	implemented	-
+0x23412e0	c6::modifiers::collections::PlayerCapitalCity::OnCityDestroyed	tests/c6/modifiers/collections/roster.cpp cities	implemented	-
+0x2342050	c6::modifiers::collections::PlayerUnits::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x2342070	c6::modifiers::collections::PlayerUnits::GetItems	tests/c6/modifiers/collections/roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
+0x23421b0	c6::modifiers::collections::PlayerUnits::OnInitialize	tests/c6/modifiers/collections/roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
+0x2398bf0	c6::modifiers::collections::AllCities::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x2398c10	c6::modifiers::collections::AllCities::GetItems	tests/c6/modifiers/collections/roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x2398d60	c6::modifiers::collections::AllCities::OnInitialize	tests/c6/modifiers/collections/roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x2398f30	c6::modifiers::collections::AllDistricts::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x2398f50	c6::modifiers::collections::AllDistricts::GetItems	tests/c6/modifiers/collections/roster.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
+0x23990c0	c6::modifiers::collections::AllDistricts::OnInitialize	tests/c6/modifiers/collections/roster.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
+0x239b310	c6::modifiers::collections::CityDistricts::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x239b330	c6::modifiers::collections::CityDistricts::GetItems	tests/c6/modifiers/collections/roster.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
+0x239b4a0	c6::modifiers::collections::CityDistricts::OnInitialize	tests/c6/modifiers/collections/roster.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
+0x239b770	c6::modifiers::collections::CityTrainedUnits::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x239b790	c6::modifiers::collections::CityTrainedUnits::IsStreamingCollection	tests/c6/modifiers/collections/roster.cpp streams	implemented	-
+0x239b7a0	c6::modifiers::collections::CityTrainedUnits::GetItems	tests/c6/modifiers/collections/roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
+0x239b7b0	c6::modifiers::collections::CityTrainedUnits::OnInitialize	tests/c6/modifiers/collections/roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
+0x239e550	c6::modifiers::collections::PlayerBuiltCities::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x239e570	c6::modifiers::collections::PlayerBuiltCities::IsStreamingCollection	tests/c6/modifiers/collections/roster.cpp streams	implemented	-
+0x239e580	c6::modifiers::collections::PlayerBuiltCities::GetItems	tests/c6/modifiers/collections/roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
+0x239e590	c6::modifiers::collections::PlayerBuiltCities::OnInitialize	tests/c6/modifiers/collections/roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
+0x239e670	c6::modifiers::collections::PlayerBuiltCities::OnCityCreated	tests/c6/modifiers/collections/roster.cpp streams	implemented	-
+0x239eb80	c6::modifiers::collections::PlayerCities::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x239eba0	c6::modifiers::collections::PlayerCities::GetItems	tests/c6/modifiers/collections/roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x239ece0	c6::modifiers::collections::PlayerCities::OnInitialize	tests/c6/modifiers/collections/roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x239ef50	c6::modifiers::collections::PlayerCityStateUnits::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x239ef70	c6::modifiers::collections::PlayerCityStateUnits::GetItems	tests/c6/modifiers/collections/roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
+0x239f120	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize	tests/c6/modifiers/collections/roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
+0x239f4c0	c6::modifiers::collections::PlayerDistricts::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x239f4e0	c6::modifiers::collections::PlayerDistricts::GetItems	tests/c6/modifiers/collections/roster.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
+0x239f610	c6::modifiers::collections::PlayerDistricts::OnInitialize	tests/c6/modifiers/collections/roster.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
+0x239f7f0	c6::modifiers::collections::PlayerGovernors::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x239f810	c6::modifiers::collections::PlayerGovernors::GetItems	tests/c6/modifiers/collections/roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
+0x239f970	c6::modifiers::collections::PlayerGovernors::OnInitialize	tests/c6/modifiers/collections/roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
+0x239fac0	c6::modifiers::collections::PlayerTrainedUnits::GetTypeName	tests/c6/modifiers/collections/roster.cpp factories	implemented	-
+0x239fae0	c6::modifiers::collections::PlayerTrainedUnits::IsStreamingCollection	tests/c6/modifiers/collections/roster.cpp streams	implemented	-
+0x239faf0	c6::modifiers::collections::PlayerTrainedUnits::GetItems	tests/c6/modifiers/collections/roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
+0x239fb00	c6::modifiers::collections::PlayerTrainedUnits::OnInitialize	tests/c6/modifiers/collections/roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
+0x23a0640	c6::modifiers::collections::UnitNearestOwnerCity::GetTypeName	tests/c6/village/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
+0x23a0850	c6::modifiers::collections::UnitNearestOwnerCity::OnInitialize	tests/c6/village/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
+0x23a09a0	c6::modifiers::collections::UnitNearestOwnerCity::OnCityBuiltOrDestroyed	tests/c6/village/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
+0x23fa150	c6::modifiers::collections::AllPlayers::OnInitialize lambda player_destroyed	tests/c6/modifiers/collections/roster.cpp players	implemented	-
+0x23fa270	c6::modifiers::collections::AllPlayers::OnInitialize lambda player_initialized/revived	tests/c6/modifiers/collections/roster.cpp players	implemented	-
+0x23fa8b0	c6::modifiers::collections::AllUnits::OnInitialize lambda unit_created	tests/c6/modifiers/collections/roster.cpp units	implemented	-
+0x23fa9d0	c6::modifiers::collections::AllUnits::OnInitialize lambda unit_destroyed	tests/c6/modifiers/collections/roster.cpp units	implemented	-
+0x23fb210	c6::modifiers::collections::MajorPlayers::OnInitialize lambda player_destroyed	tests/c6/modifiers/collections/roster.cpp players	implemented	-
+0x23fb340	c6::modifiers::collections::MajorPlayers::OnInitialize lambda player_initialized/revived	tests/c6/modifiers/collections/roster.cpp players	implemented	-
+0x23fb6f0	c6::modifiers::collections::PlayerCapitalCity::OnInitialize lambda capital_changed	tests/c6/modifiers/collections/roster.cpp cities	implemented	-
+0x23fb7d0	c6::modifiers::collections::PlayerCapitalCity::OnInitialize lambda city_destroyed	tests/c6/modifiers/collections/roster.cpp cities	implemented	-
+0x23fc1c0	c6::modifiers::collections::PlayerUnits::OnInitialize lambda unit_created	tests/c6/modifiers/collections/roster.cpp units	implemented	-
+0x23fc2f0	c6::modifiers::collections::PlayerUnits::OnInitialize lambda unit_destroyed	tests/c6/modifiers/collections/roster.cpp units	implemented	-
+0x240ab80	c6::modifiers::collections::AllCities::OnInitialize lambda built	tests/c6/modifiers/collections/roster.cpp cities	implemented	-
+0x240aca0	c6::modifiers::collections::AllCities::OnInitialize lambda city_destroyed	tests/c6/modifiers/collections/roster.cpp cities	implemented	-
+0x240adc0	c6::modifiers::collections::AllDistricts::OnInitialize lambda constructed	tests/c6/modifiers/collections/roster.cpp districts	implemented	-
+0x240af00	c6::modifiers::collections::AllDistricts::OnInitialize lambda district_destroyed	tests/c6/modifiers/collections/roster.cpp districts	implemented	-
+0x240c080	c6::modifiers::collections::CityDistricts::OnInitialize lambda constructed	tests/c6/modifiers/collections/roster.cpp districts	implemented	-
+0x240c220	c6::modifiers::collections::CityDistricts::OnInitialize lambda district_destroyed	tests/c6/modifiers/collections/roster.cpp districts	implemented	-
+0x240c370	c6::modifiers::collections::CityTrainedUnits::OnInitialize lambda unit_initialized	tests/c6/modifiers/collections/roster.cpp streams	implemented	-
+0x240d970	c6::modifiers::collections::PlayerCities::OnInitialize lambda built	tests/c6/modifiers/collections/roster.cpp cities	implemented	-
+0x240dab0	c6::modifiers::collections::PlayerCities::OnInitialize lambda city_destroyed	tests/c6/modifiers/collections/roster.cpp cities	implemented	-
+0x240dbe0	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize lambda unit_created	tests/c6/modifiers/collections/roster.cpp units	implemented	-
+0x240dd40	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize lambda unit_destroyed	tests/c6/modifiers/collections/roster.cpp units	implemented	-
+0x240dea0	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize lambda token	tests/c6/modifiers/collections/roster.cpp units	implemented	-
+0x240e140	c6::modifiers::collections::PlayerCityStateUnits::OnInitialize lambda player_destroyed/revived	tests/c6/modifiers/collections/roster.cpp units	implemented	-
+0x240e300	c6::modifiers::collections::PlayerDistricts::OnInitialize lambda constructed	tests/c6/modifiers/collections/roster.cpp districts	implemented	-
+0x240e450	c6::modifiers::collections::PlayerDistricts::OnInitialize lambda district_destroyed	tests/c6/modifiers/collections/roster.cpp districts	implemented	-
+0x240e580	c6::modifiers::collections::PlayerGovernors::OnInitialize lambda appointed	tests/c6/modifiers/collections/roster.cpp players	implemented	-
+0x240e6c0	c6::modifiers::collections::PlayerTrainedUnits::OnInitialize lambda unit_initialized	tests/c6/modifiers/collections/roster.cpp streams	implemented	-
+0x240eba0	c6::modifiers::collections::UnitNearestOwnerCity::OnInitialize lambda built	tests/c6/village/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
+0x240ec80	c6::modifiers::collections::UnitNearestOwnerCity::OnInitialize lambda city_destroyed	tests/c6/village/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
+0x233fd10	c6::modifiers::collections::MajorOpposingPlayers::GetTypeName	tests/c6/modifiers/events/external_types.cpp opposing_players	implemented	-
+0x233fd50	c6::modifiers::collections::MajorOpposingPlayers::GetItems	tests/c6/modifiers/events/external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x233fe40	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize	tests/c6/modifiers/events/external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x23fad10	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize lambda player_destroyed	tests/c6/modifiers/events/external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x23fae50	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize lambda player_initialized/revived	tests/c6/modifiers/events/external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x2340910	c6::modifiers::collections::MajorTeams::GetTypeName	tests/c6/modifiers/events/external_types.cpp major_teams	implemented	-
+0x2340930	c6::modifiers::collections::MajorTeams::GetItems	tests/c6/modifiers/events/external_types.cpp major_teams	implemented	Uses pooled team wrappers. Pointer order depends on allocation.
+0x2340a40	c6::modifiers::collections::MajorTeams::OnInitialize	tests/c6/modifiers/events/external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
+0x23fb540	c6::modifiers::collections::MajorTeams::OnInitialize lambda player change	tests/c6/modifiers/events/external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
+0x2340be0	c6::modifiers::collections::MajorTeams::OnPlayerRemovedFromOrAddedToGame	tests/c6/modifiers/events/external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
+0x2342c50	c6::modifiers::collections::TeamPlayers::GetTypeName	tests/c6/modifiers/events/external_types.cpp team_players	implemented	-
+0x2342c70	c6::modifiers::collections::TeamPlayers::GetItems	tests/c6/modifiers/events/external_types.cpp team_players	implemented	Caller supplies roster views and signals.
+0x2342d90	c6::modifiers::collections::TeamPlayers::OnInitialize	tests/c6/modifiers/events/external_types.cpp team_players	implemented	Caller supplies roster views and signals.
+0x23fc720	c6::modifiers::collections::TeamPlayers::OnInitialize lambda player change	tests/c6/modifiers/events/external_types.cpp team_players	implemented	Caller supplies roster views and signals.
+0x2342f30	c6::modifiers::collections::TeamPlayers::OnPlayerRemovedFromOrAddedToGame	tests/c6/modifiers/events/external_types.cpp team_players	implemented	Caller supplies roster views and signals.

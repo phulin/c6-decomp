@@ -1,6 +1,6 @@
 # City AI turns and production
 
-The [function records](functions/ai_cities.tsv) cover 49 Linux XP2 entries. The C++ checks in [tests/ai_cities.cpp](../tests/ai_cities.cpp) exercise each entry with synthetic inputs.
+The [function records](functions/ai_cities.tsv) cover 49 Linux XP2 entries. The C++ checks in [tests/c6/ai_cities/ai_cities.cpp](../tests/c6/ai_cities/ai_cities.cpp) exercise each entry with synthetic inputs.
 
 ## Binding an initialized game
 

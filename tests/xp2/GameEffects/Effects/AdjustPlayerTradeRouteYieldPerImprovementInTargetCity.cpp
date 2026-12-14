@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerTradeRouteYieldPerImprovementInTargetCity.hpp"
+
+// XP2 test 0x2351660 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeName
+// XP2 test 0x2351670 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeInfo
+// XP2 test 0x2432530 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::~AdjustPlayerTradeRouteYieldPerImprovementInTargetCity
+// XP2 test 0x24a0c60 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity

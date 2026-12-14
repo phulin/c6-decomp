@@ -1,21 +1,21 @@
 rva	implementation	test	status	limits
-0x23b4590	c6::requirements::CombatAttackerIsEmergencyMember::OnInitialize	tests/emergency_requirements.cpp constants	implemented	Resolved modifier interfaces and proposed combat
-0x23b4750	c6::requirements::CombatDefenderIsEmergencyMember::OnInitialize	tests/emergency_requirements.cpp constants	implemented	Resolved modifier interfaces and proposed combat
-0x23b7960	c6::requirements::PlayerAtWarWithEmergencyPlayer::OnInitialize	tests/emergency_requirements.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
-0x23b7a30	c6::requirements::PlayerAtWarWithEmergencyPlayer::Test	tests/emergency_requirements.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
-0x23b7b30	c6::requirements::PlayerAtWarWithEmergencyPlayer::OnPlayerTurnStart	tests/emergency_requirements.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
-0x23bd060	c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::OnInitialize	tests/emergency_requirements.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
-0x23bd110	c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::Test	tests/emergency_requirements.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
-0x23bd220	c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::OnPlayerTurnStart	tests/emergency_requirements.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
-0x23f2340	c6::requirements::CombatAttackerIsEmergencyMemberWithScore::OnInitialize	tests/emergency_requirements.cpp constants	implemented	Resolved modifier interfaces and proposed combat
-0x23f2440	c6::requirements::CombatDefenderIsEmergencyMemberWithScore::OnInitialize	tests/emergency_requirements.cpp constants	implemented	Resolved modifier interfaces and proposed combat
-0x23f2e70	c6::requirements::PlayerGotFirstPlaceInEmergency::OnInitialize	tests/emergency_requirements.cpp constants	implemented	Resolved modifier and player interfaces
-0x23f2f30	c6::requirements::PlayerGotHighTierScoreInEmergency::OnInitialize	tests/emergency_requirements.cpp constants	implemented	Resolved modifier and player interfaces
-0x23f2ff0	c6::requirements::PlayerGotLowTierScoreInEmergency::OnInitialize	tests/emergency_requirements.cpp constants	implemented	Resolved modifier and player interfaces
-0x23f3730	c6::requirements::PlayerInJointEmergency::OnInitialize	tests/emergency_requirements.cpp joint	implemented	Bound player objects, HostileOnly argument and event source
-0x23f3940	c6::requirements::PlayerInJointEmergency::Test	tests/emergency_requirements.cpp joint	implemented	Bound player objects, HostileOnly argument and event source
-0x23f3a90	c6::requirements::PlayerInJointEmergency::OnEmergencyStartOrEnd	tests/emergency_requirements.cpp joint	implemented	Bound player objects, HostileOnly argument and event source
-0x23f3b60	c6::requirements::PlayerIsEmergencyMemberWithScore::OnInitialize	tests/emergency_requirements.cpp constants	implemented	Resolved modifier and player interfaces
-0x2411b50	c6::requirements::PlayerAtWarWithEmergencyPlayer::OnTurnSignal	tests/emergency_requirements.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
-0x2414080	c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::OnTurnSignal	tests/emergency_requirements.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
-0x241a8a0	c6::requirements::PlayerInJointEmergency::OnEmergencySignal	tests/emergency_requirements.cpp joint	implemented	Bound player objects, HostileOnly argument and event source
+0x23b4590	c6::requirements::CombatAttackerIsEmergencyMember::OnInitialize	tests/c6/requirements/emergency.cpp constants	implemented	Resolved modifier interfaces and proposed combat
+0x23b4750	c6::requirements::CombatDefenderIsEmergencyMember::OnInitialize	tests/c6/requirements/emergency.cpp constants	implemented	Resolved modifier interfaces and proposed combat
+0x23b7960	c6::requirements::PlayerAtWarWithEmergencyPlayer::OnInitialize	tests/c6/requirements/emergency.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
+0x23b7a30	c6::requirements::PlayerAtWarWithEmergencyPlayer::Test	tests/c6/requirements/emergency.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
+0x23b7b30	c6::requirements::PlayerAtWarWithEmergencyPlayer::OnPlayerTurnStart	tests/c6/requirements/emergency.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
+0x23bd060	c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::OnInitialize	tests/c6/requirements/emergency.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
+0x23bd110	c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::Test	tests/c6/requirements/emergency.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
+0x23bd220	c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::OnPlayerTurnStart	tests/c6/requirements/emergency.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
+0x23f2340	c6::requirements::CombatAttackerIsEmergencyMemberWithScore::OnInitialize	tests/c6/requirements/emergency.cpp constants	implemented	Resolved modifier interfaces and proposed combat
+0x23f2440	c6::requirements::CombatDefenderIsEmergencyMemberWithScore::OnInitialize	tests/c6/requirements/emergency.cpp constants	implemented	Resolved modifier interfaces and proposed combat
+0x23f2e70	c6::requirements::PlayerGotFirstPlaceInEmergency::OnInitialize	tests/c6/requirements/emergency.cpp constants	implemented	Resolved modifier and player interfaces
+0x23f2f30	c6::requirements::PlayerGotHighTierScoreInEmergency::OnInitialize	tests/c6/requirements/emergency.cpp constants	implemented	Resolved modifier and player interfaces
+0x23f2ff0	c6::requirements::PlayerGotLowTierScoreInEmergency::OnInitialize	tests/c6/requirements/emergency.cpp constants	implemented	Resolved modifier and player interfaces
+0x23f3730	c6::requirements::PlayerInJointEmergency::OnInitialize	tests/c6/requirements/emergency.cpp joint	implemented	Bound player objects, HostileOnly argument and event source
+0x23f3940	c6::requirements::PlayerInJointEmergency::Test	tests/c6/requirements/emergency.cpp joint	implemented	Bound player objects, HostileOnly argument and event source
+0x23f3a90	c6::requirements::PlayerInJointEmergency::OnEmergencyStartOrEnd	tests/c6/requirements/emergency.cpp joint	implemented	Bound player objects, HostileOnly argument and event source
+0x23f3b60	c6::requirements::PlayerIsEmergencyMemberWithScore::OnInitialize	tests/c6/requirements/emergency.cpp constants	implemented	Resolved modifier and player interfaces
+0x2411b50	c6::requirements::PlayerAtWarWithEmergencyPlayer::OnTurnSignal	tests/c6/requirements/emergency.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
+0x2414080	c6::requirements::PlayerHasEnvoyWithEmergencyPlayer::OnTurnSignal	tests/c6/requirements/emergency.cpp turn	implemented	Supplied player, plot, relation and envoy bindings
+0x241a8a0	c6::requirements::PlayerInJointEmergency::OnEmergencySignal	tests/c6/requirements/emergency.cpp joint	implemented	Bound player objects, HostileOnly argument and event source

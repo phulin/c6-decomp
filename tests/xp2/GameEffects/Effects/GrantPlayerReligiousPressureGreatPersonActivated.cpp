@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/GrantPlayerReligiousPressureGreatPersonActivated.hpp"
+
+// XP2 test 0x236beb0 GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName
+// XP2 test 0x236bec0 GrantPlayerReligiousPressureGreatPersonActivated::GetTypeInfo
+// XP2 test 0x24346f0 GrantPlayerReligiousPressureGreatPersonActivated::~GrantPlayerReligiousPressureGreatPersonActivated
+// XP2 test 0x24eac90 GrantPlayerReligiousPressureGreatPersonActivated::GrantPlayerReligiousPressureGreatPersonActivated

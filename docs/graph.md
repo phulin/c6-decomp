@@ -2,12 +2,11 @@
 
 ## Current implementation estimate
 
-The [runtime audit](runtime_effects.md) exposed three victory collections
-referenced by requirement arguments. Including them expands the stock walk
-from 38,450 to **38,487 addresses**, including 14,877 with records. Of 291
-selected candidates, 283 are closures. Folding them leaves **eight distinct
-pending functions** in both the stock and broader walks. The project has
-20,456 implemented addresses and no partial records.
+At `a27670a9` the project records 20,556 implemented addresses and no
+remaining partial records. The stock walk reaches 38,487 addresses,
+including 14,891 with records. All 279 remaining stock candidates
+are closures with recorded owners. After folding closures, **zero selected
+functions lack a record** in either the stock or broader walk.
 
 The [function records](functions/README.md) identify tests and supplied
 dependencies. A completed caller may still rely on a host callback. For
@@ -35,7 +34,7 @@ implementations from the pending count.
 
 These are planning estimates for external player choices and supplied
 catalog inputs. The walk filters 33,439 entries and leaves 106,516
-unvisited. The [unvisited breakdown](unvisited.md) identifies 115 larger
+unvisited. The [unvisited breakdown](unvisited.md) identifies 112 larger
 behavior or access functions outside both estimates with at least one
 non-excluded caller. Neither group is proof of irrelevance. Library templates
 can share an implementation, while a single indirect call can hide
@@ -64,7 +63,7 @@ specific call sites appear in [the trigger list](runtime_triggers.tsv).
 None of these counts establishes which scenario callbacks actually run.
 
 For a separate estimate of adding autonomous minor players and barbarians,
-see [NPC policy scope](npc.md#optional-policy-scope).
+see [NPC policy scope](npc.md#autonomous-barbarians-and-city-states).
 
 ## Auditing indirect calls
 
@@ -174,7 +173,7 @@ walk, whereas `extra_slots` shows additions only.
   evidence for city, player and message handlers. Both base and derived
   handlers can survive. Three unmatched commands and one unmatched rule
   are listed in `summary.json`. `boosts.tsv` maps the 64 initialization
-  cases in [research_init.cpp](../src/research_init.cpp) to 74 listener
+  cases in [research_init.cpp](../src/c6/research/research_init.cpp) to 74 listener
   sites, 52 with fixture definitions.
 * `observed.tsv` pairs adjacent XP2 stack frames at indirect calls using
   the saved return address minus one. Of 633 distinct pairs, 212 match a
@@ -246,6 +245,6 @@ other listeners. Canal direction at `0x2bd5f10` is a candidate at
 The 118 also include four subscription entries and 64 conditional entries
 for territory generation (37), city naming RNG (17) and agenda state or
 RNG (10). Keep 24 likely equivalents separate. The quest switch bodies in
-[quests.cpp](../src/quests.cpp) cover related branches for 23 specialized
+[quests.cpp](../src/c6/quests/quests.cpp) cover related branches for 23 specialized
 entries, and `0x29efc10` forwards to recorded `0x2de5c40`. Verify each
 against current C++ before adding an implementation record.

@@ -1,132 +1,132 @@
 rva	implementation	test	status	limits
-0x242d2e0	c6::climate::Manager::GetPlayerCO2Footprint	tests/climate.cpp models	implemented	-
-0x2430380	c6::climate::Manager::GetClimateChangeLevel	tests/climate.cpp models	implemented	-
-0x243d090	c6::climate::AtmosphereModel::GetPlayerCO2Footprint	tests/climate.cpp models	implemented	-
-0x243d5d0	c6::climate::ClimateDataModel::GetClimateChangeLevel	tests/climate.cpp models	implemented	-
-0x2730900	c6::climate::Manager::GetClimateModel	tests/climate.cpp models	implemented	-
-0x2730910	c6::climate::ClimateDataModel::GetValues	tests/climate.cpp models	implemented	-
-0x2730cc0	c6::climate::Manager::GetValues	tests/climate.cpp models	implemented	-
-0x2730df0	c6::climate::ClimateData::~ClimateData	tests/climate.cpp climate_storage	implemented	Standard storage destruction. Fuel rows belong to the shared ResourceClimate.
-0x2939330	c6::climate::Manager::GetPlayerThisTurnCO2	tests/climate.cpp models	implemented	-
-0x2939350	c6::climate::Manager::GetPlayerLastTurnCO2	tests/climate.cpp models	implemented	-
-0x2939370	c6::climate::Manager::GetLastTurnWorstCO2	tests/climate.cpp models	implemented	-
-0x2939390	c6::climate::Manager::GetLastTurnAverageCO2	tests/climate.cpp models	implemented	-
-0x2939640	c6::climate::AtmosphereModel::GetPlayerThisTurnCO2	tests/climate.cpp models	implemented	-
-0x2939650	c6::climate::ClimateData::GetPlayerThisTurnCO2	tests/climate.cpp models	implemented	-
-0x2939670	c6::climate::AtmosphereModel::GetPlayerLastTurnCO2	tests/climate.cpp models	implemented	-
-0x2939680	c6::climate::ClimateData::GetPlayerLastTurnCO2	tests/climate.cpp models	implemented	-
-0x29396a0	c6::climate::AtmosphereModel::GetLastTurnWorstCO2	tests/climate.cpp models	implemented	-
-0x29396b0	c6::climate::ClimateData::GetLastTurnWorstCO2	tests/climate.cpp models	implemented	-
-0x29396c0	c6::climate::AtmosphereModel::GetLastTurnAverageCO2	tests/climate.cpp models	implemented	-
-0x29396d0	c6::climate::ClimateData::GetLastTurnAverageCO2	tests/climate.cpp models	implemented	-
-0x2953ab0	c6::climate::Manager::GetCoastalLowlandIndex	tests/climate.cpp register_lowland	implemented	Supply ordered definitions with type hashes.
-0x295b870	c6::climate::CoastalLowlandTypeIndex	tests/climate.cpp register_lowland	implemented	Supply dense collection indices and unique hashes.
-0x2967940	c6::climate::ClimateData::ClimateData	tests/climate.cpp climate_storage	implemented	Borrows ResourceClimate. Fixed-size emission arrays. Archive registration omitted.
-0x29686e0	c6::climate::ClimateData::Initialize	tests/climate.cpp initialize, tests/weather.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
-0x2968950	c6::climate::ClimateData::InitializeLists	tests/climate.cpp initialize, tests/weather.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
-0x2968b00	c6::climate::ClimateData::GetClimateChangeLevel	tests/climate.cpp models	implemented	-
-0x2968b20	c6::climate::ClimateData::GetClimateChangeFromRealism	tests/climate.cpp models	implemented	Supplied realism index and lookup.
-0x2968b60	c6::climate::ClimateData::GetClimateChangeFromTemperature	tests/climate.cpp temperature	implemented	-
-0x2968b90	c6::climate::ClimateData::GetTemperatureChange	tests/climate.cpp models	implemented	Resolved map size and XP2 row.
-0x2968c50	c6::climate::ClimateData::GetTotalCO2Footprint	tests/climate.cpp models	implemented	Supplied ever-alive major IDs.
-0x2968e30	c6::climate::ClimateData::GetPlayerCO2Footprint	tests/climate.cpp models	implemented	Supplied resource and fuel joins and speed.
-0x2968f90	c6::climate::ClimateData::GetPlayerResourceConsumption	tests/climate.cpp consumption	implemented	-
-0x2969010	c6::climate::ClimateData::GetPlayerCarbonSequestered	tests/climate.cpp consumption	implemented	-
-0x2969060	c6::climate::ClimateData::GetPlayerRawResourceConsumption	tests/climate.cpp consumption	implemented	-
-0x29690e0	c6::climate::ClimateData::GetPlayerResourceCO2Footprint	tests/climate.cpp consumption	implemented	Supplied resource and fuel join and speed.
-0x296aa60	c6::climate::ClimateDataHandler::EditStormByID	tests/weather.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
-0x296ac40	c6::climate::ClimateDataHandler::EditDroughtByID	tests/weather.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
-0x296ad60	c6::climate::ClimateDataHandler::EditOneOffByID	tests/weather.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
-0x296ae80	c6::climate::Manager::Get	tests/climate.cpp lifecycle	implemented	Per-game component slot.
-0x296aea0	c6::climate::Manager::Edit	tests/climate.cpp lifecycle	implemented	Per-game component slot.
-0x296aec0	c6::climate::Manager::RegisterComponent	tests/climate.cpp lifecycle	implemented	Game supplies the factory and stores the slot and name hash.
-0x296af40	c6::climate::Manager::CreateComponent	tests/climate.cpp lifecycle	implemented	Standard allocation, host binds game and fuel records.
-0x296afb0	c6::climate::Manager::Manager	tests/climate.cpp lifecycle	implemented	Logical archive ID and data. Native synchronization and allocator metadata excluded.
-0x296b090	c6::climate::Manager::~Manager	tests/climate.cpp lifecycle	implemented	C++ member destruction. Borrowed game, weather, map and fuel survive.
-0x296b0c0	c6::climate::Manager::operator delete	tests/climate.cpp lifecycle	implemented	C++20 destroying delete and standard allocation.
-0x296b0e0	c6::climate::Manager::Initialize	tests/climate.cpp lifecycle, tests/weather.cpp rebuild	implemented	Host supplies game and weather bindings.
-0x296b100	c6::climate::Manager::Uninitialize	tests/climate.cpp lifecycle	implemented	No operation.
-0x296b110	c6::climate::Manager::Reset	tests/climate.cpp lifecycle, tests/weather.cpp rebuild	implemented	Reuses the bound game and weather.
-0x296b470	c6::climate::Manager::DoTurn	tests/climate.cpp turns	implemented	Resolved definition joins, player lists and shared map. Absent map models zero plots.
-0x296bc30	c6::climate::Manager::GetCurrentTurnDeforestationPoints	tests/climate.cpp deforestation	implemented	Supplied ever-alive roster and live Barbarian Stats.
-0x296c380	c6::climate::Manager::SequesterCarbon	tests/climate.cpp consumption	implemented	Supplied major status and optional reporting subscriber.
-0x296c600	c6::climate::Manager::TriggerEvent	tests/climate.cpp sea_level, tests/wonders.cpp coastal_sites	implemented	Sea-level branch. Weather manager handles other operators.
-0x2972150	c6::climate::Manager::InitializeLists	tests/weather.cpp rebuild	implemented	Supplied weather component and game turn.
-0x29735b0	c6::climate::Manager::EditValues	tests/climate.cpp lifecycle	implemented	-
-0x2973ee0	c6::climate::ClimateData::GetCO2FootprintModifier	tests/climate.cpp models	implemented	-
-0x2974190	c6::climate::ClimateDataHandler::ClimateDataHandler	tests/climate.cpp climate_storage	implemented	Single data base. Model views constructed on demand. No archive or virtual table bookkeeping.
-0x2974320	c6::climate::ClimateDataHandler::EditValues	tests/climate.cpp models	implemented	-
-0x2974390	c6::climate::ClimateData::GetTotalForestedTiles	tests/climate.cpp turns	implemented	-
-0x29743a0	c6::climate::AtmosphereModel::GetTurnFirstResourceConsumed	tests/climate.cpp models	implemented	-
-0x29743f0	c6::climate::Manager::GetCO2FootprintModifier	tests/climate.cpp models	implemented	-
-0x2974420	c6::climate::Manager::GetClimateChangeForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x2974490	c6::climate::Manager::GetClimateChangeFromRealism	tests/climate.cpp models	implemented	-
-0x29744a0	c6::climate::AtmosphereModel::GetTemperatureChange	tests/climate.cpp models	implemented	-
-0x2974520	c6::climate::Manager::GetSeverityForLastSeaLevelEvent	tests/climate.cpp models, tests/wonders.cpp coastal_sites	implemented	-
-0x2974580	c6::climate::Manager::SetClimateChangeForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x2974590	c6::climate::Manager::SetSeverityForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x29746f0	c6::climate::Manager::GetTemperatureChange	tests/climate.cpp models	implemented	-
-0x2974ab0	c6::climate::Manager::HaltStormFertility	tests/climate.cpp models	implemented	-
-0x2974b30	c6::climate::Manager::GetFertilityRemovalChance	tests/climate.cpp models	implemented	-
-0x2975250	c6::climate::ClimateDataModel::ClimateDataModel	tests/climate.cpp climate_storage	implemented	Non-owning view represents virtual base sharing. Archive and virtual tables omitted.
-0x29752c0	c6::climate::ClimateData::GetTurnFirstResourceConsumed	tests/climate.cpp models	implemented	-
-0x29752d0	c6::climate::AtmosphereModel::GetCO2FootprintModifier	tests/climate.cpp models	implemented	-
-0x29752e0	c6::climate::SeaLevelModel::GetClimateChangeForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x29752f0	c6::climate::ClimateData::GetClimateChangeForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x2975300	c6::climate::ClimateDataModel::GetClimateChangeFromRealism	tests/climate.cpp models	implemented	-
-0x2975310	c6::climate::SeaLevelModel::GetSeverityForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x2975320	c6::climate::ClimateData::GetSeverityForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x2975330	c6::climate::ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x2975360	c6::climate::ClimateDataHandler::SetSeverityForLastSeaLevelEvent	tests/climate.cpp models	implemented	-
-0x2975390	c6::climate::AtmosphereModel::HaltStormFertility	tests/climate.cpp models	implemented	-
-0x29753a0	c6::climate::ClimateData::HaltStormFertility	tests/climate.cpp models	implemented	-
-0x29753b0	c6::climate::AtmosphereModel::GetFertilityRemovalChance	tests/climate.cpp models	implemented	-
-0x29753c0	c6::climate::ClimateData::GetFertilityRemovalChance	tests/climate.cpp models	implemented	-
-0x2a13500	c6::climate::Manager::GetTotalCO2Footprint	tests/climate.cpp models	implemented	-
-0x2a13520	c6::climate::Manager::GetResourceModel	tests/climate.cpp models	implemented	-
-0x2a13540	c6::climate::ResourceModel::GetCO2ByUsageTypeList	tests/climate.cpp models	implemented	-
-0x2a13b60	c6::climate::AtmosphereModel::GetTotalCO2Footprint	tests/climate.cpp models	implemented	-
-0x2a13b70	c6::climate::ClimateData::GetCO2ByUsageTypeList	tests/climate.cpp models	implemented	-
-0x2c87b40	c6::climate::Manager::GetSeaLevelModel	tests/climate.cpp models	implemented	-
-0x2c87b70	c6::climate::SeaLevelModel::GetTilesFlooded	tests/climate.cpp models	implemented	-
-0x2c87b80	c6::climate::SeaLevelModel::GetTilesSubmerged	tests/climate.cpp models	implemented	-
-0x2c87b90	c6::climate::Manager::GetAtmosphereModel	tests/climate.cpp models	implemented	-
-0x2c87e30	c6::climate::ClimateData::GetTilesFlooded	tests/climate.cpp models	implemented	-
-0x2c87e40	c6::climate::ClimateData::GetTilesSubmerged	tests/climate.cpp models	implemented	-
-0x2dd8170	c6::climate::Manager::AddIce	tests/climate.cpp ice_and_flags	implemented	Volatile flag stored in a parallel plot set.
-0x2dd81f0	c6::climate::Manager::MeltIce	tests/climate.cpp ice_and_flags	implemented	Shared feature field and report. Terrain builder subscribers external.
-0x2dd82c0	c6::climate::Manager::GetIceLossEvent	tests/climate.cpp ice_and_flags	implemented	-
-0x2dea090	c6::climate::AtmosphereModel::HaltFloodFertility	tests/climate.cpp models	implemented	-
-0x2dea550	c6::climate::ClimateData::HaltFloodFertility	tests/climate.cpp models	implemented	-
-0x2dedc20	c6::climate::CoastalLowlandDataModel::InitializeCoastalLowlands	tests/terrain.cpp flood_protection	implemented	BuildingDefinition carries the resolved XP2 flag.
-0x2dedd70	c6::climate::Manager::GetCoastalLowLand	tests/climate.cpp ice_and_flags	implemented	-
-0x2deddc0	c6::climate::Manager::GetCoastalLowlandType	tests/climate.cpp ice_and_flags	implemented	-
-0x2dedde0	c6::climate::Manager::IsFlooded	tests/climate.cpp ice_and_flags	implemented	-
-0x2dede00	c6::climate::Manager::IsSubmerged	tests/climate.cpp ice_and_flags	implemented	-
-0x2dede20	c6::climate::Manager::IsProtected	tests/terrain.cpp flood_protection	implemented	-
-0x2dede40	c6::climate::Manager::GetProtectedPlots	tests/terrain.cpp flood_protection	implemented	Requires live terrain and city roster.
-0x2dedf30	c6::climate::Manager::HasFloodProtection	tests/terrain.cpp flood_protection	implemented	Uses live buildings and whole queue progress.
-0x2dee130	c6::climate::Manager::HasFloodProtectionAt	tests/terrain.cpp flood_protection	implemented	Requires live terrain and city roster.
-0x2dee2b0	c6::climate::Manager::AddCoastalLowland	tests/climate.cpp register_lowland, tests/terrain.cpp lowland_rivers	implemented	Bind terrain for river snapshots. Missing plot has empty river state. Reports use a host subscriber.
-0x2dee610	c6::climate::Manager::EditCoastalLowLand	tests/climate.cpp ice_and_flags	implemented	-
-0x2dee660	c6::climate::Manager::SetFlooded	tests/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
-0x2dee7f0	c6::climate::Manager::SetSubmerged	tests/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
-0x2dee980	c6::climate::Manager::SetProtected	tests/wonders.cpp coastal_completion	implemented	Local observer visibility and event delivery are external.
-0x2deead0	c6::climate::Manager::FloodCoast	tests/climate.cpp coastline	implemented	Live terrain provides cities and per-major visibility. Optional protection override and host subscribers.
-0x2def300	c6::climate::Manager::FloodTile	tests/climate.cpp coastline	implemented	Supplied district and improvement managers, optional route view.
-0x2def3f0	c6::climate::Manager::SubmergeCoast	tests/climate.cpp coastline	implemented	Live city protection or optional override. Presentation excluded.
-0x2def840	c6::climate::Manager::SubmergeTile	tests/climate.cpp sea_level, tests/harvest.cpp submerge_units	implemented	Bind terrain, trade and operation managers, district and portal removal, mission abort, placement queries and signals.
-0x2df1630	c6::climate::BestPlotEntry::BestPlotEntry	tests/climate.cpp flood_entries	implemented	Tracks the two initialized fields used by flood notifications.
-0x2df1850	c6::climate::BestPlotEntry::UninitializedMove	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df18c0	c6::climate::BestPlotEntry::MoveBackward	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1aa0	c6::climate::BestPlotEntry::MoveBackwardGeneric	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1ab0	c6::climate::BestPlotEntry::MoveBackwardChooser	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1ac0	c6::climate::BestPlotEntry::MoveBackwardImpl	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1b80	c6::climate::BestPlotEntry::Move	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1b90	c6::climate::BestPlotEntry::MoveGeneric	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1ba0	c6::climate::BestPlotEntry::MoveChooser	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1bb0	c6::climate::BestPlotEntry::MoveImpl	tests/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1f60	c6::climate::Manager::ChangeTilesFlooded	tests/climate.cpp models	implemented	-
-0x2df1f80	c6::climate::Manager::ChangeTilesSubmerged	tests/climate.cpp models	implemented	-
-0x2df3320	c6::climate::ClimateDataHandler::ChangeTilesFlooded	tests/climate.cpp models	implemented	-
-0x2df3350	c6::climate::ClimateDataHandler::ChangeTilesSubmerged	tests/climate.cpp models	implemented	-
+0x242d2e0	c6::climate::Manager::GetPlayerCO2Footprint	tests/c6/climate/climate.cpp models	implemented	-
+0x2430380	c6::climate::Manager::GetClimateChangeLevel	tests/c6/climate/climate.cpp models	implemented	-
+0x243d090	c6::climate::AtmosphereModel::GetPlayerCO2Footprint	tests/c6/climate/climate.cpp models	implemented	-
+0x243d5d0	c6::climate::ClimateDataModel::GetClimateChangeLevel	tests/c6/climate/climate.cpp models	implemented	-
+0x2730900	c6::climate::Manager::GetClimateModel	tests/c6/climate/climate.cpp models	implemented	-
+0x2730910	c6::climate::ClimateDataModel::GetValues	tests/c6/climate/climate.cpp models	implemented	-
+0x2730cc0	c6::climate::Manager::GetValues	tests/c6/climate/climate.cpp models	implemented	-
+0x2730df0	c6::climate::ClimateData::~ClimateData	tests/c6/climate/climate.cpp climate_storage	implemented	Standard storage destruction. Fuel rows belong to the shared ResourceClimate.
+0x2939330	c6::climate::Manager::GetPlayerThisTurnCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x2939350	c6::climate::Manager::GetPlayerLastTurnCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x2939370	c6::climate::Manager::GetLastTurnWorstCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x2939390	c6::climate::Manager::GetLastTurnAverageCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x2939640	c6::climate::AtmosphereModel::GetPlayerThisTurnCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x2939650	c6::climate::ClimateData::GetPlayerThisTurnCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x2939670	c6::climate::AtmosphereModel::GetPlayerLastTurnCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x2939680	c6::climate::ClimateData::GetPlayerLastTurnCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x29396a0	c6::climate::AtmosphereModel::GetLastTurnWorstCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x29396b0	c6::climate::ClimateData::GetLastTurnWorstCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x29396c0	c6::climate::AtmosphereModel::GetLastTurnAverageCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x29396d0	c6::climate::ClimateData::GetLastTurnAverageCO2	tests/c6/climate/climate.cpp models	implemented	-
+0x2953ab0	c6::climate::Manager::GetCoastalLowlandIndex	tests/c6/climate/climate.cpp register_lowland	implemented	Supply ordered definitions with type hashes.
+0x295b870	c6::climate::CoastalLowlandTypeIndex	tests/c6/climate/climate.cpp register_lowland	implemented	Supply dense collection indices and unique hashes.
+0x2967940	c6::climate::ClimateData::ClimateData	tests/c6/climate/climate.cpp climate_storage	implemented	Borrows ResourceClimate. Fixed-size emission arrays. Archive registration omitted.
+0x29686e0	c6::climate::ClimateData::Initialize	tests/c6/climate/climate.cpp initialize, tests/c6/weather/weather.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
+0x2968950	c6::climate::ClimateData::InitializeLists	tests/c6/climate/climate.cpp initialize, tests/c6/weather/weather.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
+0x2968b00	c6::climate::ClimateData::GetClimateChangeLevel	tests/c6/climate/climate.cpp models	implemented	-
+0x2968b20	c6::climate::ClimateData::GetClimateChangeFromRealism	tests/c6/climate/climate.cpp models	implemented	Supplied realism index and lookup.
+0x2968b60	c6::climate::ClimateData::GetClimateChangeFromTemperature	tests/c6/climate/climate.cpp temperature	implemented	-
+0x2968b90	c6::climate::ClimateData::GetTemperatureChange	tests/c6/climate/climate.cpp models	implemented	Resolved map size and XP2 row.
+0x2968c50	c6::climate::ClimateData::GetTotalCO2Footprint	tests/c6/climate/climate.cpp models	implemented	Supplied ever-alive major IDs.
+0x2968e30	c6::climate::ClimateData::GetPlayerCO2Footprint	tests/c6/climate/climate.cpp models	implemented	Supplied resource and fuel joins and speed.
+0x2968f90	c6::climate::ClimateData::GetPlayerResourceConsumption	tests/c6/climate/climate.cpp consumption	implemented	-
+0x2969010	c6::climate::ClimateData::GetPlayerCarbonSequestered	tests/c6/climate/climate.cpp consumption	implemented	-
+0x2969060	c6::climate::ClimateData::GetPlayerRawResourceConsumption	tests/c6/climate/climate.cpp consumption	implemented	-
+0x29690e0	c6::climate::ClimateData::GetPlayerResourceCO2Footprint	tests/c6/climate/climate.cpp consumption	implemented	Supplied resource and fuel join and speed.
+0x296aa60	c6::climate::ClimateDataHandler::EditStormByID	tests/c6/weather/weather.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
+0x296ac40	c6::climate::ClimateDataHandler::EditDroughtByID	tests/c6/weather/weather.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
+0x296ad60	c6::climate::ClimateDataHandler::EditOneOffByID	tests/c6/weather/weather.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
+0x296ae80	c6::climate::Manager::Get	tests/c6/climate/climate.cpp lifecycle	implemented	Per-game component slot.
+0x296aea0	c6::climate::Manager::Edit	tests/c6/climate/climate.cpp lifecycle	implemented	Per-game component slot.
+0x296aec0	c6::climate::Manager::RegisterComponent	tests/c6/climate/climate.cpp lifecycle	implemented	Game supplies the factory and stores the slot and name hash.
+0x296af40	c6::climate::Manager::CreateComponent	tests/c6/climate/climate.cpp lifecycle	implemented	Standard allocation, host binds game and fuel records.
+0x296afb0	c6::climate::Manager::Manager	tests/c6/climate/climate.cpp lifecycle	implemented	Logical archive ID and data. Native synchronization and allocator metadata excluded.
+0x296b090	c6::climate::Manager::~Manager	tests/c6/climate/climate.cpp lifecycle	implemented	C++ member destruction. Borrowed game, weather, map and fuel survive.
+0x296b0c0	c6::climate::Manager::operator delete	tests/c6/climate/climate.cpp lifecycle	implemented	C++20 destroying delete and standard allocation.
+0x296b0e0	c6::climate::Manager::Initialize	tests/c6/climate/climate.cpp lifecycle, tests/c6/weather/weather.cpp rebuild	implemented	Host supplies game and weather bindings.
+0x296b100	c6::climate::Manager::Uninitialize	tests/c6/climate/climate.cpp lifecycle	implemented	No operation.
+0x296b110	c6::climate::Manager::Reset	tests/c6/climate/climate.cpp lifecycle, tests/c6/weather/weather.cpp rebuild	implemented	Reuses the bound game and weather.
+0x296b470	c6::climate::Manager::DoTurn	tests/c6/climate/climate.cpp turns	implemented	Resolved definition joins, player lists and shared map. Absent map models zero plots.
+0x296bc30	c6::climate::Manager::GetCurrentTurnDeforestationPoints	tests/c6/climate/climate.cpp deforestation	implemented	Supplied ever-alive roster and live Barbarian Stats.
+0x296c380	c6::climate::Manager::SequesterCarbon	tests/c6/climate/climate.cpp consumption	implemented	Supplied major status and optional reporting subscriber.
+0x296c600	c6::climate::Manager::TriggerEvent	tests/c6/climate/climate.cpp sea_level, tests/c6/wonders/wonders.cpp coastal_sites	implemented	Sea-level branch. Weather manager handles other operators.
+0x2972150	c6::climate::Manager::InitializeLists	tests/c6/weather/weather.cpp rebuild	implemented	Supplied weather component and game turn.
+0x29735b0	c6::climate::Manager::EditValues	tests/c6/climate/climate.cpp lifecycle	implemented	-
+0x2973ee0	c6::climate::ClimateData::GetCO2FootprintModifier	tests/c6/climate/climate.cpp models	implemented	-
+0x2974190	c6::climate::ClimateDataHandler::ClimateDataHandler	tests/c6/climate/climate.cpp climate_storage	implemented	Single data base. Model views constructed on demand. No archive or virtual table bookkeeping.
+0x2974320	c6::climate::ClimateDataHandler::EditValues	tests/c6/climate/climate.cpp models	implemented	-
+0x2974390	c6::climate::ClimateData::GetTotalForestedTiles	tests/c6/climate/climate.cpp turns	implemented	-
+0x29743a0	c6::climate::AtmosphereModel::GetTurnFirstResourceConsumed	tests/c6/climate/climate.cpp models	implemented	-
+0x29743f0	c6::climate::Manager::GetCO2FootprintModifier	tests/c6/climate/climate.cpp models	implemented	-
+0x2974420	c6::climate::Manager::GetClimateChangeForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x2974490	c6::climate::Manager::GetClimateChangeFromRealism	tests/c6/climate/climate.cpp models	implemented	-
+0x29744a0	c6::climate::AtmosphereModel::GetTemperatureChange	tests/c6/climate/climate.cpp models	implemented	-
+0x2974520	c6::climate::Manager::GetSeverityForLastSeaLevelEvent	tests/c6/climate/climate.cpp models, tests/c6/wonders/wonders.cpp coastal_sites	implemented	-
+0x2974580	c6::climate::Manager::SetClimateChangeForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x2974590	c6::climate::Manager::SetSeverityForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x29746f0	c6::climate::Manager::GetTemperatureChange	tests/c6/climate/climate.cpp models	implemented	-
+0x2974ab0	c6::climate::Manager::HaltStormFertility	tests/c6/climate/climate.cpp models	implemented	-
+0x2974b30	c6::climate::Manager::GetFertilityRemovalChance	tests/c6/climate/climate.cpp models	implemented	-
+0x2975250	c6::climate::ClimateDataModel::ClimateDataModel	tests/c6/climate/climate.cpp climate_storage	implemented	Non-owning view represents virtual base sharing. Archive and virtual tables omitted.
+0x29752c0	c6::climate::ClimateData::GetTurnFirstResourceConsumed	tests/c6/climate/climate.cpp models	implemented	-
+0x29752d0	c6::climate::AtmosphereModel::GetCO2FootprintModifier	tests/c6/climate/climate.cpp models	implemented	-
+0x29752e0	c6::climate::SeaLevelModel::GetClimateChangeForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x29752f0	c6::climate::ClimateData::GetClimateChangeForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x2975300	c6::climate::ClimateDataModel::GetClimateChangeFromRealism	tests/c6/climate/climate.cpp models	implemented	-
+0x2975310	c6::climate::SeaLevelModel::GetSeverityForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x2975320	c6::climate::ClimateData::GetSeverityForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x2975330	c6::climate::ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x2975360	c6::climate::ClimateDataHandler::SetSeverityForLastSeaLevelEvent	tests/c6/climate/climate.cpp models	implemented	-
+0x2975390	c6::climate::AtmosphereModel::HaltStormFertility	tests/c6/climate/climate.cpp models	implemented	-
+0x29753a0	c6::climate::ClimateData::HaltStormFertility	tests/c6/climate/climate.cpp models	implemented	-
+0x29753b0	c6::climate::AtmosphereModel::GetFertilityRemovalChance	tests/c6/climate/climate.cpp models	implemented	-
+0x29753c0	c6::climate::ClimateData::GetFertilityRemovalChance	tests/c6/climate/climate.cpp models	implemented	-
+0x2a13500	c6::climate::Manager::GetTotalCO2Footprint	tests/c6/climate/climate.cpp models	implemented	-
+0x2a13520	c6::climate::Manager::GetResourceModel	tests/c6/climate/climate.cpp models	implemented	-
+0x2a13540	c6::climate::ResourceModel::GetCO2ByUsageTypeList	tests/c6/climate/climate.cpp models	implemented	-
+0x2a13b60	c6::climate::AtmosphereModel::GetTotalCO2Footprint	tests/c6/climate/climate.cpp models	implemented	-
+0x2a13b70	c6::climate::ClimateData::GetCO2ByUsageTypeList	tests/c6/climate/climate.cpp models	implemented	-
+0x2c87b40	c6::climate::Manager::GetSeaLevelModel	tests/c6/climate/climate.cpp models	implemented	-
+0x2c87b70	c6::climate::SeaLevelModel::GetTilesFlooded	tests/c6/climate/climate.cpp models	implemented	-
+0x2c87b80	c6::climate::SeaLevelModel::GetTilesSubmerged	tests/c6/climate/climate.cpp models	implemented	-
+0x2c87b90	c6::climate::Manager::GetAtmosphereModel	tests/c6/climate/climate.cpp models	implemented	-
+0x2c87e30	c6::climate::ClimateData::GetTilesFlooded	tests/c6/climate/climate.cpp models	implemented	-
+0x2c87e40	c6::climate::ClimateData::GetTilesSubmerged	tests/c6/climate/climate.cpp models	implemented	-
+0x2dd8170	c6::climate::Manager::AddIce	tests/c6/climate/climate.cpp ice_and_flags	implemented	Volatile flag stored in a parallel plot set.
+0x2dd81f0	c6::climate::Manager::MeltIce	tests/c6/climate/climate.cpp ice_and_flags	implemented	Shared feature field and report. Terrain builder subscribers external.
+0x2dd82c0	c6::climate::Manager::GetIceLossEvent	tests/c6/climate/climate.cpp ice_and_flags	implemented	-
+0x2dea090	c6::climate::AtmosphereModel::HaltFloodFertility	tests/c6/climate/climate.cpp models	implemented	-
+0x2dea550	c6::climate::ClimateData::HaltFloodFertility	tests/c6/climate/climate.cpp models	implemented	-
+0x2dedc20	c6::climate::CoastalLowlandDataModel::InitializeCoastalLowlands	tests/c6/terrain/terrain.cpp flood_protection	implemented	BuildingDefinition carries the resolved XP2 flag.
+0x2dedd70	c6::climate::Manager::GetCoastalLowLand	tests/c6/climate/climate.cpp ice_and_flags	implemented	-
+0x2deddc0	c6::climate::Manager::GetCoastalLowlandType	tests/c6/climate/climate.cpp ice_and_flags	implemented	-
+0x2dedde0	c6::climate::Manager::IsFlooded	tests/c6/climate/climate.cpp ice_and_flags	implemented	-
+0x2dede00	c6::climate::Manager::IsSubmerged	tests/c6/climate/climate.cpp ice_and_flags	implemented	-
+0x2dede20	c6::climate::Manager::IsProtected	tests/c6/terrain/terrain.cpp flood_protection	implemented	-
+0x2dede40	c6::climate::Manager::GetProtectedPlots	tests/c6/terrain/terrain.cpp flood_protection	implemented	Requires live terrain and city roster.
+0x2dedf30	c6::climate::Manager::HasFloodProtection	tests/c6/terrain/terrain.cpp flood_protection	implemented	Uses live buildings and whole queue progress.
+0x2dee130	c6::climate::Manager::HasFloodProtectionAt	tests/c6/terrain/terrain.cpp flood_protection	implemented	Requires live terrain and city roster.
+0x2dee2b0	c6::climate::Manager::AddCoastalLowland	tests/c6/climate/climate.cpp register_lowland, tests/c6/terrain/terrain.cpp lowland_rivers	implemented	Bind terrain for river snapshots. Missing plot has empty river state. Reports use a host subscriber.
+0x2dee610	c6::climate::Manager::EditCoastalLowLand	tests/c6/climate/climate.cpp ice_and_flags	implemented	-
+0x2dee660	c6::climate::Manager::SetFlooded	tests/c6/climate/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
+0x2dee7f0	c6::climate::Manager::SetSubmerged	tests/c6/climate/climate.cpp ice_and_flags	implemented	External reports and city domain refresh.
+0x2dee980	c6::climate::Manager::SetProtected	tests/c6/wonders/wonders.cpp coastal_completion	implemented	Local observer visibility and event delivery are external.
+0x2deead0	c6::climate::Manager::FloodCoast	tests/c6/climate/climate.cpp coastline	implemented	Live terrain provides cities and per-major visibility. Optional protection override and host subscribers.
+0x2def300	c6::climate::Manager::FloodTile	tests/c6/climate/climate.cpp coastline	implemented	Supplied district and improvement managers, optional route view.
+0x2def3f0	c6::climate::Manager::SubmergeCoast	tests/c6/climate/climate.cpp coastline	implemented	Live city protection or optional override. Presentation excluded.
+0x2def840	c6::climate::Manager::SubmergeTile	tests/c6/climate/climate.cpp sea_level, tests/c6/harvest/harvest.cpp submerge_units	implemented	Bind terrain, trade and operation managers, district and portal removal, mission abort, placement queries and signals.
+0x2df1630	c6::climate::BestPlotEntry::BestPlotEntry	tests/c6/climate/climate.cpp flood_entries	implemented	Tracks the two initialized fields used by flood notifications.
+0x2df1850	c6::climate::BestPlotEntry::UninitializedMove	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df18c0	c6::climate::BestPlotEntry::MoveBackward	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1aa0	c6::climate::BestPlotEntry::MoveBackwardGeneric	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1ab0	c6::climate::BestPlotEntry::MoveBackwardChooser	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1ac0	c6::climate::BestPlotEntry::MoveBackwardImpl	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1b80	c6::climate::BestPlotEntry::Move	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1b90	c6::climate::BestPlotEntry::MoveGeneric	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1ba0	c6::climate::BestPlotEntry::MoveChooser	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1bb0	c6::climate::BestPlotEntry::MoveImpl	tests/c6/climate/climate.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
+0x2df1f60	c6::climate::Manager::ChangeTilesFlooded	tests/c6/climate/climate.cpp models	implemented	-
+0x2df1f80	c6::climate::Manager::ChangeTilesSubmerged	tests/c6/climate/climate.cpp models	implemented	-
+0x2df3320	c6::climate::ClimateDataHandler::ChangeTilesFlooded	tests/c6/climate/climate.cpp models	implemented	-
+0x2df3350	c6::climate::ClimateDataHandler::ChangeTilesSubmerged	tests/c6/climate/climate.cpp models	implemented	-

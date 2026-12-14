@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
-0x2667960	c6::GlobalAi::IsProcessingAi	tests/turn.cpp test_external_work	implemented	Externally supplied signed work count.
-0x2661bc0	c6::Processor::IsAiProcessing	tests/turn.cpp test_busy_diplomacy, test_queued_readiness, test_live_diplomacy, trace_handoffs	implemented	External work count. Uses the bound diplomacy manager’s ever-alive order or valid slots with supplied queries.
-0x28e4e80	c6::initialization::Configuration::IsWorldBuilderEditor	tests/turn.cpp test_action_configuration	implemented	Uses the resolved WorldBuilder configuration value.
-0x2d5e250	c6::messages::IsWorldBuilderActive	tests/turn.cpp test_action_configuration	implemented	Receives the current game configuration directly.
-0x2c7d420	c6::messages::Context::IsWorldBuilderActive	tests/turn.cpp test_action_configuration	implemented	Unbound fixtures may supply the pre-resolved editor flag.
-0x2a0cac0	c6::Processor::GetPlayerIDForTurnOrder	tests/turn.cpp test_turn_order_queries	implemented	Within the native 64-slot array.
-0x2b5c990	c6::Processor::CountSeqHumanTurnsUntilPlayerTurn	tests/turn.cpp test_turn_order_queries	implemented	Valid playable slots, turn order and per-player activation flags.
-0x2b5c8f0	c6::Processor::GetPhaseTimeLimitForPlayer	tests/turn.cpp test_player_time_limit	implemented	First living slot is used independently of the supplied ID.
-0x2b52d90	c6::Processor::GetFirstTurnActiveHuman	tests/turn.cpp test_first_active_human	implemented	Living majors filtered from ordered living players.
+0x2667960	c6::GlobalAi::IsProcessingAi	tests/c6/turn.cpp test_external_work	implemented	Externally supplied signed work count.
+0x2661bc0	c6::Processor::IsAiProcessing	tests/c6/turn.cpp test_busy_diplomacy, test_queued_readiness, test_live_diplomacy, trace_handoffs	implemented	External work count. Uses the bound diplomacy manager’s ever-alive order or valid slots with supplied queries.
+0x28e4e80	c6::initialization::Configuration::IsWorldBuilderEditor	tests/c6/turn.cpp test_action_configuration	implemented	Uses the resolved WorldBuilder configuration value.
+0x2d5e250	c6::messages::IsWorldBuilderActive	tests/c6/turn.cpp test_action_configuration	implemented	Receives the current game configuration directly.
+0x2c7d420	c6::messages::Context::IsWorldBuilderActive	tests/c6/turn.cpp test_action_configuration	implemented	Unbound fixtures may supply the pre-resolved editor flag.
+0x2a0cac0	c6::Processor::GetPlayerIDForTurnOrder	tests/c6/turn.cpp test_turn_order_queries	implemented	Within the native 64-slot array.
+0x2b5c990	c6::Processor::CountSeqHumanTurnsUntilPlayerTurn	tests/c6/turn.cpp test_turn_order_queries	implemented	Valid playable slots, turn order and per-player activation flags.
+0x2b5c8f0	c6::Processor::GetPhaseTimeLimitForPlayer	tests/c6/turn.cpp test_player_time_limit	implemented	First living slot is used independently of the supplied ID.
+0x2b52d90	c6::Processor::GetFirstTurnActiveHuman	tests/c6/turn.cpp test_first_active_human	implemented	Living majors filtered from ordered living players.

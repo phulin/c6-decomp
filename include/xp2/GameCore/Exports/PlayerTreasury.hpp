@@ -1,0 +1,55 @@
+#pragma once
+
+#include "xp2/types.hpp"
+#include "xp2/GameCore/Interfaces/IPlayerTreasury1.hpp"
+
+namespace xp2::GameCore::Exports {
+
+class PlayerTreasury : public GameCore::Interfaces::IPlayerTreasury1 {
+public:
+    // XP2 declaration 0x2c90db0
+    static void operator delete(void * p);
+    // XP2 declaration 0x2c90dc0
+    static void* operator new(size_t bytes);
+    // XP2 declaration 0x2c90dd0
+    PlayerTreasury(GameCore::Player::Treasury * pkTreasury);
+    // XP2 declaration 0x2c90e10
+    PlayerTreasury(const GameCore::Cache::Player::Treasury * pkTreasury);
+    // XP2 declaration 0x2c90e50
+    ~PlayerTreasury();
+    // XP2 declaration 0x2c90e60
+    virtual void * QueryInterface(Types::GUID guidInterface);
+protected:
+    // XP2 declaration 0x2c90ec0
+    virtual void Destroy();
+public:
+    // XP2 declaration 0x2c90ed0
+    virtual GameCore::FixedPoint GetGoldYield() const;
+    // XP2 declaration 0x2c90f00
+    virtual GameCore::FixedPoint GetGoldBalance() const;
+    // XP2 declaration 0x2c90f30
+    virtual int GetTotalMaintenance() const;
+    // XP2 declaration 0x2c90f70
+    virtual int GetBuildingMaintenance() const;
+    // XP2 declaration 0x2c90f90
+    virtual int GetDistrictMaintenance() const;
+    // XP2 declaration 0x2c90fb0
+    virtual int GetUnitMaintenance() const;
+    // XP2 declaration 0x2c90fd0
+    virtual int GetWMDMaintenance() const;
+    // XP2 declaration 0x2c90ff0
+    virtual bool CanAfford(unsigned int uiCityID, unsigned int eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
+    // XP2 declaration 0x2c91070
+    virtual void FillCache(GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer) const;
+protected:
+    // XP2 declaration 0x2c910c0
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c910d0
+    unsigned int DecrementReference();
+private:
+    GameCore::Player::Treasury * m_pkPlayerTreasury;  // 0x8
+    const GameCore::Cache::Player::Treasury * m_pkCachePlayerTreasury;  // 0x10
+    unsigned int m_uiRefCount;  // 0x18
+};
+
+} // namespace xp2::GameCore::Exports

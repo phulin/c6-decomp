@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/initialization.hpp"
+#include "c6/initialization/initialization.hpp"
 #include "c6/production.hpp"
 
 namespace c6::initialization {

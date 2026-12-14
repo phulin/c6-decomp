@@ -1,0 +1,70 @@
+#include "c6/initialization/player_quests_stream.hpp"
+
+#include "c6/builder/builder.hpp"
+#include "c6/message_stream/message_stream.hpp"
+#include "c6/quests/quests.hpp"
+
+#include <stdexcept>
+
+namespace c6::initialization {
+using message_stream::Read;
+using message_stream::Write;
+
+// The supplied game is the current context.
+// Linux XP2 RVA 0x290b930
+const Player* PlayerQuestsStream::GetPlayer(Id id) const {
+    return game.GameGetPlayer(id);
+}
+
+// Linux XP2 RVA 0x2b5cb40
+std::ostream& PlayerQuestsStream::WriteQuests(std::ostream& out) const {
+    Write(out, Id{1});
+    return WritePlayerID(out, state.parent ? state.parent->id : -1);
+}
+
+// Linux XP2 RVA 0x2b5cbe0
+std::istream& PlayerQuestsStream::ReadQuests(std::istream& in) const {
+    Id version, id;
+    Read(in, version);
+    ReadPlayerID(in, id);
+    if (id < 0 || id > Initializer::scratch_id || id != owner.id)
+        throw std::invalid_argument("unresolved quest owner");
+    const auto* player = GetPlayer(id);
+    if (!player || player->GetID() != id) throw std::invalid_argument("missing quest player");
+    state.Initialize(owner, player->IsParticipant());
+    return in;
+}
+
+// Linux XP2 RVA 0x1feff10
+std::ostream& PlayerImprovementsStream::WritePlots(std::ostream& out, const std::vector<Id>& plots) {
+    if (plots.size() > UINT32_MAX) throw std::length_error("improvement list too large");
+    Write(out, static_cast<Hash>(plots.size()));
+    for (Id plot : plots) Write(out, plot);
+    return out;
+}
+
+// Grow as values arrive, so an untrusted count cannot force a large reservation.
+// Linux XP2 RVA 0x1fefe20
+void PlayerImprovementsStream::ReadPlots(std::istream& in, std::vector<Id>& plots) {
+    plots.clear();
+    Hash count;
+    Read(in, count);
+    for (; count; --count) Read(in, plots.emplace_back());
+}
+
+// Linux XP2 RVA 0x2b1cd70
+std::ostream& PlayerImprovementsStream::WriteImprovements(std::ostream& out) const {
+    Write(out, Id{1});
+    WritePlots(out, state.improved);
+    return Write(out, state.improvement_array_size);
+}
+
+// Linux XP2 RVA 0x2b1cdc0
+std::istream& PlayerImprovementsStream::ReadImprovements(std::istream& in) const {
+    Id version;
+    Read(in, version);
+    ReadPlots(in, state.improved);
+    return Read(in, state.improvement_array_size);
+}
+
+} // namespace c6::initialization

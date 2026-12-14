@@ -33,7 +33,7 @@ the message suppression switch before running the map script.
 
 ## Restoring players
 
-[Player stream interface](../include/c6/player_stream.hpp) · [Function records](functions/player_restore.tsv)
+[Player stream interface](../include/c6/initialization/player_stream.hpp) · [Function records](functions/player_restore.tsv)
 
 Initialize the manager before calling `ReadPlayerManager`. XP2 reads the
 manager version and unsigned count, resets the live count, then reads each
@@ -271,7 +271,7 @@ database through `close_world_builder_map` on normal return.
 
 ### Applying script choices to the live map
 
-Use [ScriptMap](../include/c6/map_script.hpp) inside the host's `GenerateMap`
+Use [ScriptMap](../include/c6/initialization/map_script.hpp) inside the host's `GenerateMap`
 call or `Effects::GenerateRandomMap`. Bind the initializer's
 [map instance](map_instance.md), its visibility manager and the same
 [starting grants](starting_grants.md) used by the founding world. Supply
@@ -320,7 +320,7 @@ can have their own RNG effects.
   player prevents all starting grants. Earlier edits remain visible.
 
 The [function records](functions/map_generation.tsv) and
-[direct tests](../tests/map_instance.cpp) cover converted script arguments,
+[direct tests](../tests/c6/map/instance.cpp) cover converted script arguments,
 rejected edits and a two-player setup through Settler placement.
 The tests supply synthetic rules and placement queries. The host handles
 Lua conversions, scoped references, script execution and map choices.
@@ -586,7 +586,7 @@ test harness work are outside this component.
 
 ## Evidence
 
-The synthetic `test_new_game_defeat` in `tests/elimination.cpp` starts two
+The synthetic `test_new_game_defeat` in `tests/c6/elimination/elimination.cpp` starts two
 human players on a supplied map. Each receives a Settler. Destroying the
 first player's unit during its first activation triggers the stock defeat
 condition, unregisters it and hands control to the second player. Neither

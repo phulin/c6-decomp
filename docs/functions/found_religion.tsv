@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x20a0df0	c6::religion::GameReligion::GetReligions	tests/found_religion.cpp beliefs_and_counts	implemented	Initial borrowed rows become owned on edit
-0x217a5a0	c6::religion::PlayerReligion::GetNumBeliefsEarned	tests/found_religion.cpp beliefs_and_counts	implemented	Signed count
-0x2645840	c6::religion::ReligionData::GetNumBeliefs	tests/found_religion.cpp beliefs_and_counts	implemented	Stored beliefs only
-0x2a15a90	c6::religion::ReligionData::SetCustomName	tests/found_religion.cpp beliefs_and_counts	implemented	Owned string
-0x2a15aa0	c6::religion::ReligionData::HasBelief	tests/found_religion.cpp beliefs_and_counts	implemented	Resolves supplied belief definitions
-0x2a16650	c6::religion::GameReligion::FoundReligion	tests/found_religion.cpp founding	implemented	Supplied turn, ordered city views, definitions and signal consumers
-0x2a16910	c6::religion::GameReligion::AddBelief	tests/found_religion.cpp beliefs_and_counts	implemented	Supplied belief definitions and consumers
-0x2a16ab0	c6::religion::GameReligion::EditReligionCreatedByPlayer	tests/found_religion.cpp beliefs_and_counts	implemented	Mutable overload, first matching founder
-0x2a16b20	c6::religion::GameReligion::UpdateCitiesInReligion	tests/found_religion.cpp beliefs_and_counts	implemented	All living players' cities, diagnostic logging omitted
-0x2a16ed0	c6::religion::GameReligion::HasBeliefEachType	tests/found_religion.cpp beliefs_and_counts	implemented	Supplied class count, type unused
-0x2a16f10	c6::religion::GameReligion::IsInSomeReligion	tests/found_religion.cpp beliefs_and_counts	implemented	Direct index comparison
-0x2a16fa0	c6::religion::GameReligion::IsNewTypeForReligion	tests/found_religion.cpp beliefs_and_counts	implemented	Belief class hashes by index
-0x2a16fe0	c6::religion::GameReligion::HasBeliefOfClass	tests/found_religion.cpp beliefs_and_counts	implemented	All matching religion rows
-0x2b610d0	c6::religion::PlayerReligion::ChangeNumBeliefsEarned	tests/found_religion.cpp beliefs_and_counts	implemented	Signed wrap, spent floor, external signal and notification consumers
-0x2b61200	c6::religion::PlayerReligion::SetGreatPersonFounder	tests/found_religion.cpp beliefs_and_counts	implemented	Resolved individual
-0x2b61220	c6::religion::PlayerReligion::GetHolyCity	tests/found_religion.cpp founding	implemented	World lookup via current city views
-0x2b61230	c6::religion::PlayerReligion::SetHolyCity	tests/found_religion.cpp founding	implemented	Coordinate and external city report
-0x2d9e850	c6::religious_units::FoundReligion::GetOperationType	tests/found_religion.cpp unit_operation	implemented	Registry from context
-0x2d9e880	c6::religious_units::FoundReligion::FoundReligion	tests/found_religion.cpp unit_operation	implemented	Borrowed world and results
-0x2d9e8b0	c6::religious_units::FoundReligion::CanStart	tests/found_religion.cpp unit_operation	implemented	Supplied definition, placement count and failure codes without localization
-0x2d9eab0	c6::religious_units::FoundReligion::GetEligibleHolyCity	tests/found_religion.cpp holy_site	implemented	Unit overload
-0x2d9ead0	c6::religious_units::FoundReligion::Start	tests/found_religion.cpp unit_operation	implemented	Initialized game, live Great Person identity and supplied visibility queries, external event consumers
-0x2d9ee10	c6::religious_units::FoundReligion::GetEligibleHolyCity	tests/found_religion.cpp holy_site	implemented	Player overload uses plot ownership and live district and building state
-0x2d9efd0	c6::religious_units::FoundReligion::MakeRequest	tests/found_religion.cpp unit_operation	implemented	Parameterless request
-0x2d9eff0	c6::religious_units::FoundReligion::GetOperationHash	tests/found_religion.cpp unit_operation	implemented	Native constant
+0x20a0df0	c6::religion::GameReligion::GetReligions	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Initial borrowed rows become owned on edit
+0x217a5a0	c6::religion::PlayerReligion::GetNumBeliefsEarned	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Signed count
+0x2645840	c6::religion::ReligionData::GetNumBeliefs	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Stored beliefs only
+0x2a15a90	c6::religion::ReligionData::SetCustomName	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Owned string
+0x2a15aa0	c6::religion::ReligionData::HasBelief	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Resolves supplied belief definitions
+0x2a16650	c6::religion::GameReligion::FoundReligion	tests/c6/religion/found_religion.cpp founding	implemented	Supplied turn, ordered city views, definitions and signal consumers
+0x2a16910	c6::religion::GameReligion::AddBelief	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Supplied belief definitions and consumers
+0x2a16ab0	c6::religion::GameReligion::EditReligionCreatedByPlayer	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Mutable overload, first matching founder
+0x2a16b20	c6::religion::GameReligion::UpdateCitiesInReligion	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	All living players' cities, diagnostic logging omitted
+0x2a16ed0	c6::religion::GameReligion::HasBeliefEachType	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Supplied class count, type unused
+0x2a16f10	c6::religion::GameReligion::IsInSomeReligion	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Direct index comparison
+0x2a16fa0	c6::religion::GameReligion::IsNewTypeForReligion	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Belief class hashes by index
+0x2a16fe0	c6::religion::GameReligion::HasBeliefOfClass	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	All matching religion rows
+0x2b610d0	c6::religion::PlayerReligion::ChangeNumBeliefsEarned	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Signed wrap, spent floor, external signal and notification consumers
+0x2b61200	c6::religion::PlayerReligion::SetGreatPersonFounder	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Resolved individual
+0x2b61220	c6::religion::PlayerReligion::GetHolyCity	tests/c6/religion/found_religion.cpp founding	implemented	World lookup via current city views
+0x2b61230	c6::religion::PlayerReligion::SetHolyCity	tests/c6/religion/found_religion.cpp founding	implemented	Coordinate and external city report
+0x2d9e850	c6::religious_units::FoundReligion::GetOperationType	tests/c6/religion/found_religion.cpp unit_operation	implemented	Registry from context
+0x2d9e880	c6::religious_units::FoundReligion::FoundReligion	tests/c6/religion/found_religion.cpp unit_operation	implemented	Borrowed world and results
+0x2d9e8b0	c6::religious_units::FoundReligion::CanStart	tests/c6/religion/found_religion.cpp unit_operation	implemented	Supplied definition, placement count and failure codes without localization
+0x2d9eab0	c6::religious_units::FoundReligion::GetEligibleHolyCity	tests/c6/religion/found_religion.cpp holy_site	implemented	Unit overload
+0x2d9ead0	c6::religious_units::FoundReligion::Start	tests/c6/religion/found_religion.cpp unit_operation	implemented	Initialized game, live Great Person identity and supplied visibility queries, external event consumers
+0x2d9ee10	c6::religious_units::FoundReligion::GetEligibleHolyCity	tests/c6/religion/found_religion.cpp holy_site	implemented	Player overload uses plot ownership and live district and building state
+0x2d9efd0	c6::religious_units::FoundReligion::MakeRequest	tests/c6/religion/found_religion.cpp unit_operation	implemented	Parameterless request
+0x2d9eff0	c6::religious_units::FoundReligion::GetOperationHash	tests/c6/religion/found_religion.cpp unit_operation	implemented	Native constant

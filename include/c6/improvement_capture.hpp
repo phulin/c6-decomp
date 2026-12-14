@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/game_components.hpp"
+#include "c6/components/game_components.hpp"
 
 #include "c6/turn.hpp"
 
@@ -42,27 +42,6 @@ private:
     std::map<std::uint64_t, std::vector<Key>> children;
     std::map<std::uint64_t, Key> parents;
 
-#if 0 // XP2 scaffold
-// GameCore::ObjectPairing::Manager
-public:
-    // XP2 declaration 0x2696480
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2696500
-    static GameCore::ObjectPairing::Manager * CreateComponent();
-    // No separate body
-    const GameCore::Game::Instance & GetParent() const;
-    // No separate body
-    GameCore::Game::Instance & EditParent();
-    // XP2 declaration 0x26966e0
-    // XP2 declaration 0x2696720
-    virtual ~ObjectPairing();  // virtual slot 0
-    // XP2 declaration 0x2696750
-    virtual void Uninitialize();  // virtual slot 3
-    // XP2 declaration 0x26967a0
-    static GameCore::ObjectPairing::Manager & GetInstance();
-    // XP2 declaration 0x2696df0
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct CaptureDistrict {

@@ -1,10 +1,10 @@
 # Map component turns
 
-The [function records](functions/map_turn.tsv) cover the Linux XP2 feature and river turn paths. The [tests](../tests/map_turn.cpp) use a synthetic 5×4 map with horizontal wrapping. The evidence is static analysis and unit tests. There is no live comparison for these methods.
+The [function records](functions/map_turn.tsv) cover the Linux XP2 feature and river turn paths. The [tests](../tests/c6/map_turn.cpp) use a synthetic 5×4 map with horizontal wrapping. The evidence is static analysis and unit tests. There is no live comparison for these methods.
 
 ## Map registration
 
-The XP2 map registers Feature after Route. Supply a `components::FeatureComponent` factory borrowing the feature manager. `FeatureManager::Get(game)` and `Edit(game)` resolve the saved slot on the current game map. Missing and mistyped local bindings return null. The [registered world turn](../tests/game_stream.cpp) uses this slot for feature work and passes the same manager to random events.
+The XP2 map registers Feature after Route. Supply a `components::FeatureComponent` factory borrowing the feature manager. `FeatureManager::Get(game)` and `Edit(game)` resolve the saved slot on the current game map. Missing and mistyped local bindings return null. The [registered world turn](../tests/c6/initialization/game_stream.cpp) uses this slot for feature work and passes the same manager to random events.
 
 The native constructors at `0x2dd9250` and `0x2dd9760` construct the owned containers and the normal volcano's custom name. Placement fills the scalar fields. The simulator uses −1 for unassigned plot, type and activation turn, and zero for the discovering civilization hash. Copying a site duplicates its vectors and name. Moves use standard C++ storage transfer.
 
@@ -47,8 +47,8 @@ checks only its own eruption history. Other passable tiles off floodplains
 take the first erupting neighbor in direction order. These queries consume
 no randomness.
 
-The [map turn tests](../tests/map_turn.cpp) check period arithmetic and
-repeated type lookups. The [plot view tests](../tests/plot_views.cpp) check
+The [map turn tests](../tests/c6/map_turn.cpp) check period arithmetic and
+repeated type lookups. The [plot view tests](../tests/c6/plot_yield/plot_views.cpp) check
 registration through terrain placement, flood exclusions, lookup rebuilds
 and notifications. The evidence for these paths is static disassembly of
 Linux build 15296837 and synthetic inputs.
@@ -57,7 +57,7 @@ Linux build 15296837 and synthetic inputs.
 
 For [Breach Dam](spy_operations.md#breach-dam), supply the initialized instance ID for each river and the per-plot ordered ID lists in `RiverManager::plot_river_ids`. Each ID resolves to the first matching instance. Missing IDs are skipped and repeated types remain in order. These lists are separate from floodplain membership. The [river manager](rivers.md) can populate them through edge edits, or a host may load them from a map.
 
-`DamageAllStructures` at `0x2de95e0` looks up the first river with the selected type. On each floodplain plot it calls [district pillage](disaster_damage.md) if present, then checks the live improvement and pillages it if present. Use the same map and cities for both managers. The [mission tests](../tests/spy_operations.cpp) cover duplicate tiles, overlapping river footprints and an improvement added by a district callback.
+`DamageAllStructures` at `0x2de95e0` looks up the first river with the selected type. On each floodplain plot it calls [district pillage](disaster_damage.md) if present, then checks the live improvement and pillages it if present. Use the same map and cities for both managers. The [mission tests](../tests/c6/spy_operations.cpp) cover duplicate tiles, overlapping river footprints and an improvement added by a district callback.
 
 ## Evidence and boundaries
 

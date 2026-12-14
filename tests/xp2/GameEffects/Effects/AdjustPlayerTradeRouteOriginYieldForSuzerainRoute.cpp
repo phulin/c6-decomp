@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerTradeRouteOriginYieldForSuzerainRoute.hpp"
+
+// XP2 test 0x2351270 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeName
+// XP2 test 0x2351280 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeInfo
+// XP2 test 0x24324d0 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::~AdjustPlayerTradeRouteOriginYieldForSuzerainRoute
+// XP2 test 0x249fbf0 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute

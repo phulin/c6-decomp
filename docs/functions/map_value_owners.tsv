@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
-0x2a47330	c6::map::InstanceValues::InstanceValues	tests/map_instance.cpp restore_yields	implemented	Borrows existing visibility, terrain, continent and city managers.
-0x2dedcd0	c6::climate::CoastalLowlandDataModel::CoastalLowlandDataModel	tests/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
-0x2df1ec0	c6::climate::CoastalLowlandDataModel::GetParent	tests/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
-0x2df1f50	c6::climate::CoastalLowlandDataHandler::GetParent	tests/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
-0x2df1f70	c6::climate::CoastalLowlandDataHandler::EditParent	tests/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
-0x2df2660	c6::climate::CoastalLowlandDataHandler::EditList	tests/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
-0x2df2700	c6::climate::CoastalLowlandDataModel::GetList	tests/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
+0x2a47330	c6::map::InstanceValues::InstanceValues	tests/c6/map/instance.cpp restore_yields	implemented	Borrows existing visibility, terrain, continent and city managers.
+0x2dedcd0	c6::climate::CoastalLowlandDataModel::CoastalLowlandDataModel	tests/c6/terrain/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
+0x2df1ec0	c6::climate::CoastalLowlandDataModel::GetParent	tests/c6/terrain/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
+0x2df1f50	c6::climate::CoastalLowlandDataHandler::GetParent	tests/c6/terrain/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
+0x2df1f70	c6::climate::CoastalLowlandDataHandler::EditParent	tests/c6/terrain/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
+0x2df2660	c6::climate::CoastalLowlandDataHandler::EditList	tests/c6/terrain/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.
+0x2df2700	c6::climate::CoastalLowlandDataModel::GetList	tests/c6/terrain/terrain.cpp flood_protection	implemented	Parent is the live plot rule owner. Host supplies building definitions. Archive synchronization omitted.

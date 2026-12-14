@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/ScoringCategoryScoringLineItemCollectionPropertyBuilder.hpp"
+
+// XP2 test 0x2320b30 ScoringCategoryScoringLineItemCollectionPropertyBuilder::GetPropertySql
+// XP2 test 0x2320bd0 ScoringCategoryScoringLineItemCollectionPropertyBuilder::AssignProperty

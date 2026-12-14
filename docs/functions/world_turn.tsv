@@ -1,20 +1,20 @@
 rva	implementation	test	status	limits
-0x2654b80	c6::components::HeroesComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
-0x2654ba0	c6::components::HeroesComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x26a6e70	c6::components::QuestsComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
-0x26a6e90	c6::components::QuestsComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x27c4170	c6::components::Map::GetComponentCount	tests/game_stream.cpp world_registry	implemented	Map retains factories and live instances in a shared table.
-0x27c4190	c6::components::Map::EditComponentByIndex	tests/game_stream.cpp world_registry	implemented	Map retains factories and live instances in a shared table.
-0x2815000	c6::components::Map::GetComponentByIndex	tests/map_turn.cpp feature_slot	implemented	Live entries share storage with map factories.
-0x292a3b0	c6::components::EmergencyComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
-0x292a3d0	c6::components::EmergencyComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x29948d0	c6::components::ErasComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
-0x29948f0	c6::components::ErasComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x2a15c50	c6::religion::GameReligionComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
-0x2a15c70	c6::religion::GameReligionComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x2a426a0	c6::components::MapComponent::DoTurn	tests/game_stream.cpp world_registry	implemented	Empty base implementation for Route, Terrain, Territories and TerritoryBuilder.
-0x2c051f0	c6::components::TradeComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
-0x2c05210	c6::components::TradeComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x2c49ce0	c6::components::CongressComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
-0x2c49d00	c6::components::CongressComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x2c051d0	c6::components::TradeComponent::Get	tests/game_stream.cpp world_registry	implemented	Uses the active game registry. Missing or unrelated components return null.
+0x2654b80	c6::components::HeroesComponent::Edit	tests/c6/initialization/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
+0x2654ba0	c6::components::HeroesComponent::RegisterComponent	tests/c6/initialization/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x26a6e70	c6::components::QuestsComponent::Edit	tests/c6/initialization/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
+0x26a6e90	c6::components::QuestsComponent::RegisterComponent	tests/c6/initialization/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x27c4170	c6::components::Map::GetComponentCount	tests/c6/initialization/game_stream.cpp world_registry	implemented	Map retains factories and live instances in a shared table.
+0x27c4190	c6::components::Map::EditComponentByIndex	tests/c6/initialization/game_stream.cpp world_registry	implemented	Map retains factories and live instances in a shared table.
+0x2815000	c6::components::Map::GetComponentByIndex	tests/c6/map_turn.cpp feature_slot	implemented	Live entries share storage with map factories.
+0x292a3b0	c6::components::EmergencyComponent::Edit	tests/c6/initialization/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
+0x292a3d0	c6::components::EmergencyComponent::RegisterComponent	tests/c6/initialization/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x29948d0	c6::components::ErasComponent::Edit	tests/c6/initialization/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
+0x29948f0	c6::components::ErasComponent::RegisterComponent	tests/c6/initialization/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x2a15c50	c6::religion::GameReligionComponent::Edit	tests/c6/initialization/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
+0x2a15c70	c6::religion::GameReligionComponent::RegisterComponent	tests/c6/initialization/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x2a426a0	c6::components::MapComponent::DoTurn	tests/c6/initialization/game_stream.cpp world_registry	implemented	Empty base implementation for Route, Terrain, Territories and TerritoryBuilder.
+0x2c051f0	c6::components::TradeComponent::Edit	tests/c6/initialization/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
+0x2c05210	c6::components::TradeComponent::RegisterComponent	tests/c6/initialization/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x2c49ce0	c6::components::CongressComponent::Edit	tests/c6/initialization/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
+0x2c49d00	c6::components::CongressComponent::RegisterComponent	tests/c6/initialization/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x2c051d0	c6::components::TradeComponent::Get	tests/c6/initialization/game_stream.cpp world_registry	implemented	Uses the active game registry. Missing or unrelated components return null.

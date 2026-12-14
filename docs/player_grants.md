@@ -1,6 +1,6 @@
 # Player grants and production orders
 
-[Player grants](../include/c6/player_grants.hpp) borrow an initialized player.
+[Player grants](../include/c6/player_effects/player_grants.hpp) borrow an initialized player.
 The host resolves effect arguments from the active ruleset. The individual
 C++ entry points and tests are listed in the [function records](functions/player_grants.tsv).
 
@@ -40,7 +40,7 @@ visits every city, including those without a matching order.
   Removal erases the first exact match across type, improvement, district
   and amount. Type queries preserve duplicates and insertion order.
 
-The [tests](../tests/player_grants.cpp) use synthetic fixtures and the
+The [tests](../tests/c6/player_effects/player_grants.cpp) use synthetic fixtures and the
 pinned Linux XP2 disassembly. They cover duplicate grants, ordering,
 delayed death, a queued unit sharing a project index, negative counters
 and the feature and plunder removal rules. No engine comparison was run.

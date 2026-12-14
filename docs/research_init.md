@@ -8,7 +8,7 @@ listeners of the boost manager. The existing [research](research.md) and
 ## Read the current XP2 rules
 
 Pass a trusted, immutable `gameplay.sqlite` export from the pinned Linux build
-to [LoadResearchCatalog](../include/c6/research_catalog.hpp) before populating
+to [LoadResearchCatalog](../include/c6/research/research_catalog.hpp) before populating
 either graph. The loader opens the file read-only and closes it before
 returning. Each manager owns its definitions and era lists.
 
@@ -51,7 +51,7 @@ before replacing either catalog. These are local input checks. The caller
 is responsible for the provenance of the file. The archived test pins
 the export hash. No definitions are shipped with the simulator.
 
-[Direct tests](../tests/research_catalog.cpp) cover all ten functions with
+[Direct tests](../tests/c6/research/research_catalog.cpp) cover all ten functions with
 synthetic data, including null type resets, sparse IDs, hidden research,
 repeatability, rejected loads, era costs and exact gameplay draws. Loading
 the rules consumes no draws. Boosts, object unlock tables and the current
@@ -142,7 +142,7 @@ from the pinned Linux executable. With one row of each kind, XP2 makes
 13, `world.subscribe(signal, row)` returns an unsubscribe function. Bind
 these to the corresponding local signal when one exists or to the host
 producer. Omitting the hook leaves those callbacks inactive. The
-[registration test](../tests/research_init.cpp) checks their exact order.
+[registration test](../tests/c6/research/research_init.cpp) checks their exact order.
 
 | Boost values | Local signal handling |
 |---|---|
@@ -277,7 +277,7 @@ bind each ordinary slot to its live player and handle preallocated state
 on player initialization and teardown. The simulator omits archive
 change tracking.
 
-[ReadTechs and WriteTechs](../include/c6/research_stream.hpp) operate on
+[ReadTechs and WriteTechs](../include/c6/research/stream/research_stream.hpp) operate on
 one game graph. Supply each definition's unsigned type hash before use.
 XP2 first treats a key below the collection count as an index. Other
 keys use the type hash index. The simulator scans the definition rows

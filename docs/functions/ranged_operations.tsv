@@ -1,80 +1,80 @@
 rva	implementation	test	status	limits
-0x20e9c60	c6::ranged_operations::PromotionClasses::Find	tests/melee_operations.cpp wall_modifiers	implemented	Loaded hashes in collection order. Index lookup precedes hash lookup.
-0x2167880	c6::ranged_operations::Actor::IsBypassWalls	tests/melee_operations.cpp wall_modifiers	implemented	Unit flag.
-0x2167890	c6::ranged_operations::Actor::IsEnableWallAttack	tests/melee_operations.cpp wall_modifiers	implemented	Unit flag.
-0x2355970	c6::ranged_operations::AdjustUnitBypassCombatUnit::Initialize	tests/ranged_operations.cpp priority_modifiers	implemented	Decoded Bypass argument.
-0x23559e0	c6::ranged_operations::AdjustUnitBypassCombatUnit::Apply	tests/ranged_operations.cpp priority_modifiers	implemented	-
-0x2355a10	c6::ranged_operations::AdjustUnitBypassCombatUnit::Remove	tests/ranged_operations.cpp priority_modifiers	implemented	-
-0x23d7e70	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Initialize	tests/ranged_operations.cpp priority_modifiers	implemented	Decoded CanFight argument.
-0x23d7ee0	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Apply	tests/ranged_operations.cpp priority_modifiers	implemented	-
-0x23d7f10	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Remove	tests/ranged_operations.cpp priority_modifiers	implemented	-
-0x24225d0	c6::ranged_operations::SetBypassCombatUnits	tests/ranged_operations.cpp priority_modifiers	implemented	Stored on the movement unit.
-0x242cef0	c6::ranged_operations::SetFightWhileEmbarked	tests/ranged_operations.cpp priority_modifiers	implemented	Stored on the movement unit.
-0x26b0d90	c6::ranged_operations::Actor::GetAttacksRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
-0x26f92d0	c6::ranged_operations::CityWalls::GetPreventBypassOuterDefenses	tests/melee_operations.cpp wall_modifiers	implemented	Positive city counter.
-0x26f92e0	c6::ranged_operations::CityWalls::GetPreventMeleeAttackOuterDefenses	tests/melee_operations.cpp wall_modifiers	implemented	Positive city counter.
-0x28b93e0	c6::ranged_operations::ChangeDamage	tests/ranged_operations.cpp districts	implemented	Supply turn and city end effects.
-0x28c9dd0	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/ranged_operations.cpp dispatch	implemented	Unit and district. Default support flags, explicit combat type.
-0x28ca120	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, Actor*, Results&)	tests/ranged_operations.cpp dispatch, tests/melee_operations.cpp religious_generation	implemented	Unit pair. Default support flags, explicit combat type.
-0x28cbbe0	c6::ranged_operations::World::ResolveCombat	tests/ranged_operations.cpp resolution, all_members, district_strike, tests/melee_operations.cpp religious_order	implemented	Live sight, unit accounting and ordered effects. Supply special combat resolution, movement for forced retreats, report, stats and signal consumers.
-0x28cc5a0	c6::ranged_operations::World::RangedAttackInto(Actor&, PlotCoord)	tests/ranged_operations.cpp districts	implemented	Resolved placement, actor and district bindings. Requires stable units through resolution.
-0x28cca30	c6::ranged_operations::World::RangedAttackInto(Actor&, Id, Id)	tests/ranged_operations.cpp update	implemented	-
-0x28cca60	c6::ranged_operations::World::RangedAttackInto(Actor&, Plot*)	tests/ranged_operations.cpp update	implemented	-
-0x28ccaf0	c6::ranged_operations::World::PriorityTargetAttackInto	tests/ranged_operations.cpp priority_resolution	implemented	Bound defender selection and combat resolution. Caller tests legality first.
-0x28ccc20	c6::ranged_operations::World::TestPriorityTargetAttackInto	tests/ranged_operations.cpp priority_rules	implemented	Loaded combat values, ordered occupants and visibility.
-0x28ccce0	c6::ranged_operations::GetCombatType(Unit*, Unit*)	tests/ranged_operations.cpp legality	implemented	-
-0x28ccde0	c6::ranged_operations::World::TestRangedAttackInto	tests/ranged_operations.cpp legality	implemented	Live placement and pre-bound actors.
-0x28ccf20	c6::ranged_operations::GetCombatType(Unit*, Site*)	tests/ranged_operations.cpp legality	implemented	-
-0x28cd390	c6::ranged_operations::World::GetCombatTypeFromMembers	tests/ranged_operations.cpp all_members, district_strike	implemented	Bind the strike district for ordinary district attack inference.
-0x28cdef0	c6::ranged_operations::World::GenerateCombatResults(Results&, Random*, bool)	tests/ranged_operations.cpp generation, all_members, district_strike, tests/melee_operations.cpp religious_generation	implemented	Shared type inference and four-member retreat pass. Supply retreat sites, special generator and individual combat rules.
-0x28cf1a0	c6::ranged_operations::World::SetCombatTypeFromMembers	tests/ranged_operations.cpp all_members	implemented	-
-0x28cf220	c6::ranged_operations::World::GenerateRangedCombatResults	tests/ranged_operations.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
-0x28cf290	c6::ranged_operations::World::GenerateBombardCombatResults	tests/ranged_operations.cpp dispatch	implemented	-
-0x28d08c0	c6::ranged_operations::World::GenerateRangedUnitVsUnitCombatResults	tests/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses. Preview text excluded.
-0x28d0de0	c6::ranged_operations::World::GenerateRangedUnitVsDistrictCombatResults	tests/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
-0x28d1750	c6::ranged_operations::World::GenerateBombardUnitVsUnitCombatResults	tests/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses.
-0x28d1b80	c6::ranged_operations::World::GenerateBombardUnitVsDistrictCombatResults	tests/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
-0x28d5590	c6::ranged_operations::World::ResolveRangedCombat	tests/ranged_operations.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
-0x28d89a0	c6::ranged_operations::World::ResolveRangedUnitVsUnitCombat	tests/ranged_operations.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
-0x28d9280	c6::ranged_operations::World::ResolveRangedUnitVsDistrictCombat	tests/ranged_operations.cpp districts	implemented	Supply district state, city end effects and joint war XP.
-0x28e04e0	c6::ranged_operations::CanBypassCombatUnits	tests/ranged_operations.cpp priority_modifiers	implemented	-
-0x28e0500	c6::ranged_operations::CanFightWhileEmbarked(Unit)	tests/ranged_operations.cpp priority_modifiers	implemented	Combat modifier getter.
-0x28e0800	c6::ranged_operations::Actor::GetCanMoveAfterAttacking	tests/ranged_operations.cpp actor_fields	implemented	-
-0x293d400	c6::ranged_operations::Actor::SyncMovesRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
-0x29538b0	c6::ranged_operations::PromotionClasses::GetIndex	tests/melee_operations.cpp wall_modifiers	implemented	Loaded collection.
-0x295b170	c6::ranged_operations::PromotionClasses::GetTypeIndex	tests/melee_operations.cpp wall_modifiers	implemented	Collection index or hash above 0x7ff.
-0x2b5fdb0	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass	tests/melee_operations.cpp wall_modifiers	implemented	Loaded religion counters and class definitions.
-0x2bd8cc0	c6::ranged_operations::World::CalculateDamage	tests/melee_operations.cpp wall_damage, district_generation, tests/ranged_operations.cpp districts	implemented	Stock parameters. Supply initialized counters and bind player buildings, owning city, Free Cities and religion managers as applicable.
-0x2bd9100	c6::ranged_operations::World::CanBypassOuterDefenses	tests/melee_operations.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
-0x2bd91a0	c6::ranged_operations::World::CanAttackTarget(Actor, Site, Type)	tests/ranged_operations.cpp legality	implemented	Unit vs district overload.
-0x2bd9260	c6::ranged_operations::World::CanMeleeAttackOuterDefenses	tests/melee_operations.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
-0x2bd93b0	c6::ranged_operations::CalculateExperienceEarned	tests/ranged_operations.cpp experience	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
-0x2be01e0	c6::ranged_operations::World::GetDefenseType	tests/ranged_operations.cpp districts, tests/melee_operations.cpp wall_damage	implemented	Live bypass query before damage prevention.
-0x2be0240	c6::ranged_operations::World::CanAttackTarget(player, Site*, Type)	tests/ranged_operations.cpp legality	implemented	Player vs district overload.
-0x2be0290	c6::ranged_operations::World::CanAttackPlayer	tests/ranged_operations.cpp legality	implemented	Supply declaration permission and both banned-action queries.
-0x2be0340	c6::ranged_operations::World::CanAttackTarget(Actor, Actor, Type)	tests/ranged_operations.cpp legality	implemented	Unit vs unit overload. Resolved strengths and formation classes.
-0x2be0720	c6::ranged_operations::CanAttackDomain	tests/ranged_operations.cpp legality	implemented	-
-0x2be11f0	c6::ranged_operations::CanFightWhileEmbarked	tests/ranged_operations.cpp legality	implemented	-
-0x2be18e0	c6::ranged_operations::World::TestAdjacentEnemyUnits	tests/melee_operations.cpp adjacent_walls	implemented	Requires live map container, player rosters, placement diplomacy and actor bindings.
-0x2be1dc0	c6::ranged_operations::World::BypassSupport	tests/melee_operations.cpp adjacent_walls	implemented	Bypass predicate for one adjacent unit.
-0x2be1ed0	c6::ranged_operations::World::MeleeSupport	tests/melee_operations.cpp adjacent_walls	implemented	Melee predicate for one adjacent unit.
-0x2be2160	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGamePromotionClass	tests/melee_operations.cpp wall_modifiers	implemented	Initialized signed counter by collection index.
-0x2be2180	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGameSameReligion	tests/melee_operations.cpp wall_modifiers	implemented	Positive religion counter.
-0x2be21c0	c6::ranged_operations::Actor::GetIgnoreRangedVsDistrictPenalty	tests/melee_operations.cpp wall_modifiers	implemented	Unit flag.
-0x2c27e40	c6::ranged_operations::Actor::ChangeAttacksRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
-0x2c27f20	c6::ranged_operations::Actor::GetCanAttackAfterMoving	tests/ranged_operations.cpp actor_fields	implemented	Base moves from the loaded definition.
-0x2c281e0	c6::ranged_operations::Actor::GetFormationUnitCount	tests/ranged_operations.cpp actor_fields	implemented	-
-0x2c289f0	c6::ranged_operations::Actor::GetRange	tests/ranged_operations.cpp actor_fields	implemented	-
-0x2c29680	c6::ranged_operations::Actor::HasBypassWallsPromotionClass	tests/melee_operations.cpp adjacent_walls	implemented	Definition lookup and unit table membership. Supply table contents.
-0x2c29770	c6::ranged_operations::Actor::HasEnableWallAttackPromotionClass	tests/melee_operations.cpp adjacent_walls	implemented	Definition lookup and unit table membership. Supply table contents.
-0x2da6c20	c6::ranged_operations::RangeAttack::Register	tests/ranged_operations.cpp registration	implemented	-
-0x2da6c50	c6::ranged_operations::RangeAttack::Create	tests/ranged_operations.cpp registration	implemented	-
-0x2da6c90	c6::ranged_operations::RangeAttack::GetOperationType	tests/ranged_operations.cpp registration	implemented	-
-0x2da6cc0	c6::ranged_operations::RangeAttack::RangeAttack	tests/ranged_operations.cpp registration	implemented	-
-0x2da6cf0	c6::ranged_operations::RangeAttack::Update	tests/ranged_operations.cpp update	implemented	Requires populated SingleLocation data.
-0x2da6d80	c6::ranged_operations::RangeAttack::HasNecessaryVisionOfPlot	tests/ranged_operations.cpp targeting	implemented	Loaded unit sight and player visibility.
-0x2da6de0	c6::ranged_operations::RangeAttack::CanStart	tests/ranged_operations.cpp targeting	implemented	Targets represents the two array keys in the output map.
-0x2da7470	c6::ranged_operations::RangeAttack::MakeRequest	tests/ranged_operations.cpp registration	implemented	-
-0x2da7530	c6::ranged_operations::RangeAttack::MakeParameters	tests/ranged_operations.cpp registration	implemented	-
-0x2da76b0	c6::ranged_operations::RangeAttack::VisitRing	tests/ranged_operations.cpp targeting	implemented	Long-range CanStart visitor.
-0x2da7770	c6::ranged_operations::RangeAttack::GetOperationHash	tests/ranged_operations.cpp registration	implemented	-
+0x20e9c60	c6::ranged_operations::PromotionClasses::Find	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Loaded hashes in collection order. Index lookup precedes hash lookup.
+0x2167880	c6::ranged_operations::Actor::IsBypassWalls	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Unit flag.
+0x2167890	c6::ranged_operations::Actor::IsEnableWallAttack	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Unit flag.
+0x2355970	c6::ranged_operations::AdjustUnitBypassCombatUnit::Initialize	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	Decoded Bypass argument.
+0x23559e0	c6::ranged_operations::AdjustUnitBypassCombatUnit::Apply	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	-
+0x2355a10	c6::ranged_operations::AdjustUnitBypassCombatUnit::Remove	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	-
+0x23d7e70	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Initialize	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	Decoded CanFight argument.
+0x23d7ee0	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Apply	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	-
+0x23d7f10	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Remove	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	-
+0x24225d0	c6::ranged_operations::SetBypassCombatUnits	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	Stored on the movement unit.
+0x242cef0	c6::ranged_operations::SetFightWhileEmbarked	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	Stored on the movement unit.
+0x26b0d90	c6::ranged_operations::Actor::GetAttacksRemaining	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	-
+0x26f92d0	c6::ranged_operations::CityWalls::GetPreventBypassOuterDefenses	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Positive city counter.
+0x26f92e0	c6::ranged_operations::CityWalls::GetPreventMeleeAttackOuterDefenses	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Positive city counter.
+0x28b93e0	c6::ranged_operations::ChangeDamage	tests/c6/ranged_operations/ranged_operations.cpp districts	implemented	Supply turn and city end effects.
+0x28c9dd0	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/c6/ranged_operations/ranged_operations.cpp dispatch	implemented	Unit and district. Default support flags, explicit combat type.
+0x28ca120	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, Actor*, Results&)	tests/c6/ranged_operations/ranged_operations.cpp dispatch, tests/c6/melee_operations/melee_operations.cpp religious_generation	implemented	Unit pair. Default support flags, explicit combat type.
+0x28cbbe0	c6::ranged_operations::World::ResolveCombat	tests/c6/ranged_operations/ranged_operations.cpp resolution, all_members, district_strike, tests/c6/melee_operations/melee_operations.cpp religious_order	implemented	Live sight, unit accounting and ordered effects. Supply special combat resolution, movement for forced retreats, report, stats and signal consumers.
+0x28cc5a0	c6::ranged_operations::World::RangedAttackInto(Actor&, PlotCoord)	tests/c6/ranged_operations/ranged_operations.cpp districts	implemented	Resolved placement, actor and district bindings. Requires stable units through resolution.
+0x28cca30	c6::ranged_operations::World::RangedAttackInto(Actor&, Id, Id)	tests/c6/ranged_operations/ranged_operations.cpp update	implemented	-
+0x28cca60	c6::ranged_operations::World::RangedAttackInto(Actor&, Plot*)	tests/c6/ranged_operations/ranged_operations.cpp update	implemented	-
+0x28ccaf0	c6::ranged_operations::World::PriorityTargetAttackInto	tests/c6/ranged_operations/ranged_operations.cpp priority_resolution	implemented	Bound defender selection and combat resolution. Caller tests legality first.
+0x28ccc20	c6::ranged_operations::World::TestPriorityTargetAttackInto	tests/c6/ranged_operations/ranged_operations.cpp priority_rules	implemented	Loaded combat values, ordered occupants and visibility.
+0x28ccce0	c6::ranged_operations::GetCombatType(Unit*, Unit*)	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	-
+0x28ccde0	c6::ranged_operations::World::TestRangedAttackInto	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	Live placement and pre-bound actors.
+0x28ccf20	c6::ranged_operations::GetCombatType(Unit*, Site*)	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	-
+0x28cd390	c6::ranged_operations::World::GetCombatTypeFromMembers	tests/c6/ranged_operations/ranged_operations.cpp all_members, district_strike	implemented	Bind the strike district for ordinary district attack inference.
+0x28cdef0	c6::ranged_operations::World::GenerateCombatResults(Results&, Random*, bool)	tests/c6/ranged_operations/ranged_operations.cpp generation, all_members, district_strike, tests/c6/melee_operations/melee_operations.cpp religious_generation	implemented	Shared type inference and four-member retreat pass. Supply retreat sites, special generator and individual combat rules.
+0x28cf1a0	c6::ranged_operations::World::SetCombatTypeFromMembers	tests/c6/ranged_operations/ranged_operations.cpp all_members	implemented	-
+0x28cf220	c6::ranged_operations::World::GenerateRangedCombatResults	tests/c6/ranged_operations/ranged_operations.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
+0x28cf290	c6::ranged_operations::World::GenerateBombardCombatResults	tests/c6/ranged_operations/ranged_operations.cpp dispatch	implemented	-
+0x28d08c0	c6::ranged_operations::World::GenerateRangedUnitVsUnitCombatResults	tests/c6/ranged_operations/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses. Preview text excluded.
+0x28d0de0	c6::ranged_operations::World::GenerateRangedUnitVsDistrictCombatResults	tests/c6/ranged_operations/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
+0x28d1750	c6::ranged_operations::World::GenerateBombardUnitVsUnitCombatResults	tests/c6/ranged_operations/ranged_operations.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses.
+0x28d1b80	c6::ranged_operations::World::GenerateBombardUnitVsDistrictCombatResults	tests/c6/ranged_operations/ranged_operations.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
+0x28d5590	c6::ranged_operations::World::ResolveRangedCombat	tests/c6/ranged_operations/ranged_operations.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
+0x28d89a0	c6::ranged_operations::World::ResolveRangedUnitVsUnitCombat	tests/c6/ranged_operations/ranged_operations.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
+0x28d9280	c6::ranged_operations::World::ResolveRangedUnitVsDistrictCombat	tests/c6/ranged_operations/ranged_operations.cpp districts	implemented	Supply district state, city end effects and joint war XP.
+0x28e04e0	c6::ranged_operations::CanBypassCombatUnits	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	-
+0x28e0500	c6::ranged_operations::CanFightWhileEmbarked(Unit)	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	Combat modifier getter.
+0x28e0800	c6::ranged_operations::Actor::GetCanMoveAfterAttacking	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	-
+0x293d400	c6::ranged_operations::Actor::SyncMovesRemaining	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	-
+0x29538b0	c6::ranged_operations::PromotionClasses::GetIndex	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Loaded collection.
+0x295b170	c6::ranged_operations::PromotionClasses::GetTypeIndex	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Collection index or hash above 0x7ff.
+0x2b5fdb0	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Loaded religion counters and class definitions.
+0x2bd8cc0	c6::ranged_operations::World::CalculateDamage	tests/c6/melee_operations/melee_operations.cpp wall_damage, district_generation, tests/c6/ranged_operations/ranged_operations.cpp districts	implemented	Stock parameters. Supply initialized counters and bind player buildings, owning city, Free Cities and religion managers as applicable.
+0x2bd9100	c6::ranged_operations::World::CanBypassOuterDefenses	tests/c6/melee_operations/melee_operations.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
+0x2bd91a0	c6::ranged_operations::World::CanAttackTarget(Actor, Site, Type)	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	Unit vs district overload.
+0x2bd9260	c6::ranged_operations::World::CanMeleeAttackOuterDefenses	tests/c6/melee_operations/melee_operations.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
+0x2bd93b0	c6::ranged_operations::CalculateExperienceEarned	tests/c6/ranged_operations/ranged_operations.cpp experience	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
+0x2be01e0	c6::ranged_operations::World::GetDefenseType	tests/c6/ranged_operations/ranged_operations.cpp districts, tests/c6/melee_operations/melee_operations.cpp wall_damage	implemented	Live bypass query before damage prevention.
+0x2be0240	c6::ranged_operations::World::CanAttackTarget(player, Site*, Type)	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	Player vs district overload.
+0x2be0290	c6::ranged_operations::World::CanAttackPlayer	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	Supply declaration permission and both banned-action queries.
+0x2be0340	c6::ranged_operations::World::CanAttackTarget(Actor, Actor, Type)	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	Unit vs unit overload. Resolved strengths and formation classes.
+0x2be0720	c6::ranged_operations::CanAttackDomain	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	-
+0x2be11f0	c6::ranged_operations::CanFightWhileEmbarked	tests/c6/ranged_operations/ranged_operations.cpp legality	implemented	-
+0x2be18e0	c6::ranged_operations::World::TestAdjacentEnemyUnits	tests/c6/melee_operations/melee_operations.cpp adjacent_walls	implemented	Requires live map container, player rosters, placement diplomacy and actor bindings.
+0x2be1dc0	c6::ranged_operations::World::BypassSupport	tests/c6/melee_operations/melee_operations.cpp adjacent_walls	implemented	Bypass predicate for one adjacent unit.
+0x2be1ed0	c6::ranged_operations::World::MeleeSupport	tests/c6/melee_operations/melee_operations.cpp adjacent_walls	implemented	Melee predicate for one adjacent unit.
+0x2be2160	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGamePromotionClass	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Initialized signed counter by collection index.
+0x2be2180	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGameSameReligion	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Positive religion counter.
+0x2be21c0	c6::ranged_operations::Actor::GetIgnoreRangedVsDistrictPenalty	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Unit flag.
+0x2c27e40	c6::ranged_operations::Actor::ChangeAttacksRemaining	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	-
+0x2c27f20	c6::ranged_operations::Actor::GetCanAttackAfterMoving	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	Base moves from the loaded definition.
+0x2c281e0	c6::ranged_operations::Actor::GetFormationUnitCount	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	-
+0x2c289f0	c6::ranged_operations::Actor::GetRange	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	-
+0x2c29680	c6::ranged_operations::Actor::HasBypassWallsPromotionClass	tests/c6/melee_operations/melee_operations.cpp adjacent_walls	implemented	Definition lookup and unit table membership. Supply table contents.
+0x2c29770	c6::ranged_operations::Actor::HasEnableWallAttackPromotionClass	tests/c6/melee_operations/melee_operations.cpp adjacent_walls	implemented	Definition lookup and unit table membership. Supply table contents.
+0x2da6c20	c6::ranged_operations::RangeAttack::Register	tests/c6/ranged_operations/ranged_operations.cpp registration	implemented	-
+0x2da6c50	c6::ranged_operations::RangeAttack::Create	tests/c6/ranged_operations/ranged_operations.cpp registration	implemented	-
+0x2da6c90	c6::ranged_operations::RangeAttack::GetOperationType	tests/c6/ranged_operations/ranged_operations.cpp registration	implemented	-
+0x2da6cc0	c6::ranged_operations::RangeAttack::RangeAttack	tests/c6/ranged_operations/ranged_operations.cpp registration	implemented	-
+0x2da6cf0	c6::ranged_operations::RangeAttack::Update	tests/c6/ranged_operations/ranged_operations.cpp update	implemented	Requires populated SingleLocation data.
+0x2da6d80	c6::ranged_operations::RangeAttack::HasNecessaryVisionOfPlot	tests/c6/ranged_operations/ranged_operations.cpp targeting	implemented	Loaded unit sight and player visibility.
+0x2da6de0	c6::ranged_operations::RangeAttack::CanStart	tests/c6/ranged_operations/ranged_operations.cpp targeting	implemented	Targets represents the two array keys in the output map.
+0x2da7470	c6::ranged_operations::RangeAttack::MakeRequest	tests/c6/ranged_operations/ranged_operations.cpp registration	implemented	-
+0x2da7530	c6::ranged_operations::RangeAttack::MakeParameters	tests/c6/ranged_operations/ranged_operations.cpp registration	implemented	-
+0x2da76b0	c6::ranged_operations::RangeAttack::VisitRing	tests/c6/ranged_operations/ranged_operations.cpp targeting	implemented	Long-range CanStart visitor.
+0x2da7770	c6::ranged_operations::RangeAttack::GetOperationHash	tests/c6/ranged_operations/ranged_operations.cpp registration	implemented	-

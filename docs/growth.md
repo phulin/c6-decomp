@@ -184,7 +184,7 @@ builds the same event independently after the signal. Neither path draws
 RNG directly. Unbound access through `EditCity` or the broadcast raises
 a local logic error.
 
-The Granary replay in `tests/city_stream.cpp` checks the report payload
+The Granary replay in `tests/c6/city_stream.cpp` checks the report payload
 against the saved city's ID and population after growth. The number of
 reports and subscriber ordering are simulator assertions. The archive
 provides city state only.
@@ -343,7 +343,7 @@ the scaled fractional part. The getter has no city occupation test.
 ## Growth and power effects
 
 The [effect records](functions/growth_effects.tsv) map the Linux XP2 methods
-to direct checks in `tests/growth_effects.cpp`. The host resolves definition
+to direct checks in `tests/c6/growth_effects/growth_effects.cpp`. The host resolves definition
 indices, numeric arguments in signed Q8 and subject interfaces. It also
 controls modifier lifetimes and supplies population and power subscribers.
 The effects write the same city, player and district components used for
@@ -388,7 +388,7 @@ subsequent deficit takes food below zero.
 
 ## Checks and limits
 
-- The neutral case in `tests/growth.cpp` uses the archived native observations
+- The neutral case in `tests/c6/growth.cpp` uses the archived native observations
   at `c6-re/artifacts/linux-city-production/frozen-0308dce/source/artifacts/native-city-production-1/action/city-batch.jsonl`.
   Food yield 1024, population 1, housing 6 and two amenities give 512 surplus,
   Content happiness and a multiplier of 256. The player record changes by a
@@ -397,7 +397,7 @@ subsequent deficit takes food below zero.
   establishes neither callback behavior nor a complete RNG inventory.
 - The existing carryover test follows the food and population endpoints in
   `c6-re/artifacts/linux-granary-growth/native-1/action/granary-turn-*.json`.
-  In `tests/game.cpp`, the stock `Buildings` and `Building_YieldChanges`
+  In `tests/c6/game.cpp`, the stock `Buildings` and `Building_YieldChanges`
   rows supply Palace housing 1 and entertainment 2, Granary housing 2 and food
   1. The test follows the order in `c6-re/evidence/linux/granary-turn-source.asm`
   at `0x28c8f64` and `0x28c8f74`, activating production before growth.
@@ -411,7 +411,7 @@ subsequent deficit takes food below zero.
   completion the test checks yield 1024 and surplus 512. The inferred yield
   just before growth is 1280, an intermediate value absent from the capture.
   After worker assignment the recorded yield is 1792 and surplus 768.
-  The game test supplies the worker choice. In `tests/growth.cpp`,
+  The game test supplies the worker choice. In `tests/c6/growth.cpp`,
   `CheckPopulationEffects` instead runs selection using the assumed two-food
   plots and the Granary contribution. It matches both food endpoints and
   the recorded population. These totals do not identify the native plot
@@ -428,7 +428,7 @@ subsequent deficit takes food below zero.
   give assigned luxuries 1→2 for both cities. With Palace entertainment in the
   first city, amenities match 3→4 and 1→2. The tests supply the recorded
   assignments. The separate [luxury](luxury.md) checks exercise allocation.
-  `CheckLiveAmenities` in `tests/growth.cpp` uses a synthetic allocation,
+  `CheckLiveAmenities` in `tests/c6/growth.cpp` uses a synthetic allocation,
   treasury penalty, religion changes and weariness rows through a growth
   step. `CheckGrowthPlots` exercises a wrapping map with mixed working cities,
   visibility and pillage. Both checks use instruction-derived expectations.

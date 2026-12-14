@@ -1,158 +1,158 @@
 rva	implementation	test	status	limits
-0x206f070	c6::deals::Instance::GetItems	tests/deals.cpp TestDealFields	implemented	-
-0x206f240	c6::deals::Item::GetFromPlayer	tests/deals.cpp TestDealFields	implemented	-
-0x206f250	c6::deals::Item::GetToPlayer	tests/deals.cpp TestDealFields	implemented	-
-0x206f330	c6::deals::Item::GetDuration	tests/deals.cpp TestDealFields	implemented	-
-0x206f470	c6::deals::Instance::GetPlayer1	tests/deals.cpp TestDealFields	implemented	-
-0x206f480	c6::deals::Instance::GetPlayer2	tests/deals.cpp TestDealFields	implemented	-
-0x206f7d0	c6::deals::Instance::IsDemand	tests/deals.cpp TestDealFields	implemented	-
-0x206f800	c6::deals::Instance::SetIsDemand	tests/deals.cpp TestDealFields	implemented	-
-0x206f810	c6::deals::Instance::SetIsGift	tests/deals.cpp TestDealFields	implemented	-
-0x206f820	c6::deals::Instance::IsGift	tests/deals.cpp TestDealFields	implemented	-
-0x208ea60	c6::deals::Instance::GetItemCount()	tests/deals.cpp TestDealFields	implemented	-
-0x2b6d7f0	c6::deals::Player::BeginExportResource	tests/deals.cpp TestImports	implemented	Delegates both changes to PlayerResources
-0x2b6d9a0	c6::deals::Player::EndExportResource	tests/deals.cpp TestImports	implemented	Delegates both changes to PlayerResources
-0x2b6d9d0	c6::deals::Player::BeginImportResource	tests/deals.cpp TestImports	implemented	Player-bound import signal supplied
-0x2b6da30	c6::deals::Player::EndImportResource	tests/deals.cpp TestImports	implemented	Delegates to PlayerResources
-0x2b9c950	c6::deals::Item::GetEnactedTurn	tests/deals.cpp TestDealFields	implemented	-
-0x2c67ea0	c6::deals::Instance::ClearItems	tests/deals.cpp TestInstance	implemented	Owned terms destroyed in order
-0x2c67ec0	c6::deals::Instance::AddItem(unique_ptr&)	tests/deals.cpp TestProposalOwnership	implemented	Transfers ownership of non-null item
-0x2c67ee0	c6::deals::Instance::Instance(Context&)	tests/deals.cpp TestProposalTerms	implemented	No players, ID zero
-0x2c67f10	c6::deals::Instance::Instance(const Instance&)	tests/deals.cpp TestProposalOwnership	implemented	Deep copies through Instance::Assign
-0x2c67f50	c6::deals::Instance::Assign	tests/deals.cpp TestProposalOwnership	implemented	Registered classes, signed and unsigned integer parameter adapter. Active copies keep enactment stamps
-0x2c68040	c6::deals::Instance::IsEquivalent	tests/deals.cpp TestProposalOwnership	implemented	One-to-one matches independent of order
-0x2c68120	c6::deals::Instance::FindEquivalent	tests/deals.cpp TestProposalOwnership	implemented	Optional exclusion list by identity
-0x2c68270	c6::deals::Instance::RemoveItem	tests/deals.cpp TestInstance	implemented	Valid index represents the native erase iterator
-0x2c682c0	c6::deals::Instance::GetID	tests/deals.cpp TestDealFields	implemented	-
-0x2c682d0	c6::deals::Instance::GetOtherPlayer	tests/deals.cpp TestInstance	implemented	Fallback returns first player
-0x2c682e0	c6::deals::Instance::GetNextItemID	tests/deals.cpp TestInstance	implemented	Proposal setup supplies already selected items
-0x2c68350	c6::deals::Instance::AddItem(Id)	tests/deals.cpp TestProposalOwnership	implemented	Seven initialized XP2 creators. Unregistered hashes return null
-0x2c683d0	c6::deals::Instance::AddItem(unique_ptr&&)	tests/deals.cpp TestProposalOwnership	implemented	Native pointer ownership represented by rvalue unique_ptr
-0x2c684d0	c6::deals::Instance::RemoveItemByID	tests/deals.cpp TestProposalOwnership	implemented	First match then linked terms
-0x2c68620	c6::deals::Instance::RemoveItemByPointer	tests/deals.cpp TestProposalOwnership	implemented	Recursively removes linked terms
-0x2c68700	c6::deals::Instance::FindAssociatedItems	tests/deals.cpp TestProposalOwnership	implemented	Immediate associations in item order
-0x2c68880	c6::deals::Instance::GetItemCount	tests/deals.cpp TestProposalOwnership	implemented	Value lookup limited to supported integer parameter kinds
-0x2c68c40	c6::deals::Instance::FindEnactedItemByType	tests/deal_terms.cpp TestActiveLookup	implemented	Requires unexpired stamped item
-0x2c68f50	c6::deals::Instance::GetItemByID	tests/deals.cpp TestInstance	implemented	Non-null owned items
-0x2c69140	c6::deals::Instance::ClearItemsByType	tests/deals.cpp TestDealFields	implemented	-
-0x2c69230	c6::deals::Instance::IsValid	tests/deals.cpp TestInstance	implemented	Item validation by virtual dispatch
-0x2c696b0	c6::deals::Instance::IsExpired	tests/deals.cpp TestInstance	implemented	Non-null owned items
-0x2c697c0	c6::deals::Instance::SetUnacceptableItems	tests/deals.cpp TestDealFields	implemented	-
-0x2c698a0	c6::deals::Instance::Enact	tests/deals.cpp TestInstance	implemented	Signals supplied and logging omitted
-0x2c69b30	c6::deals::Instance::RemoveExpiredItems	tests/deals.cpp TestWar	implemented	War queries and signal supplied and logging omitted
-0x2c69de0	c6::deals::Instance::DoTurn	tests/deals.cpp TestInstance	implemented	Stable item order during virtual calls
-0x2c69e80	c6::deals::Instance::SetID	tests/deals.cpp TestDealFields	implemented	-
-0x2c6a0d0	c6::deals::Item::GetID	tests/deals.cpp TestDealFields	implemented	-
-0x2c6a110	c6::deals::Item::SetDeal	tests/deals.cpp TestDealFields	implemented	-
-0x2c6a130	c6::deals::Item::SetID	tests/deals.cpp TestDealFields	implemented	-
-0x2c6a200	c6::deals::Item::IsEnacted	tests/deals.cpp TestItem	implemented	Nonnegative enactment turn
-0x2c6a220	c6::deals::Item::GetParentID	tests/deals.cpp TestDealFields	implemented	-
-0x2c6d190	c6::deals::Agreements::GetValueCategory	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c6db30	c6::deals::Item::GetSubType	tests/deals.cpp TestDealFields	implemented	-
-0x2c6db40	c6::deals::Item::PostEnact	tests/deals.cpp TestItem	implemented	Default implementation has no effects
-0x2c6db50	c6::deals::Item::IsLocked	tests/deals.cpp TestDealFields	implemented	-
-0x2c6db60	c6::deals::Item::SetLocked	tests/deals.cpp TestDealFields	implemented	-
-0x2c6db70	c6::deals::Item::OnRemoveFromDeal	tests/deals.cpp TestItem	implemented	Default implementation has no effects
-0x2c6db80	c6::deals::Item::IsUnacceptable	tests/deals.cpp TestDealFields	implemented	-
-0x2c6db90	c6::deals::Item::SetUnacceptable	tests/deals.cpp TestDealFields	implemented	-
-0x2c6dfd0	c6::deals::Captive::IsMutuallyExclusiveWith	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c6e340	c6::deals::Captive::GetValueCategory	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c6e350	c6::deals::Captive::SetValueType	tests/deals.cpp TestSpecificTerms	implemented	Inline 32-bit signed and unsigned variants.
-0x2c6e4b0	c6::deals::Captive::TranslateValueType	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c6e4d0	c6::deals::Item::IsBidirectional	tests/deals.cpp TestProposalTerms	implemented	One-way default
-0x2c6f5f0	c6::deals::Cities::GetValueCategory	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c6f6f0	c6::deals::Cities::IsMutuallyExclusiveWith	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c6f7c0	c6::deals::Cities::SetValueType	tests/deals.cpp TestSpecificTerms	implemented	Inline 32-bit signed and unsigned variants.
-0x2c6fe50	c6::deals::Cities::TranslateValueType	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c6fe60	c6::deals::Item::SetParentID	tests/deals.cpp TestDealFields	implemented	-
-0x2c702a0	c6::deals::Favor::GetValueCategory	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c70350	c6::deals::Favor::IsMutuallyExclusiveWith	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c703a0	c6::deals::Favor::GetAmount	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c703b0	c6::deals::Favor::SetAmount	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c704a0	c6::deals::Gold::Gold	tests/deals.cpp TestProposalTerms	implemented	Default amount zero
-0x2c704d0	c6::deals::Gold::DoTurn	tests/deals.cpp TestGold	implemented	Expiration deregisters positive-duration terms only
-0x2c705c0	c6::deals::Gold::Enact	tests/deals.cpp TestGold	implemented	TreasuryInputs mirrors item lookup for both parties
-0x2c706c0	c6::deals::Gold::DoTransfer	tests/deals.cpp TestGold	implemented	Requires both treasury bindings when alive
-0x2c707d0	c6::deals::Gold::IsValid	tests/deals.cpp TestGold	implemented	Reason codes stand in for localization
-0x2c708b0	c6::deals::Gold::Assign	tests/deals.cpp TestProposalTerms	implemented	Same class, local treasury lookup is independent
-0x2c70980	c6::deals::Gold::Create	tests/deal_terms.cpp Factory	implemented	Uses standard ownership
-0x2c70be0	c6::deals::Gold::GetValueCategory	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c70c70	c6::deals::Gold::IsEquivalent	tests/deals.cpp TestProposalTerms	implemented	Base comparison plus amount
-0x2c70ca0	c6::deals::Gold::IsMutuallyExclusiveWith	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c70d30	c6::deals::Gold::GetAmount	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c70d40	c6::deals::Gold::SetAmount	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c70d50	c6::deals::Gold::GetMaxAmount	tests/deals.cpp TestGold	implemented	Requires resolved treasury inputs
-0x2c70ee0	c6::deals::Gold::GetType	tests/deals.cpp TestProposalTerms	implemented	Registered class hash
-0x2c71730	c6::deals::GreatWork::IsMutuallyExclusiveWith	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c71af0	c6::deals::GreatWork::GetValueCategory	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c71b00	c6::deals::GreatWork::SetValueType	tests/deals.cpp TestSpecificTerms	implemented	Inline 32-bit signed and unsigned variants.
-0x2c71cc0	c6::deals::GreatWork::TranslateValueType	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c71d10	c6::deals::Item::Item	tests/deals.cpp TestProposalTerms	implemented	Default parameters use a local typed integer map
-0x2c71db0	c6::deals::Item::SetSubType	tests/deals.cpp TestDealFields	implemented	-
-0x2c71dc0	c6::deals::Item::GetOtherPlayer	tests/deals.cpp TestProposalTerms	implemented	Fallback returns sender
-0x2c71dd0	c6::deals::Item::IsExpired	tests/deals.cpp TestItem	implemented	Supplied current game turn and war relation
-0x2c71e20	c6::deals::Item::IsValid	tests/deals.cpp TestItem	implemented	Supplied alive flags and optional reason callback
-0x2c71ee0	c6::deals::Item::GetParent	tests/deal_terms.cpp Factory	implemented	Requires attached item and nonzero parent ID
-0x2c71f20	c6::deals::Item::GetParentType	tests/deal_terms.cpp Factory	implemented	Missing parent returns zero
-0x2c71f40	c6::deals::Item::Assign	tests/deals.cpp TestProposalTerms	implemented	Copies supported parameters, preserves deal pointer
-0x2c71fc0	c6::deals::Item::GetAmount	tests/deals.cpp TestDealFields	implemented	-
-0x2c71fd0	c6::deals::Item::GetMaxAmount	tests/deals.cpp TestDealFields	implemented	-
-0x2c71fe0	c6::deals::Item::GetMinAmount	tests/deals.cpp TestDealFields	implemented	-
-0x2c71ff0	c6::deals::Item::SetDuration	tests/deals.cpp TestDealFields	implemented	-
-0x2c72000	c6::deals::Item::SetAmount	tests/deals.cpp TestDealFields	implemented	-
-0x2c72010	c6::deals::Item::Enact	tests/deals.cpp TestItem	implemented	Current turn supplied by context
-0x2c72460	c6::deals::Item::GetValueType	tests/deal_terms.cpp Factory	implemented	Scalar adapter with live resource index and missing value sentinel
-0x2c724f0	c6::deals::Item::SetValueType	tests/deals.cpp TestDealFields	implemented	Inline 32-bit signed and unsigned variants.
-0x2c72510	c6::deals::Item::GetValueCategory	tests/deals.cpp TestDealFields	implemented	-
-0x2c72560	c6::deals::Item::IsEquivalent	tests/deals.cpp TestProposalTerms	implemented	Class, stored type, subtype, enactment, duration and parties
-0x2c725c0	c6::deals::Item::IsMutuallyExclusiveWith	tests/deals.cpp TestDealFields	implemented	-
-0x2c725d0	c6::deals::Item::MakeAssociated	tests/deals.cpp TestDealFields	implemented	-
-0x2c725e0	c6::deals::Item::IsAssociatedWith	tests/deals.cpp TestProposalTerms	implemented	Direct parent in either direction
-0x2c72620	c6::deals::Item::ValidateAssociated(Item&)	tests/deals.cpp TestDealFields	implemented	-
-0x2c72630	c6::deals::Item::ValidateAssociated(span)	tests/deals.cpp TestDealFields	implemented	-
-0x2c72990	c6::deals::Item::GetEndTurn	tests/deals.cpp TestItem	implemented	Signed sum with 32-bit wrap
-0x2c72b90	c6::deals::Resources::Resources	tests/deals.cpp TestProposalTerms	implemented	Default resource index -1
-0x2c72c40	c6::deals::Resources::~Resources	tests/deals.cpp TestResources	implemented	Context and bound resources must outlive item
-0x2c72c80	c6::deals::Resources::Revoke	tests/deals.cpp TestResources	implemented	Supplied initialized and valid flags
-0x2c72d90	c6::deals::Resources::DoTurn	tests/deals.cpp TestResources	implemented	Supplied game turn and war relation
-0x2c72db0	c6::deals::Resources::Enact	tests/deals.cpp TestResources	implemented	Consumption definitions and live player resources supplied
-0x2c72fd0	c6::deals::Resources::IsValid	tests/deals.cpp TestResourceQuotes	implemented	Reason codes stand in for localization
-0x2c73110	c6::deals::Resources::GetRemainingResourceAmount	tests/deals.cpp TestResourceQuotes	implemented	Matching resources use definition indices
-0x2c73220	c6::deals::Resources::Assign	tests/deals.cpp TestProposalTerms	implemented	Resource value represented by index
-0x2c73410	c6::deals::Resources::Create	tests/deal_terms.cpp Factory	implemented	Uses standard ownership
-0x2c73690	c6::deals::Resources::TranslateValueType	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c73730	c6::deals::Resources::SetValueType	tests/deals.cpp TestSpecificTerms	implemented	Inline 32-bit signed and unsigned variants.
-0x2c73770	c6::deals::Resources::GetValueCategory	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c73800	c6::deals::Resources::IsEquivalent	tests/deals.cpp TestProposalTerms	implemented	Compares parents only for zero duration
-0x2c73860	c6::deals::Resources::IsMutuallyExclusiveWith	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c738c0	c6::deals::Resources::GetAmount	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c738d0	c6::deals::Resources::SetAmount	tests/deals.cpp TestSpecificTerms	implemented	-
-0x2c738e0	c6::deals::Resources::GetMaxAmount	tests/deals.cpp TestResourceQuotes	implemented	Consumption definitions supplied
-0x2c73a00	c6::deals::Item::GetDeal	tests/deals.cpp TestDealFields	implemented	-
-0x2c73a10	c6::deals::Resources::GetType	tests/deals.cpp TestProposalTerms	implemented	Registered class hash
-0x2c73a50	c6::deals::Manager::RemoveDealFromPlayers	tests/deals.cpp TestRegistry	implemented	First match in each list
-0x2c73af0	c6::deals::Manager::RemoveDeal	tests/deals.cpp TestRegistry	implemented	Valid index represents the native erase iterator
-0x2c73b10	c6::deals::Manager::EraseOwnedDeal	tests/deal_terms.cpp TestActiveLookup	implemented	Erase index represents iterator, requires detached player views
-0x2c73f70	c6::deals::Manager::GetDealByID	tests/deals.cpp TestRegistry	implemented	Active manager only
-0x2c73fd0	c6::deals::Manager::GetDealItemByID	tests/deals.cpp TestRegistry	implemented	Active manager only
-0x2c74090	c6::deals::Manager::GetPlayerDeals	tests/deals.cpp TestRegistry	implemented	Empty fallback for missing player
-0x2c740f0	c6::deals::Manager::PlayersHaveDeal	tests/deals.cpp TestRegistry	implemented	Non-owning player lists
-0x2c74150	c6::deals::Manager::EditPlayerDeals	tests/deals.cpp TestRegistry	implemented	Returns null for negative player
-0x2c74210	c6::deals::Manager::GetWorkingDeal	tests/deals.cpp TestWorking	implemented	Validity supplied by player bindings
-0x2c742b0	c6::deals::Manager::EditPlayerWorkingDeals(Int, Int)	tests/deals.cpp TestWorking	implemented	Per-pair working slots
-0x2c74350	c6::deals::Manager::CreateDeal	tests/deals.cpp TestRegistry	implemented	New detached instance with two participants
-0x2c743e0	c6::deals::Manager::CopyIncomingToOutgoingWorkingDeal	tests/deals.cpp TestProposalOwnership	implemented	Deep copies through Instance::Assign
-0x2c74420	c6::deals::Manager::RemoveWorkingDeal	tests/deals.cpp TestWorking	implemented	Outgoing and incoming slots only
-0x2c74460	c6::deals::Manager::ClearWorkingDeal	tests/deals.cpp TestWorking	implemented	Working deals only
-0x2c74480	c6::deals::Manager::AreWorkingDealsEqual	tests/deals.cpp TestProposalOwnership	implemented	Incoming and outgoing slots
-0x2c744d0	c6::deals::Manager::AddDeal	tests/deals.cpp TestRegistry	implemented	Enacted IDs supplied before insertion
-0x2c745b0	c6::deals::Manager::RemoveDealByPointer	tests/deal_terms.cpp TestActiveLookup	implemented	Pointer path only erases ownership, caller unlinks player views
-0x2c745c0	c6::deals::Manager::CreateDealItem	tests/deal_terms.cpp Factory	implemented	Seven initialized XP2 creators. Unregistered hashes return null
-0x2c74730	c6::deals::Manager::EnactWorkingDeal	tests/deals.cpp TestWorking	implemented	Supplied diplomacy and reporting calls
-0x2c748c0	c6::deals::Manager::UpdateDiploModifiers	tests/deals.cpp TestModifiers	implemented	Peace exemption lookup with optional override. Evaluations and blackboard changes supplied
-0x2c749e0	c6::deals::Manager::RemoveExpiredDeals	tests/deals.cpp TestRegistry	implemented	Expiration report supplied
-0x2c75470	c6::deals::Manager::DoTurn	tests/deals.cpp TestUpkeep	implemented	Activation caller supplies player and stable manager bindings
-0x2c754d0	c6::deals::Manager::FindDealItemByType	tests/deal_terms.cpp TestActiveLookup	implemented	First match in player list
-0x2c75b90	c6::deals::Manager::EditPlayerWorkingDeals(Int)	tests/deals.cpp TestWorking	implemented	Per-player working list
-0x2ca9910	c6::deals::Item::SetFromPlayer	tests/deals.cpp TestDealFields	implemented	-
-0x2ca9920	c6::deals::Item::SetToPlayer	tests/deals.cpp TestDealFields	implemented	-
+0x206f070	c6::deals::Instance::GetItems	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f240	c6::deals::Item::GetFromPlayer	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f250	c6::deals::Item::GetToPlayer	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f330	c6::deals::Item::GetDuration	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f470	c6::deals::Instance::GetPlayer1	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f480	c6::deals::Instance::GetPlayer2	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f7d0	c6::deals::Instance::IsDemand	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f800	c6::deals::Instance::SetIsDemand	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f810	c6::deals::Instance::SetIsGift	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x206f820	c6::deals::Instance::IsGift	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x208ea60	c6::deals::Instance::GetItemCount()	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2b6d7f0	c6::deals::Player::BeginExportResource	tests/c6/deals/deals.cpp TestImports	implemented	Delegates both changes to PlayerResources
+0x2b6d9a0	c6::deals::Player::EndExportResource	tests/c6/deals/deals.cpp TestImports	implemented	Delegates both changes to PlayerResources
+0x2b6d9d0	c6::deals::Player::BeginImportResource	tests/c6/deals/deals.cpp TestImports	implemented	Player-bound import signal supplied
+0x2b6da30	c6::deals::Player::EndImportResource	tests/c6/deals/deals.cpp TestImports	implemented	Delegates to PlayerResources
+0x2b9c950	c6::deals::Item::GetEnactedTurn	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c67ea0	c6::deals::Instance::ClearItems	tests/c6/deals/deals.cpp TestInstance	implemented	Owned terms destroyed in order
+0x2c67ec0	c6::deals::Instance::AddItem(unique_ptr&)	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Transfers ownership of non-null item
+0x2c67ee0	c6::deals::Instance::Instance(Context&)	tests/c6/deals/deals.cpp TestProposalTerms	implemented	No players, ID zero
+0x2c67f10	c6::deals::Instance::Instance(const Instance&)	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Deep copies through Instance::Assign
+0x2c67f50	c6::deals::Instance::Assign	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Registered classes, signed and unsigned integer parameter adapter. Active copies keep enactment stamps
+0x2c68040	c6::deals::Instance::IsEquivalent	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	One-to-one matches independent of order
+0x2c68120	c6::deals::Instance::FindEquivalent	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Optional exclusion list by identity
+0x2c68270	c6::deals::Instance::RemoveItem	tests/c6/deals/deals.cpp TestInstance	implemented	Valid index represents the native erase iterator
+0x2c682c0	c6::deals::Instance::GetID	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c682d0	c6::deals::Instance::GetOtherPlayer	tests/c6/deals/deals.cpp TestInstance	implemented	Fallback returns first player
+0x2c682e0	c6::deals::Instance::GetNextItemID	tests/c6/deals/deals.cpp TestInstance	implemented	Proposal setup supplies already selected items
+0x2c68350	c6::deals::Instance::AddItem(Id)	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Seven initialized XP2 creators. Unregistered hashes return null
+0x2c683d0	c6::deals::Instance::AddItem(unique_ptr&&)	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Native pointer ownership represented by rvalue unique_ptr
+0x2c684d0	c6::deals::Instance::RemoveItemByID	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	First match then linked terms
+0x2c68620	c6::deals::Instance::RemoveItemByPointer	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Recursively removes linked terms
+0x2c68700	c6::deals::Instance::FindAssociatedItems	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Immediate associations in item order
+0x2c68880	c6::deals::Instance::GetItemCount	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Value lookup limited to supported integer parameter kinds
+0x2c68c40	c6::deals::Instance::FindEnactedItemByType	tests/c6/deals/deal_terms.cpp TestActiveLookup	implemented	Requires unexpired stamped item
+0x2c68f50	c6::deals::Instance::GetItemByID	tests/c6/deals/deals.cpp TestInstance	implemented	Non-null owned items
+0x2c69140	c6::deals::Instance::ClearItemsByType	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c69230	c6::deals::Instance::IsValid	tests/c6/deals/deals.cpp TestInstance	implemented	Item validation by virtual dispatch
+0x2c696b0	c6::deals::Instance::IsExpired	tests/c6/deals/deals.cpp TestInstance	implemented	Non-null owned items
+0x2c697c0	c6::deals::Instance::SetUnacceptableItems	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c698a0	c6::deals::Instance::Enact	tests/c6/deals/deals.cpp TestInstance	implemented	Signals supplied and logging omitted
+0x2c69b30	c6::deals::Instance::RemoveExpiredItems	tests/c6/deals/deals.cpp TestWar	implemented	War queries and signal supplied and logging omitted
+0x2c69de0	c6::deals::Instance::DoTurn	tests/c6/deals/deals.cpp TestInstance	implemented	Stable item order during virtual calls
+0x2c69e80	c6::deals::Instance::SetID	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6a0d0	c6::deals::Item::GetID	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6a110	c6::deals::Item::SetDeal	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6a130	c6::deals::Item::SetID	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6a200	c6::deals::Item::IsEnacted	tests/c6/deals/deals.cpp TestItem	implemented	Nonnegative enactment turn
+0x2c6a220	c6::deals::Item::GetParentID	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6d190	c6::deals::Agreements::GetValueCategory	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c6db30	c6::deals::Item::GetSubType	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6db40	c6::deals::Item::PostEnact	tests/c6/deals/deals.cpp TestItem	implemented	Default implementation has no effects
+0x2c6db50	c6::deals::Item::IsLocked	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6db60	c6::deals::Item::SetLocked	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6db70	c6::deals::Item::OnRemoveFromDeal	tests/c6/deals/deals.cpp TestItem	implemented	Default implementation has no effects
+0x2c6db80	c6::deals::Item::IsUnacceptable	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6db90	c6::deals::Item::SetUnacceptable	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c6dfd0	c6::deals::Captive::IsMutuallyExclusiveWith	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c6e340	c6::deals::Captive::GetValueCategory	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c6e350	c6::deals::Captive::SetValueType	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	Inline 32-bit signed and unsigned variants.
+0x2c6e4b0	c6::deals::Captive::TranslateValueType	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c6e4d0	c6::deals::Item::IsBidirectional	tests/c6/deals/deals.cpp TestProposalTerms	implemented	One-way default
+0x2c6f5f0	c6::deals::Cities::GetValueCategory	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c6f6f0	c6::deals::Cities::IsMutuallyExclusiveWith	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c6f7c0	c6::deals::Cities::SetValueType	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	Inline 32-bit signed and unsigned variants.
+0x2c6fe50	c6::deals::Cities::TranslateValueType	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c6fe60	c6::deals::Item::SetParentID	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c702a0	c6::deals::Favor::GetValueCategory	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c70350	c6::deals::Favor::IsMutuallyExclusiveWith	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c703a0	c6::deals::Favor::GetAmount	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c703b0	c6::deals::Favor::SetAmount	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c704a0	c6::deals::Gold::Gold	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Default amount zero
+0x2c704d0	c6::deals::Gold::DoTurn	tests/c6/deals/deals.cpp TestGold	implemented	Expiration deregisters positive-duration terms only
+0x2c705c0	c6::deals::Gold::Enact	tests/c6/deals/deals.cpp TestGold	implemented	TreasuryInputs mirrors item lookup for both parties
+0x2c706c0	c6::deals::Gold::DoTransfer	tests/c6/deals/deals.cpp TestGold	implemented	Requires both treasury bindings when alive
+0x2c707d0	c6::deals::Gold::IsValid	tests/c6/deals/deals.cpp TestGold	implemented	Reason codes stand in for localization
+0x2c708b0	c6::deals::Gold::Assign	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Same class, local treasury lookup is independent
+0x2c70980	c6::deals::Gold::Create	tests/c6/deals/deal_terms.cpp Factory	implemented	Uses standard ownership
+0x2c70be0	c6::deals::Gold::GetValueCategory	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c70c70	c6::deals::Gold::IsEquivalent	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Base comparison plus amount
+0x2c70ca0	c6::deals::Gold::IsMutuallyExclusiveWith	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c70d30	c6::deals::Gold::GetAmount	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c70d40	c6::deals::Gold::SetAmount	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c70d50	c6::deals::Gold::GetMaxAmount	tests/c6/deals/deals.cpp TestGold	implemented	Requires resolved treasury inputs
+0x2c70ee0	c6::deals::Gold::GetType	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Registered class hash
+0x2c71730	c6::deals::GreatWork::IsMutuallyExclusiveWith	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c71af0	c6::deals::GreatWork::GetValueCategory	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c71b00	c6::deals::GreatWork::SetValueType	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	Inline 32-bit signed and unsigned variants.
+0x2c71cc0	c6::deals::GreatWork::TranslateValueType	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c71d10	c6::deals::Item::Item	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Default parameters use a local typed integer map
+0x2c71db0	c6::deals::Item::SetSubType	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c71dc0	c6::deals::Item::GetOtherPlayer	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Fallback returns sender
+0x2c71dd0	c6::deals::Item::IsExpired	tests/c6/deals/deals.cpp TestItem	implemented	Supplied current game turn and war relation
+0x2c71e20	c6::deals::Item::IsValid	tests/c6/deals/deals.cpp TestItem	implemented	Supplied alive flags and optional reason callback
+0x2c71ee0	c6::deals::Item::GetParent	tests/c6/deals/deal_terms.cpp Factory	implemented	Requires attached item and nonzero parent ID
+0x2c71f20	c6::deals::Item::GetParentType	tests/c6/deals/deal_terms.cpp Factory	implemented	Missing parent returns zero
+0x2c71f40	c6::deals::Item::Assign	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Copies supported parameters, preserves deal pointer
+0x2c71fc0	c6::deals::Item::GetAmount	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c71fd0	c6::deals::Item::GetMaxAmount	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c71fe0	c6::deals::Item::GetMinAmount	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c71ff0	c6::deals::Item::SetDuration	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c72000	c6::deals::Item::SetAmount	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c72010	c6::deals::Item::Enact	tests/c6/deals/deals.cpp TestItem	implemented	Current turn supplied by context
+0x2c72460	c6::deals::Item::GetValueType	tests/c6/deals/deal_terms.cpp Factory	implemented	Scalar adapter with live resource index and missing value sentinel
+0x2c724f0	c6::deals::Item::SetValueType	tests/c6/deals/deals.cpp TestDealFields	implemented	Inline 32-bit signed and unsigned variants.
+0x2c72510	c6::deals::Item::GetValueCategory	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c72560	c6::deals::Item::IsEquivalent	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Class, stored type, subtype, enactment, duration and parties
+0x2c725c0	c6::deals::Item::IsMutuallyExclusiveWith	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c725d0	c6::deals::Item::MakeAssociated	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c725e0	c6::deals::Item::IsAssociatedWith	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Direct parent in either direction
+0x2c72620	c6::deals::Item::ValidateAssociated(Item&)	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c72630	c6::deals::Item::ValidateAssociated(span)	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c72990	c6::deals::Item::GetEndTurn	tests/c6/deals/deals.cpp TestItem	implemented	Signed sum with 32-bit wrap
+0x2c72b90	c6::deals::Resources::Resources	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Default resource index -1
+0x2c72c40	c6::deals::Resources::~Resources	tests/c6/deals/deals.cpp TestResources	implemented	Context and bound resources must outlive item
+0x2c72c80	c6::deals::Resources::Revoke	tests/c6/deals/deals.cpp TestResources	implemented	Supplied initialized and valid flags
+0x2c72d90	c6::deals::Resources::DoTurn	tests/c6/deals/deals.cpp TestResources	implemented	Supplied game turn and war relation
+0x2c72db0	c6::deals::Resources::Enact	tests/c6/deals/deals.cpp TestResources	implemented	Consumption definitions and live player resources supplied
+0x2c72fd0	c6::deals::Resources::IsValid	tests/c6/deals/deals.cpp TestResourceQuotes	implemented	Reason codes stand in for localization
+0x2c73110	c6::deals::Resources::GetRemainingResourceAmount	tests/c6/deals/deals.cpp TestResourceQuotes	implemented	Matching resources use definition indices
+0x2c73220	c6::deals::Resources::Assign	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Resource value represented by index
+0x2c73410	c6::deals::Resources::Create	tests/c6/deals/deal_terms.cpp Factory	implemented	Uses standard ownership
+0x2c73690	c6::deals::Resources::TranslateValueType	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c73730	c6::deals::Resources::SetValueType	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	Inline 32-bit signed and unsigned variants.
+0x2c73770	c6::deals::Resources::GetValueCategory	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c73800	c6::deals::Resources::IsEquivalent	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Compares parents only for zero duration
+0x2c73860	c6::deals::Resources::IsMutuallyExclusiveWith	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c738c0	c6::deals::Resources::GetAmount	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c738d0	c6::deals::Resources::SetAmount	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
+0x2c738e0	c6::deals::Resources::GetMaxAmount	tests/c6/deals/deals.cpp TestResourceQuotes	implemented	Consumption definitions supplied
+0x2c73a00	c6::deals::Item::GetDeal	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c73a10	c6::deals::Resources::GetType	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Registered class hash
+0x2c73a50	c6::deals::Manager::RemoveDealFromPlayers	tests/c6/deals/deals.cpp TestRegistry	implemented	First match in each list
+0x2c73af0	c6::deals::Manager::RemoveDeal	tests/c6/deals/deals.cpp TestRegistry	implemented	Valid index represents the native erase iterator
+0x2c73b10	c6::deals::Manager::EraseOwnedDeal	tests/c6/deals/deal_terms.cpp TestActiveLookup	implemented	Erase index represents iterator, requires detached player views
+0x2c73f70	c6::deals::Manager::GetDealByID	tests/c6/deals/deals.cpp TestRegistry	implemented	Active manager only
+0x2c73fd0	c6::deals::Manager::GetDealItemByID	tests/c6/deals/deals.cpp TestRegistry	implemented	Active manager only
+0x2c74090	c6::deals::Manager::GetPlayerDeals	tests/c6/deals/deals.cpp TestRegistry	implemented	Empty fallback for missing player
+0x2c740f0	c6::deals::Manager::PlayersHaveDeal	tests/c6/deals/deals.cpp TestRegistry	implemented	Non-owning player lists
+0x2c74150	c6::deals::Manager::EditPlayerDeals	tests/c6/deals/deals.cpp TestRegistry	implemented	Returns null for negative player
+0x2c74210	c6::deals::Manager::GetWorkingDeal	tests/c6/deals/deals.cpp TestWorking	implemented	Validity supplied by player bindings
+0x2c742b0	c6::deals::Manager::EditPlayerWorkingDeals(Int, Int)	tests/c6/deals/deals.cpp TestWorking	implemented	Per-pair working slots
+0x2c74350	c6::deals::Manager::CreateDeal	tests/c6/deals/deals.cpp TestRegistry	implemented	New detached instance with two participants
+0x2c743e0	c6::deals::Manager::CopyIncomingToOutgoingWorkingDeal	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Deep copies through Instance::Assign
+0x2c74420	c6::deals::Manager::RemoveWorkingDeal	tests/c6/deals/deals.cpp TestWorking	implemented	Outgoing and incoming slots only
+0x2c74460	c6::deals::Manager::ClearWorkingDeal	tests/c6/deals/deals.cpp TestWorking	implemented	Working deals only
+0x2c74480	c6::deals::Manager::AreWorkingDealsEqual	tests/c6/deals/deals.cpp TestProposalOwnership	implemented	Incoming and outgoing slots
+0x2c744d0	c6::deals::Manager::AddDeal	tests/c6/deals/deals.cpp TestRegistry	implemented	Enacted IDs supplied before insertion
+0x2c745b0	c6::deals::Manager::RemoveDealByPointer	tests/c6/deals/deal_terms.cpp TestActiveLookup	implemented	Pointer path only erases ownership, caller unlinks player views
+0x2c745c0	c6::deals::Manager::CreateDealItem	tests/c6/deals/deal_terms.cpp Factory	implemented	Seven initialized XP2 creators. Unregistered hashes return null
+0x2c74730	c6::deals::Manager::EnactWorkingDeal	tests/c6/deals/deals.cpp TestWorking	implemented	Supplied diplomacy and reporting calls
+0x2c748c0	c6::deals::Manager::UpdateDiploModifiers	tests/c6/deals/deals.cpp TestModifiers	implemented	Peace exemption lookup with optional override. Evaluations and blackboard changes supplied
+0x2c749e0	c6::deals::Manager::RemoveExpiredDeals	tests/c6/deals/deals.cpp TestRegistry	implemented	Expiration report supplied
+0x2c75470	c6::deals::Manager::DoTurn	tests/c6/deals/deals.cpp TestUpkeep	implemented	Activation caller supplies player and stable manager bindings
+0x2c754d0	c6::deals::Manager::FindDealItemByType	tests/c6/deals/deal_terms.cpp TestActiveLookup	implemented	First match in player list
+0x2c75b90	c6::deals::Manager::EditPlayerWorkingDeals(Int)	tests/c6/deals/deals.cpp TestWorking	implemented	Per-player working list
+0x2ca9910	c6::deals::Item::SetFromPlayer	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2ca9920	c6::deals::Item::SetToPlayer	tests/c6/deals/deals.cpp TestDealFields	implemented	-

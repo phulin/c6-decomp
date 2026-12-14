@@ -1,41 +1,41 @@
 rva	implementation	test	status	limits
-0x1fe5c10	c6::SpyUnit::SetAiController	tests/espionage.cpp transfer	implemented	-
-0x21d63a0	c6::PlayerEspionage::GetNumSpiesOffMap	tests/espionage.cpp transfer	implemented	-
-0x2704950	c6::PlayerEspionage::GetNthOffMapSpy	tests/espionage.cpp transfer	implemented	Valid indices.
-0x2af0700	c6::PlayerEspionage::Create	tests/espionage.cpp constructors	implemented	Named constructor with explicit player captivity store. Empty subscriptions represent unbound handles. Sync infrastructure omitted.
-0x2af1ad0	c6::PlayerEspionage::DoTurn	tests/espionage.cpp turn	implemented	Current turn supplied at activation.
-0x2af1af0	c6::PlayerEspionage::TurnStartExpireSources	tests/espionage.cpp sources	implemented	-
-0x2af1bc0	c6::PlayerEspionage::TurnStartReturnSpies	tests/espionage.cpp returns	implemented	Host city and capital lookups, unit creation and notification delivery. Stable city owners.
-0x2af1ec0	c6::PlayerEspionage::CheckNotifications	tests/espionage.cpp turn	implemented	Two send requests. Host supplies notification subclasses and delivery.
-0x2af25f0	c6::PlayerEspionage::MoveSpyOffMap	tests/espionage.cpp transfer	implemented	Resolved unit hash and name index. Host destroys the unit.
-0x2af27b0	c6::PlayerEspionage::AddReturningSpy	tests/espionage.cpp transfer	implemented	Host initializes and places the unit. Name by index. Signal and event subscribers supplied.
-0x2af2ea0	c6::PlayerEspionage::AddCityWithSources	tests/espionage.cpp sources	implemented	Resolved Gain Sources operation turns and parameter. Standard Economic speed set.
-0x2af2f60	c6::PlayerEspionage::IsCityWithSources	tests/espionage.cpp sources	implemented	-
-0x2af2fd0	c6::PlayerEspionage::GetSourceTurnsRemaining	tests/espionage.cpp sources	implemented	-
-0x2af3420	c6::PlayerEspionage::HasEscapingSpy	tests/espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
-0x2af3540	c6::PlayerEspionage::IsTrackingSpy	tests/espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
-0x2af3700	c6::PlayerEspionage::GetNextEscapingSpy	tests/espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
-0x2af3810	c6::PlayerEspionage::GetNextPursuedSpy	tests/espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
-0x2ba6270	c6::PlayerPromotions::UnitTypeReceievesUnlimitedPromotionChoices	tests/espionage.cpp promotion_choices	implemented	-
-0x2ba6370	c6::PlayerPromotions::GenerateRandomPromotions	tests/espionage.cpp promotion_choices	implemented	Class-matched selection rows supplied in native order.
-0x2ba6680	c6::PlayerPromotions::IsProposedPromotion	tests/espionage.cpp promotion_choices	implemented	-
-0x2ba6730	c6::PlayerPromotions::SetPromotionSelected	tests/espionage.cpp promotion_choices	implemented	-
-0x2ba68a0	c6::PlayerPromotions::SwapProposedPromotionUnitID	tests/espionage.cpp promotion_choices	implemented	-
-0x2ba6900	c6::PlayerPromotions::HasProposedPromotions	tests/espionage.cpp promotion_choices	implemented	-
-0x2ba8900	c6::PlayerPromotions::SortByCount	tests/espionage.cpp promotion_choices	implemented	Ties tested on both sides of the partition boundary. Heap fallback statically traced.
-0x2baac60	c6::PlayerPromotions::RemoveAtRandom	tests/espionage.cpp promotion_choices	implemented	Nonempty pool, gameplay stream.
-0x2be1880	c6::PlayerPromotions::IsPromotionOfValidClass	tests/espionage.cpp promotion_choices	implemented	Resolved class hashes.
-0x2c181d0	c6::UnitExperience::CanEarnPromotion	tests/espionage.cpp experience	implemented	Supplied definition indices and prerequisite joins.
-0x2c18330	c6::UnitExperience::HasPromotion	tests/espionage.cpp experience	implemented	Starting unit promotion set.
-0x2c18350	c6::UnitExperience::GetPromotions	tests/espionage.cpp experience	implemented	Ascending collection order from the starting unit promotion set.
-0x2c183d0	c6::UnitExperience::SetPromotion	tests/espionage.cpp experience	implemented	Signal and report subscribers supplied.
-0x2c18460	c6::UnitExperience::GrantPromotion	tests/espionage.cpp experience	implemented	-
-0x2c186f0	c6::UnitExperience::GetExperienceForNextLevel	tests/espionage.cpp experience	implemented	Supplied level multiplier.
-0x2c18730	c6::UnitExperience::GetExperiencePoints	tests/espionage.cpp experience	implemented	-
-0x2c18740	c6::UnitExperience::ChangeExperience	tests/espionage.cpp experience	implemented	Excludes floating text. Uses initialized combat and promotion inputs.
-0x2c189e0	c6::UnitExperience::GetLevel	tests/espionage.cpp experience	implemented	-
-0x2c18d30	c6::UnitExperience::SetVeteranName	tests/espionage.cpp experience	implemented	Name table identity by index. Reporting subscriber supplied.
-0x2c18db0	c6::UnitExperience::SetLevelAndExperience	tests/espionage.cpp experience	implemented	-
-0x2af4a50	c6::OffMapSpy::OffMapSpy()	tests/espionage.cpp constructors	implemented	Defaulted member initialization follows .rodata 0x2f5dfc0. XP2 leaves old unit ID unwritten. Simulator uses UINT32_MAX.
-0x2af8800	c6::OffMapSpy::OffMapSpy(OffMapSpy&&)	tests/espionage.cpp constructors	implemented	Defaulted move transfers std::vector promotion storage and copies the scalar fields.
-0x2afe740	c6::OffMapSpy::OffMapSpy(const OffMapSpy&)	tests/espionage.cpp constructors	implemented	Defaulted copy duplicates the ordered promotion list.
+0x1fe5c10	c6::SpyUnit::SetAiController	tests/c6/espionage.cpp transfer	implemented	-
+0x21d63a0	c6::PlayerEspionage::GetNumSpiesOffMap	tests/c6/espionage.cpp transfer	implemented	-
+0x2704950	c6::PlayerEspionage::GetNthOffMapSpy	tests/c6/espionage.cpp transfer	implemented	Valid indices.
+0x2af0700	c6::PlayerEspionage::Create	tests/c6/espionage.cpp constructors	implemented	Named constructor with explicit player captivity store. Empty subscriptions represent unbound handles. Sync infrastructure omitted.
+0x2af1ad0	c6::PlayerEspionage::DoTurn	tests/c6/espionage.cpp turn	implemented	Current turn supplied at activation.
+0x2af1af0	c6::PlayerEspionage::TurnStartExpireSources	tests/c6/espionage.cpp sources	implemented	-
+0x2af1bc0	c6::PlayerEspionage::TurnStartReturnSpies	tests/c6/espionage.cpp returns	implemented	Host city and capital lookups, unit creation and notification delivery. Stable city owners.
+0x2af1ec0	c6::PlayerEspionage::CheckNotifications	tests/c6/espionage.cpp turn	implemented	Two send requests. Host supplies notification subclasses and delivery.
+0x2af25f0	c6::PlayerEspionage::MoveSpyOffMap	tests/c6/espionage.cpp transfer	implemented	Resolved unit hash and name index. Host destroys the unit.
+0x2af27b0	c6::PlayerEspionage::AddReturningSpy	tests/c6/espionage.cpp transfer	implemented	Host initializes and places the unit. Name by index. Signal and event subscribers supplied.
+0x2af2ea0	c6::PlayerEspionage::AddCityWithSources	tests/c6/espionage.cpp sources	implemented	Resolved Gain Sources operation turns and parameter. Standard Economic speed set.
+0x2af2f60	c6::PlayerEspionage::IsCityWithSources	tests/c6/espionage.cpp sources	implemented	-
+0x2af2fd0	c6::PlayerEspionage::GetSourceTurnsRemaining	tests/c6/espionage.cpp sources	implemented	-
+0x2af3420	c6::PlayerEspionage::HasEscapingSpy	tests/c6/espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
+0x2af3540	c6::PlayerEspionage::IsTrackingSpy	tests/c6/espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
+0x2af3700	c6::PlayerEspionage::GetNextEscapingSpy	tests/c6/espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
+0x2af3810	c6::PlayerEspionage::GetNextPursuedSpy	tests/c6/espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
+0x2ba6270	c6::PlayerPromotions::UnitTypeReceievesUnlimitedPromotionChoices	tests/c6/espionage.cpp promotion_choices	implemented	-
+0x2ba6370	c6::PlayerPromotions::GenerateRandomPromotions	tests/c6/espionage.cpp promotion_choices	implemented	Class-matched selection rows supplied in native order.
+0x2ba6680	c6::PlayerPromotions::IsProposedPromotion	tests/c6/espionage.cpp promotion_choices	implemented	-
+0x2ba6730	c6::PlayerPromotions::SetPromotionSelected	tests/c6/espionage.cpp promotion_choices	implemented	-
+0x2ba68a0	c6::PlayerPromotions::SwapProposedPromotionUnitID	tests/c6/espionage.cpp promotion_choices	implemented	-
+0x2ba6900	c6::PlayerPromotions::HasProposedPromotions	tests/c6/espionage.cpp promotion_choices	implemented	-
+0x2ba8900	c6::PlayerPromotions::SortByCount	tests/c6/espionage.cpp promotion_choices	implemented	Ties tested on both sides of the partition boundary. Heap fallback statically traced.
+0x2baac60	c6::PlayerPromotions::RemoveAtRandom	tests/c6/espionage.cpp promotion_choices	implemented	Nonempty pool, gameplay stream.
+0x2be1880	c6::PlayerPromotions::IsPromotionOfValidClass	tests/c6/espionage.cpp promotion_choices	implemented	Resolved class hashes.
+0x2c181d0	c6::UnitExperience::CanEarnPromotion	tests/c6/espionage.cpp experience	implemented	Supplied definition indices and prerequisite joins.
+0x2c18330	c6::UnitExperience::HasPromotion	tests/c6/espionage.cpp experience	implemented	Starting unit promotion set.
+0x2c18350	c6::UnitExperience::GetPromotions	tests/c6/espionage.cpp experience	implemented	Ascending collection order from the starting unit promotion set.
+0x2c183d0	c6::UnitExperience::SetPromotion	tests/c6/espionage.cpp experience	implemented	Signal and report subscribers supplied.
+0x2c18460	c6::UnitExperience::GrantPromotion	tests/c6/espionage.cpp experience	implemented	-
+0x2c186f0	c6::UnitExperience::GetExperienceForNextLevel	tests/c6/espionage.cpp experience	implemented	Supplied level multiplier.
+0x2c18730	c6::UnitExperience::GetExperiencePoints	tests/c6/espionage.cpp experience	implemented	-
+0x2c18740	c6::UnitExperience::ChangeExperience	tests/c6/espionage.cpp experience	implemented	Excludes floating text. Uses initialized combat and promotion inputs.
+0x2c189e0	c6::UnitExperience::GetLevel	tests/c6/espionage.cpp experience	implemented	-
+0x2c18d30	c6::UnitExperience::SetVeteranName	tests/c6/espionage.cpp experience	implemented	Name table identity by index. Reporting subscriber supplied.
+0x2c18db0	c6::UnitExperience::SetLevelAndExperience	tests/c6/espionage.cpp experience	implemented	-
+0x2af4a50	c6::OffMapSpy::OffMapSpy()	tests/c6/espionage.cpp constructors	implemented	Defaulted member initialization follows .rodata 0x2f5dfc0. XP2 leaves old unit ID unwritten. Simulator uses UINT32_MAX.
+0x2af8800	c6::OffMapSpy::OffMapSpy(OffMapSpy&&)	tests/c6/espionage.cpp constructors	implemented	Defaulted move transfers std::vector promotion storage and copies the scalar fields.
+0x2afe740	c6::OffMapSpy::OffMapSpy(const OffMapSpy&)	tests/c6/espionage.cpp constructors	implemented	Defaulted copy duplicates the ordered promotion list.

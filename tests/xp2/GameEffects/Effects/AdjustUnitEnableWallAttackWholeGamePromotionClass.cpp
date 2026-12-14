@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustUnitEnableWallAttackWholeGamePromotionClass.hpp"
+
+// XP2 test 0x23d7ca0 AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeName
+// XP2 test 0x23d7cb0 AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeInfo
+// XP2 test 0x2438550 AdjustUnitEnableWallAttackWholeGamePromotionClass::~AdjustUnitEnableWallAttackWholeGamePromotionClass
+// XP2 test 0x2612320 AdjustUnitEnableWallAttackWholeGamePromotionClass::AdjustUnitEnableWallAttackWholeGamePromotionClass

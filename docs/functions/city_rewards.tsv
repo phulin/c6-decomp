@@ -1,17 +1,17 @@
 rva	implementation	test	status	limits
-0x236ef30	c6::modifiers::GrantYieldPerExcessLuxuries::Initialize	tests/city_rewards.cpp festival_yield	implemented	Synthetic DLC arguments.
-0x236eff0	c6::modifiers::GrantYieldPerExcessLuxuries::Apply	tests/city_rewards.cpp festival_yield	implemented	Requires owner resources and matching grant state.
-0x236f060	c6::modifiers::GrantYieldPerExcessLuxuries::Remove	tests/city_rewards.cpp festival_yield	implemented	No removal supported.
-0x236f070	c6::modifiers::GrantYieldPerExcessLuxuries::SupportsRemove	tests/city_rewards.cpp festival_yield	implemented	No removal supported.
-0x236d720	c6::modifiers::GrantTourismPerExcessLuxuries::Initialize	tests/city_rewards.cpp festival_tourism	implemented	Synthetic DLC arguments.
-0x236d7a0	c6::modifiers::GrantTourismPerExcessLuxuries::Apply	tests/city_rewards.cpp festival_tourism	implemented	Host supplies the owner tourism view in alive major order.
-0x236d8c0	c6::modifiers::GrantTourismPerExcessLuxuries::Remove	tests/city_rewards.cpp festival_tourism	implemented	No removal supported.
-0x236d8d0	c6::modifiers::GrantTourismPerExcessLuxuries::SupportsRemove	tests/city_rewards.cpp festival_tourism	implemented	No removal supported.
-0x236f0a0	c6::modifiers::GrantYieldPerFeatureTypeInCity::Initialize	tests/city_rewards.cpp feature_yield	implemented	Synthetic DLC arguments.
-0x236f190	c6::modifiers::GrantYieldPerFeatureTypeInCity::Apply	tests/city_rewards.cpp feature_yield	implemented	Direct callback only. Byzantium_Gaul_RemoveData_Expansion2.xml deletes Biosphere science grants.
-0x236f2c0	c6::modifiers::GrantYieldPerFeatureTypeInCity::Remove	tests/city_rewards.cpp feature_yield	implemented	No removal supported.
-0x236f2d0	c6::modifiers::GrantYieldPerFeatureTypeInCity::SupportsRemove	tests/city_rewards.cpp feature_yield	implemented	No removal supported.
-0x2370f30	c6::modifiers::PurchaseProductionInCity::Initialize	tests/city_rewards.cpp purchase_production	implemented	Synthetic DLC arguments.
-0x2370f50	c6::modifiers::PurchaseProductionInCity::Apply	tests/city_rewards.cpp purchase_production	implemented	Uses supplied production rules, cost queries and optional building completion.
-0x2371070	c6::modifiers::PurchaseProductionInCity::Remove	tests/city_rewards.cpp purchase_production	implemented	No removal supported.
-0x2371080	c6::modifiers::PurchaseProductionInCity::SupportsRemove	tests/city_rewards.cpp purchase_production	implemented	No removal supported.
+0x236ef30	c6::modifiers::GrantYieldPerExcessLuxuries::Initialize	tests/c6/modifiers/city_rewards.cpp festival_yield	implemented	Synthetic DLC arguments.
+0x236eff0	c6::modifiers::GrantYieldPerExcessLuxuries::Apply	tests/c6/modifiers/city_rewards.cpp festival_yield	implemented	Requires owner resources and matching grant state.
+0x236f060	c6::modifiers::GrantYieldPerExcessLuxuries::Remove	tests/c6/modifiers/city_rewards.cpp festival_yield	implemented	No removal supported.
+0x236f070	c6::modifiers::GrantYieldPerExcessLuxuries::SupportsRemove	tests/c6/modifiers/city_rewards.cpp festival_yield	implemented	No removal supported.
+0x236d720	c6::modifiers::GrantTourismPerExcessLuxuries::Initialize	tests/c6/modifiers/city_rewards.cpp festival_tourism	implemented	Synthetic DLC arguments.
+0x236d7a0	c6::modifiers::GrantTourismPerExcessLuxuries::Apply	tests/c6/modifiers/city_rewards.cpp festival_tourism	implemented	Host supplies the owner tourism view in alive major order.
+0x236d8c0	c6::modifiers::GrantTourismPerExcessLuxuries::Remove	tests/c6/modifiers/city_rewards.cpp festival_tourism	implemented	No removal supported.
+0x236d8d0	c6::modifiers::GrantTourismPerExcessLuxuries::SupportsRemove	tests/c6/modifiers/city_rewards.cpp festival_tourism	implemented	No removal supported.
+0x236f0a0	c6::modifiers::GrantYieldPerFeatureTypeInCity::Initialize	tests/c6/modifiers/city_rewards.cpp feature_yield	implemented	Synthetic DLC arguments.
+0x236f190	c6::modifiers::GrantYieldPerFeatureTypeInCity::Apply	tests/c6/modifiers/city_rewards.cpp feature_yield	implemented	Direct callback only. Byzantium_Gaul_RemoveData_Expansion2.xml deletes Biosphere science grants.
+0x236f2c0	c6::modifiers::GrantYieldPerFeatureTypeInCity::Remove	tests/c6/modifiers/city_rewards.cpp feature_yield	implemented	No removal supported.
+0x236f2d0	c6::modifiers::GrantYieldPerFeatureTypeInCity::SupportsRemove	tests/c6/modifiers/city_rewards.cpp feature_yield	implemented	No removal supported.
+0x2370f30	c6::modifiers::PurchaseProductionInCity::Initialize	tests/c6/modifiers/city_rewards.cpp purchase_production	implemented	Synthetic DLC arguments.
+0x2370f50	c6::modifiers::PurchaseProductionInCity::Apply	tests/c6/modifiers/city_rewards.cpp purchase_production	implemented	Uses supplied production rules, cost queries and optional building completion.
+0x2371070	c6::modifiers::PurchaseProductionInCity::Remove	tests/c6/modifiers/city_rewards.cpp purchase_production	implemented	No removal supported.
+0x2371080	c6::modifiers::PurchaseProductionInCity::SupportsRemove	tests/c6/modifiers/city_rewards.cpp purchase_production	implemented	No removal supported.

@@ -1,9 +1,9 @@
 #pragma once
 
 #include "c6/espionage.hpp"
-#include "c6/game_components.hpp"
-#include "c6/modifiers.hpp"
-#include "c6/unit_operations.hpp"
+#include "c6/components/game_components.hpp"
+#include "c6/modifiers/modifiers.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
 
 #include <array>
 
@@ -112,26 +112,6 @@ struct UnitEspionage {
     void SetStolenGreatWork(Id);
     [[nodiscard]] Id GetStolenGreatWork() const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Espionage
-public:
-    // XP2 declaration 0x2c2d440
-    GameCore::Unit::Espionage & operator=(const GameCore::Unit::Espionage &);
-    // XP2 declaration 0x2c15fe0
-    ~UnitEspionage();
-    // No separate body
-    void ChangeOperationEndTurn(int);
-    // XP2 declaration 0x2c16680
-    AutoVariableString toString() const;
-    // No separate body
-    int GetVisibilityReductionAllCities() const;
-    // No separate body
-    void ChangeVisibilityReductionAllCities(int);
-    // XP2 declaration 0x2c16490
-    Localization::String GetLootName() const;
-    // XP2 declaration 0x2c16600
-    Localization::String GetPursuingSpyName() const;
-#endif // XP2 scaffold
 };
 
 // Supply resolved modifier arguments. Numeric arguments use signed Q8.
@@ -141,18 +121,6 @@ struct AdjustCitySpyBonus {
     bool Apply(found_city::Record&) const;
     bool Remove(found_city::Record&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustCitySpyBonus
-public:
-    // XP2 declaration 0x24314a0
-    virtual ~AdjustCitySpyBonus();  // virtual slot 0
-    // XP2 declaration 0x24789f0
-    AdjustCitySpyBonus();
-    // XP2 declaration 0x2347b30
-    static const char * GetTypeName();
-    // XP2 declaration 0x2347b40
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustDistrictWithinOneHexEspionageDefenseBonus {
@@ -161,18 +129,6 @@ struct AdjustDistrictWithinOneHexEspionageDefenseBonus {
     bool Apply(DistrictWork&) const;
     bool Remove(DistrictWork&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus
-public:
-    // XP2 declaration 0x24319e0
-    virtual ~AdjustDistrictWithinOneHexEspionageDefenseBonus();  // virtual slot 0
-    // XP2 declaration 0x2484ed0
-    AdjustDistrictWithinOneHexEspionageDefenseBonus();
-    // XP2 declaration 0x234add0
-    static const char * GetTypeName();
-    // XP2 declaration 0x234ade0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct GrantSpy {
@@ -181,18 +137,6 @@ struct GrantSpy {
     bool Apply(PlayerEspionage&) const;
     bool Remove(PlayerEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::GrantSpy
-public:
-    // XP2 declaration 0x2434880
-    virtual ~GrantSpy();  // virtual slot 0
-    // XP2 declaration 0x24eef40
-    GrantSpy();
-    // XP2 declaration 0x236d170
-    static const char * GetTypeName();
-    // XP2 declaration 0x236d180
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustPlayerSpyBonus {
@@ -202,18 +146,6 @@ struct AdjustPlayerSpyBonus {
     bool Apply(PlayerEspionage&) const;
     bool Remove(PlayerEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustPlayerSpyBonus
-public:
-    // XP2 declaration 0x2432350
-    virtual ~AdjustPlayerSpyBonus();  // virtual slot 0
-    // XP2 declaration 0x249c4d0
-    AdjustPlayerSpyBonus();
-    // XP2 declaration 0x2350050
-    static const char * GetTypeName();
-    // XP2 declaration 0x2350060
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustPlayerStealTechBoosts {
@@ -222,18 +154,6 @@ struct AdjustPlayerStealTechBoosts {
     bool Apply(PlayerEspionage&) const;
     bool Remove(PlayerEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustPlayerStealTechBoosts
-public:
-    // XP2 declaration 0x2432370
-    virtual ~AdjustPlayerStealTechBoosts();  // virtual slot 0
-    // XP2 declaration 0x249ca30
-    AdjustPlayerStealTechBoosts();
-    // XP2 declaration 0x23501a0
-    static const char * GetTypeName();
-    // XP2 declaration 0x23501b0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustPlayerCounterSpyYieldAwardPerLevel {
@@ -242,18 +162,6 @@ struct AdjustPlayerCounterSpyYieldAwardPerLevel {
     bool Apply(PlayerEspionage&) const;
     bool Remove(PlayerEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel
-public:
-    // XP2 declaration 0x2432000
-    virtual ~AdjustPlayerCounterSpyYieldAwardPerLevel();  // virtual slot 0
-    // XP2 declaration 0x2493c20
-    AdjustPlayerCounterSpyYieldAwardPerLevel();
-    // XP2 declaration 0x234e360
-    static const char * GetTypeName();
-    // XP2 declaration 0x234e370
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustPlayerTargetCitySpyYieldPercent {
@@ -262,18 +170,6 @@ struct AdjustPlayerTargetCitySpyYieldPercent {
     bool Apply(PlayerEspionage&) const;
     bool Remove(PlayerEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent
-public:
-    // XP2 declaration 0x24323f0
-    virtual ~AdjustPlayerTargetCitySpyYieldPercent();  // virtual slot 0
-    // XP2 declaration 0x249d560
-    AdjustPlayerTargetCitySpyYieldPercent();
-    // XP2 declaration 0x2350990
-    static const char * GetTypeName();
-    // XP2 declaration 0x23509a0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustSpyOperationChance {
@@ -284,18 +180,6 @@ struct AdjustSpyOperationChance {
     bool Apply(UnitEspionage&) const;
     bool Remove(UnitEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustSpyOperationChance
-public:
-    // XP2 declaration 0x24329e0
-    virtual ~AdjustSpyOperationChance();  // virtual slot 0
-    // XP2 declaration 0x24ac4a0
-    AdjustSpyOperationChance();
-    // XP2 declaration 0x2354350
-    static const char * GetTypeName();
-    // XP2 declaration 0x2354360
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustSpyOperationTime {
@@ -305,18 +189,6 @@ struct AdjustSpyOperationTime {
     bool Apply(UnitEspionage&) const;
     bool Remove(UnitEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustSpyOperationTime
-public:
-    // XP2 declaration 0x2432a00
-    virtual ~AdjustSpyOperationTime();  // virtual slot 0
-    // XP2 declaration 0x24aca00
-    AdjustSpyOperationTime();
-    // XP2 declaration 0x23544c0
-    static const char * GetTypeName();
-    // XP2 declaration 0x23544d0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustSpyOffensiveOperationTime {
@@ -325,18 +197,6 @@ struct AdjustSpyOffensiveOperationTime {
     bool Apply(UnitEspionage&) const;
     bool Remove(UnitEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustSpyOffensiveOperationTime
-public:
-    // XP2 declaration 0x2436410
-    virtual ~AdjustSpyOffensiveOperationTime();  // virtual slot 0
-    // XP2 declaration 0x2592210
-    AdjustSpyOffensiveOperationTime();
-    // XP2 declaration 0x23a8720
-    static const char * GetTypeName();
-    // XP2 declaration 0x23a8730
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustEscapeBoost {
@@ -345,18 +205,6 @@ struct AdjustEscapeBoost {
     bool Apply(UnitEspionage&) const;
     bool Remove(UnitEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustEscapeBoost
-public:
-    // XP2 declaration 0x2431ae0
-    virtual ~AdjustEscapeBoost();  // virtual slot 0
-    // XP2 declaration 0x24879d0
-    AdjustEscapeBoost();
-    // XP2 declaration 0x234b5c0
-    static const char * GetTypeName();
-    // XP2 declaration 0x234b5d0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustBoostAllSpies {
@@ -366,18 +214,6 @@ struct AdjustBoostAllSpies {
     bool Apply(UnitEspionage&) const;
     bool Remove(UnitEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustBoostAllSpies
-public:
-    // XP2 declaration 0x2437510
-    virtual ~AdjustBoostAllSpies();  // virtual slot 0
-    // XP2 declaration 0x25e79e0
-    AdjustBoostAllSpies();
-    // XP2 declaration 0x23ce190
-    static const char * GetTypeName();
-    // XP2 declaration 0x23ce1a0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustSpyEstablishTime {
@@ -386,18 +222,6 @@ struct AdjustSpyEstablishTime {
     bool Apply(UnitEspionage&) const;
     bool Remove(UnitEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustSpyEstablishTime
-public:
-    // XP2 declaration 0x24329c0
-    virtual ~AdjustSpyEstablishTime();  // virtual slot 0
-    // XP2 declaration 0x24abf40
-    AdjustSpyEstablishTime();
-    // XP2 declaration 0x2354250
-    static const char * GetTypeName();
-    // XP2 declaration 0x2354260
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustSpyCounterspyAdjacentLevelBoost {
@@ -406,18 +230,6 @@ struct AdjustSpyCounterspyAdjacentLevelBoost {
     bool Apply(UnitEspionage&) const;
     bool Remove(UnitEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost
-public:
-    // XP2 declaration 0x2438320
-    virtual ~AdjustSpyCounterspyAdjacentLevelBoost();  // virtual slot 0
-    // XP2 declaration 0x260cd20
-    AdjustSpyCounterspyAdjacentLevelBoost();
-    // XP2 declaration 0x23d6c20
-    static const char * GetTypeName();
-    // XP2 declaration 0x23d6c30
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustSpyCounterspyEntireCity {
@@ -426,18 +238,6 @@ struct AdjustSpyCounterspyEntireCity {
     bool Apply(UnitEspionage&) const;
     bool Remove(UnitEspionage&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustSpyCounterspyEntireCity
-public:
-    // XP2 declaration 0x2438340
-    virtual ~AdjustSpyCounterspyEntireCity();  // virtual slot 0
-    // XP2 declaration 0x260d280
-    AdjustSpyCounterspyEntireCity();
-    // XP2 declaration 0x23d6d20
-    static const char * GetTypeName();
-    // XP2 declaration 0x23d6d30
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct RebellionTag {
@@ -561,33 +361,6 @@ struct World {
     void DisplaceSpiesOnCityDestroy(const found_city::Record*);
     void AbortMission(Hash operation, ops::Manager&);
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Espionage::Instance
-public:
-    // XP2 declaration 0x2bea4f0
-    virtual ~World();  // virtual slot 0
-    // XP2 declaration 0x2be62b0
-    World();
-    // XP2 declaration 0x2be6280
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2be62a0
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2be6320
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2be62e0
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2be62f0
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-    // XP2 declaration 0x2be6a80
-    Localization::String BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText);
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Rules::Espionage::Shared::Instance
-public:
-    // XP2 declaration 0x26ae230
-    World();
-#endif // XP2 scaffold
 };
 
 struct KillEmergencyTargetSpyInCity {
@@ -597,19 +370,6 @@ struct KillEmergencyTargetSpyInCity {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::KillEmergencyTargetSpyInCity
-public:
-    // XP2 declaration 0x2436dc0
-    // XP2 declaration 0x2436df0
-    virtual ~KillEmergencyTargetSpyInCity();  // virtual slot 0
-    // XP2 declaration 0x25a1f70
-    KillEmergencyTargetSpyInCity();
-    // XP2 declaration 0x23aea40
-    static const char * GetTypeName();
-    // XP2 declaration 0x23aea50
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 // Connect the active spy handlers to UnitStart, preserving the previous fallback.
@@ -624,12 +384,6 @@ struct SpyBaseHandler : ops::BaseHandler {
     bool CanStart(const ops::Manager*, const ops::Operation&, std::optional<PlotCoord>, bool) const;
     virtual bool TurnStartCheck(ops::Manager*) const = 0;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyBaseHandler
-public:
-    // XP2 declaration 0x2dadb20
-    virtual ~SpyBaseHandler();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyGainSources : SpyBaseHandler {
@@ -648,16 +402,6 @@ struct SpyGainSources : SpyBaseHandler {
     virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyGainSources
-public:
-    // XP2 declaration 0x2db00a0
-    virtual ~SpyGainSources();  // virtual slot 0
-    // XP2 declaration 0x2dafb90
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2dafc50
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyListeningPost : SpyBaseHandler {
@@ -676,16 +420,6 @@ struct SpyListeningPost : SpyBaseHandler {
     virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyListeningPost
-public:
-    // XP2 declaration 0x2db1c20
-    virtual ~SpyListeningPost();  // virtual slot 0
-    // XP2 declaration 0x2db1a90
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2db1af0
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpySabotageProduction : SpyBaseHandler {
@@ -706,16 +440,6 @@ struct SpySabotageProduction : SpyBaseHandler {
     [[nodiscard]] bool HasBuildingToPillage(const found_city::Record*) const;
     void PillageAllBuildingsInTile(ops::Manager&) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpySabotageProduction
-public:
-    // XP2 declaration 0x2db35a0
-    virtual ~SpySabotageProduction();  // virtual slot 0
-    // XP2 declaration 0x2db2ac0
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2db2b80
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyDisruptRocketry : SpyBaseHandler {
@@ -734,16 +458,6 @@ struct SpyDisruptRocketry : SpyBaseHandler {
     virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyDisruptRocketry
-public:
-    // XP2 declaration 0x2daf6f0
-    virtual ~SpyDisruptRocketry();  // virtual slot 0
-    // XP2 declaration 0x2daec10
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2daecd0
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyGreatWorkHeist : SpyBaseHandler {
@@ -764,16 +478,6 @@ struct SpyGreatWorkHeist : SpyBaseHandler {
     [[nodiscard]] Id FindBestGreatWorkToSteal(Id owner, const DistrictWork*) const;
     [[nodiscard]] virtual Id HasGreatWorkToSteal(const ops::Manager&, const found_city::Record*) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyGreatWorkHeist
-public:
-    // XP2 declaration 0x2db1360
-    virtual ~SpyGreatWorkHeist();  // virtual slot 0
-    // XP2 declaration 0x2db0730
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2db07f0
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyRecruitPartisans : SpyBaseHandler {
@@ -794,16 +498,6 @@ struct SpyRecruitPartisans : SpyBaseHandler {
     virtual void PillageAllBuildingsInTile(ops::Manager&) const;
     [[nodiscard]] virtual bool HasDistrictsToRecruit(const found_city::Record*) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyRecruitPartisans
-public:
-    // XP2 declaration 0x2db2490
-    virtual ~SpyRecruitPartisans();  // virtual slot 0
-    // XP2 declaration 0x2db2210
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2db22d0
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpySiphonFunds : SpyBaseHandler {
@@ -822,16 +516,6 @@ struct SpySiphonFunds : SpyBaseHandler {
     virtual void ResolveOperation(ops::Manager&) const;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpySiphonFunds
-public:
-    // XP2 declaration 0x2db4590
-    virtual ~SpySiphonFunds();  // virtual slot 0
-    // XP2 declaration 0x2db3c60
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2db3d40
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyStealTechBoost : SpyBaseHandler {
@@ -853,16 +537,6 @@ struct SpyStealTechBoost : SpyBaseHandler {
     [[nodiscard]] virtual Id BestBoostToSteal(Id owner, Id target) const;
     Id StealBoosts(ops::Manager&) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyStealTechBoost
-public:
-    // XP2 declaration 0x2db58d0
-    virtual ~SpyStealTechBoost();  // virtual slot 0
-    // XP2 declaration 0x2db4c80
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2db4d40
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyTravelNewCity : SpyBaseHandler {
@@ -886,12 +560,6 @@ struct SpyTravelNewCity : SpyBaseHandler {
 protected:
     bool CheckTargets(const ops::Manager&, const ops::Operation&) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyTravelNewCity
-public:
-    // XP2 declaration 0x2db6370
-    virtual ~SpyTravelNewCity();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyCounterspy : SpyBaseHandler {
@@ -917,12 +585,6 @@ struct SpyCounterspy : SpyBaseHandler {
 protected:
     bool CheckTargets(const ops::Manager&, const ops::Operation&, PlotCoord origin, bool expansion) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::SpyCounterspy
-public:
-    // XP2 declaration 0x2dae5a0
-    virtual ~SpyCounterspy();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 namespace xp1 {
@@ -951,16 +613,6 @@ struct SpyFabricateScandal final : SpyBaseHandler {
     std::vector<Id> RemoveEnvoys(const ops::Manager&, const found_city::Record&) const;
     std::vector<Id> DistributeEnvoyRemoval(Id target, Id spy_owner, Id amount) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyFabricateScandal
-public:
-    // XP2 declaration 0x2dbce40
-    virtual ~SpyFabricateScandal();  // virtual slot 0
-    // XP2 declaration 0x2dbb2e0
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2dbb3a0
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyFomentUnrest final : SpyBaseHandler {
@@ -981,16 +633,6 @@ struct SpyFomentUnrest final : SpyBaseHandler {
 
     void ResolveFomentUnrest(const ops::Manager&, found_city::Record*) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyFomentUnrest
-public:
-    // XP2 declaration 0x2dbde70
-    virtual ~SpyFomentUnrest();  // virtual slot 0
-    // XP2 declaration 0x2dbd2c0
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2dbd380
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyNeutralizeGovernor final : SpyBaseHandler {
@@ -1013,16 +655,6 @@ struct SpyNeutralizeGovernor final : SpyBaseHandler {
     [[nodiscard]] Id GetNeutralizationDuration(const ops::Manager&) const;
     const governors::Instance* NeutralizeGovernor(const found_city::Record*, const ops::Manager&, Id turns) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor
-public:
-    // XP2 declaration 0x2dbf9c0
-    virtual ~SpyNeutralizeGovernor();  // virtual slot 0
-    // XP2 declaration 0x2dbed80
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2dbee40
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 struct SpyGainSources final : spy_operations::SpyGainSources {
@@ -1034,12 +666,6 @@ struct SpyGainSources final : spy_operations::SpyGainSources {
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyGainSources
-public:
-    // XP2 declaration 0x2dbe170
-    virtual ~SpyGainSources();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyListeningPost final : spy_operations::SpyListeningPost {
@@ -1051,12 +677,6 @@ struct SpyListeningPost final : spy_operations::SpyListeningPost {
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyListeningPost
-public:
-    // XP2 declaration 0x2dbe8b0
-    virtual ~SpyListeningPost();  // virtual slot 0
-#endif // XP2 scaffold
 };
 struct SpySabotageProduction final : spy_operations::SpySabotageProduction {
     explicit SpySabotageProduction(World&);
@@ -1067,12 +687,6 @@ struct SpySabotageProduction final : spy_operations::SpySabotageProduction {
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpySabotageProduction
-public:
-    // XP2 declaration 0x2dc0cc0
-    virtual ~SpySabotageProduction();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyDisruptRocketry final : spy_operations::SpyDisruptRocketry {
@@ -1084,12 +698,6 @@ struct SpyDisruptRocketry final : spy_operations::SpyDisruptRocketry {
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyDisruptRocketry
-public:
-    // XP2 declaration 0x2dbae50
-    virtual ~SpyDisruptRocketry();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyGreatWorkHeist final : spy_operations::SpyGreatWorkHeist {
@@ -1101,12 +709,6 @@ struct SpyGreatWorkHeist final : spy_operations::SpyGreatWorkHeist {
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyGreatWorkHeist
-public:
-    // XP2 declaration 0x2dbe5e0
-    virtual ~SpyGreatWorkHeist();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyRecruitPartisans final : spy_operations::SpyRecruitPartisans {
@@ -1120,12 +722,6 @@ struct SpyRecruitPartisans final : spy_operations::SpyRecruitPartisans {
     void ResolveOperation(ops::Manager&) const override;
     void PillageAllBuildingsInTile(ops::Manager&) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyRecruitPartisans
-public:
-    // XP2 declaration 0x2dc08b0
-    virtual ~SpyRecruitPartisans();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpySiphonFunds final : spy_operations::SpySiphonFunds {
@@ -1137,12 +733,6 @@ struct SpySiphonFunds final : spy_operations::SpySiphonFunds {
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpySiphonFunds
-public:
-    // XP2 declaration 0x2dc10d0
-    virtual ~SpySiphonFunds();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyStealTechBoost final : spy_operations::SpyStealTechBoost {
@@ -1155,12 +745,6 @@ struct SpyStealTechBoost final : spy_operations::SpyStealTechBoost {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     Id BestBoostToSteal(Id owner, Id target) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyStealTechBoost
-public:
-    // XP2 declaration 0x2dc15c0
-    virtual ~SpyStealTechBoost();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyTravelNewCity final : spy_operations::SpyTravelNewCity {
@@ -1173,12 +757,6 @@ struct SpyTravelNewCity final : spy_operations::SpyTravelNewCity {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     bool IsValidTeleportDestination(const ops::Manager*, PlotCoord) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyTravelNewCity
-public:
-    // XP2 declaration 0x2dc1bf0
-    virtual ~SpyTravelNewCity();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 struct SpyCounterspy final : spy_operations::SpyCounterspy {
@@ -1190,12 +768,6 @@ struct SpyCounterspy final : spy_operations::SpyCounterspy {
     using SpyBaseHandler::CanStart;
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP1::SpyCounterspy
-public:
-    // XP2 declaration 0x2dbaa30
-    virtual ~SpyCounterspy();  // virtual slot 0
-#endif // XP2 scaffold
 };
 
 } // namespace xp1
@@ -1220,16 +792,6 @@ struct SpyBreachDam final : SpyBaseHandler {
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
     [[nodiscard]] bool HasDamToBreach(const ops::Manager&, const found_city::Record*) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Unit::Operations::XP2::SpyBreachDam
-public:
-    // XP2 declaration 0x2dc9ef0
-    virtual ~SpyBreachDam();  // virtual slot 0
-    // XP2 declaration 0x2dc9290
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;  // virtual slot 20
-    // XP2 declaration 0x2dc9350
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;  // virtual slot 21
-#endif // XP2 scaffold
 };
 
 } // namespace xp2

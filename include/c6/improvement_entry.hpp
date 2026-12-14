@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/builder.hpp"
+#include "c6/builder/builder.hpp"
 
 namespace c6 { struct ClanEntry; }
 namespace c6::village { struct GoodyHut; }

@@ -1,6 +1,6 @@
 # Disaster damage
 
-Call `disaster_damage::Manager::Bind()` to install the [damage dispatcher](../src/disaster_damage.cpp) on the [random event manager](random_events.md). Keep the managers at stable addresses. Use the same initialized map, builder, cities, unit lifetime store, processor turn, weather and gameplay stream throughout. The existing flood, eruption, reactor and weather rolls select which damage rows reach this dispatcher. A missing row or unknown damage hash has no effect.
+Call `disaster_damage::Manager::Bind()` to install the [damage dispatcher](../src/c6/disaster_damage/disaster_damage.cpp) on the [random event manager](random_events.md). Keep the managers at stable addresses. Use the same initialized map, builder, cities, unit lifetime store, processor turn, weather and gameplay stream throughout. The existing flood, eruption, reactor and weather rolls select which damage rows reach this dispatcher. A missing row or unknown damage hash has no effect.
 
 ## Inputs and effects
 
@@ -22,13 +22,13 @@ The tile sum reads slots 0, 1, 4, 5, 2, 11, 15, 2 and 17 in that order. Specifie
 
 ## Evidence and limits
 
-The [function records](functions/disaster_damage.tsv) link the [direct checks](../tests/disaster_damage.cpp) to Linux XP2 build 15296837, SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. Local exports under `c6-re/evidence/linux` include `round-random-event-application-source.json`, `positive-storm-effects-source.json` and `river-flood-dependency-source-1.json` through `-3.json`. The local inventory records the dispatcher below the reactor trigger at `0x29a9861`. Disassembly confirms the repeated slot at `0x2a12f66` and `0x2a12fb4`, district append at `0x2a0ff95`, raw and indexed event arguments, survivor operation calls and spread recheck at `0x2a11ea7`. ELF relocations identify unit manager slots +0x68 and +0x78 as Kill and ChangeDamage and operation slots +0x70 and +0xc8 as Clear and SetActivityType.
+The [function records](functions/disaster_damage.tsv) link the [direct checks](../tests/c6/disaster_damage/disaster_damage.cpp) to Linux XP2 build 15296837, SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. Local exports under `c6-re/evidence/linux` include `round-random-event-application-source.json`, `positive-storm-effects-source.json` and `river-flood-dependency-source-1.json` through `-3.json`. The local inventory records the dispatcher below the reactor trigger at `0x29a9861`. Disassembly confirms the repeated slot at `0x2a12f66` and `0x2a12fb4`, district append at `0x2a0ff95`, raw and indexed event arguments, survivor operation calls and spread recheck at `0x2a11ea7`. ELF relocations identify unit manager slots +0x68 and +0x78 as Kill and ChangeDamage and operation slots +0x70 and +0xc8 as Clear and SetActivityType.
 
 These are synthetic tests with fixed seeds, including one end-to-end one-off event and nested spread history. No recorded end-state comparison or live engine run was performed. [Pillage](pillage.md) uses the city's production queue. Bind district production for repair progress and canal changes, or only the district and defense flags change. Supply `building_cost` for city-specific repair costs. Otherwise the manager uses the supplied whole building cost. City destruction, modifier queries and downstream damage listeners remain external. The improvement builder and unit lifetime retain their existing limitations. Bind consistent inputs and avoid invalidating active traversals in subscribers.
 
 ## Player modifiers
 
-The [player effects](../src/player_effects.cpp) use the counters allocated
+The [player effects](../src/c6/player_effects/player_effects.cpp) use the counters allocated
 during [player initialization](game_components.md). Supply the random
 event and terrain definition counts before creating players. The host
 decodes modifier arguments. Numeric amounts use signed Q8, so a negative
@@ -54,10 +54,10 @@ event. The resolver accepts both a hash and a collection index.
   reductions directly. The four slots cover buildings, projects, routes
   and units. Without a live player the existing reduction table applies.
 
-The [direct tests](../tests/player_effects.cpp) cover lookup failures,
+The [direct tests](../tests/c6/player_effects/player_effects.cpp) cover lookup failures,
 duplicate removals, signed wrapping and apply/remove pairs. The
-[damage fixture](../tests/disaster_damage.cpp) checks three draws across
+[damage fixture](../tests/c6/disaster_damage/disaster_damage.cpp) checks three draws across
 immunity and opposing damage changes, then checks emissions and slot
-reuse. The [plot fixture](../tests/plot_yield.cpp) grants and revokes
+reuse. The [plot fixture](../tests/c6/plot_yield/plot_yield.cpp) grants and revokes
 access on the same tile. These are synthetic checks against the pinned
 Linux disassembly. They do not establish live game parity.

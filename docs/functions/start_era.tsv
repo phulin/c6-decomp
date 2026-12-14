@@ -1,23 +1,23 @@
 rva	implementation	test	status	limits
-0x2306b20	c6::initialization::StartEra::GetTypeHash	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x28e5c80	c6::initialization::StartEra::GetEraTypeHash	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2965070	c6::initialization::StartEra::GetEraType	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2965080	c6::initialization::StartEra::GetYear	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x29d4480	c6::initialization::StartEra::IsObsoleteReligion	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c2c0	c6::initialization::StartEra::GetGold	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c2d0	c6::initialization::StartEra::GetFaith	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c390	c6::initialization::StartEra::GetStartingMeleeStrengthMajor	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c3a0	c6::initialization::StartEra::GetStartingRangedStrengthMajor	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c450	c6::initialization::StartEra::GetStartingMeleeStrengthMinor	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c460	c6::initialization::StartEra::GetStartingRangedStrengthMinor	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c590	c6::initialization::StartEra::GetStartingPopulationCapital	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5a0	c6::initialization::StartEra::GetStartingPopulationOtherCities	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5b0	c6::initialization::StartEra::GetStartingHousingCapital	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5c0	c6::initialization::StartEra::GetStartingHousingOtherCities	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5d0	c6::initialization::StartEra::GetStartingAmenitiesCapital	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5e0	c6::initialization::StartEra::GetStartingAmenitiesOtherCities	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5f0	c6::initialization::StartEra::GetTiles	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c600	c6::initialization::StartEra::IsIgnoreGoodyHutTurn	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c610	c6::initialization::StartEra::GetGrowthRate	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c620	c6::initialization::StartEra::GetProductionRate	tests/initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b31550	c6::initialization::Player::IsAI	tests/initialization.cpp test_start_era_values	implemented	Slot status only.
+0x2306b20	c6::initialization::StartEra::GetTypeHash	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x28e5c80	c6::initialization::StartEra::GetEraTypeHash	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2965070	c6::initialization::StartEra::GetEraType	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2965080	c6::initialization::StartEra::GetYear	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x29d4480	c6::initialization::StartEra::IsObsoleteReligion	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c2c0	c6::initialization::StartEra::GetGold	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c2d0	c6::initialization::StartEra::GetFaith	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c390	c6::initialization::StartEra::GetStartingMeleeStrengthMajor	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c3a0	c6::initialization::StartEra::GetStartingRangedStrengthMajor	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c450	c6::initialization::StartEra::GetStartingMeleeStrengthMinor	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c460	c6::initialization::StartEra::GetStartingRangedStrengthMinor	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c590	c6::initialization::StartEra::GetStartingPopulationCapital	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5a0	c6::initialization::StartEra::GetStartingPopulationOtherCities	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5b0	c6::initialization::StartEra::GetStartingHousingCapital	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5c0	c6::initialization::StartEra::GetStartingHousingOtherCities	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5d0	c6::initialization::StartEra::GetStartingAmenitiesCapital	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5e0	c6::initialization::StartEra::GetStartingAmenitiesOtherCities	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5f0	c6::initialization::StartEra::GetTiles	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c600	c6::initialization::StartEra::IsIgnoreGoodyHutTurn	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c610	c6::initialization::StartEra::GetGrowthRate	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c620	c6::initialization::StartEra::GetProductionRate	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b31550	c6::initialization::Player::IsAI	tests/c6/initialization/initialization.cpp test_start_era_values	implemented	Slot status only.

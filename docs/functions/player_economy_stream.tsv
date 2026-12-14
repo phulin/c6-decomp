@@ -1,11 +1,11 @@
 rva	implementation	test	status	limits
-0x2b9ffd0	c6::initialization::TreasuryStream::WriteDeal	tests/player_economy_stream.cpp deal_key	implemented	Unsigned deal and item identifiers.
-0x2b9fe60	c6::initialization::TreasuryStream::ReadDeal	tests/player_economy_stream.cpp deal_key	implemented	Deal lookup occurs outside the stream.
-0x2b99260	c6::initialization::TreasuryStream::WriteTreasury	tests/player_economy_stream.cpp gold, archived	implemented	Version 10. Supply improvement hashes in collection order.
-0x2b99350	c6::initialization::TreasuryStream::ReadTreasury	tests/player_economy_stream.cpp gold, archived	implemented	Versions 1 through 10. Existing deal keys retained before version 6. No archive synchronization.
-0x2b6bca0	c6::initialization::ResourcesStream::WriteCityResource	tests/player_economy_stream.cpp city_resource	implemented	Uses the supplied resource catalog.
-0x2b6bcd0	c6::initialization::ResourcesStream::ReadCityResource	tests/player_economy_stream.cpp city_resource	implemented	Unknown resource types resolve to -1.
-0x2b78e70	c6::initialization::ResourcesStream::WriteRates	tests/player_economy_stream.cpp rates	implemented	Resource Q8 index list bound to accumulation rates.
-0x2b78e00	c6::initialization::ResourcesStream::ReadRates	tests/player_economy_stream.cpp rates	implemented	Resets accumulation rates before reading indexed values.
-0x2b6b0f0	c6::initialization::ResourcesStream::WriteResources	tests/player_economy_stream.cpp stockpile, archived	implemented	Version 16. Requires initialized visibility and matching resource order.
-0x2b6b310	c6::initialization::ResourcesStream::ReadResources	tests/player_economy_stream.cpp stockpile, archived	implemented	Versions 1 through 16. Rejects malformed known ownership rows without three amounts. No archive synchronization.
+0x2b9ffd0	c6::initialization::TreasuryStream::WriteDeal	tests/c6/initialization/player_economy_stream.cpp deal_key	implemented	Unsigned deal and item identifiers.
+0x2b9fe60	c6::initialization::TreasuryStream::ReadDeal	tests/c6/initialization/player_economy_stream.cpp deal_key	implemented	Deal lookup occurs outside the stream.
+0x2b99260	c6::initialization::TreasuryStream::WriteTreasury	tests/c6/initialization/player_economy_stream.cpp gold, archived	implemented	Version 10. Supply improvement hashes in collection order.
+0x2b99350	c6::initialization::TreasuryStream::ReadTreasury	tests/c6/initialization/player_economy_stream.cpp gold, archived	implemented	Versions 1 through 10. Existing deal keys retained before version 6. No archive synchronization.
+0x2b6bca0	c6::initialization::ResourcesStream::WriteCityResource	tests/c6/initialization/player_economy_stream.cpp city_resource	implemented	Uses the supplied resource catalog.
+0x2b6bcd0	c6::initialization::ResourcesStream::ReadCityResource	tests/c6/initialization/player_economy_stream.cpp city_resource	implemented	Unknown resource types resolve to -1.
+0x2b78e70	c6::initialization::ResourcesStream::WriteRates	tests/c6/initialization/player_economy_stream.cpp rates	implemented	Resource Q8 index list bound to accumulation rates.
+0x2b78e00	c6::initialization::ResourcesStream::ReadRates	tests/c6/initialization/player_economy_stream.cpp rates	implemented	Resets accumulation rates before reading indexed values.
+0x2b6b0f0	c6::initialization::ResourcesStream::WriteResources	tests/c6/initialization/player_economy_stream.cpp stockpile, archived	implemented	Version 16. Requires initialized visibility and matching resource order.
+0x2b6b310	c6::initialization::ResourcesStream::ReadResources	tests/c6/initialization/player_economy_stream.cpp stockpile, archived	implemented	Versions 1 through 16. Rejects malformed known ownership rows without three amounts. No archive synchronization.

@@ -3,8 +3,8 @@
 #include "c6/blocking.hpp"
 #include "c6/combat.hpp"
 #include "c6/map_turn.hpp"
-#include "c6/movement.hpp"
-#include "c6/skip_turn.hpp"
+#include "c6/movement/movement.hpp"
+#include "c6/skip_turn/skip_turn.hpp"
 #include "c6/random.hpp"
 
 #include <array>
@@ -292,12 +292,6 @@ struct PlayerTurnManager {
     void DoEndTurn(std::int32_t turn, const world::Fallout* fallout = nullptr);
     void DoSetTurnComplete(PlayerCities& cities, std::uint32_t reason);
 
-#if 0 // XP2 scaffold
-// GameCore::Player::TurnManager
-public:
-    // XP2 declaration 0x2ba0b20
-    ~PlayerTurnManager();
-#endif // XP2 scaffold
 };
 
 struct TurnReport {
@@ -558,195 +552,6 @@ struct GlobalAi {
     std::int32_t work_count = 0;
     [[nodiscard]] bool IsProcessingAi() const noexcept;
 
-#if 0 // XP2 scaffold
-// GameCore::AI::GlobalAi
-public:
-    // XP2 declaration 0x20f59a0
-    GlobalAi();
-    // XP2 declaration 0x20f6760
-    ~GlobalAi();
-    // XP2 declaration 0x20f6b10
-    void Initialize();
-    // XP2 declaration 0x20f9a10
-    void InitializeAiSystems();
-    // XP2 declaration 0x20fa820
-    void Uninitialize();
-    // XP2 declaration 0x20faa70
-    void InitializeFromStartPositions();
-    // XP2 declaration 0x20fafb0
-    void InitializePostLoad();
-    // XP2 declaration 0x20f9a30
-    void InitializeAnalyzers();
-    // XP2 declaration 0x20fafc0
-    GameCore::FixedPoint GetAverageYield(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x20faff0
-    GameCore::FixedPoint GetAverageYieldError(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x1fe5720
-    uint GetNumStartingCities() const;
-    // XP2 declaration 0x2020cb0
-    void ProcessAi();
-    // XP2 declaration 0x2020e80
-    void EndAiProcessing();
-    // XP2 declaration 0x20fb020
-    void SubmitJob(Platform::Job & job, const char * jobName);
-    // XP2 declaration 0x20fb070
-    void RunJobs();
-    // XP2 declaration 0x20faa30
-    void WaitForJobs();
-    // XP2 declaration 0x20fb0c0
-    bool AreJobsRunning() const;
-    // No separate body
-    GameCore::AI::InitializationState GetState() const;
-    // XP2 declaration 0x21c14b0
-    bool IsInitialized() const;
-    // XP2 declaration 0x203af60
-    GameCore::AI::GameEffectAnalyzer & GetEffectAnalyzer();
-    // XP2 declaration 0x28e1440
-    GameCore::AI::MayhemTracker & GetMayhemTracker();
-    // XP2 declaration 0x21c1230
-    const GameCore::AI::UnitEfficiencyManager & GetUnitEfficiencyManager() const;
-    // XP2 declaration 0x201cd20
-    GameCore::AI::Control::Factory & GetControlFactory();
-    // XP2 declaration 0x1fcc610
-    GameCore::AI::BoostSupportFunctions & GetBoostSupport();
-    // XP2 declaration 0x2096830
-    const GameCore::AI::DiplomaticSupport & GetDiplomaticSupport() const;
-    // XP2 declaration 0x2037ae0
-    const GameCore::AI::CongressSupport & GetCongressSupport() const;
-    // XP2 declaration 0x21664a0
-    GameCore::AI::Operation::OperationConditionFunctions & GetOperationsSupport();
-    // XP2 declaration 0x21dd450
-    GameCore::AI::VictorySupportFunctions & GetVictorySupport();
-    // XP2 declaration 0x208e540
-    GameCore::AI::DiplomaticActionEvaluators & GetDiplomaticActionEvaluators();
-    // XP2 declaration 0x2127fd0
-    GameCore::FixedPoint GetDefaultAiDiscount() const;
-    // XP2 declaration 0x1fcc8e0
-    int GetHorizon(GameCore::AI::ValueHorizon horizon) const;
-    // XP2 declaration 0x20fb0d0
-    static bool HasAiPersonality(const GameCore::Player::Instance * player);
-    // XP2 declaration 0x20fb0f0
-    static GameCore::LeaderTypes GetLeaderType(const GameCore::Player::Instance * player);
-    // XP2 declaration 0x20fb190
-    static GameCore::AgendaTypes GetHistoricalAgenda(const GameCore::Player::Instance * player);
-    // XP2 declaration 0x21272d0
-    GameCore::AI::Lists::Handler<int> & GetAgendaHandler();
-    // XP2 declaration 0x203a900
-    GameCore::AI::Lists::Handler<bool> & GetCivicsHandler();
-    // XP2 declaration 0x203a910
-    GameCore::AI::Lists::Handler<bool> & GetPoliciesHandler();
-    // XP2 declaration 0x2127340
-    GameCore::AI::Lists::Handler<int> & GetProjectsHandler();
-    // XP2 declaration 0x203a920
-    GameCore::AI::Lists::Handler<int> & GetResolutionHandler();
-    // XP2 declaration 0x203a930
-    GameCore::AI::Lists::Handler<int> & GetDiscussionHandler();
-    // XP2 declaration 0x218a100
-    GameCore::AI::Lists::Handler<bool> & GetTechsHandler();
-    // XP2 declaration 0x21ddad0
-    GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo> & GetTriggeredTreesHandler();
-    // XP2 declaration 0x1fcc340
-    GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport> & GetTechBoostHandler();
-    // XP2 declaration 0x2126540
-    GameCore::AI::Lists::Handler<int> & GetWondersHandler();
-    // XP2 declaration 0x2126550
-    GameCore::AI::Lists::Handler<int> & GetDistrictsHandler();
-    // XP2 declaration 0x21272e0
-    GameCore::AI::Lists::Handler<int> & GetCommemorationsHandler();
-    // XP2 declaration 0x206e310
-    GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference> & GetAllianceHandler();
-    // XP2 declaration 0x206e320
-    GameCore::AI::Lists::Handler<int> & GetDiploActionHandler();
-    // XP2 declaration 0x2126570
-    GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation> & GetCitySiteHandler();
-    // XP2 declaration 0x2127330
-    GameCore::AI::Lists::Handler<FixedPointT<8> > & GetPseudoYieldBonusHandler();
-    // XP2 declaration 0x214f650
-    GameCore::AI::Lists::Handler<FixedPointT<8> > & GetScoutUseHandler();
-    // XP2 declaration 0x2127310
-    GameCore::AI::Lists::Handler<FixedPointT<8> > & GetYieldBonusHandler();
-    // XP2 declaration 0x2127320
-    GameCore::AI::Lists::Handler<FixedPointT<8> > & GetYieldSensitivityHandler();
-    // XP2 declaration 0x214f640
-    GameCore::AI::Lists::Handler<FixedPointT<8> > & GetUnitPreferenceHandler();
-    // XP2 declaration 0x21272f0
-    GameCore::AI::Lists::Handler<int> & GetCitySettlementHandler();
-    // XP2 declaration 0x2126560
-    GameCore::AI::Lists::Handler<int> & GetCitySpecializationHandler();
-    // XP2 declaration 0x215aa00
-    GameCore::AI::Lists::Handler<int> & GetHomelandMoveHandler();
-    // XP2 declaration 0x20a8a90
-    GameCore::AI::Lists::Handler<int> & GetSavingsHandler();
-    // XP2 declaration 0x215a9f0
-    GameCore::AI::Lists::Handler<int> & GetTacticsMoveHandler();
-    // XP2 declaration 0x214f620
-    GameCore::AI::Lists::Handler<int> & GetOperationsHandler();
-    // XP2 declaration 0x214f630
-    GameCore::AI::Lists::Handler<int> & GetPerWarOperationsHandler();
-    // XP2 declaration 0x2127300
-    GameCore::AI::Lists::Handler<int> & GetUnitPriorityHandler();
-    // XP2 declaration 0x21dd530
-    GameCore::AI::Lists::Handler<int> & GetVictoryStrategyHandler();
-    // XP2 declaration 0x1fe4270
-    GameCore::AI::Lists::Handler<String::BasicT<String::BasicStringAlloc, ASCII> > & GetCityEventHandler();
-    // XP2 declaration 0x20b9ee0
-    GameCore::AI::EspionageManager & GetEspionageManager();
-    // No separate body
-    const GameCore::AI::EspionageManager & GetEspionageManager() const;
-    // XP2 declaration 0x2183450
-    GameCore::AI::ReligiousManager & GetReligiousManager();
-    // No separate body
-    const GameCore::AI::ReligiousManager & GetReligiousManager() const;
-    // XP2 declaration 0x208ebb0
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetAllianceModifierAnalyzers(int allianceLevel) const;
-    // XP2 declaration 0x21d5230
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetBuildingModifierAnalyzers() const;
-    // XP2 declaration 0x2127d20
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCommemorationModifierAnalyzers() const;
-    // XP2 declaration 0x21d6210
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCongressResolutionOptionOneModifierAnalyzers() const;
-    // XP2 declaration 0x21d6220
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCongressResolutionOptionTwoModifierAnalyzers() const;
-    // XP2 declaration 0x21d5700
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetDistrictModifierAnalyzers() const;
-    // XP2 declaration 0x2118e40
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernorModifierAnalyzers() const;
-    // XP2 declaration 0x2118f90
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernorPromotionModifierAnalyzers() const;
-    // XP2 declaration 0x21d5d60
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetImprovementModifierAnalyzers() const;
-    // No separate body
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetPlayerModifierAnalyzers() const;
-    // XP2 declaration 0x21d6310
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetPolicyModifierAnalyzers() const;
-    // XP2 declaration 0x1fe2740
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetProjectModifierAnalyzers() const;
-    // XP2 declaration 0x21d63b0
-    const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetUnitAbilityModifierAnalyzers() const;
-    // XP2 declaration 0x20fb200
-    static const GameCore::AI::GlobalAi & Get();
-    // XP2 declaration 0x20fb210
-    static const GameCore::AI::GlobalAi & Get(const GameCore::Game::IInstance * pkGame);
-    // XP2 declaration 0x20fb220
-    static GameCore::AI::GlobalAi & Edit();
-    // XP2 declaration 0x20fb230
-    static GameCore::AI::GlobalAi & Edit(GameCore::Game::IInstance * pkGame);
-    // XP2 declaration 0x20fb240
-    static bool IsInstanced();
-    // XP2 declaration 0x20fb260
-    static bool IsInstanced(const GameCore::Game::IInstance * pkGame);
-private:
-    // XP2 declaration 0x20f99d0
-    void InitArchive();
-    // XP2 declaration 0x20f42d0
-    void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x20f41d0
-    void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x20f9a40
-    void InitializeModifierAnalyzers();
-    // XP2 declaration 0x20f8560
-    void OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
-#endif // XP2 scaffold
 };
 
 // Required dependencies for the sequential hotseat path. The caller owns the
@@ -841,22 +646,6 @@ struct Autoplay {
     void EndTurn(TurnEffects& effects);
     bool operator==(const Autoplay&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::Game::Autoplay::Manager
-public:
-    // XP2 declaration 0x2ca07b0
-    static int GetTurns();
-    // XP2 declaration 0x2ca07c0
-    static GameCore::PlayerTypes GetReturnAsPlayer();
-    // XP2 declaration 0x2ca07d0
-    static GameCore::PlayerTypes GetObserveAsPlayer();
-    // XP2 declaration 0x2a26a20
-    static bool IsActive();
-    // XP2 declaration 0x28248f0
-    static void SetDisableAssertsForAutoplay(bool bState);
-    // XP2 declaration 0x2ca07e0
-    static bool GetDisableAssertsForAutoplay();
-#endif // XP2 scaffold
 };
 
 struct TurnSegment {
@@ -882,55 +671,6 @@ struct TurnSegment {
     [[nodiscard]] bool IsAllowTurnUnready() const;
     bool operator==(const TurnSegment&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::Definition::TurnSegment
-public:
-    // XP2 declaration 0x2273130
-    TurnSegment();
-    // XP2 declaration 0x2281080
-    // XP2 declaration 0x22810c0
-    virtual ~TurnSegment();  // virtual slot 0
-    // No separate body
-    TurnSegment(const GameCore::Definition::TurnSegment &);
-    // No separate body
-    TurnSegment(GameCore::Definition::TurnSegment &&);
-    // No separate body
-    GameCore::Definition::TurnSegment & operator=(const GameCore::Definition::TurnSegment &);
-    // No separate body
-    GameCore::Definition::TurnSegment & operator=(GameCore::Definition::TurnSegment &&);
-    // XP2 declaration 0x2323810
-    int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x22731b0
-    void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x230de50
-    void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231ebb0
-    const char * GetTypeName() const;
-    // XP2 declaration 0x22731c0
-    void SetIsAllowStrategicCommands(bool allowStrategicCommands);
-    // XP2 declaration 0x22731d0
-    void SetIsAllowTacticalCommands(bool allowTacticalCommands);
-    // XP2 declaration 0x22731e0
-    void SetIsAllowTurnUnready(bool allowTurnUnready);
-    // XP2 declaration 0x221a9d0
-    void SetName(const char * name);
-    // XP2 declaration 0x2a55bf0
-    const char * GetSound() const;
-    // XP2 declaration 0x221aa30
-    void SetSound(const char * sound);
-    // XP2 declaration 0x22731f0
-    void SetTimeLimit_Base(int32 timeLimit_Base);
-    // XP2 declaration 0x2273200
-    void SetTimeLimit_PerCity(int32 timeLimit_PerCity);
-    // XP2 declaration 0x2273210
-    void SetTimeLimit_PerUnit(int32 timeLimit_PerUnit);
-    // No separate body
-    const char * GetTurnSegmentType() const;
-    // XP2 declaration 0x221aa90
-    void SetTurnSegmentType(const char * turnSegmentType);
-    // XP2 declaration 0x231eb80
-    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-#endif // XP2 scaffold
 };
 
 struct TurnPhase {
@@ -949,63 +689,6 @@ struct TurnPhase {
     [[nodiscard]] const TurnSegment* GetActiveSegment() const;
     bool operator==(const TurnPhase&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::Definition::TurnPhase
-public:
-    // XP2 declaration 0x2272e60
-    TurnPhase();
-    // XP2 declaration 0x2281020
-    // XP2 declaration 0x2281060
-    virtual ~TurnPhase();  // virtual slot 0
-    // No separate body
-    TurnPhase(const GameCore::Definition::TurnPhase &);
-    // No separate body
-    TurnPhase(GameCore::Definition::TurnPhase &&);
-    // No separate body
-    GameCore::Definition::TurnPhase & operator=(const GameCore::Definition::TurnPhase &);
-    // No separate body
-    GameCore::Definition::TurnPhase & operator=(GameCore::Definition::TurnPhase &&);
-    // XP2 declaration 0x23237a0
-    int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x2272f00
-    void SetDatabaseRowId(int32 rowId);
-    // No separate body
-    uint32 GetCollectionIndex() const;
-    // XP2 declaration 0x230db30
-    void SetCollectionIndex(uint32 index);
-    // No separate body
-    const char * GetActiveSegmentType() const;
-    // XP2 declaration 0x221a6e0
-    void SetActiveSegmentType(const char * activeSegmentType);
-    // No separate body
-    GameCore::Optional<int> GetID() const;
-    // XP2 declaration 0x2272f10
-    void SetID(const GameCore::Optional<int> & iD);
-    // No separate body
-    const char * GetInactiveSegmentType() const;
-    // No separate body
-    uint32 GetInactiveSegmentTypeHash() const;
-    // XP2 declaration 0x221a720
-    void SetInactiveSegmentType(const char * inactiveSegmentType);
-    // XP2 declaration 0x2272f20
-    void SetPhaseOrder(int32 phaseOrder);
-    // No separate body
-    const char * GetTurnMode() const;
-    // XP2 declaration 0x221a7a0
-    void SetTurnMode(const char * turnMode);
-    // No separate body
-    const char * GetTurnPhaseType() const;
-    // XP2 declaration 0x221a7e0
-    void SetTurnPhaseType(const char * turnPhaseType);
-    // XP2 declaration 0x2323820
-    void SetActiveSegment(const GameCore::Definition::TurnSegment * activeSegment);
-    // No separate body
-    const GameCore::Definition::TurnSegment * GetInactiveSegment() const;
-    // XP2 declaration 0x2323850
-    void SetInactiveSegment(const GameCore::Definition::TurnSegment * inactiveSegment);
-    // XP2 declaration 0x231eb50
-    void ResolveProperties(Database::IDatabaseQuery1 * db);
-#endif // XP2 scaffold
 };
 
 class Processor {
@@ -1165,15 +848,6 @@ struct PlayerTurnUnready {
     [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
     void Execute(Processor& processor, TurnEffects& effects) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Messages::PlayerTurnUnready
-public:
-    // XP2 declaration 0x2d284c0
-    virtual ~PlayerTurnUnready();  // virtual slot 0
-protected:
-    // XP2 declaration 0x2d28490
-    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
-#endif // XP2 scaffold
 };
 
 struct PlayerTurnComplete {
@@ -1191,15 +865,6 @@ struct PlayerTurnComplete {
     std::uint32_t reason;
     void Execute(Processor& processor, bool paused, TurnEffects& effects) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Messages::PlayerTurnComplete
-public:
-    // XP2 declaration 0x2d280d0
-    virtual ~PlayerTurnComplete();  // virtual slot 0
-protected:
-    // XP2 declaration 0x2d28060
-    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
-#endif // XP2 scaffold
 };
 
 struct GameTurnComplete {
@@ -1216,221 +881,6 @@ struct GameTurnComplete {
     [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
     void Execute(Processor& processor, TurnEffects& effects) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Messages::GameTurnComplete
-public:
-    // XP2 declaration 0x2d23360
-    virtual ~GameTurnComplete();  // virtual slot 0
-protected:
-    // XP2 declaration 0x2d23330
-    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;  // virtual slot 7
-#endif // XP2 scaffold
 };
 
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// GameCore::Utilities::WeightedVector<int, 1>::WeightedElement
-namespace GameCore::Utilities {
-struct WeightedVector<int, 1>::WeightedElement {
-public:
-    // XP2 declaration 0x263ece0
-    WeightedElement();
-    // XP2 declaration 0x263ee60
-    WeightedElement(const GameCore::Utilities::WeightedVector<int, 1>::WeightedElement & source);
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-    int m_Element;  // offset 0x0
-    int m_iWeight;  // offset 0x4
-    // No separate body
-    bool operator<(const GameCore::Utilities::WeightedVector<int, 1>::WeightedElement &) const;
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Phase::Processor
-namespace GameCore::Phase {
-class Processor {
-public:
-    // XP2 declaration 0x2a54850
-    static void Uninitialize();
-    // No separate body
-    static void BeginPhase();
-    // No separate body
-    static void EndPhase();
-    // XP2 declaration 0x2a55340
-    static const char * GetPhaseSound();
-    // XP2 declaration 0x2a553d0
-    static const char * GetCurrentTurnSegmentName();
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Game::Processor
-namespace GameCore::Game {
-class Processor {
-public:
-    // Implemented via simulator adapters at 0x2a0b240
-    static void Initialize(GameCore::Game::Instance * pkGame);
-    // Implemented via simulator adapters at 0x2a0b2d0
-    static void Uninitialize();
-    // Implemented via simulator adapters at 0x2a0cb70
-    static void Update();
-    // Implemented via simulator adapters at 0x2a0c430
-    static bool IsNewTurn();
-    // Implemented via simulator adapters at 0x2a0c460
-    static void BeginTurn();
-    // Implemented via simulator adapters at 0x2a0c750
-    static void EndTurn();
-    // Implemented via simulator adapters at 0x2a0c9d0
-    static bool IsTurnProcessing();
-    // Implemented via simulator adapters at 0x2a0d4c0
-    static bool NeedsTurnAdvance();
-    // Implemented via simulator adapters at 0x2a0cae0
-    static void DoAutomation();
-    // Implemented via simulator adapters at 0x2a0c9e0
-    static void BeginPhase(int iPreviousPhase);
-    // Implemented via simulator adapters at 0x2a0ca90
-    static void EndPhase();
-    // Implemented via simulator adapters at 0x2a0cac0
-    static int GetPlayerIDForTurnOrder(uint turnOrderIdx);
-    // Implemented via simulator adapters at 0x2a0d4b0
-    static void SetNeedsUpdate(bool bState);
-    // Implemented via simulator adapters at 0x2a0d4a0
-    static bool NeedsUpdate();
-    // Implemented via simulator adapters at 0x2a0d490
-    static void PostInitialize(bool bWasLoad);
-    // Implemented via simulator adapters at 0x2a0b390
-    static void InitializePostLoad();
-    // Implemented via simulator adapters at 0x2a0b120
-    static void Read(Serialization::IStream & stream);
-    // Implemented via simulator adapters at 0x2a0b1c0
-    static void Write(Serialization::OStream & stream);
-protected:
-    // Implemented via simulator adapters at 0x2a0bef0
-    static void ActivatePlayersAtTurnStart();
-    // Implemented via simulator adapters at 0x2a0bf90
-    static bool ActivateNextPlayer();
-    // Implemented via simulator adapters at 0x2a0c0c0
-    static void GetPlayersToProcess(GameCore::Game::PlayerArray & kPlayersToProcess);
-    // Implemented via simulator adapters at 0x2a0c2b0
-    static void GetPlayersToDeactivate(GameCore::Game::PlayerArray & kPlayersToProcess);
-    // Implemented via simulator adapters at 0x2a0beb0
-    static void SetAIProcessed();
-    // Implemented via simulator adapters at 0x2a0b2e0
-    static void SetInitialAIProcessed(GameCore::PlayerTypes ePlayer);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::Player::Processor
-namespace GameCore::Player {
-class Processor {
-private:
-    struct UnitCounts;
-public:
-    // Implemented via simulator adapters at 0x2b5a7b0
-    static void Initialize(GameCore::Game::Instance * pkGame);
-    // Implemented via simulator adapters at 0x2b5c720
-    static void Update(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5adc0
-    static void SetTurnActive(GameCore::Player::Instance & kPlayer, bool bState);
-    // Implemented via simulator adapters at 0x2b5b7d0
-    static void SetNeedsTurnActivate(GameCore::Player::Instance & kPlayer, bool bState);
-    // Implemented via simulator adapters at 0x2b5b7f0
-    static void SetPlayerRevived(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5b8d0
-    static bool RequestTurnUnready(GameCore::PlayerTypes ePlayer, GameCore::Events::TurnRequest::RequestSubTypes eRequestType);
-    // Implemented via simulator adapters at 0x2b5bb00
-    static bool RequestTurnUnready(GameCore::Player::Instance & kPlayer, GameCore::Events::TurnRequest::RequestSubTypes eRequestType);
-    // Implemented via simulator adapters at 0x2b5c0d0
-    static void GetUnitCounts(const GameCore::Player::Instance & kPlayer, GameCore::Player::Processor::UnitCounts & kCounts);
-    // Implemented via simulator adapters at 0x2b5c230
-    static bool HasProcessedAutomation(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5c250
-    static uint GetUnprocessedAutomationCount(bool ignoreGameTurnComplete);
-    // Implemented via simulator adapters at 0x2b5c300
-    static GameCore::Player::IDList GetUnprocessedAutomationIDList();
-    // Implemented via simulator adapters at 0x2b5c3c0
-    static GameCore::PlayerTypes GetPlayerProcessingAutomation();
-    // Implemented via simulator adapters at 0x2b5c610
-    static uint GetActivePlayerCount();
-    // Implemented via simulator adapters at 0x2b5c620
-    static uint GetActiveAIPlayerCount();
-    // Implemented via simulator adapters at 0x2b5c6a0
-    static uint GetActiveHumanPlayerCount();
-    // Implemented via simulator adapters at 0x2b5bb60
-    static bool IsTurnComplete(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5b840
-    static bool SetTurnComplete(GameCore::Player::Instance & kPlayer, bool bState, GameCore::Events::TurnRequest::RequestSubTypes eRequestType);
-    // Implemented via simulator adapters at 0x2b5bb80
-    static bool IsGameTurnComplete(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5bba0
-    static bool SetGameTurnComplete(GameCore::Player::Instance & kPlayer, bool bState);
-    // Implemented via simulator adapters at 0x2b5bbc0
-    static bool PreviouslyActiveThisTurn(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5c890
-    static bool AnyNeedTurnActivate();
-    // Implemented via simulator adapters at 0x2b5bbf0
-    static bool NeedsTurnActivate(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5bc30
-    static bool NeedsTurnActivateUpdate(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5bc70
-    static bool IsTurnActiveAndUpdated(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5bcb0
-    static bool NeedsSimultaneousActivate(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5bce0
-    static bool NeedsSequentialActivate(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5bd10
-    static uint GetPhaseUpdateCount(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5bd30
-    static uint GetTurnUpdateCount(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5bd50
-    static uint GetAITurnUpdateCount(const GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5be80
-    static void SetSimultaneousTurns(GameCore::PlayerTypes ePlayer, bool bState);
-    // Implemented via simulator adapters at 0x2b5ad20
-    static void DoTurnDeactivate(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5b1a0
-    static void DoAutomation(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5c3d0
-    static void DoOverstackedCheck(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5a8c0
-    static void BeginTurn();
-    // Implemented via simulator adapters at 0x2b5aa00
-    static void EndTurn();
-    // Implemented via simulator adapters at 0x2b5ab10
-    static void BeginPhase();
-    // Implemented via simulator adapters at 0x2b5abe0
-    static void EndPhase();
-    // Implemented via simulator adapters at 0x2b5bd70
-    static void UpdateEndTurnBlockingState(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5be10
-    static void SetEndTurnBlockingState(GameCore::Player::Instance & kPlayer, GameCore::EndTurnBlockingTypes eEndTurnBlockingType);
-    // Implemented via simulator adapters at 0x2b5be70
-    static bool IsHumanFirstActivated();
-    // Implemented via simulator adapters at 0x2b5caa0
-    static void PlayerTypeChanged(GameCore::PlayerTypes ePlayer);
-    // Implemented via simulator adapters at 0x2b5c8f0
-    static uint32 GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn);
-    // Implemented via simulator adapters at 0x2b5c990
-    static uint32 CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers);
-    // Implemented via simulator adapters at 0x2b5a620
-    static void Read(Serialization::IStream & stream);
-    // Implemented via simulator adapters at 0x2b5a6f0
-    static void Write(Serialization::OStream & stream);
-protected:
-    // Implemented via simulator adapters at 0x2b5ac00
-    static void DoTurnActivate(GameCore::Player::Instance & kPlayer);
-    // Implemented via simulator adapters at 0x2b5acb0
-    static void DoTurn(GameCore::Player::Instance & kPlayer);
-};
-}
-#endif // XP2 scaffold

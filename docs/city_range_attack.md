@@ -1,7 +1,7 @@
 # City and district ranged strikes
 
 The [function records](functions/city_range_attack.tsv) cover the RangeAttack
-handler and the district attacker path. The [tests](../tests/city_range_attack.cpp)
+handler and the district attacker path. The [tests](../tests/c6/city_combat/city_range_attack.cpp)
 use both [city command requests](city_command_requests.md) and direct calls.
 
 ## Live bindings

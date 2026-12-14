@@ -4,7 +4,7 @@ from unittest.mock import patch
 from tempfile import TemporaryDirectory
 
 from effect_coverage import xml_rules
-from runtime_worklist import behavior, tier, TIERS
+from runtime_worklist import behavior, enclosing, expand, homes, split_method, tier, TIERS
 
 
 class RuntimeWorklist(unittest.TestCase):
@@ -47,6 +47,102 @@ class RuntimeWorklist(unittest.TestCase):
             with patch("effect_coverage.IMAGE", Path(d) / "test.so"):
                 self.assertEqual(list(xml_rules()),
                                  [("E", "dlc", "T", "test/data/use.xml", "Base/assets/gameplay/data/modifiers.xml")])
+
+    def test_enclosing_requires_unique_overload(self):
+        scope = {"a": {"symbol": "C::f(int) const::$_0::operator()()"},
+                 "b": {"symbol": "C::f(float)::{lambda(int)#1}::operator()(int)"},
+                 "c": {"symbol": "C::g()::Local::Local()"}}
+        symbols = [{"symbol": "C::f(int) const", "rva": "x"},
+                   {"symbol": "C::f(float)", "rva": "y"}, {"symbol": "C::f(float)", "rva": "z"},
+                   {"symbol": "C::g()", "rva": "p"}]
+        self.assertEqual(enclosing(scope, set(scope), [], symbols), {"a": "x", "c": "p"})
+
+    def test_distinct_paths_and_folded_evidence(self):
+        scope = {"a": {"symbol": "AI::Tree::Update()"},
+                 "b": {"symbol": "AI::Tree::Update()::$_0::operator()()"},
+                 "c": {"symbol": "C::g()"}, "d": {"symbol": "C::f()"},
+                 "e": {"symbol": "C::h()"}, "f": {"symbol": "C::k()"}}
+        def edge(a, scenario, tier):
+            return dict(rva=a, scenario=scenario, tier=tier, screened="1", role="other-body",
+                        root="r", path="r " + a, depth="1")
+        inputs = {
+            "symbols": [dict(rva="a", **scope["a"])],
+            "npc_policy": [edge("a", "combined", "stack"), edge("a", "city-state", "stack"),
+                           edge("b", "combined", "direct"), edge("b", "barbarian", "direct"),
+                           edge("c", "listeners", "virtual"), edge("e", "listeners", "direct")],
+            "npc_roots": [dict(rva="r", scenario=k, evidence="root") for k in ("combined", "listeners")],
+            "lua_review": [dict(rva="a", mode="all", role="other-body", path="r a", depth="1")],
+            "sampling": [dict(rva="d", candidate="1", finding="check"),
+                         dict(rva="f", candidate="0", skip="1")],
+            "unvisited": [dict(rva="f", role="other-body", category="behavior-review")],
+        }
+        work = {}
+        with patch("runtime_worklist.read", lambda name, *args: inputs.get(name, [])), \
+             patch("runtime_worklist.table") as audit:
+            details = expand(work, scope, {"e"})
+        self.assertEqual({a: row[0] for a, row in work.items()},
+                         {"a": "npc-direct", "c": "listeners", "d": "sample"})
+        self.assertEqual(details["a"][:4], ("direct", "stack", "", "all"))
+        self.assertEqual(details["a"][6], "b")
+        self.assertEqual(len(audit.call_args.args[-1]), 6)
+
+    def test_npc_logging_can_mutate_state(self):
+        scope = {"0x20f5870": {"symbol": "GameCore::AI::MayhemTracker::LogCapture()"},
+                 "0x20601d0": {"symbol": "GameCore::AI::LogIt()"}}
+        inputs = {
+            "npc_policy": [dict(rva=a, scenario="listeners", tier="virtual", screened="1",
+                                role="other-body", root="r", path="r " + a, depth="1") for a in scope],
+            "npc_roots": [dict(rva="r", scenario="listeners", evidence="root")],
+        }
+        work = {}
+        with patch("runtime_worklist.read", lambda name, *args: inputs.get(name, [])), \
+             patch("runtime_worklist.table") as audit:
+            expand(work, scope, set())
+        self.assertEqual(set(work), {"0x20f5870"})
+        self.assertEqual(audit.call_args.args[-1][0][2], "npc-diagnostic")
+
+    def test_template_names(self):
+        self.assertEqual(split_method("unsigned long A::B::Get<T::Container<T::Item> >(int) const"),
+                         ("A::B", "Get<T::Container<T::Item> >"))
+        self.assertEqual(split_method("A::Vector<T::Item>& A::Queue<T::Item, 4>::Pop()"),
+                         ("A::Queue<T::Item, 4>", "Pop"))
+
+    def test_expansion_strength_overlap_and_helpers(self):
+        scope = {"a": {"symbol": "A::f()"}, "b": {"symbol": "A::f()::$_1::operator()()"},
+                 "c": {"symbol": "B::f()"}, "d": {"symbol": "B::g()"},
+                 "e": {"symbol": "B::h()"}}
+        def path(a, family, confidence):
+            return dict(rva=a, root="r", depth="1", path="r " + a, role="other-body",
+                        family=family, confidence=confidence, evidence="direct", cause="outside")
+        inputs = {
+            "symbols": [dict(rva="a", **scope["a"])],
+            "sampling_expansion": [path("a", "team", "review"), path("b", "city", "conditional"),
+                                   path("c", "team", "review"), path("d", "player", "review"),
+                                   path("e", "queue", "stock-path")],
+            "unvisited": [dict(rva="a", role="other-body", category="behavior-review")],
+            "lua_review": [dict(rva="c", mode="all", path="c", depth="0", role="game-access")],
+        }
+        work = {"d": ("dlc",)}
+        with patch("runtime_worklist.read", lambda name, *args: inputs.get(name, [])), \
+             patch("runtime_worklist.table") as audit:
+            details = expand(work, scope, set())
+        self.assertEqual({a: row[0] for a, row in work.items()},
+                         {"a": "class-conditional", "c": "class-review", "d": "dlc",
+                          "e": "class-stock-path"})
+        self.assertEqual(work["a"][6], "direct / r b")
+        self.assertEqual(details["a"][8:10], ("city,team", "conditional"))
+        self.assertEqual(details["c"][3], "all")
+        self.assertEqual(details["d"][8], "player")
+        self.assertEqual(sum(r[-1] for r in audit.call_args.args[-1]), 5)
+
+    def test_nested_homes(self):
+        with TemporaryDirectory() as d, patch("runtime_worklist.ROOT", Path(d)):
+            for folder, kind in (("src", "pending"), ("tests", "test")):
+                path = Path(d) / folder / "npc/tree.cpp"
+                path.parent.mkdir(parents=True)
+                path.write_text(f"  // XP2 {kind} 0xa\n")
+            self.assertEqual(homes({"0xa"}), {("0xa", "pending"): "src/npc/tree.cpp",
+                                             ("0xa", "test"): "tests/npc/tree.cpp"})
 
     def test_usage_ranking(self):
         files = ["portugal/data/portugal_leaders.xml", "expansion1/data/x.xml",

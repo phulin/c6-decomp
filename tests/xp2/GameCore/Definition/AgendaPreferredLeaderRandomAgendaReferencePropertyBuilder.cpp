@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/AgendaPreferredLeaderRandomAgendaReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2282da0 AgendaPreferredLeaderRandomAgendaReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2282db0 AgendaPreferredLeaderRandomAgendaReferencePropertyBuilder::AssignProperty

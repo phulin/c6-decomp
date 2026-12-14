@@ -1,93 +1,93 @@
 rva	implementation	test	status	limits
-0x20e0820	c6::trade::Manager::IterateOutgoingRoutes	tests/trade_collections.cpp queries	implemented	-
-0x20e35b0	c6::trade::Route::GetDestinationCity	tests/trade_collections.cpp queries	implemented	-
-0x20e3620	c6::trade::Route::GetOriginCity	tests/trade_collections.cpp queries	implemented	-
-0x2427e40	c6::trade::Manager::CountTempRoutes	tests/trade_collections.cpp queries	implemented	-
-0x28c7d20	c6::trade::CityTrade::IterateOutgoingRoutes	tests/trade_collections.cpp queries	implemented	-
-0x28c85d0	c6::trade::CityTrade::HasActiveTradingPost	tests/trade.cpp expiration	implemented	Initialized city and supplied war state.
-0x28c8680	c6::trade::CityTrade::HasInactiveTradingPost	tests/trade.cpp expiration	implemented	-
-0x28c86d0	c6::trade::CityTrade::SetHasConstructedTradingPost	tests/trade.cpp expiration	implemented	Initialized post slots and supplied signal subscriber.
-0x28c8830	c6::trade::CityTrade::ChangeNumForeignRoutesPassingThrough	tests/trade.cpp expiration	implemented	-
-0x2b95c50	c6::trade::Manager::DoTurnActivate	tests/trade.cpp activation	implemented	Player roster order and resolved definition flags.
-0x2b95d30	c6::trade::Manager::CheckCapacityNotification	tests/trade.cpp activation	implemented	Resolved capacity and supplied notification subscriber.
-0x2b96bb0	c6::trade::Manager::GetYieldBonusForProgressDifference	tests/trade.cpp modifiers	implemented	Completed tech and civic counts exclude repeats.
-0x2be3b70	c6::trade::Manager::CalculateTradeRouteOriginYield	tests/trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
-0x2be4120	c6::trade::Manager::CalculateTradeRouteDestinationYield	tests/trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
-0x2bf9210	c6::trade::Edge::AdvancePathToNextPlot	tests/trade.cpp graph	implemented	Valid ID and both endpoint tags required. Nonempty routes require at least two nodes and an in-range cursor.
-0x2bf9350	c6::trade::Edge::AddNewRoute	tests/trade.cpp graph	implemented	-
-0x2bf9400	c6::trade::Edge::RemoveCurrentRoute	tests/trade.cpp graph	implemented	-
-0x2bf94a0	c6::trade::Edge::AddNewPathFromCacheResult	tests/trade.cpp graph	implemented	Destination-first nodes from the trade search or a cache override.
-0x2bf9ad0	c6::trade::Graph::RemoveRouteByCityPair	tests/trade.cpp graph	implemented	City vertices only. Success flag is local.
-0x2bfa910	c6::trade::Graph::IterateOutgoingRoutes	tests/trade_collections.cpp queries	implemented	City edges in supplied adjacency order.
-0x2bfac10	c6::trade::Graph::CountOutgoingRoutes(Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfad40	c6::trade::Graph::CountIncomingRoutes(Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfae90	c6::trade::Graph::CountOutgoingRoutesYield(Manager&, Vertex, Int)	tests/trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfb010	c6::trade::Graph::CountIncomingRoutesYield(Manager&, Vertex, Int)	tests/trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfb130	c6::trade::Graph::UpdatePathsFromCity	tests/trade.cpp activation	implemented	City vertices only.
-0x2bfb180	c6::trade::Graph::UpdatePaths	tests/trade.cpp activation and tests/trade_paths.cpp jobs	implemented	City vertices, supplied roster order and local worker scheduling. Includes singleton claim behavior.
-0x2bfb700	c6::trade::Graph::AddRoute	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfb7b0	c6::trade::Graph::HasRoute(CityID, CityID)	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfb850	c6::trade::Graph::HasRoute(CityID, CityID, UnitID)	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfb900	c6::trade::Graph::EditRoute(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfb9a0	c6::trade::Graph::GetRoute(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfbb70	c6::trade::Graph::AddPath	tests/trade.cpp graph	implemented	City vertices only.
-0x2bfbc50	c6::trade::Graph::GetPath	tests/trade.cpp graph, activation	implemented	City vertices only.
-0x2bfc240	c6::trade::Graph::GetEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes, vertices	implemented	Tagged endpoint lookup.
-0x2bfc340	c6::trade::Graph::EditEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	Tagged endpoint lookup.
-0x2bfc440	c6::trade::Graph::AddEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes, vertices	implemented	Three indexes refer to edge positions in a deque.
-0x2c05140	c6::trade::Features::CalculateTransportationEfficiencyScore	tests/trade.cpp path_yields	implemented	-
-0x2c05a00	c6::trade::Manager::StartRoute	tests/trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
-0x2c06120	c6::trade::Manager::CanStartRouteWithResource	tests/trade.cpp eligibility	implemented	-
-0x2c064a0	c6::trade::Manager::EditTempRoute	tests/trade.cpp preview	implemented	-
-0x2c06540	c6::trade::Manager::DestroyTempRoute	tests/trade.cpp preview	implemented	-
-0x2c065d0	c6::trade::Manager::UpdateCitiesAlongPath	tests/trade.cpp expiration	implemented	-
-0x2c06870	c6::trade::Manager::ExpireRoute	tests/trade.cpp expiration, city_yields	implemented	Post and cleanup subscribers supplied.
-0x2c06c10	c6::trade::Manager::HasOutgoingRoute(CityID, CityID)	tests/trade.cpp eligibility, preview	implemented	-
-0x2c06c60	c6::trade::Manager::CleanupRemovedRoute	tests/trade.cpp expiration	implemented	Signal and road connectivity callbacks. Excludes logging and presentation.
-0x2c070d0	c6::trade::Manager::CancelRoute	tests/trade.cpp expiration, city_yields	implemented	-
-0x2c07800	c6::trade::Manager::RelocateTrader	tests/trade.cpp movement	implemented	Single unit placement, operations reset subscriber and resolved movement flag.
-0x2c07d30	c6::trade::Manager::UpdatePathsForIdleTrader	tests/trade.cpp activation	implemented	Resolved unit flags and live game.
-0x2c07e00	c6::trade::Manager::CanStartRoute	tests/trade.cpp eligibility	implemented	-
-0x2c07e90	c6::trade::Manager::IsRouteAllowed	tests/trade.cpp eligibility	implemented	Resolved player visibility, diplomacy and capacity. Reads signed trade restriction counts.
-0x2c08110	c6::trade::Manager::HasAnyPath	tests/trade.cpp eligibility	implemented	Initialized trade search inputs or explicit override.
-0x2c08190	c6::trade::Manager::CountOutgoingRoutes	tests/trade.cpp eligibility	implemented	-
-0x2c085c0	c6::trade::Manager::CalculateOriginYieldFromPotentialRoute	tests/trade.cpp path_yields	implemented	Resolved district counts and definition rows.
-0x2c08990	c6::trade::Manager::CalculateDestinationYieldFromPotentialRoute	tests/trade.cpp path_yields	implemented	-
-0x2c089e0	c6::trade::Manager::CalculateOriginYieldFromAttachingResource	tests/trade.cpp path_yields	implemented	-
-0x2c08a30	c6::trade::Manager::CalculateDestinationYieldFromAttachingResource	tests/trade.cpp path_yields	implemented	-
-0x2c08a80	c6::trade::Manager::CalculateOriginYieldFromPath	tests/trade.cpp path_yields	implemented	Resolved per-tile and trading post rates and parameters.
-0x2c08f00	c6::trade::Manager::CountTransportationFeaturesAlongPath	tests/trade.cpp path_yields	implemented	Resolved multiple-domain test, roads, water and city lookup.
-0x2c095b0	c6::trade::Manager::CalculateDestinationYieldFromPath	tests/trade.cpp path_yields	implemented	-
-0x2c09600	c6::trade::Manager::CalculateOriginYieldFromModifiers	tests/trade.cpp modifiers	implemented	-
-0x2c096f0	c6::trade::Manager::CalculateOriginYieldsFromModifiers	tests/trade.cpp modifiers	implemented	Resolved trade rates, city hexspace, specialty district and resource counts, religion and diplomacy. Preview subscriber supplied.
-0x2c0ab70	c6::trade::Manager::CreateTempRoute	tests/trade.cpp preview	implemented	Resolved current turn and yield count. Temporary list independent of world scheduler.
-0x2c0ac80	c6::trade::Manager::CalculateDestinationYieldFromModifiers	tests/trade.cpp modifiers	implemented	-
-0x2c0ad70	c6::trade::Manager::CalculateDestinationYieldsFromModifiers	tests/trade.cpp modifiers	implemented	Resolved trade rates, city hexspace and diplomacy. Preview subscriber supplied.
-0x2c0b670	c6::trade::Manager::CalculateYieldFromOutgoingRoutes	tests/trade.cpp city_yields	implemented	-
-0x2c0b6c0	c6::trade::Manager::CalculateYieldFromIncomingRoutes	tests/trade.cpp city_yields	implemented	-
-0x2c0b900	c6::trade::Manager::HasOutgoingRoute(CityID, CityID, UnitID)	tests/trade.cpp eligibility	implemented	-
-0x2c0b9a0	c6::trade::Manager::CountOutgoingRoutesTo	tests/trade.cpp eligibility	implemented	-
-0x2c0bac0	c6::trade::Manager::CountOutgoingMajorTradingPartners(CityID)	tests/trade.cpp eligibility	implemented	-
-0x2c0be40	c6::trade::Manager::GetEarliestEndTurnForRoute	tests/trade.cpp expiration	implemented	Resolved duration and current era definition. Supported Economic speeds.
-0x2c0c890	c6::trade::Manager::IterateTempRoutes	tests/trade_collections.cpp queries	implemented	-
-0x2c10290	c6::trade::Manager::MoveTo	tests/trade.cpp movement	implemented	Single trader formation. Placement, road availability, connectivity and annexation use resolved inputs or callbacks.
-0x2c10500	c6::trade::Manager::GetNearestPlayerCity	tests/trade.cpp movement	implemented	-
-0x2c117c0	c6::trade::Route::Initialize	tests/trade.cpp graph, expiration	implemented	-
-0x2c11860	c6::trade::Route::AdjustOriginYieldAmount	tests/trade.cpp graph, preview, city_yields	implemented	-
-0x2c118c0	c6::trade::Route::AdjustDestinationYieldAmount	tests/trade.cpp graph, preview	implemented	-
-0x2c11920	c6::trade::Route::GetOriginYieldAmount	tests/trade.cpp city_yields	implemented	-
-0x2c119a0	c6::trade::Route::GetDestinationYieldAmount	tests/trade.cpp city_yields	implemented	-
-0x2c11cb0	c6::trade::Route::GetOriginYieldBonus	tests/trade.cpp graph	implemented	-
-0x2c11d00	c6::trade::Route::GetDestinationYieldBonus	tests/trade.cpp graph	implemented	-
-0x2c48670	c6::trade::Unit::IsOnActiveRoute	tests/trade.cpp trader_state, activation, expiration, movement, recorded_trip	implemented	Default unit key represents an unattached component. Null manager models absent game.
-0x2c48750	c6::trade::Unit::SetActiveRoute	tests/trade.cpp activation	implemented	Report subscriber supplied.
-0x2da0ae0	c6::trade::MakeTradeRoute::Update	tests/trade.cpp movement, recorded_trip and tests/trade_operations.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations and live formation movement.
-0x2da0c30	c6::trade::MakeTradeRoute::CheckComplete	tests/trade.cpp movement, recorded_trip and tests/trade_operations.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations, push turn and completion storage.
-0x2c116d0	c6::trade::Route::Route	tests/trade.cpp route_records	implemented	Loaded yield count supplied, six by default.
-0x2c03d10	c6::trade::Route::Route	tests/trade.cpp route_records	implemented	-
-0x2bfd630	c6::trade::Route::operator=	tests/trade.cpp route_records	implemented	-
-0x2bfd750	c6::trade::CityRouteInfo::CityRouteInfo	tests/trade.cpp route_records	implemented	-
-0x2c03ba0	c6::trade::CityRouteInfo::CityRouteInfo	tests/trade.cpp route_records	implemented	-
-0x2c03d90	c6::trade::CityRouteInfo::CityRouteInfo	tests/trade.cpp route_records	implemented	Move copies the route and moves the two graph city IDs.
-0x2c03de0	c6::trade::CityRouteInfo::operator=	tests/trade.cpp route_records	implemented	-
-0x2c03f90	c6::trade::CityRouteInfo::operator=	tests/trade.cpp route_records	implemented	Move assignment copies the route and moves the two graph city IDs.
+0x20e0820	c6::trade::Manager::IterateOutgoingRoutes	tests/c6/modifiers/collections/trade.cpp queries	implemented	-
+0x20e35b0	c6::trade::Route::GetDestinationCity	tests/c6/modifiers/collections/trade.cpp queries	implemented	-
+0x20e3620	c6::trade::Route::GetOriginCity	tests/c6/modifiers/collections/trade.cpp queries	implemented	-
+0x2427e40	c6::trade::Manager::CountTempRoutes	tests/c6/modifiers/collections/trade.cpp queries	implemented	-
+0x28c7d20	c6::trade::CityTrade::IterateOutgoingRoutes	tests/c6/modifiers/collections/trade.cpp queries	implemented	-
+0x28c85d0	c6::trade::CityTrade::HasActiveTradingPost	tests/c6/trade/trade.cpp expiration	implemented	Initialized city and supplied war state.
+0x28c8680	c6::trade::CityTrade::HasInactiveTradingPost	tests/c6/trade/trade.cpp expiration	implemented	-
+0x28c86d0	c6::trade::CityTrade::SetHasConstructedTradingPost	tests/c6/trade/trade.cpp expiration	implemented	Initialized post slots and supplied signal subscriber.
+0x28c8830	c6::trade::CityTrade::ChangeNumForeignRoutesPassingThrough	tests/c6/trade/trade.cpp expiration	implemented	-
+0x2b95c50	c6::trade::Manager::DoTurnActivate	tests/c6/trade/trade.cpp activation	implemented	Player roster order and resolved definition flags.
+0x2b95d30	c6::trade::Manager::CheckCapacityNotification	tests/c6/trade/trade.cpp activation	implemented	Resolved capacity and supplied notification subscriber.
+0x2b96bb0	c6::trade::Manager::GetYieldBonusForProgressDifference	tests/c6/trade/trade.cpp modifiers	implemented	Completed tech and civic counts exclude repeats.
+0x2be3b70	c6::trade::Manager::CalculateTradeRouteOriginYield	tests/c6/trade/trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
+0x2be4120	c6::trade::Manager::CalculateTradeRouteDestinationYield	tests/c6/trade/trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
+0x2bf9210	c6::trade::Edge::AdvancePathToNextPlot	tests/c6/trade/trade.cpp graph	implemented	Valid ID and both endpoint tags required. Nonempty routes require at least two nodes and an in-range cursor.
+0x2bf9350	c6::trade::Edge::AddNewRoute	tests/c6/trade/trade.cpp graph	implemented	-
+0x2bf9400	c6::trade::Edge::RemoveCurrentRoute	tests/c6/trade/trade.cpp graph	implemented	-
+0x2bf94a0	c6::trade::Edge::AddNewPathFromCacheResult	tests/c6/trade/trade.cpp graph	implemented	Destination-first nodes from the trade search or a cache override.
+0x2bf9ad0	c6::trade::Graph::RemoveRouteByCityPair	tests/c6/trade/trade.cpp graph	implemented	City vertices only. Success flag is local.
+0x2bfa910	c6::trade::Graph::IterateOutgoingRoutes	tests/c6/modifiers/collections/trade.cpp queries	implemented	City edges in supplied adjacency order.
+0x2bfac10	c6::trade::Graph::CountOutgoingRoutes(Vertex)	tests/c6/trade/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfad40	c6::trade::Graph::CountIncomingRoutes(Vertex)	tests/c6/trade/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfae90	c6::trade::Graph::CountOutgoingRoutesYield(Manager&, Vertex, Int)	tests/c6/trade/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfb010	c6::trade::Graph::CountIncomingRoutesYield(Manager&, Vertex, Int)	tests/c6/trade/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfb130	c6::trade::Graph::UpdatePathsFromCity	tests/c6/trade/trade.cpp activation	implemented	City vertices only.
+0x2bfb180	c6::trade::Graph::UpdatePaths	tests/c6/trade/trade.cpp activation and tests/c6/trade/trade_paths.cpp jobs	implemented	City vertices, supplied roster order and local worker scheduling. Includes singleton claim behavior.
+0x2bfb700	c6::trade::Graph::AddRoute	tests/c6/trade/trade.cpp graph	implemented	City vertices only.
+0x2bfb7b0	c6::trade::Graph::HasRoute(CityID, CityID)	tests/c6/trade/trade.cpp graph	implemented	City vertices only.
+0x2bfb850	c6::trade::Graph::HasRoute(CityID, CityID, UnitID)	tests/c6/trade/trade.cpp graph	implemented	City vertices only.
+0x2bfb900	c6::trade::Graph::EditRoute(Vertex, Vertex)	tests/c6/trade/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfb9a0	c6::trade::Graph::GetRoute(Vertex, Vertex)	tests/c6/trade/trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfbb70	c6::trade::Graph::AddPath	tests/c6/trade/trade.cpp graph	implemented	City vertices only.
+0x2bfbc50	c6::trade::Graph::GetPath	tests/c6/trade/trade.cpp graph, activation	implemented	City vertices only.
+0x2bfc240	c6::trade::Graph::GetEdge(Vertex, Vertex)	tests/c6/trade/trade.cpp graph_indexes, vertices	implemented	Tagged endpoint lookup.
+0x2bfc340	c6::trade::Graph::EditEdge(Vertex, Vertex)	tests/c6/trade/trade.cpp graph_indexes	implemented	Tagged endpoint lookup.
+0x2bfc440	c6::trade::Graph::AddEdge(Vertex, Vertex)	tests/c6/trade/trade.cpp graph_indexes, vertices	implemented	Three indexes refer to edge positions in a deque.
+0x2c05140	c6::trade::Features::CalculateTransportationEfficiencyScore	tests/c6/trade/trade.cpp path_yields	implemented	-
+0x2c05a00	c6::trade::Manager::StartRoute	tests/c6/trade/trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
+0x2c06120	c6::trade::Manager::CanStartRouteWithResource	tests/c6/trade/trade.cpp eligibility	implemented	-
+0x2c064a0	c6::trade::Manager::EditTempRoute	tests/c6/trade/trade.cpp preview	implemented	-
+0x2c06540	c6::trade::Manager::DestroyTempRoute	tests/c6/trade/trade.cpp preview	implemented	-
+0x2c065d0	c6::trade::Manager::UpdateCitiesAlongPath	tests/c6/trade/trade.cpp expiration	implemented	-
+0x2c06870	c6::trade::Manager::ExpireRoute	tests/c6/trade/trade.cpp expiration, city_yields	implemented	Post and cleanup subscribers supplied.
+0x2c06c10	c6::trade::Manager::HasOutgoingRoute(CityID, CityID)	tests/c6/trade/trade.cpp eligibility, preview	implemented	-
+0x2c06c60	c6::trade::Manager::CleanupRemovedRoute	tests/c6/trade/trade.cpp expiration	implemented	Signal and road connectivity callbacks. Excludes logging and presentation.
+0x2c070d0	c6::trade::Manager::CancelRoute	tests/c6/trade/trade.cpp expiration, city_yields	implemented	-
+0x2c07800	c6::trade::Manager::RelocateTrader	tests/c6/trade/trade.cpp movement	implemented	Single unit placement, operations reset subscriber and resolved movement flag.
+0x2c07d30	c6::trade::Manager::UpdatePathsForIdleTrader	tests/c6/trade/trade.cpp activation	implemented	Resolved unit flags and live game.
+0x2c07e00	c6::trade::Manager::CanStartRoute	tests/c6/trade/trade.cpp eligibility	implemented	-
+0x2c07e90	c6::trade::Manager::IsRouteAllowed	tests/c6/trade/trade.cpp eligibility	implemented	Resolved player visibility, diplomacy and capacity. Reads signed trade restriction counts.
+0x2c08110	c6::trade::Manager::HasAnyPath	tests/c6/trade/trade.cpp eligibility	implemented	Initialized trade search inputs or explicit override.
+0x2c08190	c6::trade::Manager::CountOutgoingRoutes	tests/c6/trade/trade.cpp eligibility	implemented	-
+0x2c085c0	c6::trade::Manager::CalculateOriginYieldFromPotentialRoute	tests/c6/trade/trade.cpp path_yields	implemented	Resolved district counts and definition rows.
+0x2c08990	c6::trade::Manager::CalculateDestinationYieldFromPotentialRoute	tests/c6/trade/trade.cpp path_yields	implemented	-
+0x2c089e0	c6::trade::Manager::CalculateOriginYieldFromAttachingResource	tests/c6/trade/trade.cpp path_yields	implemented	-
+0x2c08a30	c6::trade::Manager::CalculateDestinationYieldFromAttachingResource	tests/c6/trade/trade.cpp path_yields	implemented	-
+0x2c08a80	c6::trade::Manager::CalculateOriginYieldFromPath	tests/c6/trade/trade.cpp path_yields	implemented	Resolved per-tile and trading post rates and parameters.
+0x2c08f00	c6::trade::Manager::CountTransportationFeaturesAlongPath	tests/c6/trade/trade.cpp path_yields	implemented	Resolved multiple-domain test, roads, water and city lookup.
+0x2c095b0	c6::trade::Manager::CalculateDestinationYieldFromPath	tests/c6/trade/trade.cpp path_yields	implemented	-
+0x2c09600	c6::trade::Manager::CalculateOriginYieldFromModifiers	tests/c6/trade/trade.cpp modifiers	implemented	-
+0x2c096f0	c6::trade::Manager::CalculateOriginYieldsFromModifiers	tests/c6/trade/trade.cpp modifiers	implemented	Resolved trade rates, city hexspace, specialty district and resource counts, religion and diplomacy. Preview subscriber supplied.
+0x2c0ab70	c6::trade::Manager::CreateTempRoute	tests/c6/trade/trade.cpp preview	implemented	Resolved current turn and yield count. Temporary list independent of world scheduler.
+0x2c0ac80	c6::trade::Manager::CalculateDestinationYieldFromModifiers	tests/c6/trade/trade.cpp modifiers	implemented	-
+0x2c0ad70	c6::trade::Manager::CalculateDestinationYieldsFromModifiers	tests/c6/trade/trade.cpp modifiers	implemented	Resolved trade rates, city hexspace and diplomacy. Preview subscriber supplied.
+0x2c0b670	c6::trade::Manager::CalculateYieldFromOutgoingRoutes	tests/c6/trade/trade.cpp city_yields	implemented	-
+0x2c0b6c0	c6::trade::Manager::CalculateYieldFromIncomingRoutes	tests/c6/trade/trade.cpp city_yields	implemented	-
+0x2c0b900	c6::trade::Manager::HasOutgoingRoute(CityID, CityID, UnitID)	tests/c6/trade/trade.cpp eligibility	implemented	-
+0x2c0b9a0	c6::trade::Manager::CountOutgoingRoutesTo	tests/c6/trade/trade.cpp eligibility	implemented	-
+0x2c0bac0	c6::trade::Manager::CountOutgoingMajorTradingPartners(CityID)	tests/c6/trade/trade.cpp eligibility	implemented	-
+0x2c0be40	c6::trade::Manager::GetEarliestEndTurnForRoute	tests/c6/trade/trade.cpp expiration	implemented	Resolved duration and current era definition. Supported Economic speeds.
+0x2c0c890	c6::trade::Manager::IterateTempRoutes	tests/c6/modifiers/collections/trade.cpp queries	implemented	-
+0x2c10290	c6::trade::Manager::MoveTo	tests/c6/trade/trade.cpp movement	implemented	Single trader formation. Placement, road availability, connectivity and annexation use resolved inputs or callbacks.
+0x2c10500	c6::trade::Manager::GetNearestPlayerCity	tests/c6/trade/trade.cpp movement	implemented	-
+0x2c117c0	c6::trade::Route::Initialize	tests/c6/trade/trade.cpp graph, expiration	implemented	-
+0x2c11860	c6::trade::Route::AdjustOriginYieldAmount	tests/c6/trade/trade.cpp graph, preview, city_yields	implemented	-
+0x2c118c0	c6::trade::Route::AdjustDestinationYieldAmount	tests/c6/trade/trade.cpp graph, preview	implemented	-
+0x2c11920	c6::trade::Route::GetOriginYieldAmount	tests/c6/trade/trade.cpp city_yields	implemented	-
+0x2c119a0	c6::trade::Route::GetDestinationYieldAmount	tests/c6/trade/trade.cpp city_yields	implemented	-
+0x2c11cb0	c6::trade::Route::GetOriginYieldBonus	tests/c6/trade/trade.cpp graph	implemented	-
+0x2c11d00	c6::trade::Route::GetDestinationYieldBonus	tests/c6/trade/trade.cpp graph	implemented	-
+0x2c48670	c6::trade::Unit::IsOnActiveRoute	tests/c6/trade/trade.cpp trader_state, activation, expiration, movement, recorded_trip	implemented	Default unit key represents an unattached component. Null manager models absent game.
+0x2c48750	c6::trade::Unit::SetActiveRoute	tests/c6/trade/trade.cpp activation	implemented	Report subscriber supplied.
+0x2da0ae0	c6::trade::MakeTradeRoute::Update	tests/c6/trade/trade.cpp movement, recorded_trip and tests/c6/trade_operations/trade_operations.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations and live formation movement.
+0x2da0c30	c6::trade::MakeTradeRoute::CheckComplete	tests/c6/trade/trade.cpp movement, recorded_trip and tests/c6/trade_operations/trade_operations.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations, push turn and completion storage.
+0x2c116d0	c6::trade::Route::Route	tests/c6/trade/trade.cpp route_records	implemented	Loaded yield count supplied, six by default.
+0x2c03d10	c6::trade::Route::Route	tests/c6/trade/trade.cpp route_records	implemented	-
+0x2bfd630	c6::trade::Route::operator=	tests/c6/trade/trade.cpp route_records	implemented	-
+0x2bfd750	c6::trade::CityRouteInfo::CityRouteInfo	tests/c6/trade/trade.cpp route_records	implemented	-
+0x2c03ba0	c6::trade::CityRouteInfo::CityRouteInfo	tests/c6/trade/trade.cpp route_records	implemented	-
+0x2c03d90	c6::trade::CityRouteInfo::CityRouteInfo	tests/c6/trade/trade.cpp route_records	implemented	Move copies the route and moves the two graph city IDs.
+0x2c03de0	c6::trade::CityRouteInfo::operator=	tests/c6/trade/trade.cpp route_records	implemented	-
+0x2c03f90	c6::trade::CityRouteInfo::operator=	tests/c6/trade/trade.cpp route_records	implemented	Move assignment copies the route and moves the two graph city IDs.

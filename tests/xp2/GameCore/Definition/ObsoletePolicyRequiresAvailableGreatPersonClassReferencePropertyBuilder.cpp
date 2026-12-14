@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder.hpp"
+
+// XP2 test 0x229a6f0 ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x229a700 ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder::AssignProperty

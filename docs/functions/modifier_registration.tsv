@@ -1,17 +1,17 @@
 rva	implementation	test	status	limits
-0x20ea2f0	c6::modifiers::HashSequence	tests/modifier_system.cpp enumeration	implemented	-
-0x2328850	c6::found_city::PlotYieldBindings::RemoveAllPlotYields	tests/found_city.cpp test_remove_all_yields	implemented	Drops borrowed plot views before callbacks.
-0x2328cf0	c6::modifiers::ModifierSystem::Initialize	tests/modifier_system.cpp registry	implemented	Loaded modifier registry supplied.
-0x2328d10	c6::modifiers::RequirementSystem::Initialize	tests/requirement_system.cpp definitions	implemented	Standard hash tables and weak-reference lists.
-0x232eca0	c6::modifiers::ModifierLibrary::Initialize	tests/modifier_system.cpp registry	implemented	Loaded dynamic modifier rows supplied. Diagnostic logging omitted.
-0x232f120	c6::modifiers::ModifierSystem::GetModifierDefinitions	tests/modifier_system.cpp registry	implemented	Replayed MSVC2012 hash order for ordinary game-sized catalogs.
-0x233ec90	c6::found_city::PlotYieldBindings::GetCollection	tests/found_city.cpp test_remove_all_yields	implemented	-
-0x233ed30	c6::found_city::PlotYieldBindings::GetCollectionItemAddedEvent	tests/found_city.cpp test_remove_all_yields	implemented	-
-0x23f91f0	c6::modifiers::ModifierLibrary::Initialize collection match	tests/modifier_system.cpp registry	implemented	-
-0x23f9210	c6::modifiers::ModifierLibrary::Initialize effect match	tests/modifier_system.cpp registry	implemented	-
-0x23f9580	c6::modifiers::ModifierObject::MarkAsAffected lower bound	tests/modifiers.cpp records	implemented	-
-0x23f9660	c6::modifiers::ModifierObject::MarkAsAffected upper bound	tests/modifiers.cpp records	implemented	-
-0x23f96c0	c6::modifiers::ModifierObject::ClearAffected match ID	tests/modifiers.cpp records	implemented	-
-0x23f9760	c6::modifiers::ModifierObject::GetModifiersAffecting lower bound	tests/modifiers.cpp records	implemented	-
-0x23f9840	c6::modifiers::ModifierObject::GetModifiersAffecting upper bound	tests/modifiers.cpp records	implemented	-
-0x241b900	c6::modifiers::ModifierLibrary::Register	tests/modifier_system.cpp registry	implemented	-
+0x20ea2f0	c6::modifiers::HashSequence	tests/c6/modifiers/modifier_system.cpp enumeration	implemented	-
+0x2328850	c6::found_city::PlotYieldBindings::RemoveAllPlotYields	tests/c6/found_city/found_city.cpp test_remove_all_yields	implemented	Drops borrowed plot views before callbacks.
+0x2328cf0	c6::modifiers::ModifierSystem::Initialize	tests/c6/modifiers/modifier_system.cpp registry	implemented	Loaded modifier registry supplied.
+0x2328d10	c6::modifiers::RequirementSystem::Initialize	tests/c6/requirements/requirement_system.cpp definitions	implemented	Standard hash tables and weak-reference lists.
+0x232eca0	c6::modifiers::ModifierLibrary::Initialize	tests/c6/modifiers/modifier_system.cpp registry	implemented	Loaded dynamic modifier rows supplied. Diagnostic logging omitted.
+0x232f120	c6::modifiers::ModifierSystem::GetModifierDefinitions	tests/c6/modifiers/modifier_system.cpp registry	implemented	Replayed MSVC2012 hash order for ordinary game-sized catalogs.
+0x233ec90	c6::found_city::PlotYieldBindings::GetCollection	tests/c6/found_city/found_city.cpp test_remove_all_yields	implemented	-
+0x233ed30	c6::found_city::PlotYieldBindings::GetCollectionItemAddedEvent	tests/c6/found_city/found_city.cpp test_remove_all_yields	implemented	-
+0x23f91f0	c6::modifiers::ModifierLibrary::Initialize collection match	tests/c6/modifiers/modifier_system.cpp registry	implemented	-
+0x23f9210	c6::modifiers::ModifierLibrary::Initialize effect match	tests/c6/modifiers/modifier_system.cpp registry	implemented	-
+0x23f9580	c6::modifiers::ModifierObject::MarkAsAffected lower bound	tests/c6/modifiers/modifiers.cpp records	implemented	-
+0x23f9660	c6::modifiers::ModifierObject::MarkAsAffected upper bound	tests/c6/modifiers/modifiers.cpp records	implemented	-
+0x23f96c0	c6::modifiers::ModifierObject::ClearAffected match ID	tests/c6/modifiers/modifiers.cpp records	implemented	-
+0x23f9760	c6::modifiers::ModifierObject::GetModifiersAffecting lower bound	tests/c6/modifiers/modifiers.cpp records	implemented	-
+0x23f9840	c6::modifiers::ModifierObject::GetModifiersAffecting upper bound	tests/c6/modifiers/modifiers.cpp records	implemented	-
+0x241b900	c6::modifiers::ModifierLibrary::Register	tests/c6/modifiers/modifier_system.cpp registry	implemented	-

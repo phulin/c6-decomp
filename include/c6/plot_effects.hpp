@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/plot_yield.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace c6::plot_effects {
 
@@ -33,18 +33,6 @@ struct AdjustImprovementProperty {
     bool Apply(const PlotTarget&) const;
     bool Remove(const PlotTarget&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustImprovementProperty
-public:
-    // XP2 declaration 0x2431ee0
-    virtual ~AdjustImprovementProperty();  // virtual slot 0
-    // XP2 declaration 0x2490b80
-    AdjustImprovementProperty();
-    // XP2 declaration 0x234d810
-    static const char * GetTypeName();
-    // XP2 declaration 0x234d820
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct GrantImprovementAdjacentYields {
@@ -53,18 +41,6 @@ struct GrantImprovementAdjacentYields {
     bool Apply(const PlotTarget&) const;
     bool Remove(const PlotTarget&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::GrantImprovementAdjacentYields
-public:
-    // XP2 declaration 0x2436d50
-    virtual ~GrantImprovementAdjacentYields();  // virtual slot 0
-    // XP2 declaration 0x25a14b0
-    GrantImprovementAdjacentYields();
-    // XP2 declaration 0x23ae1f0
-    static const char * GetTypeName();
-    // XP2 declaration 0x23ae200
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustCityYieldPerFlood {
@@ -73,18 +49,6 @@ struct AdjustCityYieldPerFlood {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustCityYieldPerFlood
-public:
-    // XP2 declaration 0x24377b0
-    virtual ~AdjustCityYieldPerFlood();  // virtual slot 0
-    // XP2 declaration 0x25eea80
-    AdjustCityYieldPerFlood();
-    // XP2 declaration 0x23cf6f0
-    static const char * GetTypeName();
-    // XP2 declaration 0x23cf700
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustTerrainYieldFromAdjacentImprovements {
@@ -93,18 +57,6 @@ struct AdjustTerrainYieldFromAdjacentImprovements {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements
-public:
-    // XP2 declaration 0x2438360
-    virtual ~AdjustTerrainYieldFromAdjacentImprovements();  // virtual slot 0
-    // XP2 declaration 0x260d7e0
-    AdjustTerrainYieldFromAdjacentImprovements();
-    // XP2 declaration 0x23d6e10
-    static const char * GetTypeName();
-    // XP2 declaration 0x23d6e20
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustCityYieldPerTerrainClassCitiesImprovement {
@@ -113,18 +65,6 @@ struct AdjustCityYieldPerTerrainClassCitiesImprovement {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement
-public:
-    // XP2 declaration 0x24377f0
-    virtual ~AdjustCityYieldPerTerrainClassCitiesImprovement();  // virtual slot 0
-    // XP2 declaration 0x25ef540
-    AdjustCityYieldPerTerrainClassCitiesImprovement();
-    // XP2 declaration 0x23cf930
-    static const char * GetTypeName();
-    // XP2 declaration 0x23cf940
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource {
@@ -133,18 +73,6 @@ struct AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource {
     bool Apply(Player&) const;
     bool Remove(Player&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource
-public:
-    // XP2 declaration 0x24326e0
-    virtual ~AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource();  // virtual slot 0
-    // XP2 declaration 0x24a50b0
-    AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource();
-    // XP2 declaration 0x2352640
-    static const char * GetTypeName();
-    // XP2 declaration 0x2352650
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustImprovementValidTerrain {
@@ -153,18 +81,6 @@ struct AdjustImprovementValidTerrain {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustImprovementValidTerrain
-public:
-    // XP2 declaration 0x2437b20
-    virtual ~AdjustImprovementValidTerrain();  // virtual slot 0
-    // XP2 declaration 0x25f7930
-    AdjustImprovementValidTerrain();
-    // XP2 declaration 0x23d1bd0
-    static const char * GetTypeName();
-    // XP2 declaration 0x23d1be0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustCityAllowedImprovement {
@@ -173,18 +89,6 @@ struct AdjustCityAllowedImprovement {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustCityAllowedImprovement
-public:
-    // XP2 declaration 0x24359b0
-    virtual ~AdjustCityAllowedImprovement();  // virtual slot 0
-    // XP2 declaration 0x25771f0
-    AdjustCityAllowedImprovement();
-    // XP2 declaration 0x23a2740
-    static const char * GetTypeName();
-    // XP2 declaration 0x23a2750
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct ImprovementAdjacency {
@@ -193,19 +97,6 @@ struct ImprovementAdjacency {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::ImprovementAdjacency
-public:
-    // XP2 declaration 0x2434af0
-    // XP2 declaration 0x2434b20
-    virtual ~ImprovementAdjacency();  // virtual slot 0
-    // XP2 declaration 0x24f4630
-    ImprovementAdjacency();
-    // XP2 declaration 0x236f690
-    static const char * GetTypeName();
-    // XP2 declaration 0x236f6a0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct DistrictAdjacency {
@@ -214,19 +105,6 @@ struct DistrictAdjacency {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::DistrictAdjacency
-public:
-    // XP2 declaration 0x2436be0
-    // XP2 declaration 0x2436c10
-    virtual ~DistrictAdjacency();  // virtual slot 0
-    // XP2 declaration 0x259e900
-    DistrictAdjacency();
-    // XP2 declaration 0x23ad3a0
-    static const char * GetTypeName();
-    // XP2 declaration 0x23ad3b0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct FeatureAdjacency {
@@ -235,19 +113,6 @@ struct FeatureAdjacency {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::FeatureAdjacency
-public:
-    // XP2 declaration 0x2436c30
-    // XP2 declaration 0x2436c60
-    virtual ~FeatureAdjacency();  // virtual slot 0
-    // XP2 declaration 0x259eed0
-    FeatureAdjacency();
-    // XP2 declaration 0x23ad6f0
-    static const char * GetTypeName();
-    // XP2 declaration 0x23ad700
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct RiverAdjacency {
@@ -256,19 +121,6 @@ struct RiverAdjacency {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::RiverAdjacency
-public:
-    // XP2 declaration 0x2436e50
-    // XP2 declaration 0x2436e80
-    virtual ~RiverAdjacency();  // virtual slot 0
-    // XP2 declaration 0x25a2fd0
-    RiverAdjacency();
-    // XP2 declaration 0x23aef40
-    static const char * GetTypeName();
-    // XP2 declaration 0x23aef50
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct TerrainAdjacency {
@@ -277,19 +129,6 @@ struct TerrainAdjacency {
     bool Apply(CityState&) const;
     bool Remove(CityState&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::TerrainAdjacency
-public:
-    // XP2 declaration 0x2436ea0
-    // XP2 declaration 0x2436ed0
-    virtual ~TerrainAdjacency();  // virtual slot 0
-    // XP2 declaration 0x25a35a0
-    TerrainAdjacency();
-    // XP2 declaration 0x23af240
-    static const char * GetTypeName();
-    // XP2 declaration 0x23af250
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 } // namespace c6::plot_effects

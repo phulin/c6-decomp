@@ -1,6 +1,6 @@
 # Unit sight
 
-The [manager](../include/c6/unit_sight.hpp) borrows the unit roster, [live tiles](plot_yield.md) and [visibility manager](visibility.md). Use the same map and players for all three. Each starting unit owns its ordered sight cache, see-hidden type and two bypass flags. Its existing `sight` field holds the current range. The unit's movement record supplies the current domain.
+The [manager](../include/c6/unit_sight/unit_sight.hpp) borrows the unit roster, [live tiles](plot_yield.md) and [visibility manager](visibility.md). Use the same map and players for all three. Each starting unit owns its ordered sight cache, see-hidden type and two bypass flags. Its existing `sight` field holds the current range. The unit's movement record supplies the current domain.
 
 ## Updating a unit
 
@@ -20,6 +20,6 @@ The origin uses the terrain sight modifier, overridden to 1 by a defensible dist
 
 ## Evidence and limits
 
-The Linux research in `c6-re/config/linux/unit-archive-schema.json` identifies the unit's archived sight modifiers and plot list. The post-load check in `c6-re/tools/linux/load_archive_postlude_audit.py` records the cache repair call. The local inventory and disassembly of the pinned Linux XP2 build 15296837 supplied the traversal, constants, source component type, state changes and call order. The [records](functions/unit_sight.tsv) list 27 distinct addresses with [direct tests](../tests/unit_sight.cpp). These use synthetic maps and live C++ managers. No original-engine comparison was run.
+The Linux research in `c6-re/config/linux/unit-archive-schema.json` identifies the unit's archived sight modifiers and plot list. The post-load check in `c6-re/tools/linux/load_archive_postlude_audit.py` records the cache repair call. The local inventory and disassembly of the pinned Linux XP2 build 15296837 supplied the traversal, constants, source component type, state changes and call order. The [records](functions/unit_sight.tsv) list 27 distinct addresses with [direct tests](../tests/c6/unit_sight/unit_sight.cpp). These use synthetic maps and live C++ managers. No original-engine comparison was run.
 
 Use valid unit IDs, loaded definition indices, normal game ranges and in-bounds origins. An invalid origin yields an empty walk. As a simulator guard, buffer sizing rejects negative ranges before the unsigned loop. The module does not implement archive serialization, definition loading, player rules listeners or the calculation of the experience modifier. The tests check zero RNG consumption for ordinary movement and a below-threshold award. Other discovery effects and promotion choices can consume gameplay RNG.

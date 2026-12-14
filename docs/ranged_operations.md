@@ -1,6 +1,6 @@
 # Unit ranged attacks
 
-[Function records](functions/ranged_operations.tsv) identify the Linux XP2 entries and direct checks in [ranged_operations.cpp](../tests/ranged_operations.cpp). This path covers a unit initiating ranged or bombard combat against another unit or a defensible district. The [air order](air_operations.md) shares the dispatcher and uses separate support, generation and resolution paths. City strikes have a different attacker.
+[Function records](functions/ranged_operations.tsv) identify the Linux XP2 entries and direct checks in [ranged_operations.cpp](../tests/c6/ranged_operations/ranged_operations.cpp). This path covers a unit initiating ranged or bombard combat against another unit or a defensible district. The [air order](air_operations.md) shares the dispatcher and uses separate support, generation and resolution paths. City strikes have a different attacker.
 
 ## Binding an order
 

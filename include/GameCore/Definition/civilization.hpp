@@ -1,0 +1,48 @@
+#pragma once
+
+#include "GameCore/Definition/references.hpp"
+#include "GameCore/Definition/i_properties.hpp"
+
+namespace GameCore::Definition {
+class Civilization : public IProperties {
+public:
+    std::string m_Adjective{};
+    std::string m_CivilizationType{};
+    std::string m_StartingCivilizationLevelType{};
+    std::optional<std::string> m_Description{};
+    std::string m_Name{};
+    DefinitionReferenceCollection<CivilizationCitizenName> m_CitizenNameCollection{};
+    DefinitionReferenceCollection<Trait> m_TraitCollection{};
+
+    // Linux XP2 RVA 0x28e8a60
+    [[nodiscard]] const char* GetAdjective() const { return m_Adjective.c_str(); }
+    // Linux XP2 RVA 0x29b3640
+    [[nodiscard]] const DefinitionReferenceCollection<CivilizationCitizenName>& GetCitizenNameCollection() const { return m_CitizenNameCollection; }
+    // Linux XP2 RVA 0x1fce2b0
+    [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
+    // Linux XP2 RVA 0x28e8a20
+    [[nodiscard]] const char* GetDescription() const { return m_Description ? m_Description->c_str() : nullptr; }
+    // Linux XP2 RVA 0x264cfe0
+    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    // Linux XP2 RVA 0x28e8a50
+    [[nodiscard]] const char* GetStartingCivilizationLevelType() const { return m_StartingCivilizationLevelType.c_str(); }
+    // Linux XP2 RVA 0x2425a00
+    [[nodiscard]] const DefinitionReferenceCollection<Trait>& GetTraitCollection() const { return m_TraitCollection; }
+    // Linux XP2 RVA 0x231b360
+    [[nodiscard]] const char* GetTypeName() const { return m_CivilizationType.c_str(); }
+
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CivilizationTypeHash{};
+    std::int32_t m_RandomCityNameDepth{};
+
+    // Linux XP2 RVA 0x263d690
+    [[nodiscard]] std::uint32_t GetCivilizationTypeHash() const { return m_CivilizationTypeHash; }
+    // Linux XP2 RVA 0x25e6f70
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2a02110
+    [[nodiscard]] std::int32_t GetRandomCityNameDepth() const { return m_RandomCityNameDepth; }
+    // Linux XP2 RVA 0x1fce710
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivilizationTypeHash; }
+
+};
+}

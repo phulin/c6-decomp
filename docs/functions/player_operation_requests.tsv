@@ -1,24 +1,24 @@
 rva	implementation	test	status	limits
-0x203e0b0	c6::player_operations::Request::Request	tests/player_operation_requests.cpp ownership	implemented	Copy of owned gameplay parameters
-0x203e150	c6::player_operations::Request::Request	tests/player_operation_requests.cpp ownership	implemented	Move of owned gameplay parameters
-0x26a4d60	c6::player_operations::Request::EditParameters	tests/player_operation_requests.cpp ownership	implemented	-
-0x271c950	c6::player_operations::Cache::GetPlayer	tests/player_operation_requests.cpp dispatch	implemented	Supplied cached turn table, missing slots return null
-0x2b56060	c6::player_operations::Request::GetParameters	tests/player_operation_requests.cpp ownership	implemented	-
-0x2c7e2f0	c6::player_operations::RequestPlayerOperation	tests/player_operation_requests.cpp dispatch	implemented	Bound player, supplied turn cache and synchronous broadcast
-0x2c7e3b0	c6::player_operations::CanStartPlayerOperation	tests/player_operation_requests.cpp dispatch	implemented	Bound player and live handlers
-0x2d26c10	c6::player_operations::WriteRequest	tests/player_operation_requests.cpp streams	implemented	Host adapter supports integer words, arrays and char8 with supplied names
-0x2d26c50	c6::player_operations::ReadRequest	tests/player_operation_requests.cpp streams	implemented	Host adapter supports integer words, arrays and char8 without global name registration
-0x2d26c90	c6::player_operations::Message::Message	tests/player_operation_requests.cpp ownership	implemented	Local owner sentinel until initialized
-0x2d26ce0	c6::player_operations::Message::Message	tests/player_operation_requests.cpp ownership	implemented	Owned request copy
-0x2d26d60	c6::player_operations::Message::Init	tests/player_operation_requests.cpp ownership	implemented	-
-0x2d26d70	c6::player_operations::Message::Execute	tests/player_operation_requests.cpp dispatch	implemented	Bind the live manager for the message owner
-0x2d26d80	c6::player_operations::Message::PutInBufferBody	tests/player_operation_requests.cpp streams	implemented	Synthetic request bytes
-0x2d26db0	c6::player_operations::Message::SetFromBufferBody	tests/player_operation_requests.cpp streams	implemented	Synthetic request bytes
-0x2d26e60	c6::player_operations::WriteOperation	tests/player_operation_requests.cpp streams	implemented	-
-0x2d26e80	c6::player_operations::WriteMode	tests/player_operation_requests.cpp streams	implemented	-
-0x2d26ea0	c6::player_operations::ReadOperation	tests/player_operation_requests.cpp streams	implemented	-
-0x2d26ec0	c6::player_operations::ReadMode	tests/player_operation_requests.cpp streams	implemented	-
-0x2d26ee0	c6::player_operations::Message::GetInstanceName	tests/player_operation_requests.cpp ownership	implemented	-
-0x2d26ef0	c6::player_operations::Request::operator=	tests/player_operation_requests.cpp ownership	implemented	Copies the local parameter subset
-0x2d26f30	c6::player_operations::Message::CreateMessage	tests/player_operation_requests.cpp ownership	implemented	Uses ordinary allocation
-0x2d26fa0	c6::player_operations::Message::GetUnreadiesTurn	tests/player_operation_requests.cpp ownership	implemented	-
+0x203e0b0	c6::player_operations::Request::Request	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	Copy of owned gameplay parameters
+0x203e150	c6::player_operations::Request::Request	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	Move of owned gameplay parameters
+0x26a4d60	c6::player_operations::Request::EditParameters	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	-
+0x271c950	c6::player_operations::Cache::GetPlayer	tests/c6/player_operations/player_operation_requests.cpp dispatch	implemented	Supplied cached turn table, missing slots return null
+0x2b56060	c6::player_operations::Request::GetParameters	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	-
+0x2c7e2f0	c6::player_operations::RequestPlayerOperation	tests/c6/player_operations/player_operation_requests.cpp dispatch	implemented	Bound player, supplied turn cache and synchronous broadcast
+0x2c7e3b0	c6::player_operations::CanStartPlayerOperation	tests/c6/player_operations/player_operation_requests.cpp dispatch	implemented	Bound player and live handlers
+0x2d26c10	c6::player_operations::WriteRequest	tests/c6/player_operations/player_operation_requests.cpp streams	implemented	Host adapter supports integer words, arrays and char8 with supplied names
+0x2d26c50	c6::player_operations::ReadRequest	tests/c6/player_operations/player_operation_requests.cpp streams	implemented	Host adapter supports integer words, arrays and char8 without global name registration
+0x2d26c90	c6::player_operations::Message::Message	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	Local owner sentinel until initialized
+0x2d26ce0	c6::player_operations::Message::Message	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	Owned request copy
+0x2d26d60	c6::player_operations::Message::Init	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	-
+0x2d26d70	c6::player_operations::Message::Execute	tests/c6/player_operations/player_operation_requests.cpp dispatch	implemented	Bind the live manager for the message owner
+0x2d26d80	c6::player_operations::Message::PutInBufferBody	tests/c6/player_operations/player_operation_requests.cpp streams	implemented	Synthetic request bytes
+0x2d26db0	c6::player_operations::Message::SetFromBufferBody	tests/c6/player_operations/player_operation_requests.cpp streams	implemented	Synthetic request bytes
+0x2d26e60	c6::player_operations::WriteOperation	tests/c6/player_operations/player_operation_requests.cpp streams	implemented	-
+0x2d26e80	c6::player_operations::WriteMode	tests/c6/player_operations/player_operation_requests.cpp streams	implemented	-
+0x2d26ea0	c6::player_operations::ReadOperation	tests/c6/player_operations/player_operation_requests.cpp streams	implemented	-
+0x2d26ec0	c6::player_operations::ReadMode	tests/c6/player_operations/player_operation_requests.cpp streams	implemented	-
+0x2d26ee0	c6::player_operations::Message::GetInstanceName	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	-
+0x2d26ef0	c6::player_operations::Request::operator=	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	Copies the local parameter subset
+0x2d26f30	c6::player_operations::Message::CreateMessage	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	Uses ordinary allocation
+0x2d26fa0	c6::player_operations::Message::GetUnreadiesTurn	tests/c6/player_operations/player_operation_requests.cpp ownership	implemented	-

@@ -1,17 +1,17 @@
 rva	implementation	test	status	limits
-0x23af9d0	c6::trade::AllianceCityHasRouteBetweenAllies::GetTypeName	tests/trade_requirements.cpp registration	implemented	-
-0x23af9f0	c6::trade::AllianceCityHasRouteBetweenAllies::OnInitialize	tests/trade_requirements.cpp alliance_city	implemented	Bind RouteSignals at route start and cleanup.
-0x23afbd0	c6::trade::AllianceCityHasRouteBetweenAllies::Test	tests/trade_requirements.cpp alliance_city	implemented	Active city edges in graph order. Live city and alliance queries.
-0x23afcd0	c6::trade::AllianceCityHasRouteBetweenAllies::OnRouteChanged	tests/trade_requirements.cpp alliance_city	implemented	-
-0x23c9870	c6::trade::TradeRouteBetweenAllianceMembers::GetTypeName	tests/trade_requirements.cpp registration	implemented	-
-0x23c9890	c6::trade::TradeRouteBetweenAllianceMembers::OnInitialize	tests/trade_requirements.cpp constants	implemented	Subject route and alliance interface supplied. Constant leaf adapter.
-0x23c99a0	c6::trade::TradeRouteBetweenEmergencyMemberAndTarget::GetTypeName	tests/trade_requirements.cpp registration	implemented	-
-0x23c99c0	c6::trade::TradeRouteBetweenEmergencyMemberAndTarget::OnInitialize	tests/trade_requirements.cpp constants	implemented	Resolved emergency and subject route. Constant leaf adapter.
-0x23c9ac0	c6::trade::TradeRouteBetweenEmergencyMembers::GetTypeName	tests/trade_requirements.cpp registration	implemented	-
-0x23c9ae0	c6::trade::TradeRouteBetweenEmergencyMembers::OnInitialize	tests/trade_requirements.cpp constants	implemented	Resolved emergency and subject route. Constant leaf adapter.
-0x23c9be0	c6::trade::TradeRouteDestinationIsCityState::GetTypeName	tests/trade_requirements.cpp registration	implemented	-
-0x23c9c00	c6::trade::TradeRouteDestinationIsCityState::OnInitialize	tests/trade_requirements.cpp constants	implemented	City-state flag models IsMinor. Constant leaf adapter.
-0x240eee0	c6::trade::AllianceCityHasRouteBetweenAllies::OnRouteAdded	tests/trade_requirements.cpp alliance_city	implemented	-
-0x240f030	c6::trade::AllianceCityHasRouteBetweenAllies::OnRouteEnded	tests/trade_requirements.cpp alliance_city	implemented	Resolved destination player ID and origin city.
-0x240f140	c6::trade::AllianceCityHasRouteBetweenAllies::CheckDestination	tests/trade_requirements.cpp alliance_city	implemented	-
-0x25a4fe0	c6::trade::AllianceCityHasRouteBetweenAllies::AllianceCityHasRouteBetweenAllies	tests/trade_requirements.cpp alliance_city	implemented	Caller supplies route queries. Both handles start empty.
+0x23af9d0	c6::trade::AllianceCityHasRouteBetweenAllies::GetTypeName	tests/c6/trade/trade_requirements.cpp registration	implemented	-
+0x23af9f0	c6::trade::AllianceCityHasRouteBetweenAllies::OnInitialize	tests/c6/trade/trade_requirements.cpp alliance_city	implemented	Bind RouteSignals at route start and cleanup.
+0x23afbd0	c6::trade::AllianceCityHasRouteBetweenAllies::Test	tests/c6/trade/trade_requirements.cpp alliance_city	implemented	Active city edges in graph order. Live city and alliance queries.
+0x23afcd0	c6::trade::AllianceCityHasRouteBetweenAllies::OnRouteChanged	tests/c6/trade/trade_requirements.cpp alliance_city	implemented	-
+0x23c9870	c6::trade::TradeRouteBetweenAllianceMembers::GetTypeName	tests/c6/trade/trade_requirements.cpp registration	implemented	-
+0x23c9890	c6::trade::TradeRouteBetweenAllianceMembers::OnInitialize	tests/c6/trade/trade_requirements.cpp constants	implemented	Subject route and alliance interface supplied. Constant leaf adapter.
+0x23c99a0	c6::trade::TradeRouteBetweenEmergencyMemberAndTarget::GetTypeName	tests/c6/trade/trade_requirements.cpp registration	implemented	-
+0x23c99c0	c6::trade::TradeRouteBetweenEmergencyMemberAndTarget::OnInitialize	tests/c6/trade/trade_requirements.cpp constants	implemented	Resolved emergency and subject route. Constant leaf adapter.
+0x23c9ac0	c6::trade::TradeRouteBetweenEmergencyMembers::GetTypeName	tests/c6/trade/trade_requirements.cpp registration	implemented	-
+0x23c9ae0	c6::trade::TradeRouteBetweenEmergencyMembers::OnInitialize	tests/c6/trade/trade_requirements.cpp constants	implemented	Resolved emergency and subject route. Constant leaf adapter.
+0x23c9be0	c6::trade::TradeRouteDestinationIsCityState::GetTypeName	tests/c6/trade/trade_requirements.cpp registration	implemented	-
+0x23c9c00	c6::trade::TradeRouteDestinationIsCityState::OnInitialize	tests/c6/trade/trade_requirements.cpp constants	implemented	City-state flag models IsMinor. Constant leaf adapter.
+0x240eee0	c6::trade::AllianceCityHasRouteBetweenAllies::OnRouteAdded	tests/c6/trade/trade_requirements.cpp alliance_city	implemented	-
+0x240f030	c6::trade::AllianceCityHasRouteBetweenAllies::OnRouteEnded	tests/c6/trade/trade_requirements.cpp alliance_city	implemented	Resolved destination player ID and origin city.
+0x240f140	c6::trade::AllianceCityHasRouteBetweenAllies::CheckDestination	tests/c6/trade/trade_requirements.cpp alliance_city	implemented	-
+0x25a4fe0	c6::trade::AllianceCityHasRouteBetweenAllies::AllianceCityHasRouteBetweenAllies	tests/c6/trade/trade_requirements.cpp alliance_city	implemented	Caller supplies route queries. Both handles start empty.

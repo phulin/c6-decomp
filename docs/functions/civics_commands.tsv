@@ -1,42 +1,42 @@
 rva	implementation	test	status	limits
-0x27a1030	c6::civics_commands::SlotValuePair::SlotValuePair	tests/civics_commands.cpp streams	implemented	-
-0x27ca7f0	c6::civics_commands::Cache::IsPolicyObsolete	tests/civics_commands.cpp eligibility	implemented	Live recipient and definition catalog supplied.
-0x27ca960	c6::civics_commands::Cache::RequestEnactPolicy	tests/civics_commands.cpp requests, archived	implemented	Broadcast supplied.
-0x27ca9f0	c6::civics_commands::Cache::RequestPolicyChanges	tests/civics_commands.cpp requests, batch	implemented	Broadcast supplied.
-0x27caa70	c6::civics_commands::Cache::RequestClearSlot	tests/civics_commands.cpp requests	implemented	Broadcast supplied.
-0x27cab40	c6::civics_commands::Cache::CanSlotPolicy	tests/civics_commands.cpp archived	implemented	-
-0x27cabf0	c6::civics_commands::Cache::GetAnarchyTurns	tests/civics_commands.cpp eligibility	implemented	Valid government index supplied.
-0x27cac20	c6::civics_commands::Cache::GetAnarchyEndTurn	tests/civics_commands.cpp eligibility	implemented	Live recipient supplied.
-0x27cac80	c6::civics_commands::Cache::CanChangeGovernment	tests/civics_commands.cpp archived	implemented	-
-0x27cacd0	c6::civics_commands::Cache::CanChangeGovernmentAtAll	tests/civics_commands.cpp archived	implemented	-
-0x27cad00	c6::civics_commands::Cache::RequestChangeGovernment	tests/civics_commands.cpp requests, archived	implemented	Broadcast supplied.
-0x27cae20	c6::civics_commands::Cache::CanProgress	tests/civics_commands.cpp culture_queries	implemented	-
-0x27cae50	c6::civics_commands::Cache::CivicCompletedThisTurn	tests/civics_commands.cpp culture_queries	implemented	-
-0x27cae80	c6::civics_commands::Cache::GetCivicCompletedThisTurn	tests/civics_commands.cpp culture_queries	implemented	-
-0x27caeb0	c6::civics_commands::Cache::CivicUnlocksGovernment	tests/civics_commands.cpp culture_queries	implemented	-
-0x27caee0	c6::civics_commands::Cache::PolicyChangeMade	tests/civics_commands.cpp archived	implemented	-
-0x27caf10	c6::civics_commands::Cache::GovernmentChangeMade	tests/civics_commands.cpp archived	implemented	-
-0x27caf40	c6::civics_commands::Cache::GetCostToUnlockPolicies	tests/civics_commands.cpp cost	implemented	-
-0x27caf70	c6::civics_commands::Cache::GovernmentChangeConsidered	tests/civics_commands.cpp culture_queries	implemented	-
-0x27cafa0	c6::civics_commands::Cache::SetGovernmentChangeConsidered	tests/civics_commands.cpp culture_queries	implemented	-
-0x27cb5a0	c6::policies::PlayerPolicies::GetAnarchyEndTurn	tests/civics_commands.cpp eligibility	implemented	-
-0x2954c70	c6::policies::Rules::GetPolicyIndex	tests/civics_commands.cpp archived	implemented	Ordered definitions and hashes supplied.
-0x29558b0	c6::policies::Rules::GetGovernmentIndex	tests/civics_commands.cpp archived	implemented	Ordered definitions and hashes supplied.
-0x2a750f0	c6::civics::PlayerCulture::SetGovernmentChangeConsidered	tests/civics_commands.cpp culture_queries	implemented	Blocking update supplied.
-0x2a78460	c6::policies::PlayerPolicies::CivicUnlocksGovernment	tests/civics_commands.cpp culture_queries	implemented	-
-0x2a78520	c6::policies::PlayerPolicies::GetCostToUnlockPolicies	tests/civics_commands.cpp cost	implemented	Uses supplied speed and parameters. Zero purchase divisor rejected.
-0x2a812f0	c6::policies::UnlockSpeed::GetCivicUnlockMaxCost	tests/hotseat_policies.cpp definitions	implemented	Resolved speed row.
-0x2a81300	c6::policies::UnlockSpeed::GetCivicUnlockMinCost	tests/hotseat_policies.cpp definitions	implemented	Resolved speed row.
-0x2a81310	c6::policies::UnlockSpeed::GetCivicUnlockPerTurnDrop	tests/hotseat_policies.cpp definitions	implemented	Resolved speed row.
-0x2a81320	c6::policies::UnlockRules::GovernmentUnlockWithFaith	tests/hotseat_policies.cpp definitions	implemented	Resolved game parameter.
-0x2d21990	c6::civics_commands::Message::Message	tests/civics_commands.cpp streams	implemented	Native scalar fields unset. Local sentinels are -1.
-0x2d21a00	c6::civics_commands::Message::Message	tests/civics_commands.cpp streams	implemented	-
-0x2d21a90	c6::civics_commands::Message::Message	tests/civics_commands.cpp streams	implemented	-
-0x2d21b20	c6::civics_commands::Message::Execute	tests/civics_commands.cpp requests, batch	implemented	Bound culture, turn effects and reporting. Invalid recipient indexes ignored.
-0x2d21cc0	c6::civics_commands::Message::PutInBufferBody	tests/civics_commands.cpp streams	implemented	-
-0x2d21de0	c6::civics_commands::Message::SetFromBufferBody	tests/civics_commands.cpp streams	implemented	-
-0x2d21fd0	c6::civics_commands::Message::GetInstanceName	tests/civics_commands.cpp streams	implemented	-
-0x2d22070	c6::civics_commands::WriteCommand	tests/civics_commands.cpp streams	implemented	-
-0x2d22090	c6::civics_commands::ReadCommand	tests/civics_commands.cpp streams	implemented	-
-0x2d22110	c6::civics_commands::Message::CreateMessage	tests/civics_commands.cpp streams	implemented	-
-0x2d22180	c6::civics_commands::Message::GetUnreadiesTurn	tests/civics_commands.cpp streams	implemented	-
+0x27a1030	c6::civics_commands::SlotValuePair::SlotValuePair	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x27ca7f0	c6::civics_commands::Cache::IsPolicyObsolete	tests/c6/civics_commands/civics_commands.cpp eligibility	implemented	Live recipient and definition catalog supplied.
+0x27ca960	c6::civics_commands::Cache::RequestEnactPolicy	tests/c6/civics_commands/civics_commands.cpp requests, archived	implemented	Broadcast supplied.
+0x27ca9f0	c6::civics_commands::Cache::RequestPolicyChanges	tests/c6/civics_commands/civics_commands.cpp requests, batch	implemented	Broadcast supplied.
+0x27caa70	c6::civics_commands::Cache::RequestClearSlot	tests/c6/civics_commands/civics_commands.cpp requests	implemented	Broadcast supplied.
+0x27cab40	c6::civics_commands::Cache::CanSlotPolicy	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
+0x27cabf0	c6::civics_commands::Cache::GetAnarchyTurns	tests/c6/civics_commands/civics_commands.cpp eligibility	implemented	Valid government index supplied.
+0x27cac20	c6::civics_commands::Cache::GetAnarchyEndTurn	tests/c6/civics_commands/civics_commands.cpp eligibility	implemented	Live recipient supplied.
+0x27cac80	c6::civics_commands::Cache::CanChangeGovernment	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
+0x27cacd0	c6::civics_commands::Cache::CanChangeGovernmentAtAll	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
+0x27cad00	c6::civics_commands::Cache::RequestChangeGovernment	tests/c6/civics_commands/civics_commands.cpp requests, archived	implemented	Broadcast supplied.
+0x27cae20	c6::civics_commands::Cache::CanProgress	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
+0x27cae50	c6::civics_commands::Cache::CivicCompletedThisTurn	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
+0x27cae80	c6::civics_commands::Cache::GetCivicCompletedThisTurn	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
+0x27caeb0	c6::civics_commands::Cache::CivicUnlocksGovernment	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
+0x27caee0	c6::civics_commands::Cache::PolicyChangeMade	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
+0x27caf10	c6::civics_commands::Cache::GovernmentChangeMade	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
+0x27caf40	c6::civics_commands::Cache::GetCostToUnlockPolicies	tests/c6/civics_commands/civics_commands.cpp cost	implemented	-
+0x27caf70	c6::civics_commands::Cache::GovernmentChangeConsidered	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
+0x27cafa0	c6::civics_commands::Cache::SetGovernmentChangeConsidered	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
+0x27cb5a0	c6::policies::PlayerPolicies::GetAnarchyEndTurn	tests/c6/civics_commands/civics_commands.cpp eligibility	implemented	-
+0x2954c70	c6::policies::Rules::GetPolicyIndex	tests/c6/civics_commands/civics_commands.cpp archived	implemented	Ordered definitions and hashes supplied.
+0x29558b0	c6::policies::Rules::GetGovernmentIndex	tests/c6/civics_commands/civics_commands.cpp archived	implemented	Ordered definitions and hashes supplied.
+0x2a750f0	c6::civics::PlayerCulture::SetGovernmentChangeConsidered	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	Blocking update supplied.
+0x2a78460	c6::policies::PlayerPolicies::CivicUnlocksGovernment	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
+0x2a78520	c6::policies::PlayerPolicies::GetCostToUnlockPolicies	tests/c6/civics_commands/civics_commands.cpp cost	implemented	Uses supplied speed and parameters. Zero purchase divisor rejected.
+0x2a812f0	c6::policies::UnlockSpeed::GetCivicUnlockMaxCost	tests/c6/hotseat_policies.cpp definitions	implemented	Resolved speed row.
+0x2a81300	c6::policies::UnlockSpeed::GetCivicUnlockMinCost	tests/c6/hotseat_policies.cpp definitions	implemented	Resolved speed row.
+0x2a81310	c6::policies::UnlockSpeed::GetCivicUnlockPerTurnDrop	tests/c6/hotseat_policies.cpp definitions	implemented	Resolved speed row.
+0x2a81320	c6::policies::UnlockRules::GovernmentUnlockWithFaith	tests/c6/hotseat_policies.cpp definitions	implemented	Resolved game parameter.
+0x2d21990	c6::civics_commands::Message::Message	tests/c6/civics_commands/civics_commands.cpp streams	implemented	Native scalar fields unset. Local sentinels are -1.
+0x2d21a00	c6::civics_commands::Message::Message	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x2d21a90	c6::civics_commands::Message::Message	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x2d21b20	c6::civics_commands::Message::Execute	tests/c6/civics_commands/civics_commands.cpp requests, batch	implemented	Bound culture, turn effects and reporting. Invalid recipient indexes ignored.
+0x2d21cc0	c6::civics_commands::Message::PutInBufferBody	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x2d21de0	c6::civics_commands::Message::SetFromBufferBody	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x2d21fd0	c6::civics_commands::Message::GetInstanceName	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x2d22070	c6::civics_commands::WriteCommand	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x2d22090	c6::civics_commands::ReadCommand	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x2d22110	c6::civics_commands::Message::CreateMessage	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x2d22180	c6::civics_commands::Message::GetUnreadiesTurn	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-

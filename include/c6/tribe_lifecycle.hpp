@@ -1,7 +1,7 @@
 #pragma once
 
 #include "c6/clan_entry.hpp"
-#include "c6/starting_grants.hpp"
+#include "c6/initialization/starting_grants.hpp"
 
 namespace c6 {
 

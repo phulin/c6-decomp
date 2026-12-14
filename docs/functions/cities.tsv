@@ -1,384 +1,384 @@
 rva	implementation	test	status	limits
-0x1fccc30	c6::PlayerBuildingProduction::GetBuildBuilding	tests/production.cpp CheckPlayerBuildings	implemented	Resolved indices, negative or out of range gives -1.
-0x1fe2700	c6::CityBuildings::GetNumUnitsSupported	tests/training.cpp CheckSpecialUnits	implemented	Signed 16-bit support count per building.
-0x1fe29e0	c6::PlayerBuildingProduction::CanEverConstruct	tests/production.cpp CheckPlayerBuildings	implemented	Checks the initialized player replacement table.
-0x1fe4a50	c6::BuildRequest::BuildRequest	tests/production.cpp CheckBuildRequests	implemented	Decoded request with shared parameters and trailing flag.
-0x1fe4b10	c6::ProjectDefinitions::At	tests/history_construction.cpp project_definitions	implemented	Borrowed project span in collection order. An absent row represents a null slot.
-0x1fe4b40	c6::CityBuildOperation::GetParameters	tests/production.cpp CheckOperationFields	implemented	Borrowed view of the shared Build block.
-0x1fe4b50	c6::BuildQueueNode::GetUnitType	tests/production.cpp CheckOperationFields	implemented	Reads the corresponding slot even when inactive.
-0x1fe4bc0	c6::City::GetPopulation	tests/growth.cpp CheckPopulationEffects	implemented	-
-0x1fe57b0	c6::CityBuildOperation::EditParameters	tests/production.cpp CheckOperationFields	implemented	Mutable view of the shared Build block.
-0x1ffc3f0	c6::ProjectDefinitions::Find	tests/history_construction.cpp project_definitions	implemented	Unsigned index first, otherwise first equal type hash. Local index construction uses collection order to break ties.
-0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/treasury.cpp CheckDeals	implemented	-
-0x206f700	c6::Treasury::GetGoldBalance	tests/treasury.cpp CheckBalance	implemented	-
-0x20a8d60	c6::Treasury::GetLastIncome	tests/treasury.cpp CheckTurn	implemented	-
-0x20a8db0	c6::Treasury::GetMaintDiscountPerUnit	tests/treasury.cpp CheckLifecycle	implemented	-
-0x20bcfa0	c6::DistrictWork::IsMarkedForDelete	tests/wonders.cpp district_removal	implemented	Reads the district deletion flag.
-0x2167870	c6::PlayerBuildingProduction::GetCityUrbanDefenses	tests/production.cpp CheckBuildingDistricts	implemented	Initialized player value.
-0x21c10a0	c6::UnitTraining::CanEverTrain	tests/production.cpp CheckTrainableUnits, tests/training.cpp CheckLiveEligibility	implemented	Shared player replacement table. Standalone empty table assumes identity.
-0x21c1290	c6::PlayerUnitProduction::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
-0x21c12c0	c6::PlayerUnitProduction::GetExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
-0x21d6390	c6::PlayerUnitProduction::GetSpyCapacity	tests/training.cpp CheckTrainingRestrictions	implemented	Bound PlayerEspionage supplies capacity and off-map spies. Standalone production accepts a resolved capacity.
-0x234cd40	c6::AdjustGoldDispersal::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x234ce00	c6::AdjustGoldDispersal::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x234ce50	c6::AdjustGoldDispersal::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x234dc40	c6::AdjustMultiplyTreasury::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x234dcd0	c6::AdjustMultiplyTreasury::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x234dd10	c6::AdjustMultiplyTreasury::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x234dd20	c6::AdjustMultiplyTreasury::SupportsRemove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x234eaa0	c6::AdjustPlayerGoldInterestPercent::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x234eb30	c6::AdjustPlayerGoldInterestPercent::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x234eb70	c6::AdjustPlayerGoldInterestPercent::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x2351ea0	c6::AdjustPlayerUnitUpgradeDiscountPercent::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x2351f20	c6::AdjustPlayerUnitUpgradeDiscountPercent::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x2351f40	c6::AdjustPlayerUnitUpgradeDiscountPercent::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x2359540	c6::AdjustUnitMaintenanceDiscount::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x23595c0	c6::AdjustUnitMaintenanceDiscount::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23595e0	c6::AdjustUnitMaintenanceDiscount::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23a9e90	c6::AdjustWMDMaintenanceModifier::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x23a9f10	c6::AdjustWMDMaintenanceModifier::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23a9f30	c6::AdjustWMDMaintenanceModifier::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23d3d60	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Initialize	tests/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x23d3de0	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Apply	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23d3e00	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Remove	tests/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x241ff60	c6::CityBuildQueue::ChangeProductionModifier	tests/production.cpp CheckUnitModifiers	implemented	-
-0x2420040	c6::CityBuildQueue::ChangeCorpsArmiesProductionDiscount	tests/production.cpp CheckUnitModifiers	implemented	-
-0x24212f0	c6::Treasury::ChangeGoldDispersalForImprovement	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2421c20	c6::Treasury::ChangeUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2422c10	c6::Treasury::ChangeMaintDiscountPerUnit	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2424f00	c6::BuildQueueNode::GetProjectType	tests/production.cpp CheckProjectEligibility	implemented	Reads the corresponding slot even when inactive.
-0x2428600	c6::CityBuildQueue::SetIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
-0x24290c0	c6::Treasury::ChangeMaintDiscountPerWMDModifier	tests/treasury.cpp CheckLifecycle	implemented	-
-0x242b4a0	c6::CityBuildQueue::ChangeStrategicResourceRequirementModifier	tests/production.cpp CheckUnitModifiers	implemented	-
-0x242c520	c6::Treasury::ChangeLeviedUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
-0x243b490	c6::Treasury::SetUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
-0x243b960	c6::Treasury::SetMaintDiscountPerUnit	tests/treasury.cpp CheckLifecycle	implemented	-
-0x243ce10	c6::Treasury::SetLeviedUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
-0x26adb20	c6::ProjectProduction::GetProjectCostGroup	tests/production.cpp CheckProjectCosts	implemented	Valid project and optional property 0x49a686f6 as a string.
-0x2705c70	c6::CityBuildQueue::CanIgnoreStrategicResourceRequirements	tests/production.cpp CheckBuildingProgress	implemented	-
-0x2705c80	c6::PlayerUnitProduction::GetBannedProductionYield	tests/purchase.cpp CheckUnits	implemented	Player field shared by Build and Purchase.
-0x2705c90	c6::UnitTraining::GetPopulationUnitCreated	tests/purchase.cpp CheckUnits	implemented	Live city record or supplied modifier table. Missing rows default to zero.
-0x270bb70	c6::BuildQueueNode::GetBuildingType	tests/production.cpp CheckBuildingProgress	implemented	Reads the corresponding slot even when inactive.
-0x270bb80	c6::BuildQueueNode::GetDistrictType	tests/production.cpp CheckDistrictProgress	implemented	Reads the corresponding slot even when inactive.
-0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/treasury.cpp CheckPenalties	implemented	-
-0x271a320	c6::CityGrowth::GetFood	tests/growth.cpp CheckFood	implemented	-
-0x2775510	c6::BuildQueueNode::GetMilitaryFormationType	tests/production.cpp CheckOperationFields	implemented	Resolved formation.
-0x2775520	c6::BuildQueueNode::GetLocation	tests/production.cpp CheckOperationFields	implemented	Resolved map plot index.
-0x28215e0	c6::CityOperationHandler::Register	tests/production.cpp CheckOperationRegistry	implemented	Runtime ID.
-0x2821650	c6::CityOperationHandler::MakeRequest	tests/production.cpp CheckOperationFields	implemented	Base flags use the low 32 bits.
-0x28216b0	c6::CityOperationHandler::GetType	tests/production.cpp CheckOperationRegistry	implemented	Runtime ID.
-0x28216c0	c6::CityOperationHandler::GetHash	tests/production.cpp CheckOperationRegistry	implemented	Unsigned hash.
-0x28219a0	c6::CityBuildOperation::RegisterBase	tests/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
-0x2821a30	c6::CityBuildOperation::StartBase	tests/production.cpp CheckOperationRegistry	implemented	Calls category checks. Exposes insertion result for testing.
-0x2821b60	c6::CityBuildOperation::CanStartBase	tests/production.cpp CheckOperationRegistry	implemented	Formation zero. Calls category checks.
-0x2821c80	c6::CityBuildOperation::GetOperationType	tests/production.cpp CheckOperationRegistry	implemented	Live registry when bound. Standalone constructors assume ID zero.
-0x2821cb0	c6::CityBuildOperation::MakeRequest	tests/production.cpp CheckOperationFields, tests/history_construction.cpp project_definitions	implemented	Integer fields and aliases. Coordinates resolve through the bound map. Single active target.
-0x2822180	c6::CityBuildOperation::MakeBuilding	tests/production.cpp CheckBuildRequests, CheckRecordedGranary	implemented	Unplaced building. Standalone operation assumes ID zero.
-0x2822230	c6::CityBuildOperation::MakeBuilding	tests/production.cpp CheckBuildRequests	implemented	Explicit plot resolved by caller.
-0x2822300	c6::CityBuildOperation::MakeUnit	tests/production.cpp CheckBuildRequests	implemented	Formation zero.
-0x28223d0	c6::CityBuildOperation::MakeUnit	tests/production.cpp CheckBuildRequests, CheckBuildDispatch	implemented	Explicit formation.
-0x28224a0	c6::CityBuildOperation::MakeDistrict	tests/production.cpp CheckBuildRequests, CheckRecordedCampus	implemented	Explicit plot resolved by caller.
-0x2822570	c6::CityBuildOperation::MakeProject	tests/production.cpp CheckBuildRequests, CheckProjectAdmission	implemented	Standalone operation assumes ID zero.
-0x28228c0	c6::CityBuildOperation::MakeParameters	tests/production.cpp CheckOperationFields	implemented	Shared ownership.
-0x28229b0	c6::BuildParameters::BuildParameters	tests/production.cpp CheckOperationFields	implemented	Invalid type, formation and plot, modifiers zero.
-0x2822b30	c6::CityOperationManager::Get	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2822b50	c6::CityOperationManager::Edit	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2822b70	c6::CityOperationManager::RegisterComponent	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2822bf0	c6::CityOperationManager::CreateComponent	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2822cd0	c6::CityOperationManager::Initialize	tests/production.cpp CheckOperationRegistry	implemented	Initializes local parameter aliases. Game component registration follows separately.
-0x2822d10	c6::CityOperationManager::Uninitialize	tests/production.cpp CheckOperationRegistry	implemented	Value-owned handlers. Keeps aliases.
-0x2822d80	c6::CityOperationManager::Reset	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2822d90	c6::CityOperationManager::RegisterOperations	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2822da0	c6::CityOperationManager::UnregisterOperations	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2822db0	c6::CityOperationManager::GetHandler	tests/production.cpp CheckOperationRegistry	implemented	Mutable. Invalid IDs return null locally.
-0x2822dc0	c6::CityOperationManager::GetHandler	tests/production.cpp CheckOperationRegistry	implemented	Const. Invalid IDs return null locally.
-0x2822dd0	c6::CityOperationManager::GetHandlerFromHash	tests/production.cpp CheckOperationRegistry	implemented	Mutable.
-0x2822e00	c6::CityOperationManager::GetHandlerFromHash	tests/production.cpp CheckOperationRegistry	implemented	Const.
-0x2822e30	c6::CityOperationManager::GetHandlerIDFromHash	tests/production.cpp CheckOperationRegistry	implemented	Missing hash gives -1.
-0x2822e90	c6::CityOperationManager::GetHash	tests/production.cpp CheckOperationRegistry	implemented	Unsigned index, then registered hash.
-0x2822f10	c6::CityOperationManager::Add	tests/production.cpp CheckBuildDispatch, CheckOperationRegistry	implemented	Validates then looks up the stock handler again. Exposes downstream result for testing.
-0x2822f60	c6::CityOperationManager::CanStart	tests/production.cpp CheckBuildDispatch, CheckOperationRegistry	implemented	Bound owner, pause and processor. Both stock handlers and diagnostic forwarding. Invalid IDs fail safely.
-0x2823020	c6::CityOperationManager::MakeRequest	tests/production.cpp CheckOperationFields	implemented	Stock Build, integer parameters. Missing hash writes type -1.
-0x2823070	c6::CityOperationManager::MakeParameters	tests/production.cpp CheckOperationFields	implemented	Stock Build block. Replaces parameters and preserves subtype.
-0x28230f0	c6::CityOperationManager::MakeParameters	tests/production.cpp CheckOperationFields	implemented	Explicit type and nullable request.
-0x2823110	c6::CityOperationManager::Register	tests/production.cpp CheckOperationRegistry	implemented	Append or replace a matching hash at the existing ID.
-0x2823200	c6::CityOperationManager::RegisterParameters	tests/production.cpp CheckOperationFields	implemented	Aliases local to this manager.
-0x2823400	c6::CityOperationManager::CityOperationManager	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2824300	c6::CityBuildOperation::RegisterXP2	tests/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
-0x28243c0	c6::CityBuildOperation::Start	tests/production.cpp CheckBuildDispatch, CheckConstruction, CheckZoningAdmission, CheckProjectAdmission	implemented	Decoded parameters. Calls category checks. Exposes insertion result for testing.
-0x28244f0	c6::CityBuildOperation::CanStart	tests/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission, CheckCanProduce	implemented	Live production yield ban, diagnostics and preview. Calls category checks.
-0x284cc90	c6::CityBuildQueue::Reset	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Supplied catalog sizes. Three native unit arrays share one per-unit row.
-0x284d620	c6::found_city::ReleaseBuildQueue	tests/production_modifiers.cpp CheckQueueRelease	implemented	Gameplay destructor body at explicit city erasure. Uses current vector sizes and ordinary C++ member teardown.
-0x284d820	c6::CityBuildQueue::RemoveAllIncompleteBuildings	tests/production_modifiers.cpp CheckQueueCallbacks	implemented	Walks the building catalog, using progress size when no catalog is bound.
-0x284d880	c6::CityBuildQueue::RemoveAll	tests/production.cpp CheckBuildEdits	implemented	-
-0x284d8a0	c6::CityBuildQueue::Initialize	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Borrows the owning record and stores the resolved yield.
-0x284db80	c6::CityBuildQueue::JustPopFront	tests/production.cpp CheckQueueFront	implemented	Checks resource reservation before removing the order.
-0x284ddd0	c6::CityBuildQueue::CopyFromOperationNode	tests/production_modifiers.cpp CheckOrderCopy	implemented	Subtype lives in the decoded parameter block. Null parameters throw.
-0x284de90	c6::CityBuildQueue::DoFoundCity	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Empty native hook.
-0x284dea0	c6::CityBuildQueue::DoBuilds	tests/production.cpp CheckBuilds	implemented	Uses bound city yield and project reset operations.
-0x284dff0	c6::CityBuildQueue::GetCurrentProductionKind	tests/production.cpp CheckQueries	implemented	-
-0x284e030	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow, CheckConstruction	implemented	Bound buildings recheck CanConstruct. Other orders assumed prevalidated.
-0x284e390	c6::CityBuildQueue::AddProgress	tests/production.cpp CheckOverflow	implemented	Forwards equal selected and generic amounts with overflow enabled.
-0x284e3e0	c6::CityBuildQueue::GetCurrentProductionBuilding	tests/production.cpp CheckBuildingProgress	implemented	-
-0x284e410	c6::CityBuildQueue::CanConstruct	tests/production.cpp CheckRecordedGranary, CheckConstruction, CheckPlayerBuildings, CheckBuildingDistricts, tests/wonders.cpp coastal_sites, city_requirements, selection	implemented	Fresh results and resolved definitions. Bind city, world, defense, occupancy, player tables and stockpile for applicable checks.
-0x284f760	c6::CityBuildQueue::GetCurrentBuildProgress	tests/production.cpp CheckQueries	implemented	Requires progress vectors sized for the catalog.
-0x284f8c0	c6::CityBuildQueue::UpdateUnitProgress	tests/production.cpp CheckUnitProgress, CheckUnitUpgrade	implemented	Uses CanTrain and mode 2 insertion. Climate and reporting supplied.
-0x284ff30	c6::CityBuildQueue::UpdateBuildingProgress	tests/production.cpp CheckBuildingProgress, tests/wonders.cpp construction	implemented	Queue building factors, live wonder site and ordinary building edge checks. Government inputs supplied.
-0x28504d0	c6::CityBuildQueue::UpdateDistrictProgress	tests/production.cpp CheckDistrictProgress	implemented	Order plot and enemy query supplied. Occupied order pops and still accumulates progress.
-0x28507e0	c6::CityBuildQueue::UpdateProjectProgress	tests/production.cpp CheckProjectProgress, CheckProjectYields	implemented	Uses queued CanAdvance, live CityYields and stockpile. Climate and signals supplied.
-0x2850eb0	c6::CityBuildQueue::CheckIfBuildFinished	tests/production.cpp CheckUnitCompletion	implemented	Front dispatch and status for all four categories.
-0x2850f40	c6::CityBuildQueue::AddSalvageProgress	tests/production.cpp CheckSalvageAndFinish	implemented	Owner validity and turn activity supplied.
-0x2850fc0	c6::CityBuildQueue::ClearOverflow	tests/production.cpp CheckModifierOrder, CheckSalvageAndFinish	implemented	-
-0x2850fd0	c6::CityBuildQueue::FinishProgress	tests/production.cpp CheckSalvageAndFinish, CheckDistrictPlacement	implemented	Uses the bound district or project cost when available.
-0x2851040	c6::CityBuildQueue::CanTrain	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckTrainingEligibility, CheckTrainingSiteDiagnostics, CheckRecordedProduction, tests/training.cpp CheckLiveEligibility, CheckTrainingSites, CheckTrainingRestrictions, CheckSpecialUnits, tests/purchase.cpp CheckUnits	implemented	Formation flags, ordered site failures, Free Cities and preview. Hero and religious enablement, occupation and initialized player flags supplied.
-0x2852450	c6::CityBuildQueue::GetUnitProductionMultiplier	tests/production.cpp CheckUnitModifiers	implemented	-
-0x28524c0	c6::CityBuildQueue::GetUnitResourceCost	tests/production.cpp CheckUnitModifiers	implemented	-
-0x28525e0	c6::CityBuildQueue::AddOrder	tests/production.cpp CheckRecordedGranary, CheckRecordedCampus	implemented	Request overload. Uses decoded Build parameters.
-0x28528c0	c6::CityBuildQueue::GetTotalDistrictBuildingModifier	tests/production.cpp CheckDistrictModifiers	implemented	-
-0x2852980	c6::CityBuildQueue::PreCreateBuilding, c6::wonders::Construction::Start	tests/production.cpp CheckBuildingPlacement, tests/purchase.cpp CheckPrerequisitePlots, tests/wonders.cpp selection, construction, placement_flags, canal_connections	implemented	Placement flag, prerequisite district and competing orders. Map allocation, terrain subscribers and citizen reallocation use bindings.
-0x2853260	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Building cost supplied.
-0x28532c0	c6::CityBuildQueue::IsZoningPlotRiver	tests/production.cpp CheckDistrictProgress	implemented	-
-0x2853330	c6::CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder	tests/production.cpp CheckDistrictProgress	implemented	Feature multiplier list and map supplied.
-0x2853480	c6::CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated	tests/production.cpp CheckDistrictProgress	implemented	City edge crossing query supplied.
-0x28535a0	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	District cost supplied.
-0x2853600	c6::CityBuildQueue::CanAdvance	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckProjectEligibility, CheckProjectGrants, CheckProjectRepair, CheckProjectAdmission, tests/player_grants.cpp projects, tests/history_construction.cpp project_definitions, project_queue_history	implemented	Separate base, XP1 and XP2 grant checks. Preview, admission and queued checks. Hero and product queries supplied, names represented by indices. Bound queues use owner statistics for prerequisite and player limit checks.
-0x2854680	c6::CityBuildQueue::GetProjectProductionMultiplier	tests/production.cpp CheckProjectCosts	implemented	Uses the queue building factor for a granted building when the vector is initialized.
-0x2854730	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Project cost supplied.
-0x28547f0	c6::CityBuildQueue::SetBuildingPercentComplete	tests/production.cpp CheckPercentSetters	implemented	Caller supplies building cost and catalog size.
-0x2854a60	c6::CityBuildQueue::SetDistrictPercentComplete	tests/production.cpp CheckProductionCosts, CheckPercentSetters	implemented	Existing district cost or cached player fallback.
-0x2854b20	c6::CityBuildQueue::GetPreviousProductionTypeHash	tests/production.cpp CheckOverflow	implemented	-
-0x2854ca0	c6::CityBuildQueue::GetCurrentProduction	tests/production.cpp CheckQueries	implemented	-
-0x2854cd0	c6::CityBuildQueue::GetCurrentProduction	tests/production.cpp CheckQueries	implemented	-
-0x2854d00	c6::CityBuildQueue::GetCurrentProduction	tests/production.cpp CheckQueries	implemented	-
-0x2854d30	c6::CityBuildQueue::GetCurrentProductionTypeModifier	tests/production.cpp CheckQueries	implemented	-
-0x2854d60	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckQueries	implemented	Supplied front yield and rules use default formation for units.
-0x2854e80	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder	implemented	Unit yield and formation cost supplied. UnitTraining optionally binds the player and city modifiers.
-0x2854f50	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder, CheckBuildingCosts, tests/wonders.cpp construction, placement_diagnostics	implemented	Supplied yield. Bound costs include feature removal. Bound wonders use live river and feature conditions.
-0x2855160	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder, CheckDistrictProgress, tests/district_placement.cpp site_diagnostics	implemented	District work supplies cost, map and river crossings. Feature removal affects estimates, resource argument unused.
-0x28552f0	c6::CityBuildQueue::GetTurnsLeft	tests/production.cpp CheckModifierOrder, CheckProjectCosts	implemented	Project work optionally supplies cost and multiplier. Generic yield supplied.
-0x28553d0	c6::CityBuildQueue::GetUnitProductionCost	tests/purchase.cpp CheckUnitPrices	implemented	Resolved type, player cost and city modifiers.
-0x2855510	c6::CityBuildQueue::GetDistrictProductionCost	tests/production.cpp CheckProductionCosts	implemented	Builder cost and feature removal availability supplied.
-0x2855620	c6::CityBuildQueue::GetProjectProductionCost	tests/production.cpp CheckProjectCosts, CheckProjectRepair, tests/history_construction.cpp project_definitions, project_queue_history	implemented	Model 8 reads the owning player’s group property. Standalone queues use supplied counts. Model 1 progress supplied.
-0x28557c0	c6::CityBuildQueue::GetUnitCorpsProductionCost	tests/purchase.cpp CheckUnitPrices	implemented	Resolved unit index.
-0x2855860	c6::CityBuildQueue::GetUnitArmyProductionCost	tests/purchase.cpp CheckUnitPrices	implemented	Resolved unit index.
-0x2855940	c6::CityBuildQueue::GetZoningPlot	tests/production.cpp CheckDistrictProgress	implemented	-
-0x2855980	c6::CityBuildQueue::AddDistrictBuildingModifier	tests/production.cpp CheckDistrictModifiers	implemented	-
-0x28559a0	c6::CityBuildQueue::RemoveDistrictBuildingModifier	tests/production.cpp CheckDistrictModifiers	implemented	-
-0x2855b20	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Default formation unit cost supplied.
-0x2855c70	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
-0x2855c90	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
-0x2855cb0	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
-0x2855cd0	c6::CityBuildQueue::GetProgress	tests/production.cpp CheckQueries	implemented	-
-0x2855cf0	c6::CityBuildQueue::IsValidDomainForUnit	tests/training.cpp CheckTrainingSites	implemented	Resolved domain enum. Naval units query city and districts.
-0x2855db0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
-0x2855e60	c6::CityBuildQueue::CanConstruct, c6::wonders::Construction::Allows	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckRecordedGranary, CheckConstruction, CheckPlayerBuildings, CheckBuildingDistricts, tests/wonders.cpp selection, placement_diagnostics, construction, city_requirements, tests/purchase.cpp CheckBuildings	implemented	Preview and bypass flags, prerequisite order, wall cooldown, wonder site lists and removal warnings. Supply placement managers, defense state and building yield.
-0x28570f0	c6::CityBuildQueue::HasBuildingBeenPlaced	tests/production.cpp CheckBuildingPlacement	implemented	-
-0x2857170	c6::CityBuildQueue::CanZoneFront	tests/production.cpp CheckZoningAdmission, tests/district_placement.cpp counts, production, repair, front_results	implemented	Three bypasses and zoning results. Supply unlocks, war relations, and optional location search result.
-0x2857740	c6::CityBuildQueue::HasDistrictBeenPlaced	tests/production.cpp CheckDistrictProgress	implemented	-
-0x28577e0	c6::CityBuildQueue::CanZone, c6::district_placement::Construction::Allows	tests/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckZoningAdmission, CheckRecordedCampus, tests/district_placement.cpp production, counts, public_admission, site_diagnostics	implemented	Placement, canal, diagnostics and ordered site vectors with bound sites. Supply movement occupancy, yield and unlocks.
-0x2858620	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
-0x2858670	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
-0x28586c0	c6::CityBuildQueue::HasProductionProgress	tests/production.cpp CheckQueries	implemented	-
-0x28587e0	c6::CityBuildQueue::SetZoningPlot	tests/production.cpp CheckDistrictProgress	implemented	-
-0x28588b0	c6::CityBuildQueue::ChangeExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	-
-0x2858990	c6::CityBuildQueue::GetExtraUnitCopy	tests/production.cpp CheckUnitModifiers	implemented	-
-0x2858a00	c6::CityBuildQueue::CheckIfUnitFinished	tests/production.cpp CheckUnitCompletion, CheckRecordedProduction	implemented	World creation, grants and signal subscribers supplied. Population uses City::ChangePopulation.
-0x2859020	c6::CityBuildQueue::CheckIfDistrictFinished	tests/production.cpp CheckDistrictPlacement, CheckDistrictRepair, CheckRecordedCampus, tests/district_placement.cpp river_conflict	implemented	Unit creation and river cleanup use live bindings or supplied handlers.
-0x2859360	c6::CityBuildQueue::CheckIfProjectFinished	tests/production.cpp CheckProjectCompletion, CheckProjectRepair, tests/city_transfer.cpp capital_production, tests/history_construction.cpp project_definitions	implemented	Live capital transfer with district placement and city transfers bound. Healing uses live damage storage.
-0x2859b00	c6::CityBuildQueue::PostCreateDistrict	tests/production.cpp CheckDistrictPlacement, tests/district_placement.cpp creation, tests/city_transfer.cpp capital_production, tests/builder.cpp construction_bombs	implemented	Live placement, completion, culture bomb and capital move when bound. Supply canal, visibility, appeal and starting buildings.
-0x2859e60	c6::CityBuildQueue::PostCreateProject	tests/production.cpp CheckProjectCompletion, tests/history_construction.cpp projects, project_queue_history	implemented	Parent queue uses live owner statistics and dynamic properties before player and game signals. Supply visual completion and building grant. Local index adapter rejects absent rows.
-0x285a170	c6::CityBuildQueue::CheckActiveProduction	tests/purchase.cpp CheckBuildingCreation	implemented	Bound front and production decision callbacks.
-0x285a1a0	c6::CityBuildQueue::RemoveReservedResources	tests/production.cpp CheckUnitProgress, CheckProjectProgress, CheckConstruction	implemented	One active item per node. Catalog costs and player stockpile bound.
-0x285a4b0	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
-0x285a530	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
-0x285a5b0	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
-0x285a630	c6::CityBuildQueue::NumEntries	tests/production.cpp CheckQueries	implemented	-
-0x285a7c0	c6::CityBuildQueue::AddOrder	tests/production.cpp CheckBuildEdits, CheckBuildDispatch, CheckUnitProgress	implemented	All insertion and edit modes. Decoded node and event sinks supplied.
-0x285aad0	c6::CityBuildQueue::Remove	tests/production.cpp CheckBuildEdits	implemented	Queue report and production decision subscribers supplied.
-0x285abd0	c6::CityBuildQueue::OnNewFrontUnit	tests/production.cpp CheckUnitProgress	implemented	Uses CanTrain and supplied city event sink.
-0x285ada0	c6::CityBuildQueue::OnNewFrontBuilding	tests/production.cpp CheckConstruction, tests/wonders.cpp selection, construction, placement_flags	implemented	Inner queued eligibility, resource reservations, placement checks and automatic site selection. Bind eligibility queries.
-0x285b190	c6::CityBuildQueue::OnNewFrontDistrict	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus, tests/district_placement.cpp creation, clearing	implemented	Resolved location. Repeats terrain probes with bound sites. Event uses district category implicitly.
-0x285b3a0	c6::CityBuildQueue::OnNewFrontProject	tests/production.cpp CheckProjectProgress	implemented	Uses CanAdvance and PreCreateBuilding.
-0x285b610	c6::CityBuildQueue::GetDistrictConstructionPlot	tests/production.cpp CheckDistrictProgress	implemented	Resolved definition index.
-0x285b640	c6::CityBuildQueue::PreCreateDistrict, c6::district_placement::Construction::Probe	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus, tests/district_placement.cpp production, creation, clearing	implemented	Live sites and optional harvest manager. Supply citizen reallocation, visibility and signal subscribers.
-0x285bbe0	c6::CityBuildQueue::JustRemoveBuilding	tests/production.cpp CheckBuildingPlacement	implemented	World callbacks and resolved plots.
-0x285bea0	c6::CityBuildQueue::CreateBuilding	tests/purchase.cpp CheckBuildingCreation, tests/production.cpp CheckPlayerBuildings, CheckBuildingDefense, tests/wonders.cpp coastal_completion, wonder_race, placement_flags	implemented	Bound catalog, player replacements and placement managers. Returns false for partial progress.
-0x285c210	c6::CityBuildQueue::IsBuildingQueued	tests/production.cpp CheckQueries	implemented	-
-0x285c270	c6::CityBuildQueue::RemoveBuilding	tests/production.cpp CheckPlayerBuildings	implemented	Requires a bound building catalog and work.
-0x285c5b0	c6::CityBuildQueue::RemoveDistrictProgress	tests/production.cpp CheckDistrictRepair	implemented	City order and repair percentage supplied.
-0x285c800	c6::CityBuildQueue::CreateDistrict	tests/purchase.cpp CheckDistrictCreation	implemented	Resolved district index. Placement uses bound sites or supplied instance.
-0x285cd70	c6::CityBuildQueue::OnDistrictPillagedStateChanged	tests/production.cpp CheckDistrictRepair	implemented	District flags shared with plot yields.
-0x285d8a0	c6::CityBuildQueue::CanProduce	tests/production.cpp CheckCanProduce, CheckRecordedGranary, CheckRecordedCampus	implemented	Loaded collections. Index precedes hash within each category. Plot resolved by caller.
-0x285dae0	c6::CityBuildQueue::CanProduce	tests/production.cpp CheckCanProduce, CheckOperationFields, CheckRecordedGranary, CheckRecordedCampus	implemented	Decoded Build requests. Missing parameters fail safely.
-0x285e1b0	c6::CityBuildQueue::DoTurnActivate	tests/production.cpp CheckBuilds, CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue.
-0x285e3e0	c6::CoastalBuildingSite::operator()	tests/wonders.cpp coastal_sites	implemented	Checks full owning city ID, lowland type and submergence.
-0x285e7d0	c6::CityBuildQueue::ApplyZoningFeatureMultiplier	tests/production_modifiers.cpp CheckQueueCallbacks	implemented	Neighbor callback reads live plot features and checked Q8 factors.
-0x285e930	c6::CityBuildQueue::MatchesDistrictRepair	tests/production_modifiers.cpp CheckQueueCallbacks	implemented	Repair predicate takes a non-null candidate.
-0x285ed00	c6::BuildQueueNode::BuildQueueNode	tests/production_modifiers.cpp CheckOrderCopy	implemented	Default node. Invalid coordinates use an empty optional and plot index -1.
-0x285f450	c6::CityBuildQueue::GetCity	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Unbound queue throws.
-0x285f510	c6::CityBuildQueue::EditCity	tests/production_modifiers.cpp CheckQueueLifecycle	implemented	Unbound queue throws.
-0x285f560	c6::ProgressUpdateParameters::ProgressUpdateParameters	tests/production.cpp CheckBuildingProgress	implemented	-
-0x285f5a0	c6::BuildProgressStatus::BuildProgressStatus	tests/production.cpp CheckBuildingCompletion	implemented	-
-0x285f640	c6::CityBuildQueue::GetDistrictProductionMultiplier	tests/production.cpp CheckDistrictProgress	implemented	-
-0x285f7b0	c6::DistrictWork::GetCost	tests/production.cpp CheckProductionCosts	implemented	-
-0x285f7c0	c6::PlayerUnitProduction::GetFavoredProductionYield	tests/purchase.cpp CheckUnitPrices	implemented	-
-0x285f7d0	c6::PlayerUnitProduction::GetFavoredProductionYieldModifier	tests/purchase.cpp CheckUnitPrices	implemented	Raw Q8.
-0x285f940	c6::CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier	tests/production.cpp CheckDistrictProgress	implemented	-
-0x285fa00	c6::PlayerUnitProduction::IsBuildDisabled	tests/production.cpp CheckTrainableUnits	implemented	Per-unit flag, negative indices return false.
-0x285fb30	c6::CityBuildQueue::GetCorpsArmiesProductionDiscount	tests/production.cpp CheckFormationRules	implemented	Q8 discount indexed by unit.
-0x285fb80	c6::BuildingTerrain::IsFlooded	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
-0x28606e0	c6::BuildQueueNode::GetOrderType	tests/production_modifiers.cpp CheckOrderCopy	implemented	Signed 32-bit production subtype.
-0x28606f0	c6::DistrictWork::SetCost	tests/production.cpp CheckProductionCosts	implemented	-
-0x2861e60	c6::BuildingTerrain::GetCoastalLowlandType	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
-0x2861e80	c6::BuildingTerrain::IsSubmerged	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
-0x28642c0	c6::CityBuildings::RemoveBuilding	tests/wonders.cpp building_removal, tests/production.cpp CheckProjectCompletion	implemented	Live city dispatches building destruction. Bind the queue for Great Works, reactors, coastal protection, wonder district and reports.
-0x2868500	c6::CityGold::GetBuildingMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Bind the city record and climate for coastal costs.
-0x286ebc0	c6::CityCitizens::DoFoundCity	tests/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
-0x286ecc0	c6::CityCitizens::ReallocateCitizens	tests/growth.cpp CheckWorkerReset	implemented	Compares saved ordinary workers to new combined counts. Reports supplied.
-0x286ed70	c6::CityCitizens::AssignCitizens	tests/growth.cpp CheckWorkerReset	implemented	Forwards to reallocation with borrowed worker inputs.
-0x286ed80	c6::CityCitizens::RemoveAllCitizenWorkers	tests/growth.cpp CheckWorkerReset	implemented	Resolved city plot order and plot presence.
-0x286f050	c6::CityCitizens::TryAssignAllWorkers	tests/growth.cpp CheckWorkerAssignment	implemented	Surplus, appeal update, yield queries and plot mapping supplied.
-0x286f2b0	c6::CityCitizens::SendPlotIndexWorkerChange	tests/growth.cpp CheckWorkerReports	implemented	Typed event subscribers and resolved plot data supplied.
-0x286f4e0	c6::CityCitizens::GetPlotForcedWorkers	tests/city_commands.cpp plot_workers, recorded_citizen	implemented	Live plot converted through the parent city. Local null guard.
-0x286f660	c6::CityCitizens::GetPlotWorkerCapacity	tests/growth.cpp CheckWorkerCapacity	implemented	Supplied ownership, permissions, yield lookups, slots and building rows.
-0x286fb30	c6::CityCitizens::ChangeNumCitizens	tests/growth.cpp CheckWorkerAssignment	implemented	Caller supplies the city and worker query services.
-0x286fb50	c6::CityCitizens::CanWork	tests/growth.cpp CheckWorkerCapacity	implemented	Plot presence supplied.
-0x286fb70	c6::SimpleScoring::operator+	tests/growth.cpp CheckWorkerScores	implemented	-
-0x286fbb0	c6::SimpleScoring::operator>	tests/growth.cpp CheckWorkerScores	implemented	-
-0x286fbd0	c6::SimpleScoring::Initialize	tests/growth.cpp CheckWorkerScores	implemented	Supplied yield definitions, plot values and preferences.
-0x286fd10	c6::SelectWorkerCandidates	tests/growth.cpp CheckWorkerScores	implemented	Tail call from the city assignment specialization to 0x286ff40.
-0x286ff00	c6::OtherOwningCity::operator()	tests/growth.cpp CheckWorkerAssignment	implemented	Caller supplies owning city ID to the appeal filter.
-0x286ff40	c6::SelectWorkers	tests/growth.cpp CheckWorkerScores	implemented	Unit-weight solver for city worker scores. Omits redundant columns above item count.
-0x2870430	c6::SimpleScoring::Beats	tests/growth.cpp CheckWorkerScores	implemented	-
-0x28710a0	c6::SimpleScoring::SimpleScoring	tests/growth.cpp CheckWorkerScores	implemented	Null plot represented by index -1. All three signed score components start at zero.
-0x2871d60	c6::OuterDefenseRepair::GetHighestOuterDefenseDamage	tests/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
-0x2871e30	c6::OuterDefenseRepair::GetLastTurnAnyDistrictDamaged	tests/production.cpp CheckProjectRepair	implemented	Completed districts in city order.
-0x2871ef0	c6::OuterDefenseRepair::ApplyOuterDefenseHealing	tests/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
-0x2872110	c6::DistrictWork::GetLastTurnDamaged	tests/production.cpp CheckProjectRepair	implemented	Reads live TurnDistrict state.
-0x2874ab0	c6::CityGrowth::GetLoyaltyLevel	tests/growth.cpp CheckGrowthModifiers	implemented	Stock loyalty levels and supplied Q8 loyalty.
-0x2885980	c6::DistrictProduction::IsPillaged	tests/purchase.cpp CheckDistricts	implemented	District flag shared with plot yields.
-0x2885990	c6::DistrictProduction::AreAllPillaged	tests/production.cpp CheckProjectEligibility	implemented	District list resolved for the owning city.
-0x2885f70	c6::DistrictProduction::IsContaminated	tests/production.cpp CheckProjectEligibility	implemented	Resolved city districts.
-0x2886000	c6::DistrictProduction::IsContaminated	tests/production.cpp CheckProjectEligibility	implemented	Resolved fallout turns or contamination flag.
-0x2886040	c6::DistrictProduction::IsOccupiedByEnemy	tests/training.cpp CheckTrainingSites	implemented	Type overload. Movement occupation supplied.
-0x28860b0	c6::DistrictProduction::IsOccupiedByEnemy	tests/training.cpp CheckTrainingSites	implemented	District overload. Movement occupation supplied.
-0x28862a0	c6::DistrictProduction::GetDistrictAt(std::int32_t)	tests/wonders.cpp district_removal	implemented	City order with player district IDs resolved to borrowed records.
-0x2886330	c6::DistrictProduction::EditDistrictAt(std::int32_t)	tests/wonders.cpp district_removal	implemented	Skips missing records. Compares stored plot indices.
-0x2886df0	c6::DistrictWork::MarkForDelete	tests/wonders.cpp district_removal	implemented	Sets the flag before the destruction report.
-0x288a2b0	c6::CityGrowth::DoCityGrowth	tests/growth.cpp CheckCityGrowth, CheckGrowthNotifications	implemented	Caller supplies turn, city identity and notification subscriber. Optional live housing and amenities queries.
-0x288a790	c6::CityGrowth::GetFoodSurplus	tests/growth.cpp CheckFoodSurplus	implemented	Resolved food yield or live yield via city activation. Signed Q8 subtraction wraps.
-0x288a810	c6::CityGrowth::GetOverallGrowthModifier	tests/growth.cpp CheckGrowthModifiers, CheckGrowthRates	implemented	Resolved supplies and loyalty. Stored and external city modifiers.
-0x288a900	c6::CityGrowth::AddGrowth	tests/growth.cpp CheckPopulationChanges, CheckPopulationEffects, CheckGrowthRollback	implemented	Signed Q8 arithmetic wraps. Optional population services.
-0x288ab20	c6::CityGrowth::GetHousingGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Resolved housing.
-0x288ab70	c6::CityGrowth::GetAmenities	tests/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Stored effects and optional owner bindings. Supply city weariness rows.
-0x288ac90	c6::CityGrowth::GetTurnsUntilGrowth	tests/growth.cpp CheckGrowthForecasts	implemented	Current modifiers and supported speeds.
-0x288ada0	c6::CityGrowth::GetTurnsUntilStarvation	tests/growth.cpp CheckGrowthForecasts	implemented	Resolved food yield.
-0x288ae70	c6::CityGrowth::GetHappinessGrowthModifier	tests/growth.cpp CheckAmenities	implemented	Resolved amenities and stock happiness bands.
-0x288aeb0	c6::CityGrowth::GetOtherGrowthModifier	tests/growth.cpp CheckGrowthModifiers, CheckGrowthRates	implemented	Starting era lookup or supplied rate and city adjustment.
-0x288af10	c6::CityGrowth::GetLoyaltyGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Stock loyalty levels and supplied Q8 loyalty.
-0x288af70	c6::CityGrowth::GetHousing	tests/growth.cpp CheckHousingSources	implemented	Caller supplies stored housing components.
-0x288aff0	c6::CityGrowth::GetHappiness	tests/growth.cpp CheckAmenities	implemented	Resolved amenities and stock happiness bands.
-0x288b250	c6::CityGrowth::GetHousingFromWater	tests/growth.cpp CheckHousingSources	implemented	Plot and owner water flags supplied.
-0x288b340	c6::CityGrowth::GetHousingFromBuildings	tests/growth.cpp CheckHousingSources	implemented	One row per building type.
-0x288b3f0	c6::CityGrowth::GetHousingFromImprovements	tests/growth.cpp CheckHousingSources, CheckGrowthPlots	implemented	Live city plots and improvement rules or resolved plot rows.
-0x288b560	c6::CityGrowth::GetHousingFromDistricts	tests/growth.cpp CheckHousingSources	implemented	District count, instances and appeal rows supplied.
-0x288b6c0	c6::CityGrowth::HasAqueduct	tests/growth.cpp CheckHousingSources	implemented	Six resolved adjacent district records.
-0x288b7a0	c6::CityGrowth::AdjustHousingForAppeal	tests/growth.cpp CheckHousingSources	implemented	Caller supplies appeal and ordered changes.
-0x288b850	c6::CityGrowth::GetAmenitiesFromLuxuries	tests/growth.cpp CheckAmenitySources, CheckGrowthPlots, CheckLiveAmenities	implemented	Live player assignments, ring traversal and local count or resolved inputs. Dense definition indices.
-0x288b9e0	c6::CityGrowth::GetAmenitiesFromEntertainment	tests/growth.cpp CheckAmenitySources, CheckEntertainment	implemented	Live project queue with supplied definitions. Regional copies, distances, source power and district state supplied.
-0x288beb0	c6::CityGrowth::GetAmenitiesFromReligion	tests/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Supply religion types in definition order with live CityReligion or resolved follower counts.
-0x2894cf0	c6::City::ChangePopulation	tests/growth.cpp CheckPopulationEffects, tests/history_cities.cpp population, construction	implemented	Bound cities emit the game signal after citizen and religion effects. The caller supplies these effects and reporting.
-0x28ba200	c6::BuildingStats::GetNumBuildings	tests/production.cpp CheckPlayerBuildings	implemented	World manager forwards to construction statistics.
-0x29ecad0	c6::ProjectDefinitions::FindIndex	tests/history_construction.cpp project_definitions	implemented	Type string overload. MakeHash uses a NUL-terminated string.
-0x29f2b70	c6::ProjectDefinitions::FindIndex	tests/history_construction.cpp project_definitions	implemented	Numeric overload. The row offset is the collection index.
-0x2a57e70	c6::PlayerBuildingProduction::SetCanEverConstruct	tests/production.cpp CheckPlayerBuildings	implemented	Resolved civilization and leader traits, building conditions, era chronology and ordered overrides.
-0x2a5a220	c6::PlayerBuildingProduction::SetCityProductionBanned	tests/production.cpp CheckPlayerBuildings	implemented	Building overload. Requires active city queues in player order.
-0x2a5a650	c6::PlayerBuildingProduction::IsCityProductionBanned	tests/production.cpp CheckPlayerBuildings	implemented	Building overload.
-0x2a5a740	c6::PlayerBuildingProduction::SetDistrictBuildingBanned	tests/production.cpp CheckPlayerBuildings	implemented	Duplicate bans retained.
-0x2a5a7e0	c6::PlayerBuildingProduction::IsDistrictBuildingBanned	tests/production.cpp CheckPlayerBuildings	implemented	Checks the original prerequisite district.
-0x2a5b4b0	c6::PlayerBuildingProduction::GetNumBuildings	tests/production.cpp CheckPlayerBuildings	implemented	Bound city building records, including pillaged buildings.
-0x2ae12f0	c6::PlayerDistrictProduction::GetCost	tests/production.cpp CheckProductionCosts	implemented	Player cache indexed by definition.
-0x2ae1310	c6::PlayerDistrictProduction::RecomputeCost	tests/production.cpp CheckProductionCosts, tests/district_instance.cpp district_costs	implemented	Live district counts, Q8 average and configured rate unless supplied. City count and scaling inputs supplied.
-0x2ae1e10	c6::PlayerDistrictProduction::GetDistrictCreationUnit	tests/production.cpp CheckProductionCosts	implemented	Live owner resolves unit hashes. Unbound fixtures supply indices.
-0x2ae2620	c6::PlayerDistrictProduction::CanEverZone	tests/production.cpp CheckZoningAdmission	implemented	Resolved definition indices and player replacements.
-0x2ae2660	c6::PlayerDistrictProduction::GetBuildDistrict	tests/production.cpp CheckBuildingDistricts	implemented	Uses district type resolution and initialized player replacements.
-0x2ae2690	c6::PlayerDistrictProduction::HaveTechToZone	tests/production.cpp CheckZoningAdmission	implemented	Alternate unlock rows use owner research or a supplied query.
-0x2ae2720	c6::PlayerDistrictProduction::HaveCivicToZone	tests/production.cpp CheckZoningAdmission	implemented	Alternate unlock rows use owner culture or a supplied query.
-0x2ae27b0	c6::PlayerDistrictProduction::HaveTechAndCivicToZone	tests/production.cpp CheckZoningAdmission, CheckCanProduce	implemented	Both checks run in order. Diagnostic names represented by definition indices.
-0x2b2bc40	c6::PlayerBuildingProduction::ObsoleteWonders	tests/production.cpp CheckPlayerBuildings	implemented	Supplied era chronology and resolved building reference.
-0x2b35590	c6::Treasury::ChangeGoldRateChange	tests/treasury.cpp CheckRateEvents	implemented	Signed Q8 addition through the change-sensitive setter.
-0x2b3d410	c6::Treasury::GetGoldRateChange	tests/treasury.cpp CheckYield	implemented	-
-0x2b826f0	c6::ProjectStats::ProjectAdvanced	tests/production.cpp CheckProjectCosts	implemented	-
-0x2b82700	c6::ProjectStats::IncrementNumProjectsAdvanced	tests/production.cpp CheckProjectCosts	implemented	-
-0x2b82740	c6::ProjectStats::GetNumProjectsAdvanced	tests/production.cpp CheckProjectCosts	implemented	-
-0x2b99570	c6::Treasury::Treasury	tests/treasury.cpp CheckLifecycle	implemented	Owner ID and logical fields. Synchronization machinery excluded.
-0x2b99af0	c6::Treasury::Initialize	tests/treasury.cpp CheckLifecycle	implemented	Participant status supplied.
-0x2b99b90	c6::Treasury::Reset	tests/treasury.cpp CheckLifecycle	implemented	Sparse zero-default improvement table.
-0x2b99cf0	c6::Treasury::Uninitialize	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2b99d30	c6::Treasury::DoTaxForGold	tests/treasury.cpp CheckTurn, CheckDisband	implemented	Capability and yield inputs supplied. Bind the unit manager or a disband handler.
-0x2b99e90	c6::Treasury::GetGoldYield	tests/treasury.cpp CheckYield	implemented	Returns the numeric yield for the supplied sources and stock rules.
-0x2b99ee0	c6::Treasury::ApplySiphonLosses	tests/treasury.cpp CheckSiphoning	implemented	Live city yields or resolved Q8 inputs.
-0x2b9a070	c6::Treasury::GetTotalMaintenance	tests/treasury.cpp CheckMaintenance	implemented	Q8 value from the untracked aggregate.
-0x2b9a0c0	c6::Treasury::CalculateGoldYieldExcludingTrade	tests/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
-0x2b9a240	c6::Treasury::ChangeGoldBalance	tests/treasury.cpp CheckBalance	implemented	Saturating balance addition.
-0x2b9a280	c6::Treasury::ApplyBankruptcyPenalties	tests/treasury.cpp CheckPenalties, CheckBankruptcyNotices	implemented	Separate amenity and disband rules. Notification delivery supplied.
-0x2b9a3a0	c6::Treasury::SetGoldBalance	tests/treasury.cpp CheckBalance	implemented	Optional report and game signal subscribers.
-0x2b9a450	c6::Treasury::CalculateGoldYield	tests/treasury.cpp CheckYield	implemented	Park tourism and monopoly eligibility supplied. Localized tracking omitted.
-0x2b9ac30	c6::Treasury::SetGoldRateChange	tests/treasury.cpp CheckRateEvents	implemented	Optional report followed by a signal with the whole balance.
-0x2b9ad00	c6::Treasury::ChangeGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
-0x2b9ad80	c6::Treasury::MultiplyGoldBalance	tests/treasury.cpp CheckBalance	implemented	Saturating percentage change.
-0x2b9ae00	c6::Treasury::DisbandUnit	tests/treasury.cpp CheckDisband, CheckPenalties	implemented	Live unit roster, pairings and delayed kill. Supply upkeep definitions and notification delivery.
-0x2b9b140	c6::Treasury::ChangeGoldDiplomaticDeal	tests/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
-0x2b9b1f0	c6::Treasury::CanAffordUnit	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
-0x2b9b270	c6::Treasury::CanAffordBuilding	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
-0x2b9b2f0	c6::Treasury::CanAffordPlot	tests/found_city.cpp test_plot_admission, test_recorded_plot_purchase	implemented	CityPurchase binds one city. Looks up its live record and recomputes the quote.
-0x2b9b380	c6::Treasury::CanAffordDistrict	tests/purchase.cpp CheckTreasuryLookups, tests/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
-0x2b9b400	c6::Treasury::CalculateTotalMaintenance	tests/treasury.cpp CheckAccounting, tests/deals.cpp TestGold	implemented	Tracked subtotals and outgoing payments. Current turn supplied.
-0x2b9b6d0	c6::Treasury::CalculateMaintenanceFromCities	tests/treasury.cpp CheckAccounting, CheckLiveMaintenance	implemented	Per-city tracking with live or supplied building and district costs.
-0x2b9b940	c6::Treasury::CalculateUnitMaintenance	tests/treasury.cpp CheckAccounting, CheckLiveMaintenance	implemented	Stock formation multipliers. Live statistics or supplied counts.
-0x2b9bc60	c6::Treasury::CalculateWMDMaintenance	tests/treasury.cpp CheckAccounting	implemented	Tracked costs using supplied counts and definition order.
-0x2b9be00	c6::Treasury::CalculateBuildingMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
-0x2b9c120	c6::Treasury::GetBuildingMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
-0x2b9c180	c6::Treasury::CalculateDistrictMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
-0x2b9c2b0	c6::Treasury::GetDistrictMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
-0x2b9c310	c6::Treasury::GetUnitMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
-0x2b9c370	c6::Treasury::GetWMDMaintenance	tests/treasury.cpp CheckAccounting	implemented	Whole gold from supplied counts.
-0x2b9c7f0	c6::Treasury::GetPlayer	tests/treasury.cpp CheckLifecycle	implemented	Owner represented by player ID.
-0x2b9c870	c6::CityGold::GetSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
-0x2b9c880	c6::CityGold::ChangeSiphonedGold	tests/treasury.cpp CheckSiphoning	implemented	-
-0x2b9c960	c6::Treasury::GetGoldInterestPercent	tests/treasury.cpp CheckYield	implemented	-
-0x2b9cdc0	c6::Treasury::GetMaintDiscountPerWMDModifier	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2ba2a30	c6::UnitTraining::SetCanEverTrain	tests/production.cpp CheckTrainableUnits, tests/training.cpp CheckLiveEligibility	implemented	Resolved level, properties, civilization traits and ordered leader inheritance chain.
-0x2ba5830	c6::PlayerUnitProduction::FindFreePass	tests/production.cpp CheckTrainableUnits	implemented	-
-0x2ba5960	c6::PlayerUnitProduction::GetCost	tests/purchase.cpp CheckUnitPrices	implemented	Whole player cost cache indexed by definition.
-0x2ba5b10	c6::PlayerUnitProduction::GetResourceCost	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
-0x2ba5b60	c6::PlayerUnitProduction::RecomputeResourceCost	tests/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
-0x2ba6160	c6::UnitTraining::GetNumUnitsFromCity	tests/training.cpp CheckSpecialUnits	implemented	Bound player roster and archaeology home city.
-0x2ba6950	c6::PlayerUnitProduction::GetCorpsArmyUnlockCivic	tests/production.cpp CheckFormationRules	implemented	-
-0x2ba6990	c6::PlayerUnitProduction::SetCorpsArmyUnlockCivic	tests/production.cpp CheckFormationRules	implemented	No archive tracking.
-0x2ba69d0	c6::PlayerUnitProduction::GetCorpsArmyUnlockTech	tests/production.cpp CheckFormationRules	implemented	-
-0x2ba6a10	c6::PlayerUnitProduction::SetCorpsArmyUnlockTech	tests/production.cpp CheckFormationRules	implemented	No archive tracking.
-0x2bd51a0	c6::BuildingProduction::OnBuildingRemoved	tests/wonders.cpp building_removal	implemented	Live coastal manager and owning city. The completed flag is unused.
-0x2bd77e0	c6::CoastalConstruction::Removed	tests/wonders.cpp building_removal	implemented	Coastal removal reports through the bound observer unless shutting down.
-0x2be2ea0	c6::ProductionCosts::ComputeCostEscalation	tests/production.cpp CheckProductionCosts	implemented	Resolved game escalation, chronology and tech and civic percentages. Host exp for models 2–4.
-0x2be31c0	c6::Economic::GetAmenitiesNeeded	tests/growth.cpp CheckAmenities	implemented	Stock demand parameters and explicit capability.
-0x2be3230	c6::Economic::GetGrowthThreshold	tests/growth.cpp CheckThresholds	implemented	Stock growth parameters, host powf and five speeds.
-0x2be3300	c6::Economic::AdjustForGameSpeed	tests/growth.cpp CheckGameSpeedAdjustment	implemented	Supports speed percentages 50, 67, 100, 150 and 300.
-0x2be3380	c6::Economic::GetFoodConsumption	tests/growth.cpp CheckFoodConsumption	implemented	Stock consumption per citizen.
-0x2be33a0	c6::Economic::GetHousingSurplusReduction	tests/growth.cpp CheckHousingSurplusReduction	implemented	Stock housing thresholds.
-0x2be3420	c6::Economic::GetHappinessFromSurplusAmenities	tests/growth.cpp CheckAmenities	implemented	Stock happiness bands.
-0x2be3500	c6::Economic::GetHappinessGrowthModifier	tests/growth.cpp CheckAmenities	implemented	Stock growth modifiers.
-0x2be38b0	c6::AdjustWholeForGameSpeed	tests/purchase.cpp CheckCityPrices	implemented	Whole overload using Economic speeds. Also modeled in starting grants and Great People.
-0x2bf4080	c6::UnitTraining::GetAvailableUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
-0x2bf4100	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
-0x2bf4190	c6::UnitTraining::HasPrerequisites	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
-0x2bf4200	c6::UnitTraining::CheckForUnitUpgradeCycle	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
-0x2bf4560	c6::UnitTraining::IsUnitObsolete	tests/production.cpp CheckObsoleteUnits	implemented	Ordered technology and civic references.
-0x2bf4650	c6::UnitTraining::HasAvailableReplacementForUnit	tests/production.cpp CheckObsoleteUnits	implemented	Ordered replacement references, player table and research.
-0x2bf4770	c6::UnitTraining::CanFormMilitaryFormation	tests/production.cpp CheckFormationRules	implemented	Live player unlocks, resolved combat, mobility, domain and levy state for optional field unit.
-0x2bf52e0	c6::UnitTraining::GetNextUpgrade	tests/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
-0x2bf5460	c6::Treasury::GetUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2bf5480	c6::Treasury::GetLeviedUnitUpgradeDiscountPercent	tests/treasury.cpp CheckLifecycle	implemented	-
-0x2d4c7f0	c6::ProductionDiagnostics::AddString	tests/production.cpp CheckDiagnosticStrings, CheckCanProduce, CheckProductionDiagnostics	implemented	Creates and appends message vectors, skipping wrong types. UTF-8 conversion supplied, keys and numeric arguments retained.
-0x2d57b70	c6::CityOperationManager::FindVariant	tests/production.cpp CheckOperationFields	implemented	Decoded integer map, local alias table in registration order.
-0x2dee1e0	c6::BuildingTerrain::EnumerateCityCoastalLowlands	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x1fccc30	c6::PlayerBuildingProduction::GetBuildBuilding	tests/c6/production.cpp CheckPlayerBuildings	implemented	Resolved indices, negative or out of range gives -1.
+0x1fe2700	c6::CityBuildings::GetNumUnitsSupported	tests/c6/training.cpp CheckSpecialUnits	implemented	Signed 16-bit support count per building.
+0x1fe29e0	c6::PlayerBuildingProduction::CanEverConstruct	tests/c6/production.cpp CheckPlayerBuildings	implemented	Checks the initialized player replacement table.
+0x1fe4a50	c6::BuildRequest::BuildRequest	tests/c6/production.cpp CheckBuildRequests	implemented	Decoded request with shared parameters and trailing flag.
+0x1fe4b10	c6::ProjectDefinitions::At	tests/c6/history/construction.cpp project_definitions	implemented	Borrowed project span in collection order. An absent row represents a null slot.
+0x1fe4b40	c6::CityBuildOperation::GetParameters	tests/c6/production.cpp CheckOperationFields	implemented	Borrowed view of the shared Build block.
+0x1fe4b50	c6::BuildQueueNode::GetUnitType	tests/c6/production.cpp CheckOperationFields	implemented	Reads the corresponding slot even when inactive.
+0x1fe4bc0	c6::City::GetPopulation	tests/c6/growth.cpp CheckPopulationEffects	implemented	-
+0x1fe57b0	c6::CityBuildOperation::EditParameters	tests/c6/production.cpp CheckOperationFields	implemented	Mutable view of the shared Build block.
+0x1ffc3f0	c6::ProjectDefinitions::Find	tests/c6/history/construction.cpp project_definitions	implemented	Unsigned index first, otherwise first equal type hash. Local index construction uses collection order to break ties.
+0x206f350	c6::Treasury::GetLastIncomeExcludingTrade	tests/c6/treasury.cpp CheckDeals	implemented	-
+0x206f700	c6::Treasury::GetGoldBalance	tests/c6/treasury.cpp CheckBalance	implemented	-
+0x20a8d60	c6::Treasury::GetLastIncome	tests/c6/treasury.cpp CheckTurn	implemented	-
+0x20a8db0	c6::Treasury::GetMaintDiscountPerUnit	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x20bcfa0	c6::DistrictWork::IsMarkedForDelete	tests/c6/wonders/wonders.cpp district_removal	implemented	Reads the district deletion flag.
+0x2167870	c6::PlayerBuildingProduction::GetCityUrbanDefenses	tests/c6/production.cpp CheckBuildingDistricts	implemented	Initialized player value.
+0x21c10a0	c6::UnitTraining::CanEverTrain	tests/c6/production.cpp CheckTrainableUnits, tests/c6/training.cpp CheckLiveEligibility	implemented	Shared player replacement table. Standalone empty table assumes identity.
+0x21c1290	c6::PlayerUnitProduction::GetUnitProductionMultiplier	tests/c6/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x21c12c0	c6::PlayerUnitProduction::GetExtraUnitCopy	tests/c6/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x21d6390	c6::PlayerUnitProduction::GetSpyCapacity	tests/c6/training.cpp CheckTrainingRestrictions	implemented	Bound PlayerEspionage supplies capacity and off-map spies. Standalone production accepts a resolved capacity.
+0x234cd40	c6::AdjustGoldDispersal::Initialize	tests/c6/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234ce00	c6::AdjustGoldDispersal::Apply	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234ce50	c6::AdjustGoldDispersal::Remove	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234dc40	c6::AdjustMultiplyTreasury::Initialize	tests/c6/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234dcd0	c6::AdjustMultiplyTreasury::Apply	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234dd10	c6::AdjustMultiplyTreasury::Remove	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234dd20	c6::AdjustMultiplyTreasury::SupportsRemove	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234eaa0	c6::AdjustPlayerGoldInterestPercent::Initialize	tests/c6/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234eb30	c6::AdjustPlayerGoldInterestPercent::Apply	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x234eb70	c6::AdjustPlayerGoldInterestPercent::Remove	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x2351ea0	c6::AdjustPlayerUnitUpgradeDiscountPercent::Initialize	tests/c6/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x2351f20	c6::AdjustPlayerUnitUpgradeDiscountPercent::Apply	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x2351f40	c6::AdjustPlayerUnitUpgradeDiscountPercent::Remove	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x2359540	c6::AdjustUnitMaintenanceDiscount::Initialize	tests/c6/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x23595c0	c6::AdjustUnitMaintenanceDiscount::Apply	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23595e0	c6::AdjustUnitMaintenanceDiscount::Remove	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23a9e90	c6::AdjustWMDMaintenanceModifier::Initialize	tests/c6/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x23a9f10	c6::AdjustWMDMaintenanceModifier::Apply	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23a9f30	c6::AdjustWMDMaintenanceModifier::Remove	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23d3d60	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Initialize	tests/c6/treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x23d3de0	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Apply	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x23d3e00	c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Remove	tests/c6/treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x241ff60	c6::CityBuildQueue::ChangeProductionModifier	tests/c6/production.cpp CheckUnitModifiers	implemented	-
+0x2420040	c6::CityBuildQueue::ChangeCorpsArmiesProductionDiscount	tests/c6/production.cpp CheckUnitModifiers	implemented	-
+0x24212f0	c6::Treasury::ChangeGoldDispersalForImprovement	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x2421c20	c6::Treasury::ChangeUnitUpgradeDiscountPercent	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x2422c10	c6::Treasury::ChangeMaintDiscountPerUnit	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x2424f00	c6::BuildQueueNode::GetProjectType	tests/c6/production.cpp CheckProjectEligibility	implemented	Reads the corresponding slot even when inactive.
+0x2428600	c6::CityBuildQueue::SetIgnoreStrategicResourceRequirements	tests/c6/production.cpp CheckBuildingProgress	implemented	-
+0x24290c0	c6::Treasury::ChangeMaintDiscountPerWMDModifier	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x242b4a0	c6::CityBuildQueue::ChangeStrategicResourceRequirementModifier	tests/c6/production.cpp CheckUnitModifiers	implemented	-
+0x242c520	c6::Treasury::ChangeLeviedUnitUpgradeDiscountPercent	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x243b490	c6::Treasury::SetUnitUpgradeDiscountPercent	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x243b960	c6::Treasury::SetMaintDiscountPerUnit	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x243ce10	c6::Treasury::SetLeviedUnitUpgradeDiscountPercent	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x26adb20	c6::ProjectProduction::GetProjectCostGroup	tests/c6/production.cpp CheckProjectCosts	implemented	Valid project and optional property 0x49a686f6 as a string.
+0x2705c70	c6::CityBuildQueue::CanIgnoreStrategicResourceRequirements	tests/c6/production.cpp CheckBuildingProgress	implemented	-
+0x2705c80	c6::PlayerUnitProduction::GetBannedProductionYield	tests/c6/purchase.cpp CheckUnits	implemented	Player field shared by Build and Purchase.
+0x2705c90	c6::UnitTraining::GetPopulationUnitCreated	tests/c6/purchase.cpp CheckUnits	implemented	Live city record or supplied modifier table. Missing rows default to zero.
+0x270bb70	c6::BuildQueueNode::GetBuildingType	tests/c6/production.cpp CheckBuildingProgress	implemented	Reads the corresponding slot even when inactive.
+0x270bb80	c6::BuildQueueNode::GetDistrictType	tests/c6/production.cpp CheckDistrictProgress	implemented	Reads the corresponding slot even when inactive.
+0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/c6/treasury.cpp CheckPenalties	implemented	-
+0x271a320	c6::CityGrowth::GetFood	tests/c6/growth.cpp CheckFood	implemented	-
+0x2775510	c6::BuildQueueNode::GetMilitaryFormationType	tests/c6/production.cpp CheckOperationFields	implemented	Resolved formation.
+0x2775520	c6::BuildQueueNode::GetLocation	tests/c6/production.cpp CheckOperationFields	implemented	Resolved map plot index.
+0x28215e0	c6::CityOperationHandler::Register	tests/c6/production.cpp CheckOperationRegistry	implemented	Runtime ID.
+0x2821650	c6::CityOperationHandler::MakeRequest	tests/c6/production.cpp CheckOperationFields	implemented	Base flags use the low 32 bits.
+0x28216b0	c6::CityOperationHandler::GetType	tests/c6/production.cpp CheckOperationRegistry	implemented	Runtime ID.
+0x28216c0	c6::CityOperationHandler::GetHash	tests/c6/production.cpp CheckOperationRegistry	implemented	Unsigned hash.
+0x28219a0	c6::CityBuildOperation::RegisterBase	tests/c6/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
+0x2821a30	c6::CityBuildOperation::StartBase	tests/c6/production.cpp CheckOperationRegistry	implemented	Calls category checks. Exposes insertion result for testing.
+0x2821b60	c6::CityBuildOperation::CanStartBase	tests/c6/production.cpp CheckOperationRegistry	implemented	Formation zero. Calls category checks.
+0x2821c80	c6::CityBuildOperation::GetOperationType	tests/c6/production.cpp CheckOperationRegistry	implemented	Live registry when bound. Standalone constructors assume ID zero.
+0x2821cb0	c6::CityBuildOperation::MakeRequest	tests/c6/production.cpp CheckOperationFields, tests/c6/history/construction.cpp project_definitions	implemented	Integer fields and aliases. Coordinates resolve through the bound map. Single active target.
+0x2822180	c6::CityBuildOperation::MakeBuilding	tests/c6/production.cpp CheckBuildRequests, CheckRecordedGranary	implemented	Unplaced building. Standalone operation assumes ID zero.
+0x2822230	c6::CityBuildOperation::MakeBuilding	tests/c6/production.cpp CheckBuildRequests	implemented	Explicit plot resolved by caller.
+0x2822300	c6::CityBuildOperation::MakeUnit	tests/c6/production.cpp CheckBuildRequests	implemented	Formation zero.
+0x28223d0	c6::CityBuildOperation::MakeUnit	tests/c6/production.cpp CheckBuildRequests, CheckBuildDispatch	implemented	Explicit formation.
+0x28224a0	c6::CityBuildOperation::MakeDistrict	tests/c6/production.cpp CheckBuildRequests, CheckRecordedCampus	implemented	Explicit plot resolved by caller.
+0x2822570	c6::CityBuildOperation::MakeProject	tests/c6/production.cpp CheckBuildRequests, CheckProjectAdmission	implemented	Standalone operation assumes ID zero.
+0x28228c0	c6::CityBuildOperation::MakeParameters	tests/c6/production.cpp CheckOperationFields	implemented	Shared ownership.
+0x28229b0	c6::BuildParameters::BuildParameters	tests/c6/production.cpp CheckOperationFields	implemented	Invalid type, formation and plot, modifiers zero.
+0x2822b30	c6::CityOperationManager::Get	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822b50	c6::CityOperationManager::Edit	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822b70	c6::CityOperationManager::RegisterComponent	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822bf0	c6::CityOperationManager::CreateComponent	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822cd0	c6::CityOperationManager::Initialize	tests/c6/production.cpp CheckOperationRegistry	implemented	Initializes local parameter aliases. Game component registration follows separately.
+0x2822d10	c6::CityOperationManager::Uninitialize	tests/c6/production.cpp CheckOperationRegistry	implemented	Value-owned handlers. Keeps aliases.
+0x2822d80	c6::CityOperationManager::Reset	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822d90	c6::CityOperationManager::RegisterOperations	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822da0	c6::CityOperationManager::UnregisterOperations	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822db0	c6::CityOperationManager::GetHandler	tests/c6/production.cpp CheckOperationRegistry	implemented	Mutable. Invalid IDs return null locally.
+0x2822dc0	c6::CityOperationManager::GetHandler	tests/c6/production.cpp CheckOperationRegistry	implemented	Const. Invalid IDs return null locally.
+0x2822dd0	c6::CityOperationManager::GetHandlerFromHash	tests/c6/production.cpp CheckOperationRegistry	implemented	Mutable.
+0x2822e00	c6::CityOperationManager::GetHandlerFromHash	tests/c6/production.cpp CheckOperationRegistry	implemented	Const.
+0x2822e30	c6::CityOperationManager::GetHandlerIDFromHash	tests/c6/production.cpp CheckOperationRegistry	implemented	Missing hash gives -1.
+0x2822e90	c6::CityOperationManager::GetHash	tests/c6/production.cpp CheckOperationRegistry	implemented	Unsigned index, then registered hash.
+0x2822f10	c6::CityOperationManager::Add	tests/c6/production.cpp CheckBuildDispatch, CheckOperationRegistry	implemented	Validates then looks up the stock handler again. Exposes downstream result for testing.
+0x2822f60	c6::CityOperationManager::CanStart	tests/c6/production.cpp CheckBuildDispatch, CheckOperationRegistry	implemented	Bound owner, pause and processor. Both stock handlers and diagnostic forwarding. Invalid IDs fail safely.
+0x2823020	c6::CityOperationManager::MakeRequest	tests/c6/production.cpp CheckOperationFields	implemented	Stock Build, integer parameters. Missing hash writes type -1.
+0x2823070	c6::CityOperationManager::MakeParameters	tests/c6/production.cpp CheckOperationFields	implemented	Stock Build block. Replaces parameters and preserves subtype.
+0x28230f0	c6::CityOperationManager::MakeParameters	tests/c6/production.cpp CheckOperationFields	implemented	Explicit type and nullable request.
+0x2823110	c6::CityOperationManager::Register	tests/c6/production.cpp CheckOperationRegistry	implemented	Append or replace a matching hash at the existing ID.
+0x2823200	c6::CityOperationManager::RegisterParameters	tests/c6/production.cpp CheckOperationFields	implemented	Aliases local to this manager.
+0x2823400	c6::CityOperationManager::CityOperationManager	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2824300	c6::CityBuildOperation::RegisterXP2	tests/c6/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
+0x28243c0	c6::CityBuildOperation::Start	tests/c6/production.cpp CheckBuildDispatch, CheckConstruction, CheckZoningAdmission, CheckProjectAdmission	implemented	Decoded parameters. Calls category checks. Exposes insertion result for testing.
+0x28244f0	c6::CityBuildOperation::CanStart	tests/c6/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission, CheckCanProduce	implemented	Live production yield ban, diagnostics and preview. Calls category checks.
+0x284cc90	c6::CityBuildQueue::Reset	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueLifecycle	implemented	Supplied catalog sizes. Three native unit arrays share one per-unit row.
+0x284d620	c6::found_city::ReleaseBuildQueue	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueRelease	implemented	Gameplay destructor body at explicit city erasure. Uses current vector sizes and ordinary C++ member teardown.
+0x284d820	c6::CityBuildQueue::RemoveAllIncompleteBuildings	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueCallbacks	implemented	Walks the building catalog, using progress size when no catalog is bound.
+0x284d880	c6::CityBuildQueue::RemoveAll	tests/c6/production.cpp CheckBuildEdits	implemented	-
+0x284d8a0	c6::CityBuildQueue::Initialize	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueLifecycle	implemented	Borrows the owning record and stores the resolved yield.
+0x284db80	c6::CityBuildQueue::JustPopFront	tests/c6/production.cpp CheckQueueFront	implemented	Checks resource reservation before removing the order.
+0x284ddd0	c6::CityBuildQueue::CopyFromOperationNode	tests/c6/production_modifiers/production_modifiers.cpp CheckOrderCopy	implemented	Subtype lives in the decoded parameter block. Null parameters throw.
+0x284de90	c6::CityBuildQueue::DoFoundCity	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueLifecycle	implemented	Empty native hook.
+0x284dea0	c6::CityBuildQueue::DoBuilds	tests/c6/production.cpp CheckBuilds	implemented	Uses bound city yield and project reset operations.
+0x284dff0	c6::CityBuildQueue::GetCurrentProductionKind	tests/c6/production.cpp CheckQueries	implemented	-
+0x284e030	c6::CityBuildQueue::AddProgress	tests/c6/production.cpp CheckOverflow, CheckConstruction	implemented	Bound buildings recheck CanConstruct. Other orders assumed prevalidated.
+0x284e390	c6::CityBuildQueue::AddProgress	tests/c6/production.cpp CheckOverflow	implemented	Forwards equal selected and generic amounts with overflow enabled.
+0x284e3e0	c6::CityBuildQueue::GetCurrentProductionBuilding	tests/c6/production.cpp CheckBuildingProgress	implemented	-
+0x284e410	c6::CityBuildQueue::CanConstruct	tests/c6/production.cpp CheckRecordedGranary, CheckConstruction, CheckPlayerBuildings, CheckBuildingDistricts, tests/c6/wonders/wonders.cpp coastal_sites, city_requirements, selection	implemented	Fresh results and resolved definitions. Bind city, world, defense, occupancy, player tables and stockpile for applicable checks.
+0x284f760	c6::CityBuildQueue::GetCurrentBuildProgress	tests/c6/production.cpp CheckQueries	implemented	Requires progress vectors sized for the catalog.
+0x284f8c0	c6::CityBuildQueue::UpdateUnitProgress	tests/c6/production.cpp CheckUnitProgress, CheckUnitUpgrade	implemented	Uses CanTrain and mode 2 insertion. Climate and reporting supplied.
+0x284ff30	c6::CityBuildQueue::UpdateBuildingProgress	tests/c6/production.cpp CheckBuildingProgress, tests/c6/wonders/wonders.cpp construction	implemented	Queue building factors, live wonder site and ordinary building edge checks. Government inputs supplied.
+0x28504d0	c6::CityBuildQueue::UpdateDistrictProgress	tests/c6/production.cpp CheckDistrictProgress	implemented	Order plot and enemy query supplied. Occupied order pops and still accumulates progress.
+0x28507e0	c6::CityBuildQueue::UpdateProjectProgress	tests/c6/production.cpp CheckProjectProgress, CheckProjectYields	implemented	Uses queued CanAdvance, live CityYields and stockpile. Climate and signals supplied.
+0x2850eb0	c6::CityBuildQueue::CheckIfBuildFinished	tests/c6/production.cpp CheckUnitCompletion	implemented	Front dispatch and status for all four categories.
+0x2850f40	c6::CityBuildQueue::AddSalvageProgress	tests/c6/production.cpp CheckSalvageAndFinish	implemented	Owner validity and turn activity supplied.
+0x2850fc0	c6::CityBuildQueue::ClearOverflow	tests/c6/production.cpp CheckModifierOrder, CheckSalvageAndFinish	implemented	-
+0x2850fd0	c6::CityBuildQueue::FinishProgress	tests/c6/production.cpp CheckSalvageAndFinish, CheckDistrictPlacement	implemented	Uses the bound district or project cost when available.
+0x2851040	c6::CityBuildQueue::CanTrain	tests/c6/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckTrainingEligibility, CheckTrainingSiteDiagnostics, CheckRecordedProduction, tests/c6/training.cpp CheckLiveEligibility, CheckTrainingSites, CheckTrainingRestrictions, CheckSpecialUnits, tests/c6/purchase.cpp CheckUnits	implemented	Formation flags, ordered site failures, Free Cities and preview. Hero and religious enablement, occupation and initialized player flags supplied.
+0x2852450	c6::CityBuildQueue::GetUnitProductionMultiplier	tests/c6/production.cpp CheckUnitModifiers	implemented	-
+0x28524c0	c6::CityBuildQueue::GetUnitResourceCost	tests/c6/production.cpp CheckUnitModifiers	implemented	-
+0x28525e0	c6::CityBuildQueue::AddOrder	tests/c6/production.cpp CheckRecordedGranary, CheckRecordedCampus	implemented	Request overload. Uses decoded Build parameters.
+0x28528c0	c6::CityBuildQueue::GetTotalDistrictBuildingModifier	tests/c6/production.cpp CheckDistrictModifiers	implemented	-
+0x2852980	c6::CityBuildQueue::PreCreateBuilding, c6::wonders::Construction::Start	tests/c6/production.cpp CheckBuildingPlacement, tests/c6/purchase.cpp CheckPrerequisitePlots, tests/c6/wonders/wonders.cpp selection, construction, placement_flags, canal_connections	implemented	Placement flag, prerequisite district and competing orders. Map allocation, terrain subscribers and citizen reallocation use bindings.
+0x2853260	c6::CityBuildQueue::GetPercentComplete	tests/c6/production.cpp CheckQueries	implemented	Building cost supplied.
+0x28532c0	c6::CityBuildQueue::IsZoningPlotRiver	tests/c6/production.cpp CheckDistrictProgress	implemented	-
+0x2853330	c6::CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder	tests/c6/production.cpp CheckDistrictProgress	implemented	Feature multiplier list and map supplied.
+0x2853480	c6::CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated	tests/c6/production.cpp CheckDistrictProgress	implemented	City edge crossing query supplied.
+0x28535a0	c6::CityBuildQueue::GetPercentComplete	tests/c6/production.cpp CheckQueries	implemented	District cost supplied.
+0x2853600	c6::CityBuildQueue::CanAdvance	tests/c6/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckProjectEligibility, CheckProjectGrants, CheckProjectRepair, CheckProjectAdmission, tests/c6/player_effects/player_grants.cpp projects, tests/c6/history/construction.cpp project_definitions, project_queue_history	implemented	Separate base, XP1 and XP2 grant checks. Preview, admission and queued checks. Hero and product queries supplied, names represented by indices. Bound queues use owner statistics for prerequisite and player limit checks.
+0x2854680	c6::CityBuildQueue::GetProjectProductionMultiplier	tests/c6/production.cpp CheckProjectCosts	implemented	Uses the queue building factor for a granted building when the vector is initialized.
+0x2854730	c6::CityBuildQueue::GetPercentComplete	tests/c6/production.cpp CheckQueries	implemented	Project cost supplied.
+0x28547f0	c6::CityBuildQueue::SetBuildingPercentComplete	tests/c6/production.cpp CheckPercentSetters	implemented	Caller supplies building cost and catalog size.
+0x2854a60	c6::CityBuildQueue::SetDistrictPercentComplete	tests/c6/production.cpp CheckProductionCosts, CheckPercentSetters	implemented	Existing district cost or cached player fallback.
+0x2854b20	c6::CityBuildQueue::GetPreviousProductionTypeHash	tests/c6/production.cpp CheckOverflow	implemented	-
+0x2854ca0	c6::CityBuildQueue::GetCurrentProduction	tests/c6/production.cpp CheckQueries	implemented	-
+0x2854cd0	c6::CityBuildQueue::GetCurrentProduction	tests/c6/production.cpp CheckQueries	implemented	-
+0x2854d00	c6::CityBuildQueue::GetCurrentProduction	tests/c6/production.cpp CheckQueries	implemented	-
+0x2854d30	c6::CityBuildQueue::GetCurrentProductionTypeModifier	tests/c6/production.cpp CheckQueries	implemented	-
+0x2854d60	c6::CityBuildQueue::GetTurnsLeft	tests/c6/production.cpp CheckQueries	implemented	Supplied front yield and rules use default formation for units.
+0x2854e80	c6::CityBuildQueue::GetTurnsLeft	tests/c6/production.cpp CheckModifierOrder	implemented	Unit yield and formation cost supplied. UnitTraining optionally binds the player and city modifiers.
+0x2854f50	c6::CityBuildQueue::GetTurnsLeft	tests/c6/production.cpp CheckModifierOrder, CheckBuildingCosts, tests/c6/wonders/wonders.cpp construction, placement_diagnostics	implemented	Supplied yield. Bound costs include feature removal. Bound wonders use live river and feature conditions.
+0x2855160	c6::CityBuildQueue::GetTurnsLeft	tests/c6/production.cpp CheckModifierOrder, CheckDistrictProgress, tests/c6/district_placement.cpp site_diagnostics	implemented	District work supplies cost, map and river crossings. Feature removal affects estimates, resource argument unused.
+0x28552f0	c6::CityBuildQueue::GetTurnsLeft	tests/c6/production.cpp CheckModifierOrder, CheckProjectCosts	implemented	Project work optionally supplies cost and multiplier. Generic yield supplied.
+0x28553d0	c6::CityBuildQueue::GetUnitProductionCost	tests/c6/purchase.cpp CheckUnitPrices	implemented	Resolved type, player cost and city modifiers.
+0x2855510	c6::CityBuildQueue::GetDistrictProductionCost	tests/c6/production.cpp CheckProductionCosts	implemented	Builder cost and feature removal availability supplied.
+0x2855620	c6::CityBuildQueue::GetProjectProductionCost	tests/c6/production.cpp CheckProjectCosts, CheckProjectRepair, tests/c6/history/construction.cpp project_definitions, project_queue_history	implemented	Model 8 reads the owning player’s group property. Standalone queues use supplied counts. Model 1 progress supplied.
+0x28557c0	c6::CityBuildQueue::GetUnitCorpsProductionCost	tests/c6/purchase.cpp CheckUnitPrices	implemented	Resolved unit index.
+0x2855860	c6::CityBuildQueue::GetUnitArmyProductionCost	tests/c6/purchase.cpp CheckUnitPrices	implemented	Resolved unit index.
+0x2855940	c6::CityBuildQueue::GetZoningPlot	tests/c6/production.cpp CheckDistrictProgress	implemented	-
+0x2855980	c6::CityBuildQueue::AddDistrictBuildingModifier	tests/c6/production.cpp CheckDistrictModifiers	implemented	-
+0x28559a0	c6::CityBuildQueue::RemoveDistrictBuildingModifier	tests/c6/production.cpp CheckDistrictModifiers	implemented	-
+0x2855b20	c6::CityBuildQueue::GetPercentComplete	tests/c6/production.cpp CheckQueries	implemented	Default formation unit cost supplied.
+0x2855c70	c6::CityBuildQueue::GetProgress	tests/c6/production.cpp CheckQueries	implemented	-
+0x2855c90	c6::CityBuildQueue::GetProgress	tests/c6/production.cpp CheckQueries	implemented	-
+0x2855cb0	c6::CityBuildQueue::GetProgress	tests/c6/production.cpp CheckQueries	implemented	-
+0x2855cd0	c6::CityBuildQueue::GetProgress	tests/c6/production.cpp CheckQueries	implemented	-
+0x2855cf0	c6::CityBuildQueue::IsValidDomainForUnit	tests/c6/training.cpp CheckTrainingSites	implemented	Resolved domain enum. Naval units query city and districts.
+0x2855db0	c6::CityBuildQueue::HasProductionProgress	tests/c6/production.cpp CheckQueries	implemented	-
+0x2855e60	c6::CityBuildQueue::CanConstruct, c6::wonders::Construction::Allows	tests/c6/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckRecordedGranary, CheckConstruction, CheckPlayerBuildings, CheckBuildingDistricts, tests/c6/wonders/wonders.cpp selection, placement_diagnostics, construction, city_requirements, tests/c6/purchase.cpp CheckBuildings	implemented	Preview and bypass flags, prerequisite order, wall cooldown, wonder site lists and removal warnings. Supply placement managers, defense state and building yield.
+0x28570f0	c6::CityBuildQueue::HasBuildingBeenPlaced	tests/c6/production.cpp CheckBuildingPlacement	implemented	-
+0x2857170	c6::CityBuildQueue::CanZoneFront	tests/c6/production.cpp CheckZoningAdmission, tests/c6/district_placement.cpp counts, production, repair, front_results	implemented	Three bypasses and zoning results. Supply unlocks, war relations, and optional location search result.
+0x2857740	c6::CityBuildQueue::HasDistrictBeenPlaced	tests/c6/production.cpp CheckDistrictProgress	implemented	-
+0x28577e0	c6::CityBuildQueue::CanZone, c6::district_placement::Construction::Allows	tests/c6/production.cpp CheckCanProduce, CheckProductionDiagnostics, CheckZoningAdmission, CheckRecordedCampus, tests/c6/district_placement.cpp production, counts, public_admission, site_diagnostics	implemented	Placement, canal, diagnostics and ordered site vectors with bound sites. Supply movement occupancy, yield and unlocks.
+0x2858620	c6::CityBuildQueue::HasProductionProgress	tests/c6/production.cpp CheckQueries	implemented	-
+0x2858670	c6::CityBuildQueue::HasProductionProgress	tests/c6/production.cpp CheckQueries	implemented	-
+0x28586c0	c6::CityBuildQueue::HasProductionProgress	tests/c6/production.cpp CheckQueries	implemented	-
+0x28587e0	c6::CityBuildQueue::SetZoningPlot	tests/c6/production.cpp CheckDistrictProgress	implemented	-
+0x28588b0	c6::CityBuildQueue::ChangeExtraUnitCopy	tests/c6/production.cpp CheckUnitModifiers	implemented	-
+0x2858990	c6::CityBuildQueue::GetExtraUnitCopy	tests/c6/production.cpp CheckUnitModifiers	implemented	-
+0x2858a00	c6::CityBuildQueue::CheckIfUnitFinished	tests/c6/production.cpp CheckUnitCompletion, CheckRecordedProduction	implemented	World creation, grants and signal subscribers supplied. Population uses City::ChangePopulation.
+0x2859020	c6::CityBuildQueue::CheckIfDistrictFinished	tests/c6/production.cpp CheckDistrictPlacement, CheckDistrictRepair, CheckRecordedCampus, tests/c6/district_placement.cpp river_conflict	implemented	Unit creation and river cleanup use live bindings or supplied handlers.
+0x2859360	c6::CityBuildQueue::CheckIfProjectFinished	tests/c6/production.cpp CheckProjectCompletion, CheckProjectRepair, tests/c6/city_transfer/city_transfer.cpp capital_production, tests/c6/history/construction.cpp project_definitions	implemented	Live capital transfer with district placement and city transfers bound. Healing uses live damage storage.
+0x2859b00	c6::CityBuildQueue::PostCreateDistrict	tests/c6/production.cpp CheckDistrictPlacement, tests/c6/district_placement.cpp creation, tests/c6/city_transfer/city_transfer.cpp capital_production, tests/c6/builder/builder.cpp construction_bombs	implemented	Live placement, completion, culture bomb and capital move when bound. Supply canal, visibility, appeal and starting buildings.
+0x2859e60	c6::CityBuildQueue::PostCreateProject	tests/c6/production.cpp CheckProjectCompletion, tests/c6/history/construction.cpp projects, project_queue_history	implemented	Parent queue uses live owner statistics and dynamic properties before player and game signals. Supply visual completion and building grant. Local index adapter rejects absent rows.
+0x285a170	c6::CityBuildQueue::CheckActiveProduction	tests/c6/purchase.cpp CheckBuildingCreation	implemented	Bound front and production decision callbacks.
+0x285a1a0	c6::CityBuildQueue::RemoveReservedResources	tests/c6/production.cpp CheckUnitProgress, CheckProjectProgress, CheckConstruction	implemented	One active item per node. Catalog costs and player stockpile bound.
+0x285a4b0	c6::CityBuildQueue::NumEntries	tests/c6/production.cpp CheckQueries	implemented	-
+0x285a530	c6::CityBuildQueue::NumEntries	tests/c6/production.cpp CheckQueries	implemented	-
+0x285a5b0	c6::CityBuildQueue::NumEntries	tests/c6/production.cpp CheckQueries	implemented	-
+0x285a630	c6::CityBuildQueue::NumEntries	tests/c6/production.cpp CheckQueries	implemented	-
+0x285a7c0	c6::CityBuildQueue::AddOrder	tests/c6/production.cpp CheckBuildEdits, CheckBuildDispatch, CheckUnitProgress	implemented	All insertion and edit modes. Decoded node and event sinks supplied.
+0x285aad0	c6::CityBuildQueue::Remove	tests/c6/production.cpp CheckBuildEdits	implemented	Queue report and production decision subscribers supplied.
+0x285abd0	c6::CityBuildQueue::OnNewFrontUnit	tests/c6/production.cpp CheckUnitProgress	implemented	Uses CanTrain and supplied city event sink.
+0x285ada0	c6::CityBuildQueue::OnNewFrontBuilding	tests/c6/production.cpp CheckConstruction, tests/c6/wonders/wonders.cpp selection, construction, placement_flags	implemented	Inner queued eligibility, resource reservations, placement checks and automatic site selection. Bind eligibility queries.
+0x285b190	c6::CityBuildQueue::OnNewFrontDistrict	tests/c6/production.cpp CheckDistrictPlacement, CheckRecordedCampus, tests/c6/district_placement.cpp creation, clearing	implemented	Resolved location. Repeats terrain probes with bound sites. Event uses district category implicitly.
+0x285b3a0	c6::CityBuildQueue::OnNewFrontProject	tests/c6/production.cpp CheckProjectProgress	implemented	Uses CanAdvance and PreCreateBuilding.
+0x285b610	c6::CityBuildQueue::GetDistrictConstructionPlot	tests/c6/production.cpp CheckDistrictProgress	implemented	Resolved definition index.
+0x285b640	c6::CityBuildQueue::PreCreateDistrict, c6::district_placement::Construction::Probe	tests/c6/production.cpp CheckDistrictPlacement, CheckRecordedCampus, tests/c6/district_placement.cpp production, creation, clearing	implemented	Live sites and optional harvest manager. Supply citizen reallocation, visibility and signal subscribers.
+0x285bbe0	c6::CityBuildQueue::JustRemoveBuilding	tests/c6/production.cpp CheckBuildingPlacement	implemented	World callbacks and resolved plots.
+0x285bea0	c6::CityBuildQueue::CreateBuilding	tests/c6/purchase.cpp CheckBuildingCreation, tests/c6/production.cpp CheckPlayerBuildings, CheckBuildingDefense, tests/c6/wonders/wonders.cpp coastal_completion, wonder_race, placement_flags	implemented	Bound catalog, player replacements and placement managers. Returns false for partial progress.
+0x285c210	c6::CityBuildQueue::IsBuildingQueued	tests/c6/production.cpp CheckQueries	implemented	-
+0x285c270	c6::CityBuildQueue::RemoveBuilding	tests/c6/production.cpp CheckPlayerBuildings	implemented	Requires a bound building catalog and work.
+0x285c5b0	c6::CityBuildQueue::RemoveDistrictProgress	tests/c6/production.cpp CheckDistrictRepair	implemented	City order and repair percentage supplied.
+0x285c800	c6::CityBuildQueue::CreateDistrict	tests/c6/purchase.cpp CheckDistrictCreation	implemented	Resolved district index. Placement uses bound sites or supplied instance.
+0x285cd70	c6::CityBuildQueue::OnDistrictPillagedStateChanged	tests/c6/production.cpp CheckDistrictRepair	implemented	District flags shared with plot yields.
+0x285d8a0	c6::CityBuildQueue::CanProduce	tests/c6/production.cpp CheckCanProduce, CheckRecordedGranary, CheckRecordedCampus	implemented	Loaded collections. Index precedes hash within each category. Plot resolved by caller.
+0x285dae0	c6::CityBuildQueue::CanProduce	tests/c6/production.cpp CheckCanProduce, CheckOperationFields, CheckRecordedGranary, CheckRecordedCampus	implemented	Decoded Build requests. Missing parameters fail safely.
+0x285e1b0	c6::CityBuildQueue::DoTurnActivate	tests/c6/production.cpp CheckBuilds, CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue.
+0x285e3e0	c6::CoastalBuildingSite::operator()	tests/c6/wonders/wonders.cpp coastal_sites	implemented	Checks full owning city ID, lowland type and submergence.
+0x285e7d0	c6::CityBuildQueue::ApplyZoningFeatureMultiplier	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueCallbacks	implemented	Neighbor callback reads live plot features and checked Q8 factors.
+0x285e930	c6::CityBuildQueue::MatchesDistrictRepair	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueCallbacks	implemented	Repair predicate takes a non-null candidate.
+0x285ed00	c6::BuildQueueNode::BuildQueueNode	tests/c6/production_modifiers/production_modifiers.cpp CheckOrderCopy	implemented	Default node. Invalid coordinates use an empty optional and plot index -1.
+0x285f450	c6::CityBuildQueue::GetCity	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueLifecycle	implemented	Unbound queue throws.
+0x285f510	c6::CityBuildQueue::EditCity	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueLifecycle	implemented	Unbound queue throws.
+0x285f560	c6::ProgressUpdateParameters::ProgressUpdateParameters	tests/c6/production.cpp CheckBuildingProgress	implemented	-
+0x285f5a0	c6::BuildProgressStatus::BuildProgressStatus	tests/c6/production.cpp CheckBuildingCompletion	implemented	-
+0x285f640	c6::CityBuildQueue::GetDistrictProductionMultiplier	tests/c6/production.cpp CheckDistrictProgress	implemented	-
+0x285f7b0	c6::DistrictWork::GetCost	tests/c6/production.cpp CheckProductionCosts	implemented	-
+0x285f7c0	c6::PlayerUnitProduction::GetFavoredProductionYield	tests/c6/purchase.cpp CheckUnitPrices	implemented	-
+0x285f7d0	c6::PlayerUnitProduction::GetFavoredProductionYieldModifier	tests/c6/purchase.cpp CheckUnitPrices	implemented	Raw Q8.
+0x285f940	c6::CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier	tests/c6/production.cpp CheckDistrictProgress	implemented	-
+0x285fa00	c6::PlayerUnitProduction::IsBuildDisabled	tests/c6/production.cpp CheckTrainableUnits	implemented	Per-unit flag, negative indices return false.
+0x285fb30	c6::CityBuildQueue::GetCorpsArmiesProductionDiscount	tests/c6/production.cpp CheckFormationRules	implemented	Q8 discount indexed by unit.
+0x285fb80	c6::BuildingTerrain::IsFlooded	tests/c6/wonders/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x28606e0	c6::BuildQueueNode::GetOrderType	tests/c6/production_modifiers/production_modifiers.cpp CheckOrderCopy	implemented	Signed 32-bit production subtype.
+0x28606f0	c6::DistrictWork::SetCost	tests/c6/production.cpp CheckProductionCosts	implemented	-
+0x2861e60	c6::BuildingTerrain::GetCoastalLowlandType	tests/c6/wonders/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x2861e80	c6::BuildingTerrain::IsSubmerged	tests/c6/wonders/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x28642c0	c6::CityBuildings::RemoveBuilding	tests/c6/wonders/wonders.cpp building_removal, tests/c6/production.cpp CheckProjectCompletion	implemented	Live city dispatches building destruction. Bind the queue for Great Works, reactors, coastal protection, wonder district and reports.
+0x2868500	c6::CityGold::GetBuildingMaintenance	tests/c6/treasury.cpp CheckLiveMaintenance	implemented	Bind the city record and climate for coastal costs.
+0x286ebc0	c6::CityCitizens::DoFoundCity	tests/c6/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
+0x286ecc0	c6::CityCitizens::ReallocateCitizens	tests/c6/growth.cpp CheckWorkerReset	implemented	Compares saved ordinary workers to new combined counts. Reports supplied.
+0x286ed70	c6::CityCitizens::AssignCitizens	tests/c6/growth.cpp CheckWorkerReset	implemented	Forwards to reallocation with borrowed worker inputs.
+0x286ed80	c6::CityCitizens::RemoveAllCitizenWorkers	tests/c6/growth.cpp CheckWorkerReset	implemented	Resolved city plot order and plot presence.
+0x286f050	c6::CityCitizens::TryAssignAllWorkers	tests/c6/growth.cpp CheckWorkerAssignment	implemented	Surplus, appeal update, yield queries and plot mapping supplied.
+0x286f2b0	c6::CityCitizens::SendPlotIndexWorkerChange	tests/c6/growth.cpp CheckWorkerReports	implemented	Typed event subscribers and resolved plot data supplied.
+0x286f4e0	c6::CityCitizens::GetPlotForcedWorkers	tests/c6/city_commands.cpp plot_workers, recorded_citizen	implemented	Live plot converted through the parent city. Local null guard.
+0x286f660	c6::CityCitizens::GetPlotWorkerCapacity	tests/c6/growth.cpp CheckWorkerCapacity	implemented	Supplied ownership, permissions, yield lookups, slots and building rows.
+0x286fb30	c6::CityCitizens::ChangeNumCitizens	tests/c6/growth.cpp CheckWorkerAssignment	implemented	Caller supplies the city and worker query services.
+0x286fb50	c6::CityCitizens::CanWork	tests/c6/growth.cpp CheckWorkerCapacity	implemented	Plot presence supplied.
+0x286fb70	c6::SimpleScoring::operator+	tests/c6/growth.cpp CheckWorkerScores	implemented	-
+0x286fbb0	c6::SimpleScoring::operator>	tests/c6/growth.cpp CheckWorkerScores	implemented	-
+0x286fbd0	c6::SimpleScoring::Initialize	tests/c6/growth.cpp CheckWorkerScores	implemented	Supplied yield definitions, plot values and preferences.
+0x286fd10	c6::SelectWorkerCandidates	tests/c6/growth.cpp CheckWorkerScores	implemented	Tail call from the city assignment specialization to 0x286ff40.
+0x286ff00	c6::OtherOwningCity::operator()	tests/c6/growth.cpp CheckWorkerAssignment	implemented	Caller supplies owning city ID to the appeal filter.
+0x286ff40	c6::SelectWorkers	tests/c6/growth.cpp CheckWorkerScores	implemented	Unit-weight solver for city worker scores. Omits redundant columns above item count.
+0x2870430	c6::SimpleScoring::Beats	tests/c6/growth.cpp CheckWorkerScores	implemented	-
+0x28710a0	c6::SimpleScoring::SimpleScoring	tests/c6/growth.cpp CheckWorkerScores	implemented	Null plot represented by index -1. All three signed score components start at zero.
+0x2871d60	c6::OuterDefenseRepair::GetHighestOuterDefenseDamage	tests/c6/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
+0x2871e30	c6::OuterDefenseRepair::GetLastTurnAnyDistrictDamaged	tests/c6/production.cpp CheckProjectRepair	implemented	Completed districts in city order.
+0x2871ef0	c6::OuterDefenseRepair::ApplyOuterDefenseHealing	tests/c6/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
+0x2872110	c6::DistrictWork::GetLastTurnDamaged	tests/c6/production.cpp CheckProjectRepair	implemented	Reads live TurnDistrict state.
+0x2874ab0	c6::CityGrowth::GetLoyaltyLevel	tests/c6/growth.cpp CheckGrowthModifiers	implemented	Stock loyalty levels and supplied Q8 loyalty.
+0x2885980	c6::DistrictProduction::IsPillaged	tests/c6/purchase.cpp CheckDistricts	implemented	District flag shared with plot yields.
+0x2885990	c6::DistrictProduction::AreAllPillaged	tests/c6/production.cpp CheckProjectEligibility	implemented	District list resolved for the owning city.
+0x2885f70	c6::DistrictProduction::IsContaminated	tests/c6/production.cpp CheckProjectEligibility	implemented	Resolved city districts.
+0x2886000	c6::DistrictProduction::IsContaminated	tests/c6/production.cpp CheckProjectEligibility	implemented	Resolved fallout turns or contamination flag.
+0x2886040	c6::DistrictProduction::IsOccupiedByEnemy	tests/c6/training.cpp CheckTrainingSites	implemented	Type overload. Movement occupation supplied.
+0x28860b0	c6::DistrictProduction::IsOccupiedByEnemy	tests/c6/training.cpp CheckTrainingSites	implemented	District overload. Movement occupation supplied.
+0x28862a0	c6::DistrictProduction::GetDistrictAt(std::int32_t)	tests/c6/wonders/wonders.cpp district_removal	implemented	City order with player district IDs resolved to borrowed records.
+0x2886330	c6::DistrictProduction::EditDistrictAt(std::int32_t)	tests/c6/wonders/wonders.cpp district_removal	implemented	Skips missing records. Compares stored plot indices.
+0x2886df0	c6::DistrictWork::MarkForDelete	tests/c6/wonders/wonders.cpp district_removal	implemented	Sets the flag before the destruction report.
+0x288a2b0	c6::CityGrowth::DoCityGrowth	tests/c6/growth.cpp CheckCityGrowth, CheckGrowthNotifications	implemented	Caller supplies turn, city identity and notification subscriber. Optional live housing and amenities queries.
+0x288a790	c6::CityGrowth::GetFoodSurplus	tests/c6/growth.cpp CheckFoodSurplus	implemented	Resolved food yield or live yield via city activation. Signed Q8 subtraction wraps.
+0x288a810	c6::CityGrowth::GetOverallGrowthModifier	tests/c6/growth.cpp CheckGrowthModifiers, CheckGrowthRates	implemented	Resolved supplies and loyalty. Stored and external city modifiers.
+0x288a900	c6::CityGrowth::AddGrowth	tests/c6/growth.cpp CheckPopulationChanges, CheckPopulationEffects, CheckGrowthRollback	implemented	Signed Q8 arithmetic wraps. Optional population services.
+0x288ab20	c6::CityGrowth::GetHousingGrowthModifier	tests/c6/growth.cpp CheckGrowthModifiers	implemented	Resolved housing.
+0x288ab70	c6::CityGrowth::GetAmenities	tests/c6/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Stored effects and optional owner bindings. Supply city weariness rows.
+0x288ac90	c6::CityGrowth::GetTurnsUntilGrowth	tests/c6/growth.cpp CheckGrowthForecasts	implemented	Current modifiers and supported speeds.
+0x288ada0	c6::CityGrowth::GetTurnsUntilStarvation	tests/c6/growth.cpp CheckGrowthForecasts	implemented	Resolved food yield.
+0x288ae70	c6::CityGrowth::GetHappinessGrowthModifier	tests/c6/growth.cpp CheckAmenities	implemented	Resolved amenities and stock happiness bands.
+0x288aeb0	c6::CityGrowth::GetOtherGrowthModifier	tests/c6/growth.cpp CheckGrowthModifiers, CheckGrowthRates	implemented	Starting era lookup or supplied rate and city adjustment.
+0x288af10	c6::CityGrowth::GetLoyaltyGrowthModifier	tests/c6/growth.cpp CheckGrowthModifiers	implemented	Stock loyalty levels and supplied Q8 loyalty.
+0x288af70	c6::CityGrowth::GetHousing	tests/c6/growth.cpp CheckHousingSources	implemented	Caller supplies stored housing components.
+0x288aff0	c6::CityGrowth::GetHappiness	tests/c6/growth.cpp CheckAmenities	implemented	Resolved amenities and stock happiness bands.
+0x288b250	c6::CityGrowth::GetHousingFromWater	tests/c6/growth.cpp CheckHousingSources	implemented	Plot and owner water flags supplied.
+0x288b340	c6::CityGrowth::GetHousingFromBuildings	tests/c6/growth.cpp CheckHousingSources	implemented	One row per building type.
+0x288b3f0	c6::CityGrowth::GetHousingFromImprovements	tests/c6/growth.cpp CheckHousingSources, CheckGrowthPlots	implemented	Live city plots and improvement rules or resolved plot rows.
+0x288b560	c6::CityGrowth::GetHousingFromDistricts	tests/c6/growth.cpp CheckHousingSources	implemented	District count, instances and appeal rows supplied.
+0x288b6c0	c6::CityGrowth::HasAqueduct	tests/c6/growth.cpp CheckHousingSources	implemented	Six resolved adjacent district records.
+0x288b7a0	c6::CityGrowth::AdjustHousingForAppeal	tests/c6/growth.cpp CheckHousingSources	implemented	Caller supplies appeal and ordered changes.
+0x288b850	c6::CityGrowth::GetAmenitiesFromLuxuries	tests/c6/growth.cpp CheckAmenitySources, CheckGrowthPlots, CheckLiveAmenities	implemented	Live player assignments, ring traversal and local count or resolved inputs. Dense definition indices.
+0x288b9e0	c6::CityGrowth::GetAmenitiesFromEntertainment	tests/c6/growth.cpp CheckAmenitySources, CheckEntertainment	implemented	Live project queue with supplied definitions. Regional copies, distances, source power and district state supplied.
+0x288beb0	c6::CityGrowth::GetAmenitiesFromReligion	tests/c6/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Supply religion types in definition order with live CityReligion or resolved follower counts.
+0x2894cf0	c6::City::ChangePopulation	tests/c6/growth.cpp CheckPopulationEffects, tests/c6/history/cities.cpp population, construction	implemented	Bound cities emit the game signal after citizen and religion effects. The caller supplies these effects and reporting.
+0x28ba200	c6::BuildingStats::GetNumBuildings	tests/c6/production.cpp CheckPlayerBuildings	implemented	World manager forwards to construction statistics.
+0x29ecad0	c6::ProjectDefinitions::FindIndex	tests/c6/history/construction.cpp project_definitions	implemented	Type string overload. MakeHash uses a NUL-terminated string.
+0x29f2b70	c6::ProjectDefinitions::FindIndex	tests/c6/history/construction.cpp project_definitions	implemented	Numeric overload. The row offset is the collection index.
+0x2a57e70	c6::PlayerBuildingProduction::SetCanEverConstruct	tests/c6/production.cpp CheckPlayerBuildings	implemented	Resolved civilization and leader traits, building conditions, era chronology and ordered overrides.
+0x2a5a220	c6::PlayerBuildingProduction::SetCityProductionBanned	tests/c6/production.cpp CheckPlayerBuildings	implemented	Building overload. Requires active city queues in player order.
+0x2a5a650	c6::PlayerBuildingProduction::IsCityProductionBanned	tests/c6/production.cpp CheckPlayerBuildings	implemented	Building overload.
+0x2a5a740	c6::PlayerBuildingProduction::SetDistrictBuildingBanned	tests/c6/production.cpp CheckPlayerBuildings	implemented	Duplicate bans retained.
+0x2a5a7e0	c6::PlayerBuildingProduction::IsDistrictBuildingBanned	tests/c6/production.cpp CheckPlayerBuildings	implemented	Checks the original prerequisite district.
+0x2a5b4b0	c6::PlayerBuildingProduction::GetNumBuildings	tests/c6/production.cpp CheckPlayerBuildings	implemented	Bound city building records, including pillaged buildings.
+0x2ae12f0	c6::PlayerDistrictProduction::GetCost	tests/c6/production.cpp CheckProductionCosts	implemented	Player cache indexed by definition.
+0x2ae1310	c6::PlayerDistrictProduction::RecomputeCost	tests/c6/production.cpp CheckProductionCosts, tests/c6/district_instance.cpp district_costs	implemented	Live district counts, Q8 average and configured rate unless supplied. City count and scaling inputs supplied.
+0x2ae1e10	c6::PlayerDistrictProduction::GetDistrictCreationUnit	tests/c6/production.cpp CheckProductionCosts	implemented	Live owner resolves unit hashes. Unbound fixtures supply indices.
+0x2ae2620	c6::PlayerDistrictProduction::CanEverZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Resolved definition indices and player replacements.
+0x2ae2660	c6::PlayerDistrictProduction::GetBuildDistrict	tests/c6/production.cpp CheckBuildingDistricts	implemented	Uses district type resolution and initialized player replacements.
+0x2ae2690	c6::PlayerDistrictProduction::HaveTechToZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Alternate unlock rows use owner research or a supplied query.
+0x2ae2720	c6::PlayerDistrictProduction::HaveCivicToZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Alternate unlock rows use owner culture or a supplied query.
+0x2ae27b0	c6::PlayerDistrictProduction::HaveTechAndCivicToZone	tests/c6/production.cpp CheckZoningAdmission, CheckCanProduce	implemented	Both checks run in order. Diagnostic names represented by definition indices.
+0x2b2bc40	c6::PlayerBuildingProduction::ObsoleteWonders	tests/c6/production.cpp CheckPlayerBuildings	implemented	Supplied era chronology and resolved building reference.
+0x2b35590	c6::Treasury::ChangeGoldRateChange	tests/c6/treasury.cpp CheckRateEvents	implemented	Signed Q8 addition through the change-sensitive setter.
+0x2b3d410	c6::Treasury::GetGoldRateChange	tests/c6/treasury.cpp CheckYield	implemented	-
+0x2b826f0	c6::ProjectStats::ProjectAdvanced	tests/c6/production.cpp CheckProjectCosts	implemented	-
+0x2b82700	c6::ProjectStats::IncrementNumProjectsAdvanced	tests/c6/production.cpp CheckProjectCosts	implemented	-
+0x2b82740	c6::ProjectStats::GetNumProjectsAdvanced	tests/c6/production.cpp CheckProjectCosts	implemented	-
+0x2b99570	c6::Treasury::Treasury	tests/c6/treasury.cpp CheckLifecycle	implemented	Owner ID and logical fields. Synchronization machinery excluded.
+0x2b99af0	c6::Treasury::Initialize	tests/c6/treasury.cpp CheckLifecycle	implemented	Participant status supplied.
+0x2b99b90	c6::Treasury::Reset	tests/c6/treasury.cpp CheckLifecycle	implemented	Sparse zero-default improvement table.
+0x2b99cf0	c6::Treasury::Uninitialize	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x2b99d30	c6::Treasury::DoTaxForGold	tests/c6/treasury.cpp CheckTurn, CheckDisband	implemented	Capability and yield inputs supplied. Bind the unit manager or a disband handler.
+0x2b99e90	c6::Treasury::GetGoldYield	tests/c6/treasury.cpp CheckYield	implemented	Returns the numeric yield for the supplied sources and stock rules.
+0x2b99ee0	c6::Treasury::ApplySiphonLosses	tests/c6/treasury.cpp CheckSiphoning	implemented	Live city yields or resolved Q8 inputs.
+0x2b9a070	c6::Treasury::GetTotalMaintenance	tests/c6/treasury.cpp CheckMaintenance	implemented	Q8 value from the untracked aggregate.
+0x2b9a0c0	c6::Treasury::CalculateGoldYieldExcludingTrade	tests/c6/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
+0x2b9a240	c6::Treasury::ChangeGoldBalance	tests/c6/treasury.cpp CheckBalance	implemented	Saturating balance addition.
+0x2b9a280	c6::Treasury::ApplyBankruptcyPenalties	tests/c6/treasury.cpp CheckPenalties, CheckBankruptcyNotices	implemented	Separate amenity and disband rules. Notification delivery supplied.
+0x2b9a3a0	c6::Treasury::SetGoldBalance	tests/c6/treasury.cpp CheckBalance	implemented	Optional report and game signal subscribers.
+0x2b9a450	c6::Treasury::CalculateGoldYield	tests/c6/treasury.cpp CheckYield	implemented	Park tourism and monopoly eligibility supplied. Localized tracking omitted.
+0x2b9ac30	c6::Treasury::SetGoldRateChange	tests/c6/treasury.cpp CheckRateEvents	implemented	Optional report followed by a signal with the whole balance.
+0x2b9ad00	c6::Treasury::ChangeGoldInterestPercent	tests/c6/treasury.cpp CheckYield	implemented	-
+0x2b9ad80	c6::Treasury::MultiplyGoldBalance	tests/c6/treasury.cpp CheckBalance	implemented	Saturating percentage change.
+0x2b9ae00	c6::Treasury::DisbandUnit	tests/c6/treasury.cpp CheckDisband, CheckPenalties	implemented	Live unit roster, pairings and delayed kill. Supply upkeep definitions and notification delivery.
+0x2b9b140	c6::Treasury::ChangeGoldDiplomaticDeal	tests/c6/treasury.cpp CheckDeals	implemented	Deal items supplied by key.
+0x2b9b1f0	c6::Treasury::CanAffordUnit	tests/c6/purchase.cpp CheckTreasuryLookups, tests/c6/found_city/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
+0x2b9b270	c6::Treasury::CanAffordBuilding	tests/c6/purchase.cpp CheckTreasuryLookups, tests/c6/found_city/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
+0x2b9b2f0	c6::Treasury::CanAffordPlot	tests/c6/found_city/found_city.cpp test_plot_admission, test_recorded_plot_purchase	implemented	CityPurchase binds one city. Looks up its live record and recomputes the quote.
+0x2b9b380	c6::Treasury::CanAffordDistrict	tests/c6/purchase.cpp CheckTreasuryLookups, tests/c6/found_city/found_city.cpp test_plot_quotes	implemented	Single resolved city or live territory roster. Gets a fresh gold quote.
+0x2b9b400	c6::Treasury::CalculateTotalMaintenance	tests/c6/treasury.cpp CheckAccounting, tests/c6/deals/deals.cpp TestGold	implemented	Tracked subtotals and outgoing payments. Current turn supplied.
+0x2b9b6d0	c6::Treasury::CalculateMaintenanceFromCities	tests/c6/treasury.cpp CheckAccounting, CheckLiveMaintenance	implemented	Per-city tracking with live or supplied building and district costs.
+0x2b9b940	c6::Treasury::CalculateUnitMaintenance	tests/c6/treasury.cpp CheckAccounting, CheckLiveMaintenance	implemented	Stock formation multipliers. Live statistics or supplied counts.
+0x2b9bc60	c6::Treasury::CalculateWMDMaintenance	tests/c6/treasury.cpp CheckAccounting	implemented	Tracked costs using supplied counts and definition order.
+0x2b9be00	c6::Treasury::CalculateBuildingMaintenance	tests/c6/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c120	c6::Treasury::GetBuildingMaintenance	tests/c6/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c180	c6::Treasury::CalculateDistrictMaintenance	tests/c6/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c2b0	c6::Treasury::GetDistrictMaintenance	tests/c6/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c310	c6::Treasury::GetUnitMaintenance	tests/c6/treasury.cpp CheckLiveMaintenance	implemented	Uses the bound player statistics or supplied costs.
+0x2b9c370	c6::Treasury::GetWMDMaintenance	tests/c6/treasury.cpp CheckAccounting	implemented	Whole gold from supplied counts.
+0x2b9c7f0	c6::Treasury::GetPlayer	tests/c6/treasury.cpp CheckLifecycle	implemented	Owner represented by player ID.
+0x2b9c870	c6::CityGold::GetSiphonedGold	tests/c6/treasury.cpp CheckSiphoning	implemented	-
+0x2b9c880	c6::CityGold::ChangeSiphonedGold	tests/c6/treasury.cpp CheckSiphoning	implemented	-
+0x2b9c960	c6::Treasury::GetGoldInterestPercent	tests/c6/treasury.cpp CheckYield	implemented	-
+0x2b9cdc0	c6::Treasury::GetMaintDiscountPerWMDModifier	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x2ba2a30	c6::UnitTraining::SetCanEverTrain	tests/c6/production.cpp CheckTrainableUnits, tests/c6/training.cpp CheckLiveEligibility	implemented	Resolved level, properties, civilization traits and ordered leader inheritance chain.
+0x2ba5830	c6::PlayerUnitProduction::FindFreePass	tests/c6/production.cpp CheckTrainableUnits	implemented	-
+0x2ba5960	c6::PlayerUnitProduction::GetCost	tests/c6/purchase.cpp CheckUnitPrices	implemented	Whole player cost cache indexed by definition.
+0x2ba5b10	c6::PlayerUnitProduction::GetResourceCost	tests/c6/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x2ba5b60	c6::PlayerUnitProduction::RecomputeResourceCost	tests/c6/production.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
+0x2ba6160	c6::UnitTraining::GetNumUnitsFromCity	tests/c6/training.cpp CheckSpecialUnits	implemented	Bound player roster and archaeology home city.
+0x2ba6950	c6::PlayerUnitProduction::GetCorpsArmyUnlockCivic	tests/c6/production.cpp CheckFormationRules	implemented	-
+0x2ba6990	c6::PlayerUnitProduction::SetCorpsArmyUnlockCivic	tests/c6/production.cpp CheckFormationRules	implemented	No archive tracking.
+0x2ba69d0	c6::PlayerUnitProduction::GetCorpsArmyUnlockTech	tests/c6/production.cpp CheckFormationRules	implemented	-
+0x2ba6a10	c6::PlayerUnitProduction::SetCorpsArmyUnlockTech	tests/c6/production.cpp CheckFormationRules	implemented	No archive tracking.
+0x2bd51a0	c6::BuildingProduction::OnBuildingRemoved	tests/c6/wonders/wonders.cpp building_removal	implemented	Live coastal manager and owning city. The completed flag is unused.
+0x2bd77e0	c6::CoastalConstruction::Removed	tests/c6/wonders/wonders.cpp building_removal	implemented	Coastal removal reports through the bound observer unless shutting down.
+0x2be2ea0	c6::ProductionCosts::ComputeCostEscalation	tests/c6/production.cpp CheckProductionCosts	implemented	Resolved game escalation, chronology and tech and civic percentages. Host exp for models 2–4.
+0x2be31c0	c6::Economic::GetAmenitiesNeeded	tests/c6/growth.cpp CheckAmenities	implemented	Stock demand parameters and explicit capability.
+0x2be3230	c6::Economic::GetGrowthThreshold	tests/c6/growth.cpp CheckThresholds	implemented	Stock growth parameters, host powf and five speeds.
+0x2be3300	c6::Economic::AdjustForGameSpeed	tests/c6/growth.cpp CheckGameSpeedAdjustment	implemented	Supports speed percentages 50, 67, 100, 150 and 300.
+0x2be3380	c6::Economic::GetFoodConsumption	tests/c6/growth.cpp CheckFoodConsumption	implemented	Stock consumption per citizen.
+0x2be33a0	c6::Economic::GetHousingSurplusReduction	tests/c6/growth.cpp CheckHousingSurplusReduction	implemented	Stock housing thresholds.
+0x2be3420	c6::Economic::GetHappinessFromSurplusAmenities	tests/c6/growth.cpp CheckAmenities	implemented	Stock happiness bands.
+0x2be3500	c6::Economic::GetHappinessGrowthModifier	tests/c6/growth.cpp CheckAmenities	implemented	Stock growth modifiers.
+0x2be38b0	c6::AdjustWholeForGameSpeed	tests/c6/purchase.cpp CheckCityPrices	implemented	Whole overload using Economic speeds. Also modeled in starting grants and Great People.
+0x2bf4080	c6::UnitTraining::GetAvailableUpgrade	tests/c6/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf4100	c6::UnitTraining::GetNextUpgrade	tests/c6/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf4190	c6::UnitTraining::HasPrerequisites	tests/c6/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf4200	c6::UnitTraining::CheckForUnitUpgradeCycle	tests/c6/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf4560	c6::UnitTraining::IsUnitObsolete	tests/c6/production.cpp CheckObsoleteUnits	implemented	Ordered technology and civic references.
+0x2bf4650	c6::UnitTraining::HasAvailableReplacementForUnit	tests/c6/production.cpp CheckObsoleteUnits	implemented	Ordered replacement references, player table and research.
+0x2bf4770	c6::UnitTraining::CanFormMilitaryFormation	tests/c6/production.cpp CheckFormationRules	implemented	Live player unlocks, resolved combat, mobility, domain and levy state for optional field unit.
+0x2bf52e0	c6::UnitTraining::GetNextUpgrade	tests/c6/production.cpp CheckTrainingEligibility	implemented	Live grant roster and research or supplied queries.
+0x2bf5460	c6::Treasury::GetUnitUpgradeDiscountPercent	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x2bf5480	c6::Treasury::GetLeviedUnitUpgradeDiscountPercent	tests/c6/treasury.cpp CheckLifecycle	implemented	-
+0x2d4c7f0	c6::ProductionDiagnostics::AddString	tests/c6/production.cpp CheckDiagnosticStrings, CheckCanProduce, CheckProductionDiagnostics	implemented	Creates and appends message vectors, skipping wrong types. UTF-8 conversion supplied, keys and numeric arguments retained.
+0x2d57b70	c6::CityOperationManager::FindVariant	tests/c6/production.cpp CheckOperationFields	implemented	Decoded integer map, local alias table in registration order.
+0x2dee1e0	c6::BuildingTerrain::EnumerateCityCoastalLowlands	tests/c6/wonders/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.

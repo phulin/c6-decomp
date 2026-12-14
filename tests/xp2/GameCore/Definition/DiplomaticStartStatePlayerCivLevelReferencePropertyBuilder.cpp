@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/DiplomaticStartStatePlayerCivLevelReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228c1c0 DiplomaticStartStatePlayerCivLevelReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228c1d0 DiplomaticStartStatePlayerCivLevelReferencePropertyBuilder::AssignProperty

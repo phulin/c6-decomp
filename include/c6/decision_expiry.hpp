@@ -64,21 +64,3 @@ bool PromoteUnitExpired(const PromoteUnit&);
 
 } // namespace decisions
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// GameCore::Reporting::Notification::ForeignCityBecameFreeCity
-namespace GameCore::Reporting::Notification {
-class ForeignCityBecameFreeCity : public GameCore::Reporting::Notification::Instance {
-public:
-    // XP2 declaration 0x2d2ccb0
-    virtual ~ForeignCityBecameFreeCity();  // virtual slot 0
-    // XP2 declaration 0x2d2cb20
-    ForeignCityBecameFreeCity();
-    // XP2 declaration 0x2d2cbd0
-    static void Register();
-protected:
-    // XP2 declaration 0x2d2cc00
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-};
-}
-#endif // XP2 scaffold

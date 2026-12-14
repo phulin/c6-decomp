@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerEraScorePerAerodromeBuildingConstructed.hpp"
+
+// XP2 test 0x23a5e20 AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeName
+// XP2 test 0x23a5e30 AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeInfo
+// XP2 test 0x2435ff0 AdjustPlayerEraScorePerAerodromeBuildingConstructed::~AdjustPlayerEraScorePerAerodromeBuildingConstructed
+// XP2 test 0x2587030 AdjustPlayerEraScorePerAerodromeBuildingConstructed::AdjustPlayerEraScorePerAerodromeBuildingConstructed

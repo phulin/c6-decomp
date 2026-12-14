@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/definition/references.hpp"
+#include "GameCore/Definition/references.hpp"
 #include "c6/geometry.hpp"
 
 #include <array>
@@ -67,48 +67,6 @@ struct GrowthRates {
     [[nodiscard]] std::uint32_t size() const noexcept;
     [[nodiscard]] std::uint32_t GetCount() const noexcept;
 
-#if 0 // XP2 scaffold
-// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra>
-public:
-    // XP2 declaration 0x22474c0
-    DefinitionCollectionWithTypeIndex();
-    // No separate body
-    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra> &);
-    // No separate body
-    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra> &&);
-    // No separate body
-    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra> &);
-    // No separate body
-    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra> &&);
-    // XP2 declaration 0x2247e90
-    ~DefinitionCollectionWithTypeIndex();
-    // XP2 declaration 0x22a50d0
-    void clear();
-    // XP2 declaration 0x23065c0
-    void reserve(uint32_t count);
-    // XP2 declaration 0x2306610
-    void push_back(GameCore::Definition::StartEra * value);
-    // XP2 declaration 0x231e520
-    c6::GrowthRates::iterator begin();
-    // XP2 declaration 0x2965050
-    c6::GrowthRates::const_iterator begin() const;
-    // No separate body
-    c6::GrowthRates::const_iterator cbegin() const;
-    // XP2 declaration 0x231e530
-    c6::GrowthRates::iterator end();
-    // XP2 declaration 0x2965060
-    c6::GrowthRates::const_iterator end() const;
-    // No separate body
-    c6::GrowthRates::const_iterator cend() const;
-    // XP2 declaration 0x2291a60
-    const GameCore::Definition::StartEra * AtRow(int32_t rowid) const;
-    // No separate body
-    const GameCore::Definition::StartEra * Find(const char *) const;
-    // No separate body
-    int32_t FindIndex(uint32_t) const;
-    // No separate body
-    int32_t FindIndex(const char *) const;
-#endif // XP2 scaffold
 };
 
 // Borrowed query data. One row per building definition with local ownership
@@ -170,73 +128,6 @@ struct GrowthBuilding {
     [[nodiscard]] std::int32_t GetRequiredPower() const noexcept;
     [[nodiscard]] const GameCore::Definition::Resource* GetResourceTypeConvertedToPowerReference() const noexcept;
 
-#if 0 // XP2 scaffold
-// GameCore::Definition::Building_XP2
-public:
-    // XP2 declaration 0x2227980
-    GrowthBuilding();
-    // XP2 declaration 0x22796d0
-    // XP2 declaration 0x2279700
-    virtual ~GrowthBuilding();  // virtual slot 0
-    // No separate body
-    GrowthBuilding(const GameCore::Definition::Building_XP2 &);
-    // No separate body
-    GrowthBuilding(GameCore::Definition::Building_XP2 &&);
-    // No separate body
-    GameCore::Definition::Building_XP2 & operator=(const GameCore::Definition::Building_XP2 &);
-    // No separate body
-    GameCore::Definition::Building_XP2 & operator=(GameCore::Definition::Building_XP2 &&);
-    // XP2 declaration 0x2287b70
-    int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x22279e0
-    void SetDatabaseRowId(int32 rowId);
-    // No separate body
-    uint32 GetCollectionIndex() const;
-    // XP2 declaration 0x22b2920
-    void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231b0b0
-    const char * GetTypeName() const;
-    // XP2 declaration 0x22279f0
-    void SetIsBlocksCoastalFlooding(bool blocksCoastalFlooding);
-    // XP2 declaration 0x2227a00
-    void SetIsBridge(bool bridge);
-    // No separate body
-    const char * GetBuildingType() const;
-    // XP2 declaration 0x21ee370
-    void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x2227a10
-    void SetIsCanalWonder(bool canalWonder);
-    // XP2 declaration 0x2227a20
-    void SetCostMultiplierPerSeaLevel(int32 costMultiplierPerSeaLevel);
-    // XP2 declaration 0x2227a30
-    void SetCostMultiplierPerTile(int32 costMultiplierPerTile);
-    // XP2 declaration 0x2227a40
-    void SetEntertainmentBonusWithPower(int32 entertainmentBonusWithPower);
-    // XP2 declaration 0x2227a50
-    void SetIsNuclearReactor(bool nuclearReactor);
-    // XP2 declaration 0x2227a60
-    void SetIsPillage(bool pillage);
-    // No separate body
-    bool IsPreventsDrought() const;
-    // XP2 declaration 0x2227a70
-    void SetIsPreventsDrought(bool preventsDrought);
-    // XP2 declaration 0x2227a80
-    void SetIsPreventsFloods(bool preventsFloods);
-    // XP2 declaration 0x2227a90
-    void SetRequiredPower(int32 requiredPower);
-    // No separate body
-    const char * GetResourceTypeConvertedToPower() const;
-    // XP2 declaration 0x21ee3b0
-    void SetResourceTypeConvertedToPower(const char * resourceTypeConvertedToPower);
-    // XP2 declaration 0x20a12b0
-    const GameCore::Definition::Building * GetBuildingReference() const;
-    // XP2 declaration 0x2287b90
-    void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x2287bc0
-    void SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference);
-    // XP2 declaration 0x231b080
-    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-#endif // XP2 scaffold
 };
 
 struct WorkerCityID {
@@ -272,46 +163,6 @@ struct GrowthPlots {
     [[nodiscard]] std::uint32_t size() const noexcept;
     [[nodiscard]] std::uint32_t GetCount() const noexcept;
 
-#if 0 // XP2 scaffold
-// GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>
-public:
-    // XP2 declaration 0x2247310
-    DefinitionCollectionWithTypeIndex();
-    // No separate body
-    DefinitionCollectionWithTypeIndex(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> &);
-    // No separate body
-    DefinitionCollectionWithTypeIndex(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> &&);
-    // No separate body
-    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> & operator=(const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> &);
-    // No separate body
-    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> & operator=(GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> &&);
-    // XP2 declaration 0x22481f0
-    ~DefinitionCollectionWithTypeIndex();
-    // XP2 declaration 0x22a4500
-    void clear();
-    // XP2 declaration 0x22fcc80
-    void reserve(uint32_t count);
-    // XP2 declaration 0x22fccc0
-    void push_back(GameCore::Definition::Resource * value);
-    // XP2 declaration 0x231dd60
-    c6::GrowthPlots::iterator begin();
-    // XP2 declaration 0x1ffc5e0
-    c6::GrowthPlots::const_iterator begin() const;
-    // No separate body
-    c6::GrowthPlots::const_iterator cbegin() const;
-    // XP2 declaration 0x231dd70
-    c6::GrowthPlots::iterator end();
-    // XP2 declaration 0x1ffc5f0
-    c6::GrowthPlots::const_iterator end() const;
-    // No separate body
-    c6::GrowthPlots::const_iterator cend() const;
-    // XP2 declaration 0x2283720
-    const GameCore::Definition::Resource * AtRow(int32_t rowid) const;
-    // No separate body
-    const GameCore::Definition::Resource * Find(const char *) const;
-    // No separate body
-    int32_t FindIndex(const char *) const;
-#endif // XP2 scaffold
 };
 
 struct AdjacentLuxuryVisitor {
@@ -464,121 +315,6 @@ struct ProjectAmenities {
     [[nodiscard]] const GameCore::Definition::Building* GetRequiredBuildingReference() const noexcept;
     [[nodiscard]] const Conversions& GetYieldConversionsCollectionReference() const noexcept;
 
-#if 0 // XP2 scaffold
-// GameCore::Definition::Project
-public:
-    // XP2 declaration 0x2241fc0
-    ProjectAmenities();
-    // XP2 declaration 0x227eac0
-    // XP2 declaration 0x227eba0
-    virtual ~ProjectAmenities();  // virtual slot 0
-    // No separate body
-    ProjectAmenities(const GameCore::Definition::Project &);
-    // No separate body
-    ProjectAmenities(GameCore::Definition::Project &&);
-    // No separate body
-    GameCore::Definition::Project & operator=(const GameCore::Definition::Project &);
-    // No separate body
-    GameCore::Definition::Project & operator=(GameCore::Definition::Project &&);
-    // XP2 declaration 0x210e3b0
-    int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x22421d0
-    void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x22f1150
-    void SetCollectionIndex(uint32 index);
-    // No separate body
-    const char * GetAdvisorType() const;
-    // XP2 declaration 0x2205d80
-    void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x22421e0
-    void SetAmenitiesWhileActive(const GameCore::Optional<int> & amenitiesWhileActive);
-    // XP2 declaration 0x22421f0
-    void SetCost(int32 cost);
-    // No separate body
-    const char * GetCostProgressionModel() const;
-    // XP2 declaration 0x2205de0
-    void SetCostProgressionModel(const char * costProgressionModel);
-    // XP2 declaration 0x2242200
-    void SetCostProgressionParam1(int32 costProgressionParam1);
-    // No separate body
-    const char * GetDescription() const;
-    // XP2 declaration 0x2205e20
-    void SetDescription(const char * description);
-    // XP2 declaration 0x2242210
-    void SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances);
-    // XP2 declaration 0x277ea20
-    const char * GetName() const;
-    // XP2 declaration 0x2205e80
-    void SetName(const char * name);
-    // XP2 declaration 0x2242220
-    void SetIsOuterDefenseRepair(bool outerDefenseRepair);
-    // No separate body
-    const char * GetPopupText() const;
-    // XP2 declaration 0x2205ea0
-    void SetPopupText(const char * popupText);
-    // No separate body
-    const char * GetPrereqCivic() const;
-    // XP2 declaration 0x2205f00
-    void SetPrereqCivic(const char * prereqCivic);
-    // No separate body
-    const char * GetPrereqDistrict() const;
-    // XP2 declaration 0x2205f70
-    void SetPrereqDistrict(const char * prereqDistrict);
-    // No separate body
-    const char * GetPrereqResource() const;
-    // XP2 declaration 0x2205fe0
-    void SetPrereqResource(const char * prereqResource);
-    // No separate body
-    const char * GetPrereqTech() const;
-    // XP2 declaration 0x2206050
-    void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x22060c0
-    void SetProjectType(const char * projectType);
-    // No separate body
-    const char * GetRequiredBuilding() const;
-    // XP2 declaration 0x2206100
-    void SetRequiredBuilding(const char * requiredBuilding);
-    // XP2 declaration 0x2206170
-    void SetShortName(const char * shortName);
-    // XP2 declaration 0x2242240
-    void SetIsSpaceRace(bool spaceRace);
-    // XP2 declaration 0x2242260
-    void SetIsUnlocksFromEffect(bool unlocksFromEffect);
-    // No separate body
-    const char * GetVisualBuildingType() const;
-    // XP2 declaration 0x2206190
-    void SetVisualBuildingType(const char * visualBuildingType);
-    // XP2 declaration 0x20a0fa0
-    bool IsWMD() const;
-    // XP2 declaration 0x2242280
-    void SetIsWMD(bool wMD);
-    // XP2 declaration 0x21d5fd0
-    const GameCore::Definition::ProjectPrereqReferenceCollection & GetAntecedantProjectCollectionReference() const;
-    // XP2 declaration 0x229aee0
-    void SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference);
-    // XP2 declaration 0x229b260
-    void SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference);
-    // XP2 declaration 0x229b320
-    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x229b350
-    void SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference);
-    // XP2 declaration 0x229b380
-    void SetPrereqProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && prereqProjectCollectionReference);
-    // XP2 declaration 0x229b3b0
-    void SetPrereqResourceReference(const GameCore::Definition::Resource * prereqResourceReference);
-    // XP2 declaration 0x229b3e0
-    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x229b410
-    void SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference);
-    // XP2 declaration 0x285f7a0
-    const GameCore::Definition::Building * GetVisualBuildingReference() const;
-    // XP2 declaration 0x229b440
-    void SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference);
-    // XP2 declaration 0x229b730
-    void SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference);
-    // XP2 declaration 0x231d560
-    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-#endif // XP2 scaffold
 };
 
 // Owner's diplomacy rows. The same city can appear more than once.
@@ -795,14 +531,6 @@ struct CityCitizens {
     void DoFoundCity(const City& city, const WorkerInputs& inputs);
     void ChangeNumCitizens(const City& city, std::int32_t delta, const WorkerInputs& inputs);
 
-#if 0 // XP2 scaffold
-// GameCore::City::Citizens
-public:
-    // No separate body
-    GameCore::City::Instance & EditCity();
-    // XP2 declaration 0x286fd20
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 // No borrowed state is retained by City. The caller binds its citizen component
@@ -937,52 +665,6 @@ struct CityGrowth {
     static void AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic,
         const PopulationEffects* effects = nullptr);
 
-#if 0 // XP2 scaffold
-// GameCore::City::Growth
-// Native 0x0: GameCore::ParentPtr<GameCore::City::Instance> m_pCity;
-// Native 0x8: GameCore::City::FeatureAppealModifierArray m_aFeatureAppealModifiers;
-// Native 0x20: int m_iHousingFromWaterModifier;
-// Native 0x24: int m_iHousingFromBuildingsModifier;
-// Native 0x28: int m_iHousingFromImprovementsModifier;
-// Native 0x2c: int m_iHousingFromDistrictsModifier;
-// Native 0x30: int m_iHousingFromCivicsModifier;
-// Native 0x34: int m_iHousingFromGreatPeopleModifier;
-// Native 0x38: int m_iHousingFromStartingEraModifier;
-// Native 0x3c: int m_iHousingFromGreatWorksModifier;
-// Native 0x40: int m_iAmenitiesFromEntertainmentModifier;
-// Native 0x44: int m_iAmenitiesFromCivicsModifier;
-// Native 0x48: int m_iAmenitiesFromGreatPeopleModifier;
-// Native 0x4c: int m_iAmenitiesFromCityStatesModifier;
-// Native 0x50: int m_iAmenitiesFromReligionModifier;
-// Native 0x54: int m_iAmenitiesFromNationalParksModifier;
-// Native 0x58: int m_iAmenitiesFromStartingEraModifier;
-// Native 0x5c: int m_iAmenitiesFromImprovementsModifier;
-// Native 0x60: int m_iAmenitiesFromGovernorsModifier;
-// Native 0x64: int m_iAmenitiesFromDistrictsModifier;
-// Native 0x68: int m_iAmenitiesFromNaturalWondersModifier;
-// Native 0x6c: int m_iAmenitiesFromTraitsModifier;
-// Native 0x70: int m_iAmenitiesFromReligionFollowers;
-// Native 0x74: int m_iAmenitiesFromReligionMinimumFollowers;
-// Native 0x78: int m_iExtraAppeal;
-// Native 0x7c: bool m_bUniversalFreshWaterHousingBonus;
-// Native 0x80: GameCore::FixedPoint m_xFood;
-// Native 0x84: GameCore::FixedPoint m_xOtherGrowthModifier;
-// Native 0x88: int m_iTurnLastNotifiedStarvation;
-// Native 0x8c: int m_iTurnLastNotifiedFoodFocus;
-// Native 0x90: int m_iTurnLastNotifiedNeedHousing;
-// Native 0x94: int m_iTurnLastNotifiedNeedAmenities;
-// Native 0x98: int m_iNoFreshWaterHousing;
-// Native 0x9c: int m_iAddAmenityPerAdjacentLuxury;
-public:
-    // No separate body
-    void SetOtherGrowthModifier(GameCore::FixedPoint);
-    // No separate body
-    void ChangeUniversalFreshWaterHousingBonus(bool);
-    // XP2 declaration 0x288c220
-    void RestoreVisualState();
-    // XP2 declaration 0x288c230
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct City {

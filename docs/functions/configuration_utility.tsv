@@ -1,2 +1,2 @@
 rva	implementation	test	status	limits
-0x28ec460	c6::initialization::ConfigurationUtility::SetDefaultValue	tests/configuration_utility.cpp main	implemented	Signed integer overload. Uses the simulator PropertyMap.
+0x28ec460	c6::initialization::ConfigurationUtility::SetDefaultValue	tests/c6/initialization/configuration_utility.cpp main	implemented	Signed integer overload. Uses the simulator PropertyMap.

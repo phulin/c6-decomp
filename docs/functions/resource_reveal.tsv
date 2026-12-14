@@ -1,15 +1,15 @@
 rva	implementation	test	status	limits
-0x2b6c8d0	c6::resource_reveal::Resources::SetFreeResourceVisibility	tests/resource_reveal.cpp acquisition	implemented	Initialized viewer unlock vector.
-0x2b6c980	c6::resource_reveal::Resources::RevealResourceOnVisibleTiles	tests/resource_reveal.cpp visible_tiles, archived_research	implemented	Stock from builder world. External discovery subscribers and notification delivery.
-0x2b704f0	c6::resource_reveal::Resources::OnPlayerTechResearched	tests/resource_reveal.cpp acquisition, archived_research	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
-0x2b70650	c6::resource_reveal::Resources::OnPlayerCivicCulturevated	tests/resource_reveal.cpp acquisition	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
-0x2cc9eb0	c6::resource_reveal::Builder::IsStartingPlot	tests/resource_reveal.cpp placement	implemented	Initializer's starting-plot set.
-0x2d0c230	c6::resource_reveal::Builder::UpdateRevealedAt	tests/resource_reveal.cpp visibility_updates	implemented	64 gameplay slots and observer. External report and signal subscribers.
-0x2d0c530	c6::resource_reveal::Builder::CanHaveResource	tests/resource_reveal.cpp placement, archived_research	implemented	Supplied definition rows and live lake query.
-0x2d0cbf0	c6::plot_yield::Resource::IsNoRiver	tests/resource_reveal.cpp placement	implemented	-
-0x2d0cc00	c6::plot_yield::Resource::IsLakeEligible	tests/resource_reveal.cpp placement	implemented	-
-0x2d0cc10	c6::plot_yield::Resource::IsRequiresRiver	tests/resource_reveal.cpp placement	implemented	-
-0x2d0cc20	c6::plot_yield::Resource::IsAdjacentToLand	tests/resource_reveal.cpp placement	implemented	-
-0x2d0cc30	c6::plot_yield::Feature::IsNoResource	tests/resource_reveal.cpp placement	implemented	-
-0x2d0cc60	c6::plot_yield::ResourceFeature::GetResourceType	tests/resource_reveal.cpp placement	implemented	-
-0x2d0cc70	c6::plot_yield::ResourceFeature::GetFeatureType	tests/resource_reveal.cpp placement	implemented	-
+0x2b6c8d0	c6::resource_reveal::Resources::SetFreeResourceVisibility	tests/c6/resource_reveal/resource_reveal.cpp acquisition	implemented	Initialized viewer unlock vector.
+0x2b6c980	c6::resource_reveal::Resources::RevealResourceOnVisibleTiles	tests/c6/resource_reveal/resource_reveal.cpp visible_tiles, archived_research	implemented	Stock from builder world. External discovery subscribers and notification delivery.
+0x2b704f0	c6::resource_reveal::Resources::OnPlayerTechResearched	tests/c6/resource_reveal/resource_reveal.cpp acquisition, archived_research	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
+0x2b70650	c6::resource_reveal::Resources::OnPlayerCivicCulturevated	tests/c6/resource_reveal/resource_reveal.cpp acquisition	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
+0x2cc9eb0	c6::resource_reveal::Builder::IsStartingPlot	tests/c6/resource_reveal/resource_reveal.cpp placement	implemented	Initializer's starting-plot set.
+0x2d0c230	c6::resource_reveal::Builder::UpdateRevealedAt	tests/c6/resource_reveal/resource_reveal.cpp visibility_updates	implemented	64 gameplay slots and observer. External report and signal subscribers.
+0x2d0c530	c6::resource_reveal::Builder::CanHaveResource	tests/c6/resource_reveal/resource_reveal.cpp placement, archived_research	implemented	Supplied definition rows and live lake query.
+0x2d0cbf0	c6::plot_yield::Resource::IsNoRiver	tests/c6/resource_reveal/resource_reveal.cpp placement	implemented	-
+0x2d0cc00	c6::plot_yield::Resource::IsLakeEligible	tests/c6/resource_reveal/resource_reveal.cpp placement	implemented	-
+0x2d0cc10	c6::plot_yield::Resource::IsRequiresRiver	tests/c6/resource_reveal/resource_reveal.cpp placement	implemented	-
+0x2d0cc20	c6::plot_yield::Resource::IsAdjacentToLand	tests/c6/resource_reveal/resource_reveal.cpp placement	implemented	-
+0x2d0cc30	c6::plot_yield::Feature::IsNoResource	tests/c6/resource_reveal/resource_reveal.cpp placement	implemented	-
+0x2d0cc60	c6::plot_yield::ResourceFeature::GetResourceType	tests/c6/resource_reveal/resource_reveal.cpp placement	implemented	-
+0x2d0cc70	c6::plot_yield::ResourceFeature::GetFeatureType	tests/c6/resource_reveal/resource_reveal.cpp placement	implemented	-

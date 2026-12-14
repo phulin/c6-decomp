@@ -235,7 +235,7 @@ catalog and editor checks use synthetic records.
 
 ## Verification and limits
 
-`tests/starting_grants.cpp` checks the four unit IDs, type indices and
+`tests/c6/initialization/starting_grants.cpp` checks the four unit IDs, type indices and
 coordinates from `c6-re/evidence/linux/early-new-game-attempt-49619.json`
 before PostInitialize. The fixture supplies the two start coordinates on
 a 44 by 26 cylinder and permits all neighbors. Both warriors move one tile

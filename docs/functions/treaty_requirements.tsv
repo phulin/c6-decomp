@@ -1,64 +1,64 @@
 rva	implementation	test	status	limits
-0x2373f90	c6::requirements::Ally::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x2373fb0	c6::requirements::Ally::OnInitialize	tests/treaty_requirements.cpp friendships	implemented	Caller supplies event dispatch.
-0x2374060	c6::requirements::Ally::Test	tests/treaty_requirements.cpp friendships	implemented	-
-0x23740f0	c6::requirements::Ally::OnPlayerTurnStart	tests/treaty_requirements.cpp friendships	implemented	-
-0x23783c0	c6::requirements::DeclaredFriend::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x23783e0	c6::requirements::DeclaredFriend::OnInitialize	tests/treaty_requirements.cpp friendships	implemented	Caller supplies event dispatch.
-0x23785c0	c6::requirements::DeclaredFriend::Test	tests/treaty_requirements.cpp friendships	implemented	-
-0x2378650	c6::requirements::DeclaredFriend::OnPlayerTurnStart	tests/treaty_requirements.cpp friendships	implemented	-
-0x23786a0	c6::requirements::DeclaredFriend::OnDeclareFriendship	tests/treaty_requirements.cpp friendships	implemented	-
-0x2378730	c6::requirements::DefensivePact::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x2378750	c6::requirements::DefensivePact::OnInitialize	tests/treaty_requirements.cpp directed	implemented	Caller supplies event dispatch.
-0x2378900	c6::requirements::DefensivePact::Test	tests/treaty_requirements.cpp directed	implemented	-
-0x2378990	c6::requirements::DefensivePact::OnDefensivePactEstablished	tests/treaty_requirements.cpp directed	implemented	-
-0x2378a30	c6::requirements::Delegation::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x2378a50	c6::requirements::Delegation::OnInitialize	tests/treaty_requirements.cpp directed	implemented	Caller supplies event dispatch.
-0x2378c20	c6::requirements::Delegation::Test	tests/treaty_requirements.cpp directed	implemented	-
-0x2378cb0	c6::requirements::Delegation::OnDelegationEstablished	tests/treaty_requirements.cpp directed	implemented	-
-0x2378d50	c6::requirements::DemandReceived::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x2378d70	c6::requirements::DemandReceived::OnInitialize	tests/treaty_requirements.cpp demand	implemented	Caller supplies event dispatch.
-0x2378ea0	c6::requirements::DemandReceived::Test	tests/treaty_requirements.cpp demand	implemented	-
-0x2378f70	c6::requirements::DemandReceived::OnDemandReceived	tests/treaty_requirements.cpp demand	implemented	-
-0x2379010	c6::requirements::Denounced::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x2379030	c6::requirements::Denounced::OnInitialize	tests/treaty_requirements.cpp directed	implemented	Caller supplies event dispatch.
-0x2379200	c6::requirements::Denounced::Test	tests/treaty_requirements.cpp directed	implemented	-
-0x2379290	c6::requirements::Denounced::OnPlayerDenounced	tests/treaty_requirements.cpp directed	implemented	-
-0x23792e0	c6::requirements::Denounced::OnPlayerDenounceEnded	tests/treaty_requirements.cpp directed	implemented	-
-0x2379330	c6::requirements::DenouncedFriend::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x2379350	c6::requirements::DenouncedFriend::OnInitialize	tests/treaty_requirements.cpp friendships	implemented	Caller supplies event dispatch.
-0x2379480	c6::requirements::DenouncedFriend::Test	tests/treaty_requirements.cpp friendships	implemented	-
-0x23795a0	c6::requirements::DenouncedFriend::OnPlayerTurnStart	tests/treaty_requirements.cpp friendships	implemented	-
-0x23799d0	c6::requirements::EspionageIntrusionDetected::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x23799f0	c6::requirements::EspionageIntrusionDetected::OnInitialize	tests/treaty_requirements.cpp intrusion	implemented	Caller supplies event dispatch.
-0x2379b20	c6::requirements::EspionageIntrusionDetected::Test	tests/treaty_requirements.cpp intrusion	implemented	-
-0x2379b30	c6::requirements::EspionageIntrusionDetected::OnEspionageDetected	tests/treaty_requirements.cpp intrusion	implemented	-
-0x237aac0	c6::requirements::HadFriendlyMeeting::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x237aae0	c6::requirements::HadFriendlyMeeting::OnInitialize	tests/treaty_requirements.cpp friendships	implemented	Caller supplies event dispatch.
-0x237ac10	c6::requirements::HadFriendlyMeeting::Test	tests/treaty_requirements.cpp friendships	implemented	-
-0x237aca0	c6::requirements::HadFriendlyMeeting::OnPlayersMet	tests/treaty_requirements.cpp friendships	implemented	-
-0x237ae60	c6::requirements::OpenBorders::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x237ae80	c6::requirements::OpenBorders::OnInitialize	tests/treaty_requirements.cpp borders	implemented	Caller supplies event dispatch.
-0x237b1d0	c6::requirements::OpenBorders::Test	tests/treaty_requirements.cpp borders	implemented	-
-0x237b2c0	c6::requirements::OpenBorders::OnOpenBordersEstablished	tests/treaty_requirements.cpp borders	implemented	-
-0x237b360	c6::requirements::OpenBorders::OnPlayerTurnStarted	tests/treaty_requirements.cpp borders	implemented	-
-0x23914b0	c6::requirements::ResidentEmbassy::GetTypeName	tests/treaty_requirements.cpp registration	implemented	-
-0x23914d0	c6::requirements::ResidentEmbassy::OnInitialize	tests/treaty_requirements.cpp directed	implemented	Caller supplies event dispatch.
-0x2391680	c6::requirements::ResidentEmbassy::Test	tests/treaty_requirements.cpp directed	implemented	-
-0x2391710	c6::requirements::ResidentEmbassy::OnResidentEmbassyEstablished	tests/treaty_requirements.cpp directed	implemented	-
-0x23fd300	c6::requirements::Ally::OnInitialize lambda OnPlayerTurnStart	tests/treaty_requirements.cpp friendships	implemented	-
-0x23feed0	c6::requirements::DeclaredFriend::OnInitialize lambda OnPlayerTurnStart	tests/treaty_requirements.cpp friendships	implemented	-
-0x23fefb0	c6::requirements::DeclaredFriend::OnInitialize lambda OnDeclareFriendship	tests/treaty_requirements.cpp friendships	implemented	-
-0x23ff090	c6::requirements::DefensivePact::OnInitialize lambda OnDefensivePactEstablished	tests/treaty_requirements.cpp directed	implemented	-
-0x23ff190	c6::requirements::Delegation::OnInitialize lambda OnDelegationEstablished	tests/treaty_requirements.cpp directed	implemented	-
-0x23ff290	c6::requirements::Delegation::OnInitialize lambda OnDelegationEstablished	tests/treaty_requirements.cpp directed	implemented	-
-0x23ff390	c6::requirements::DemandReceived::OnInitialize lambda OnDemandReceived	tests/treaty_requirements.cpp demand	implemented	-
-0x23ff490	c6::requirements::Denounced::OnInitialize lambda OnPlayerDenounced	tests/treaty_requirements.cpp directed	implemented	-
-0x23ff580	c6::requirements::Denounced::OnInitialize lambda OnPlayerDenounceEnded	tests/treaty_requirements.cpp directed	implemented	-
-0x23ff670	c6::requirements::DenouncedFriend::OnInitialize lambda OnPlayerTurnStart	tests/treaty_requirements.cpp friendships	implemented	-
-0x23ff830	c6::requirements::EspionageIntrusionDetected::OnInitialize lambda OnEspionageDetected	tests/treaty_requirements.cpp intrusion	implemented	-
-0x23ffd70	c6::requirements::HadFriendlyMeeting::OnInitialize lambda OnPlayersMet	tests/treaty_requirements.cpp friendships	implemented	-
-0x23ffe70	c6::requirements::OpenBorders::OnInitialize lambda OnOpenBordersEstablished	tests/treaty_requirements.cpp borders	implemented	-
-0x23fff70	c6::requirements::OpenBorders::OnInitialize lambda OnPlayerTurnStarted	tests/treaty_requirements.cpp borders	implemented	-
-0x2407d80	c6::requirements::ResidentEmbassy::OnInitialize lambda OnResidentEmbassyEstablished	tests/treaty_requirements.cpp directed	implemented	-
-0x2aaa550	c6::requirements::OpenBorders::GetTurnsSinceOpenBordersEnded	tests/treaty_requirements.cpp borders	implemented	-
+0x2373f90	c6::requirements::Ally::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x2373fb0	c6::requirements::Ally::OnInitialize	tests/c6/requirements/treaty.cpp friendships	implemented	Caller supplies event dispatch.
+0x2374060	c6::requirements::Ally::Test	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23740f0	c6::requirements::Ally::OnPlayerTurnStart	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23783c0	c6::requirements::DeclaredFriend::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x23783e0	c6::requirements::DeclaredFriend::OnInitialize	tests/c6/requirements/treaty.cpp friendships	implemented	Caller supplies event dispatch.
+0x23785c0	c6::requirements::DeclaredFriend::Test	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x2378650	c6::requirements::DeclaredFriend::OnPlayerTurnStart	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23786a0	c6::requirements::DeclaredFriend::OnDeclareFriendship	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x2378730	c6::requirements::DefensivePact::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x2378750	c6::requirements::DefensivePact::OnInitialize	tests/c6/requirements/treaty.cpp directed	implemented	Caller supplies event dispatch.
+0x2378900	c6::requirements::DefensivePact::Test	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x2378990	c6::requirements::DefensivePact::OnDefensivePactEstablished	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x2378a30	c6::requirements::Delegation::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x2378a50	c6::requirements::Delegation::OnInitialize	tests/c6/requirements/treaty.cpp directed	implemented	Caller supplies event dispatch.
+0x2378c20	c6::requirements::Delegation::Test	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x2378cb0	c6::requirements::Delegation::OnDelegationEstablished	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x2378d50	c6::requirements::DemandReceived::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x2378d70	c6::requirements::DemandReceived::OnInitialize	tests/c6/requirements/treaty.cpp demand	implemented	Caller supplies event dispatch.
+0x2378ea0	c6::requirements::DemandReceived::Test	tests/c6/requirements/treaty.cpp demand	implemented	-
+0x2378f70	c6::requirements::DemandReceived::OnDemandReceived	tests/c6/requirements/treaty.cpp demand	implemented	-
+0x2379010	c6::requirements::Denounced::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x2379030	c6::requirements::Denounced::OnInitialize	tests/c6/requirements/treaty.cpp directed	implemented	Caller supplies event dispatch.
+0x2379200	c6::requirements::Denounced::Test	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x2379290	c6::requirements::Denounced::OnPlayerDenounced	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x23792e0	c6::requirements::Denounced::OnPlayerDenounceEnded	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x2379330	c6::requirements::DenouncedFriend::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x2379350	c6::requirements::DenouncedFriend::OnInitialize	tests/c6/requirements/treaty.cpp friendships	implemented	Caller supplies event dispatch.
+0x2379480	c6::requirements::DenouncedFriend::Test	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23795a0	c6::requirements::DenouncedFriend::OnPlayerTurnStart	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23799d0	c6::requirements::EspionageIntrusionDetected::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x23799f0	c6::requirements::EspionageIntrusionDetected::OnInitialize	tests/c6/requirements/treaty.cpp intrusion	implemented	Caller supplies event dispatch.
+0x2379b20	c6::requirements::EspionageIntrusionDetected::Test	tests/c6/requirements/treaty.cpp intrusion	implemented	-
+0x2379b30	c6::requirements::EspionageIntrusionDetected::OnEspionageDetected	tests/c6/requirements/treaty.cpp intrusion	implemented	-
+0x237aac0	c6::requirements::HadFriendlyMeeting::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x237aae0	c6::requirements::HadFriendlyMeeting::OnInitialize	tests/c6/requirements/treaty.cpp friendships	implemented	Caller supplies event dispatch.
+0x237ac10	c6::requirements::HadFriendlyMeeting::Test	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x237aca0	c6::requirements::HadFriendlyMeeting::OnPlayersMet	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x237ae60	c6::requirements::OpenBorders::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x237ae80	c6::requirements::OpenBorders::OnInitialize	tests/c6/requirements/treaty.cpp borders	implemented	Caller supplies event dispatch.
+0x237b1d0	c6::requirements::OpenBorders::Test	tests/c6/requirements/treaty.cpp borders	implemented	-
+0x237b2c0	c6::requirements::OpenBorders::OnOpenBordersEstablished	tests/c6/requirements/treaty.cpp borders	implemented	-
+0x237b360	c6::requirements::OpenBorders::OnPlayerTurnStarted	tests/c6/requirements/treaty.cpp borders	implemented	-
+0x23914b0	c6::requirements::ResidentEmbassy::GetTypeName	tests/c6/requirements/treaty.cpp registration	implemented	-
+0x23914d0	c6::requirements::ResidentEmbassy::OnInitialize	tests/c6/requirements/treaty.cpp directed	implemented	Caller supplies event dispatch.
+0x2391680	c6::requirements::ResidentEmbassy::Test	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x2391710	c6::requirements::ResidentEmbassy::OnResidentEmbassyEstablished	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x23fd300	c6::requirements::Ally::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23feed0	c6::requirements::DeclaredFriend::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23fefb0	c6::requirements::DeclaredFriend::OnInitialize lambda OnDeclareFriendship	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23ff090	c6::requirements::DefensivePact::OnInitialize lambda OnDefensivePactEstablished	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x23ff190	c6::requirements::Delegation::OnInitialize lambda OnDelegationEstablished	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x23ff290	c6::requirements::Delegation::OnInitialize lambda OnDelegationEstablished	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x23ff390	c6::requirements::DemandReceived::OnInitialize lambda OnDemandReceived	tests/c6/requirements/treaty.cpp demand	implemented	-
+0x23ff490	c6::requirements::Denounced::OnInitialize lambda OnPlayerDenounced	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x23ff580	c6::requirements::Denounced::OnInitialize lambda OnPlayerDenounceEnded	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x23ff670	c6::requirements::DenouncedFriend::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23ff830	c6::requirements::EspionageIntrusionDetected::OnInitialize lambda OnEspionageDetected	tests/c6/requirements/treaty.cpp intrusion	implemented	-
+0x23ffd70	c6::requirements::HadFriendlyMeeting::OnInitialize lambda OnPlayersMet	tests/c6/requirements/treaty.cpp friendships	implemented	-
+0x23ffe70	c6::requirements::OpenBorders::OnInitialize lambda OnOpenBordersEstablished	tests/c6/requirements/treaty.cpp borders	implemented	-
+0x23fff70	c6::requirements::OpenBorders::OnInitialize lambda OnPlayerTurnStarted	tests/c6/requirements/treaty.cpp borders	implemented	-
+0x2407d80	c6::requirements::ResidentEmbassy::OnInitialize lambda OnResidentEmbassyEstablished	tests/c6/requirements/treaty.cpp directed	implemented	-
+0x2aaa550	c6::requirements::OpenBorders::GetTurnsSinceOpenBordersEnded	tests/c6/requirements/treaty.cpp borders	implemented	-

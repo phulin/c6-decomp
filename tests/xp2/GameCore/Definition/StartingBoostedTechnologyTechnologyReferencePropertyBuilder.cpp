@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/StartingBoostedTechnologyTechnologyReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2321180 StartingBoostedTechnologyTechnologyReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2321190 StartingBoostedTechnologyTechnologyReferencePropertyBuilder::AssignProperty

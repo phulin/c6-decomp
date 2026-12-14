@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
-0x2a56460	c6::player_effects::BonusComponent::Get(Id)	tests/initialization.cpp test_bonus_components	implemented	-
-0x2a56490	c6::player_effects::BonusComponent::Get(player*)	tests/initialization.cpp test_bonus_components	implemented	-
-0x2a564b0	c6::player_effects::BonusComponent::Get(player&)	tests/initialization.cpp test_bonus_components	implemented	-
-0x2a564d0	c6::player_effects::BonusComponent::Edit(Id)	tests/initialization.cpp test_bonus_components	implemented	-
-0x2a56500	c6::player_effects::BonusComponent::Edit(player*)	tests/initialization.cpp test_bonus_components	implemented	-
-0x2a56520	c6::player_effects::BonusComponent::Edit(player&)	tests/initialization.cpp test_bonus_components	implemented	-
-0x2a56540	c6::player_effects::BonusComponent::Register	tests/initialization.cpp test_bonus_components	implemented	-
-0x2a565b0	c6::player_effects::BonusComponent::Create	tests/initialization.cpp test_bonus_components	implemented	C++ allocation and game-scoped dependencies.
-0x2a567c0	c6::player_effects::Bonuses::Initialize	tests/player_bonuses.cpp lifecycle	implemented	-
-0x2a56840	c6::player_effects::Bonuses::Uninitialize	tests/player_bonuses.cpp lifecycle	implemented	-
-0x2a56850	c6::player_effects::Bonuses::Reset	tests/player_bonuses.cpp lifecycle	implemented	Caller supplies government bonus hashes in definition order.
-0x2aee680	c6::eras::PlayerEras::Uninitialize	tests/eras.cpp TestLifecycle	implemented	-
-0x2aee6c0	c6::eras::PlayerEras::Initialize	tests/eras.cpp TestLifecycle	implemented	-
-0x2bf1400	c6::elimination::PlayerRules::Initialize	tests/elimination.cpp test_introduction	implemented	-
-0x2bf1410	c6::elimination::PlayerRules::InitializePostLoad	tests/elimination.cpp test_introduction	implemented	-
-0x2bf1de0	c6::elimination::PlayerRules::PlayerIntroduced	tests/elimination.cpp test_introduction	implemented	Host binds report and signal consumers.
-0x2bf2020	c6::elimination::PlayerRules::GetID	tests/elimination.cpp test_introduction	implemented	-
+0x2a56460	c6::player_effects::BonusComponent::Get(Id)	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	-
+0x2a56490	c6::player_effects::BonusComponent::Get(player*)	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	-
+0x2a564b0	c6::player_effects::BonusComponent::Get(player&)	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	-
+0x2a564d0	c6::player_effects::BonusComponent::Edit(Id)	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	-
+0x2a56500	c6::player_effects::BonusComponent::Edit(player*)	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	-
+0x2a56520	c6::player_effects::BonusComponent::Edit(player&)	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	-
+0x2a56540	c6::player_effects::BonusComponent::Register	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	-
+0x2a565b0	c6::player_effects::BonusComponent::Create	tests/c6/initialization/initialization.cpp test_bonus_components	implemented	C++ allocation and game-scoped dependencies.
+0x2a567c0	c6::player_effects::Bonuses::Initialize	tests/c6/player_effects/player_bonuses.cpp lifecycle	implemented	-
+0x2a56840	c6::player_effects::Bonuses::Uninitialize	tests/c6/player_effects/player_bonuses.cpp lifecycle	implemented	-
+0x2a56850	c6::player_effects::Bonuses::Reset	tests/c6/player_effects/player_bonuses.cpp lifecycle	implemented	Caller supplies government bonus hashes in definition order.
+0x2aee680	c6::eras::PlayerEras::Uninitialize	tests/c6/eras/eras.cpp TestLifecycle	implemented	-
+0x2aee6c0	c6::eras::PlayerEras::Initialize	tests/c6/eras/eras.cpp TestLifecycle	implemented	-
+0x2bf1400	c6::elimination::PlayerRules::Initialize	tests/c6/elimination/elimination.cpp test_introduction	implemented	-
+0x2bf1410	c6::elimination::PlayerRules::InitializePostLoad	tests/c6/elimination/elimination.cpp test_introduction	implemented	-
+0x2bf1de0	c6::elimination::PlayerRules::PlayerIntroduced	tests/c6/elimination/elimination.cpp test_introduction	implemented	Host binds report and signal consumers.
+0x2bf2020	c6::elimination::PlayerRules::GetID	tests/c6/elimination/elimination.cpp test_introduction	implemented	-

@@ -82,7 +82,7 @@ dedication quests and emergency happenings. Reciprocal player events also
 match reversed pairs. Only Pride Moment Recorded calls the base duplicate
 check before comparing its extra key. These checks run on the candidate.
 The [function records](functions/reporting_notification.tsv) and
-[direct tests](../tests/reporting_notification.cpp) cover the 25 send,
+[direct tests](../tests/c6/reporting_notification.cpp) cover the 25 send,
 initialization, field and duplicate routines. Tests include research boost
 delivery through the existing observer, city production blocker expiry and a
 synthetic player defeat payload. They use static Linux XP2 instructions and
@@ -159,7 +159,7 @@ manager and instance vtable address points are `0x3af6300` and `0x3af6238`.
 
 ## Verification and limits
 
-`tests/blocking.cpp` exercises instruction-derived cases and callback order.
+`tests/c6/blocking.cpp` exercises instruction-derived cases and callback order.
 The archived catalog at
 `c6-re/artifacts/linux-policy-obsolescence/native-1/rules/gameplay.sqlite`
 (SHA-256 `c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e`)
@@ -169,7 +169,7 @@ The same catalog lists six automatic definitions in row order. The
 government test uses Choose Tech, Command Units, City Range Attack,
 Consider Government Change, Fill Civic Slot and Choose Civic in that
 order and verifies blocker changes as decisions are resolved.
-`tests/city_range_attack.cpp` tests the live range query with visibility
+`tests/c6/city_combat/city_range_attack.cpp` tests the live range query with visibility
 changes and asserts unchanged RNG. These refresh tests use synthetic state.
 
 A separate offline spot check used
@@ -231,7 +231,7 @@ components through `PlayerDecisions::sources`. Bind the components needed
 by the owner's pending records. Send a definition and a non-automatic
 request through `Create` and `Send` when the gameplay event occurs.
 After the external player acts, refresh with the same sources. The
-[turn test](../tests/turn.cpp) connects the influence observer's send and
+[turn test](../tests/c6/turn.cpp) connects the influence observer's send and
 update signals to the manager and processor. Considering the envoy choice
 clears the blocker and leaves the token available. The host still sends
 the signals and supplies the choices.
@@ -262,7 +262,7 @@ Keep the proposal definitions, emergency definitions, turn and current
 segment synchronized. The regular and special segments skip the search.
 
 The [function records](functions/decision_expiry.tsv) and
-[tests](../tests/decision_expiry.cpp) cover the pinned Linux XP2 expiry
+[tests](../tests/c6/decision_expiry.cpp) cover the pinned Linux XP2 expiry
 callbacks, associated overrides and decision queries. The checks use
 synthetic state and static control flow. The second founder lookup at
 `0x2d2a178` requires a positive type after a missing founder, which cannot

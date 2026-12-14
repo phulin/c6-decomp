@@ -1,14 +1,14 @@
 rva	implementation	test	status	limits
-0x20bcfa0	c6::CaptureDistrict::IsMarkedForDelete	tests/rebase.cpp slots	implemented	Live district flag.
-0x20e82e0	c6::RebaseMember::GetComponentID	tests/rebase.cpp slots	implemented	Turn unit owner and ID.
-0x26b04a0	c6::Rebase::TryReBase	tests/rebase.cpp try_rebase, forced	implemented	Uses the first available plot only.
-0x26b05c0	c6::Rebase::ReBaseUnit	tests/rebase.cpp rebase_unit, carrier_move	implemented	Owner roster, live unit container and Move To services. Localization omitted.
-0x26b0aa0	c6::Rebase::MoveUnit	tests/rebase.cpp placement	implemented	Uses live formation movement.
-0x26b0b20	c6::Rebase::PlaceUnit	tests/rebase.cpp placement	implemented	Uses shared placement with the aircraft adapter.
-0x26b11a0	c6::CaptureDefinition::GetAirSlots	tests/rebase.cpp slots	implemented	Improvement definition.
-0x291f5a0	c6::CaptureDistrict::GetAirSlots	tests/rebase.cpp slots, tests/player_effects.cpp air_slots	implemented	Definition slots and the live district modifier when bound.
-0x2a4e7d0	c6::Rebase::GetUnits	tests/rebase.cpp rebase_unit	implemented	Coordinate overload uses layer zero.
-0x2bee230	c6::Rebase::GetReBaseLocations	tests/rebase.cpp locations	implemented	Ordered owner records, valid cities and nonnegative search radius.
-0x2beedb0	c6::Rebase::InspectImprovement	tests/rebase.cpp inspect	implemented	Owner visibility supplied. Occupation uses the improvement type.
-0x2c291b0	c6::RebaseMember::GetAirSlots	tests/rebase.cpp slots	implemented	Optional definition slots and signed adjustment.
-0x2c41520	c6::Rebase::SetAirUnit	tests/rebase.cpp placement, try_rebase, tests/deploy_operations.cpp start, queue_and_return	implemented	Shared UnitPlacement::Set with live turn unit, ground roster, pairing and optional grants. Supply visibility and entry listeners.
+0x20bcfa0	c6::CaptureDistrict::IsMarkedForDelete	tests/c6/rebase.cpp slots	implemented	Live district flag.
+0x20e82e0	c6::RebaseMember::GetComponentID	tests/c6/rebase.cpp slots	implemented	Turn unit owner and ID.
+0x26b04a0	c6::Rebase::TryReBase	tests/c6/rebase.cpp try_rebase, forced	implemented	Uses the first available plot only.
+0x26b05c0	c6::Rebase::ReBaseUnit	tests/c6/rebase.cpp rebase_unit, carrier_move	implemented	Owner roster, live unit container and Move To services. Localization omitted.
+0x26b0aa0	c6::Rebase::MoveUnit	tests/c6/rebase.cpp placement	implemented	Uses live formation movement.
+0x26b0b20	c6::Rebase::PlaceUnit	tests/c6/rebase.cpp placement	implemented	Uses shared placement with the aircraft adapter.
+0x26b11a0	c6::CaptureDefinition::GetAirSlots	tests/c6/rebase.cpp slots	implemented	Improvement definition.
+0x291f5a0	c6::CaptureDistrict::GetAirSlots	tests/c6/rebase.cpp slots, tests/c6/player_effects/player_effects.cpp air_slots	implemented	Definition slots and the live district modifier when bound.
+0x2a4e7d0	c6::Rebase::GetUnits	tests/c6/rebase.cpp rebase_unit	implemented	Coordinate overload uses layer zero.
+0x2bee230	c6::Rebase::GetReBaseLocations	tests/c6/rebase.cpp locations	implemented	Ordered owner records, valid cities and nonnegative search radius.
+0x2beedb0	c6::Rebase::InspectImprovement	tests/c6/rebase.cpp inspect	implemented	Owner visibility supplied. Occupation uses the improvement type.
+0x2c291b0	c6::RebaseMember::GetAirSlots	tests/c6/rebase.cpp slots	implemented	Optional definition slots and signed adjustment.
+0x2c41520	c6::Rebase::SetAirUnit	tests/c6/rebase.cpp placement, try_rebase, tests/c6/deploy_operations/deploy_operations.cpp start, queue_and_return	implemented	Shared UnitPlacement::Set with live turn unit, ground roster, pairing and optional grants. Supply visibility and entry listeners.

@@ -1,37 +1,37 @@
 rva	implementation	test	status	limits
-0x28e4da0	c6::initialization::Configuration::IsPlayByCloud	tests/leader_setup.cpp test_slots	implemented	-
-0x28e4dd0	c6::initialization::Configuration::IsTeamInUse	tests/leader_setup.cpp test_teams	implemented	-
-0x28e4ed0	c6::initialization::Configuration::GetParticipatingPlayerCount	tests/leader_setup.cpp test_slots	implemented	-
-0x28e5170	c6::initialization::Configuration::GetHiddenPlayerCount	tests/leader_setup.cpp test_slots	implemented	-
-0x28e55a0	c6::initialization::Configuration::UpdateMissingTeams	tests/leader_setup.cpp test_teams	implemented	-
-0x28e6f60	c6::initialization::LeaderSetup::NO_BARBARIANS	tests/leader_setup.cpp test_global_slots	implemented	Uses decoded game flags and supplied civilization definitions.
-0x28e7180	c6::initialization::LeaderSetup::CITY_STATE_COUNT	tests/leader_setup.cpp test_city_state_count	implemented	Configuration represents an absent count by -1.
-0x28e72b0	c6::initialization::LeaderSetup::AddCityStates	tests/leader_setup.cpp test_add_city_states	implemented	Dense definition rows. Presentation strings excluded.
-0x28e7460	c6::initialization::LeaderSetup::RandomCityStates	tests/leader_setup.cpp test_random_city_states	implemented	Dense definition rows. Presentation strings excluded.
-0x28e7690	c6::initialization::LeaderSetup::GetShuffledAvailableCityStates	tests/leader_setup.cpp test_shuffle	implemented	-
-0x28e7840	c6::initialization::LeaderSetup::FREE_CITIES	tests/leader_setup.cpp test_global_slots	implemented	Uses decoded game flags and supplied civilization definitions.
-0x28e7a60	c6::initialization::LeaderSetup::GetPossibleCityStates	tests/leader_setup.cpp test_possible_city_states	implemented	Host supplies map-specific rows and resolved targeting and allowance predicates.
-0x28e8960	c6::initialization::LeaderSetup::ExcludedCityState	tests/leader_setup.cpp test_possible_city_states	implemented	Resolved exclusion indices.
-0x28e8a90	c6::utilities::ShuffleArray	tests/leader_setup.cpp test_shuffle	implemented	Signed count, unsigned elements. Caller supplies a buffer covering the positive count.
-0x28eafc0	c6::initialization::Slot::SetSlotStatus	tests/leader_setup.cpp test_slots	implemented	Caller passes the owning configuration or null for detached slots.
-0x28eb0d0	c6::initialization::Slot::SetCivilizationTypeName	tests/leader_setup.cpp test_names	implemented	ASCII keywords and null-terminated type names.
-0x28eb3b0	c6::initialization::LeaderSetup::SetCivilizationDefaults	tests/leader_setup.cpp test_defaults	implemented	Uses supplied link order, civilization definitions and historical agenda rows.
-0x28eb7a0	c6::initialization::Slot::SetLeaderTypeName	tests/leader_setup.cpp test_names	implemented	ASCII keywords and null-terminated type names.
-0x28ebd10	c6::initialization::Slot::SetTeam	tests/leader_setup.cpp test_teams	implemented	-1 represents an absent team.
-0x28ebda0	c6::initialization::Slot::SetHandicapTypeID	tests/leader_setup.cpp test_slots	implemented	-1 represents an absent override. Dense definition indices.
-0x28ec2a0	c6::initialization::Slot::IsHidden	tests/leader_setup.cpp test_slots	implemented	-
-0x29f8760	c6::initialization::LeaderSetup::ResolveDependentValues	tests/leader_setup.cpp test_dependent_values, test_startup	implemented	Uses partial civilization defaults and global player setup.
-0x29f8870	c6::initialization::LeaderSetup::GetAllPossibleLeaders	tests/leader_setup.cpp test_pool	implemented	Loaded rows with non-null type names. Supplied order for ties within a leader.
-0x29f89d0	c6::initialization::LeaderSetup::ResolveRandomLeaderForPlayer	tests/leader_setup.cpp test_resolution, test_custom	implemented	Empty final pool throws after the native draw. Logging omitted.
-0x29f8df0	c6::initialization::LeaderSetup::ResolveRandomLeader	tests/leader_setup.cpp test_resolution	implemented	-
-0x29f8e70	c6::initialization::LeaderSetup::ResolveRandomLeaderForPlayerFromCustomPool	tests/leader_setup.cpp test_custom	implemented	Valid configuration provider with decoded exclusion maps. Empty final pool throws after the native draw.
-0x29f94e0	c6::initialization::LeaderSetup::GetPossibleValuesForPlayer	tests/leader_setup.cpp test_pool	implemented	Decoded string value and ordered non-null link rows.
-0x29f9970	c6::initialization::LeaderSetup::PickRandomLeader_DistinctCivilization	tests/leader_setup.cpp test_picks	implemented	All weights one. Loaded duplicate rows.
-0x29fa300	c6::initialization::LeaderSetup::PickRandomLeader_DistinctLeader	tests/leader_setup.cpp test_picks	implemented	All weights one. Loaded duplicate rows.
-0x29fa8c0	c6::initialization::LeaderSetup::PickRandomLeader	tests/leader_setup.cpp test_picks	implemented	All weights one.
-0x29faa40	c6::initialization::LeaderSetup::LeaderValue	tests/leader_setup.cpp test_pool	implemented	Last-colon transform from GetPossibleValuesForPlayer.
-0x29fac30	c6::initialization::LeaderSetup::LeaderInUse	tests/leader_setup.cpp test_in_use	implemented	Symmetric one-hop aliases. Logging omitted.
-0x29fad60	c6::initialization::LeaderSetup::CivilizationInUse	tests/leader_setup.cpp test_in_use	implemented	Symmetric one-hop aliases. Logging omitted.
-0x29fb0c0	c6::initialization::LeaderSetup::CandidateCivilization	tests/leader_setup.cpp test_picks	implemented	Copy by pool index.
-0x29fb280	c6::initialization::LeaderSetup::CandidateLeaderInUse	tests/leader_setup.cpp test_picks	implemented	Forwards participant and alias lookup.
-0x29fb2a0	c6::initialization::LeaderSetup::CandidateLeader	tests/leader_setup.cpp test_picks	implemented	Copy from leader pair.
+0x28e4da0	c6::initialization::Configuration::IsPlayByCloud	tests/c6/initialization/leader_setup.cpp test_slots	implemented	-
+0x28e4dd0	c6::initialization::Configuration::IsTeamInUse	tests/c6/initialization/leader_setup.cpp test_teams	implemented	-
+0x28e4ed0	c6::initialization::Configuration::GetParticipatingPlayerCount	tests/c6/initialization/leader_setup.cpp test_slots	implemented	-
+0x28e5170	c6::initialization::Configuration::GetHiddenPlayerCount	tests/c6/initialization/leader_setup.cpp test_slots	implemented	-
+0x28e55a0	c6::initialization::Configuration::UpdateMissingTeams	tests/c6/initialization/leader_setup.cpp test_teams	implemented	-
+0x28e6f60	c6::initialization::LeaderSetup::NO_BARBARIANS	tests/c6/initialization/leader_setup.cpp test_global_slots	implemented	Uses decoded game flags and supplied civilization definitions.
+0x28e7180	c6::initialization::LeaderSetup::CITY_STATE_COUNT	tests/c6/initialization/leader_setup.cpp test_city_state_count	implemented	Configuration represents an absent count by -1.
+0x28e72b0	c6::initialization::LeaderSetup::AddCityStates	tests/c6/initialization/leader_setup.cpp test_add_city_states	implemented	Dense definition rows. Presentation strings excluded.
+0x28e7460	c6::initialization::LeaderSetup::RandomCityStates	tests/c6/initialization/leader_setup.cpp test_random_city_states	implemented	Dense definition rows. Presentation strings excluded.
+0x28e7690	c6::initialization::LeaderSetup::GetShuffledAvailableCityStates	tests/c6/initialization/leader_setup.cpp test_shuffle	implemented	-
+0x28e7840	c6::initialization::LeaderSetup::FREE_CITIES	tests/c6/initialization/leader_setup.cpp test_global_slots	implemented	Uses decoded game flags and supplied civilization definitions.
+0x28e7a60	c6::initialization::LeaderSetup::GetPossibleCityStates	tests/c6/initialization/leader_setup.cpp test_possible_city_states	implemented	Host supplies map-specific rows and resolved targeting and allowance predicates.
+0x28e8960	c6::initialization::LeaderSetup::ExcludedCityState	tests/c6/initialization/leader_setup.cpp test_possible_city_states	implemented	Resolved exclusion indices.
+0x28e8a90	c6::utilities::ShuffleArray	tests/c6/initialization/leader_setup.cpp test_shuffle	implemented	Signed count, unsigned elements. Caller supplies a buffer covering the positive count.
+0x28eafc0	c6::initialization::Slot::SetSlotStatus	tests/c6/initialization/leader_setup.cpp test_slots	implemented	Caller passes the owning configuration or null for detached slots.
+0x28eb0d0	c6::initialization::Slot::SetCivilizationTypeName	tests/c6/initialization/leader_setup.cpp test_names	implemented	ASCII keywords and null-terminated type names.
+0x28eb3b0	c6::initialization::LeaderSetup::SetCivilizationDefaults	tests/c6/initialization/leader_setup.cpp test_defaults	implemented	Uses supplied link order, civilization definitions and historical agenda rows.
+0x28eb7a0	c6::initialization::Slot::SetLeaderTypeName	tests/c6/initialization/leader_setup.cpp test_names	implemented	ASCII keywords and null-terminated type names.
+0x28ebd10	c6::initialization::Slot::SetTeam	tests/c6/initialization/leader_setup.cpp test_teams	implemented	-1 represents an absent team.
+0x28ebda0	c6::initialization::Slot::SetHandicapTypeID	tests/c6/initialization/leader_setup.cpp test_slots	implemented	-1 represents an absent override. Dense definition indices.
+0x28ec2a0	c6::initialization::Slot::IsHidden	tests/c6/initialization/leader_setup.cpp test_slots	implemented	-
+0x29f8760	c6::initialization::LeaderSetup::ResolveDependentValues	tests/c6/initialization/leader_setup.cpp test_dependent_values, test_startup	implemented	Uses partial civilization defaults and global player setup.
+0x29f8870	c6::initialization::LeaderSetup::GetAllPossibleLeaders	tests/c6/initialization/leader_setup.cpp test_pool	implemented	Loaded rows with non-null type names. Supplied order for ties within a leader.
+0x29f89d0	c6::initialization::LeaderSetup::ResolveRandomLeaderForPlayer	tests/c6/initialization/leader_setup.cpp test_resolution, test_custom	implemented	Empty final pool throws after the native draw. Logging omitted.
+0x29f8df0	c6::initialization::LeaderSetup::ResolveRandomLeader	tests/c6/initialization/leader_setup.cpp test_resolution	implemented	-
+0x29f8e70	c6::initialization::LeaderSetup::ResolveRandomLeaderForPlayerFromCustomPool	tests/c6/initialization/leader_setup.cpp test_custom	implemented	Valid configuration provider with decoded exclusion maps. Empty final pool throws after the native draw.
+0x29f94e0	c6::initialization::LeaderSetup::GetPossibleValuesForPlayer	tests/c6/initialization/leader_setup.cpp test_pool	implemented	Decoded string value and ordered non-null link rows.
+0x29f9970	c6::initialization::LeaderSetup::PickRandomLeader_DistinctCivilization	tests/c6/initialization/leader_setup.cpp test_picks	implemented	All weights one. Loaded duplicate rows.
+0x29fa300	c6::initialization::LeaderSetup::PickRandomLeader_DistinctLeader	tests/c6/initialization/leader_setup.cpp test_picks	implemented	All weights one. Loaded duplicate rows.
+0x29fa8c0	c6::initialization::LeaderSetup::PickRandomLeader	tests/c6/initialization/leader_setup.cpp test_picks	implemented	All weights one.
+0x29faa40	c6::initialization::LeaderSetup::LeaderValue	tests/c6/initialization/leader_setup.cpp test_pool	implemented	Last-colon transform from GetPossibleValuesForPlayer.
+0x29fac30	c6::initialization::LeaderSetup::LeaderInUse	tests/c6/initialization/leader_setup.cpp test_in_use	implemented	Symmetric one-hop aliases. Logging omitted.
+0x29fad60	c6::initialization::LeaderSetup::CivilizationInUse	tests/c6/initialization/leader_setup.cpp test_in_use	implemented	Symmetric one-hop aliases. Logging omitted.
+0x29fb0c0	c6::initialization::LeaderSetup::CandidateCivilization	tests/c6/initialization/leader_setup.cpp test_picks	implemented	Copy by pool index.
+0x29fb280	c6::initialization::LeaderSetup::CandidateLeaderInUse	tests/c6/initialization/leader_setup.cpp test_picks	implemented	Forwards participant and alias lookup.
+0x29fb2a0	c6::initialization::LeaderSetup::CandidateLeader	tests/c6/initialization/leader_setup.cpp test_picks	implemented	Copy from leader pair.

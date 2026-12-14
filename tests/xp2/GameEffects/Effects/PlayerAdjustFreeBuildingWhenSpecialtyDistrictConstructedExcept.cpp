@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept.hpp"
+
+// XP2 test 0x2370010 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeName
+// XP2 test 0x2370020 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeInfo
+// XP2 test 0x2434be0 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::~PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept
+// XP2 test 0x24f6680 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept

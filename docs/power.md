@@ -1,6 +1,6 @@
 # Power from strategic resources
 
-[Player resource maintenance](../src/power.cpp) resets the player's per-resource power demand,
+[Player resource maintenance](../src/c6/power.cpp) resets the player's per-resource power demand,
 pays [building maintenance](stockpile.md) and runs power conversion. Bind `PlayerUpkeep::power`
 to a [PowerNetwork](../include/c6/power.hpp) for the same player. Use the city's live
 `CityTurnState::power`, building collection, queue and [power rules](city_turn.md) in each
@@ -63,7 +63,7 @@ would reach a native integer division by zero. The C++ implementation throws
 `std::domain_error` in that case. Component IDs use a 16-bit owner sentinel and
 a 32-bit object sentinel. The component validity address is shared with blocking.
 
-[Direct tests](../tests/power.cpp) use synthetic rules, stockpiles, governors and city
+[Direct tests](../tests/c6/power.cpp) use synthetic rules, stockpiles, governors and city
 rosters. They exercise callback ordering, fractional demand, wrapped range, depleted
 stock and repeated maintenance. No direct RNG call was identified in these routines.
 Subscriber behavior and RNG consumption are external. No live engine comparison was run.

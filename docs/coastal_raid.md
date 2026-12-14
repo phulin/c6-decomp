@@ -1,6 +1,6 @@
 # Coastal Raid and unit capture
 
-Register [CoastalRaid](../include/c6/coastal_raid.hpp) and then
+Register [CoastalRaid](../include/c6/coastal_raid/coastal_raid.hpp) and then
 `xp2::CoastalRaid` against the same definition, hash `0xcfb9b561`.
 The Linux XP2 registration calls at `0x2d77dea` and `0x2d77eee` replace the
 base handler before play. Only the active handler executes raids. It inherits
@@ -72,7 +72,7 @@ The [records](functions/coastal_raid.tsv) refer to the pinned Linux XP2
 library. The parameter defaults come from the base and expansion global
 parameter data. The local research note
 `c6-re/artifacts/linux-civilian-capture-water/findings.md` covers capture
-from movement and combat. The [tests](../tests/coastal_raid.cpp) compare
+from movement and combat. The [tests](../tests/c6/coastal_raid/coastal_raid.cpp) compare
 the two owners' ordered unit IDs, types, domains, formation IDs, roster
 sizes and gameplay seed and count with the before and after component
 manifests and random records under

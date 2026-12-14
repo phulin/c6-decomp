@@ -1,59 +1,59 @@
 rva	implementation	test	status	limits
-0x2a50920	c6::trade::MovementPathFinder::TryLock	tests/trade_paths.cpp pool_and_search	implemented	Logical recursive ownership. The host critical section is external.
-0x2a50930	c6::trade::MovementPathFinder::ReleaseLock	tests/trade_paths.cpp pool_and_search	implemented	Matched acquisitions from the calling thread.
-0x2b95e80	c6::trade::Player::GetRouteRange	tests/trade_paths.cpp ranges	implemented	-
-0x2b95ea0	c6::trade::Player::ChangeExtraRouteRange	tests/trade_paths.cpp ranges	implemented	Optional range-change signal bound to the player.
-0x2b95f40	c6::trade::Player::GetLandRangeRefuel	tests/trade_paths.cpp ranges	implemented	-
-0x2b95f60	c6::trade::Player::ChangeExtraLandRangeRefuel	tests/trade_paths.cpp ranges	implemented	Optional range-change signal bound to the player.
-0x2b95fc0	c6::trade::Player::GetWaterRangeRefuel	tests/trade_paths.cpp ranges	implemented	-
-0x2b95fe0	c6::trade::Player::ChangeExtraWaterRangeRefuel	tests/trade_paths.cpp ranges	implemented	Optional range-change signal bound to the player.
-0x2bf9620	c6::trade::PathfinderCachingJob::Initialize	tests/trade_paths.cpp jobs	implemented	-
-0x2bf9630	c6::trade::PathfinderCachingJob::Execute()	tests/trade_paths.cpp jobs	implemented	Thread argument unused. Atomic per-entry claims.
-0x2bf96e0	c6::trade::PathfinderCachingJob::Execute(finder, entry)	tests/trade_paths.cpp jobs	implemented	Optional cache search override.
-0x2bfbaf0	c6::trade::Graph::AddPathToCity	tests/trade_paths.cpp cache	implemented	City vertices only.
-0x2bfbbe0	c6::trade::Graph::GetPathToCity	tests/trade_paths.cpp cache	implemented	City vertices only.
-0x2bfc610	c6::trade::Graph::SubmitJob	tests/trade_paths.cpp jobs	implemented	Local job list. Platform job labels omitted.
-0x2bfc660	c6::trade::Graph::RunJobs	tests/trade_paths.cpp jobs	implemented	Standard asynchronous tasks replace platform scheduling.
-0x2bfc670	c6::trade::Graph::WaitForJobs	tests/trade_paths.cpp jobs	implemented	Waits on local futures.
-0x2c061c0	c6::trade::Manager::HasExistingPath	tests/trade_paths.cpp cache	implemented	-
-0x2c06210	c6::trade::Manager::FindNewPath	tests/trade_paths.cpp cache	implemented	Initialized map and cities. Optional materialization override after reverse cache lookup.
-0x2c084a0	c6::trade::Manager::IsWaterRouteAllowed	tests/trade_paths.cpp ranges	implemented	Uses bound movement rules or resolved eligibility by type.
-0x2c084d0	c6::trade::Manager::GetTraderUnitType	tests/trade_paths.cpp ranges	implemented	Resolved optional UNIT_TRADER collection index.
-0x2c08510	c6::trade::Manager::IsLandRouteAllowed	tests/trade_paths.cpp ranges	implemented	Supply destination plot ownership.
-0x2c08580	c6::trade::Manager::GetLandTileRange	tests/trade_paths.cpp ranges	implemented	-
-0x2c085a0	c6::trade::Manager::GetWaterTileRange	tests/trade_paths.cpp ranges	implemented	-
-0x2c08eb0	c6::trade::Manager::GetExistingPath	tests/trade_paths.cpp cache	implemented	-
-0x2c0c150	c6::trade::Manager::HasNewPath	tests/trade_paths.cpp cache	implemented	Initialized map and cities. Optional eligibility override.
-0x2c0d680	c6::trade::Player::IsForbidLandRouteDomestic	tests/trade_paths.cpp ranges	implemented	-
-0x2c0d690	c6::trade::Player::IsForbidLandRouteInternational	tests/trade_paths.cpp ranges	implemented	-
-0x2c0f450	c6::trade::Movement::Initialize(Map)	tests/trade_paths.cpp pool_and_search	implemented	Shared search with single-layer delegates. Excludes engine allocation and diagnostics.
-0x2c0f8c0	c6::trade::MovementPathFinder::PathDest	tests/trade_paths.cpp ranges	implemented	-
-0x2c0f900	c6::trade::MovementPathFinder::PathDestValid	tests/trade_paths.cpp ranges	implemented	-
-0x2c0f910	c6::trade::MovementPathFinder::PathCost	tests/trade_paths.cpp legality_and_cost	implemented	Resolved land cost, road and portal data.
-0x2c0fb10	c6::trade::MovementPathFinder::PathValid	tests/trade_paths.cpp legality_and_cost	implemented	Initialized plots and cities. Resolved terrain, domain, feature danger and district data.
-0x2c0fe60	c6::trade::MovementPathFinder::PathAdd	tests/trade_paths.cpp domains	implemented	-
-0x2c0ff00	c6::trade::MovementPathFinder::PathInitialize	tests/trade_paths.cpp ranges	implemented	Initialized manager, player visibility and diplomacy, ranges, trader type and best road.
-0x2c100d0	c6::trade::MovementPathFinder::PathUninitialize	tests/trade_paths.cpp ranges	implemented	-
-0x2c100e0	c6::trade::MovementPathFinder::PathNodeExtraChildrenCount	tests/trade_paths.cpp legality_and_cost	implemented	Resolved portal exits.
-0x2c10110	c6::trade::MovementPathFinder::PathNodeGetExtraChildren	tests/trade_paths.cpp legality_and_cost	implemented	Resolved portal exits. Negative indices rejected.
-0x2c10190	c6::trade::Movement::Initialize(option)	tests/trade_paths.cpp pool_and_search	implemented	Caller provides local option lookup.
-0x2c101d0	c6::trade::Movement::SetMaxPathFinders	tests/trade_paths.cpp pool_and_search	implemented	-
-0x2c101e0	c6::trade::Movement::Uninitialize	tests/trade_paths.cpp pool_and_search	implemented	-
-0x2c10230	c6::trade::Movement::GetMaxPathFinders	tests/trade_paths.cpp pool_and_search	implemented	-
-0x2c10240	c6::trade::Movement::AcquirePathFinder	tests/trade_paths.cpp pool_and_search	implemented	Initialized pool. Empty pools fail locally instead of spinning.
-0x2c10620	c6::trade::Movement::TestPath(owner)	tests/trade_paths.cpp pool_and_search	implemented	-
-0x2c10690	c6::trade::Movement::TestPath(finder)	tests/trade_paths.cpp pool_and_search	implemented	-
-0x2c106c0	c6::trade::Movement::GeneratePath	tests/trade_paths.cpp pool_and_search	implemented	Valid finder. Copies locations through the shared path cache.
-0x2c10740	c6::trade::MovementPathFinder::CalculateMovementPoints	tests/trade_paths.cpp domains	implemented	Valid map nodes. Supply district ownership and trade embark flags.
-0x2c10aa0	c6::trade::Movement::IsHardDomainTransition	tests/trade_paths.cpp domains	implemented	-
-0x2c10b00	c6::trade::Movement::IsOnlyWaterPlot	tests/trade_paths.cpp domains	implemented	-
-0x2c10b60	c6::trade::Movement::IsOnlyLandPlot	tests/trade_paths.cpp domains	implemented	-
-0x2c10d20	c6::trade::TradePathCacheData::GetBestRoute	tests/trade_paths.cpp ranges	implemented	-
-0x2c10d30	c6::trade::TradePathCacheData::GetPlayerVisibility	tests/trade_paths.cpp ranges	implemented	-
-0x2c10d40	c6::trade::TradePathCacheData::GetOwner	tests/trade_paths.cpp ranges	implemented	-
-0x2c10d50	c6::trade::TradePathCacheData::GetOwnerIsMajor	tests/trade_paths.cpp ranges	implemented	-
-0x2c10d60	c6::trade::TradePathCacheData::IsWaterRouteAllowed	tests/trade_paths.cpp ranges	implemented	-
-0x2c10da0	c6::trade::TradePathCacheData::IsLandRouteAllowed	tests/trade_paths.cpp ranges	implemented	-
-0x2bfd3a0	c6::trade::Movement::Edit	tests/trade_paths.cpp jobs	implemented	One movement pool per manager in place of the process singleton.
-0x2bf9580	c6::trade::PathfinderCachingJob::PathfinderCachingJob	tests/trade_paths.cpp jobs	implemented	Explicit game binding. Platform job bookkeeping is external.
-0x2c04f20	c6::trade::PathfinderCachingJob::PathfinderCachingJob	tests/trade_paths.cpp jobs	implemented	Shared work and claims, independent result nodes. Platform job bookkeeping is external.
+0x2a50920	c6::trade::MovementPathFinder::TryLock	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	Logical recursive ownership. The host critical section is external.
+0x2a50930	c6::trade::MovementPathFinder::ReleaseLock	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	Matched acquisitions from the calling thread.
+0x2b95e80	c6::trade::Player::GetRouteRange	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2b95ea0	c6::trade::Player::ChangeExtraRouteRange	tests/c6/trade/trade_paths.cpp ranges	implemented	Optional range-change signal bound to the player.
+0x2b95f40	c6::trade::Player::GetLandRangeRefuel	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2b95f60	c6::trade::Player::ChangeExtraLandRangeRefuel	tests/c6/trade/trade_paths.cpp ranges	implemented	Optional range-change signal bound to the player.
+0x2b95fc0	c6::trade::Player::GetWaterRangeRefuel	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2b95fe0	c6::trade::Player::ChangeExtraWaterRangeRefuel	tests/c6/trade/trade_paths.cpp ranges	implemented	Optional range-change signal bound to the player.
+0x2bf9620	c6::trade::PathfinderCachingJob::Initialize	tests/c6/trade/trade_paths.cpp jobs	implemented	-
+0x2bf9630	c6::trade::PathfinderCachingJob::Execute()	tests/c6/trade/trade_paths.cpp jobs	implemented	Thread argument unused. Atomic per-entry claims.
+0x2bf96e0	c6::trade::PathfinderCachingJob::Execute(finder, entry)	tests/c6/trade/trade_paths.cpp jobs	implemented	Optional cache search override.
+0x2bfbaf0	c6::trade::Graph::AddPathToCity	tests/c6/trade/trade_paths.cpp cache	implemented	City vertices only.
+0x2bfbbe0	c6::trade::Graph::GetPathToCity	tests/c6/trade/trade_paths.cpp cache	implemented	City vertices only.
+0x2bfc610	c6::trade::Graph::SubmitJob	tests/c6/trade/trade_paths.cpp jobs	implemented	Local job list. Platform job labels omitted.
+0x2bfc660	c6::trade::Graph::RunJobs	tests/c6/trade/trade_paths.cpp jobs	implemented	Standard asynchronous tasks replace platform scheduling.
+0x2bfc670	c6::trade::Graph::WaitForJobs	tests/c6/trade/trade_paths.cpp jobs	implemented	Waits on local futures.
+0x2c061c0	c6::trade::Manager::HasExistingPath	tests/c6/trade/trade_paths.cpp cache	implemented	-
+0x2c06210	c6::trade::Manager::FindNewPath	tests/c6/trade/trade_paths.cpp cache	implemented	Initialized map and cities. Optional materialization override after reverse cache lookup.
+0x2c084a0	c6::trade::Manager::IsWaterRouteAllowed	tests/c6/trade/trade_paths.cpp ranges	implemented	Uses bound movement rules or resolved eligibility by type.
+0x2c084d0	c6::trade::Manager::GetTraderUnitType	tests/c6/trade/trade_paths.cpp ranges	implemented	Resolved optional UNIT_TRADER collection index.
+0x2c08510	c6::trade::Manager::IsLandRouteAllowed	tests/c6/trade/trade_paths.cpp ranges	implemented	Supply destination plot ownership.
+0x2c08580	c6::trade::Manager::GetLandTileRange	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c085a0	c6::trade::Manager::GetWaterTileRange	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c08eb0	c6::trade::Manager::GetExistingPath	tests/c6/trade/trade_paths.cpp cache	implemented	-
+0x2c0c150	c6::trade::Manager::HasNewPath	tests/c6/trade/trade_paths.cpp cache	implemented	Initialized map and cities. Optional eligibility override.
+0x2c0d680	c6::trade::Player::IsForbidLandRouteDomestic	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c0d690	c6::trade::Player::IsForbidLandRouteInternational	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c0f450	c6::trade::Movement::Initialize(Map)	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	Shared search with single-layer delegates. Excludes engine allocation and diagnostics.
+0x2c0f8c0	c6::trade::MovementPathFinder::PathDest	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c0f900	c6::trade::MovementPathFinder::PathDestValid	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c0f910	c6::trade::MovementPathFinder::PathCost	tests/c6/trade/trade_paths.cpp legality_and_cost	implemented	Resolved land cost, road and portal data.
+0x2c0fb10	c6::trade::MovementPathFinder::PathValid	tests/c6/trade/trade_paths.cpp legality_and_cost	implemented	Initialized plots and cities. Resolved terrain, domain, feature danger and district data.
+0x2c0fe60	c6::trade::MovementPathFinder::PathAdd	tests/c6/trade/trade_paths.cpp domains	implemented	-
+0x2c0ff00	c6::trade::MovementPathFinder::PathInitialize	tests/c6/trade/trade_paths.cpp ranges	implemented	Initialized manager, player visibility and diplomacy, ranges, trader type and best road.
+0x2c100d0	c6::trade::MovementPathFinder::PathUninitialize	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c100e0	c6::trade::MovementPathFinder::PathNodeExtraChildrenCount	tests/c6/trade/trade_paths.cpp legality_and_cost	implemented	Resolved portal exits.
+0x2c10110	c6::trade::MovementPathFinder::PathNodeGetExtraChildren	tests/c6/trade/trade_paths.cpp legality_and_cost	implemented	Resolved portal exits. Negative indices rejected.
+0x2c10190	c6::trade::Movement::Initialize(option)	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	Caller provides local option lookup.
+0x2c101d0	c6::trade::Movement::SetMaxPathFinders	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	-
+0x2c101e0	c6::trade::Movement::Uninitialize	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	-
+0x2c10230	c6::trade::Movement::GetMaxPathFinders	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	-
+0x2c10240	c6::trade::Movement::AcquirePathFinder	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	Initialized pool. Empty pools fail locally instead of spinning.
+0x2c10620	c6::trade::Movement::TestPath(owner)	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	-
+0x2c10690	c6::trade::Movement::TestPath(finder)	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	-
+0x2c106c0	c6::trade::Movement::GeneratePath	tests/c6/trade/trade_paths.cpp pool_and_search	implemented	Valid finder. Copies locations through the shared path cache.
+0x2c10740	c6::trade::MovementPathFinder::CalculateMovementPoints	tests/c6/trade/trade_paths.cpp domains	implemented	Valid map nodes. Supply district ownership and trade embark flags.
+0x2c10aa0	c6::trade::Movement::IsHardDomainTransition	tests/c6/trade/trade_paths.cpp domains	implemented	-
+0x2c10b00	c6::trade::Movement::IsOnlyWaterPlot	tests/c6/trade/trade_paths.cpp domains	implemented	-
+0x2c10b60	c6::trade::Movement::IsOnlyLandPlot	tests/c6/trade/trade_paths.cpp domains	implemented	-
+0x2c10d20	c6::trade::TradePathCacheData::GetBestRoute	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c10d30	c6::trade::TradePathCacheData::GetPlayerVisibility	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c10d40	c6::trade::TradePathCacheData::GetOwner	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c10d50	c6::trade::TradePathCacheData::GetOwnerIsMajor	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c10d60	c6::trade::TradePathCacheData::IsWaterRouteAllowed	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2c10da0	c6::trade::TradePathCacheData::IsLandRouteAllowed	tests/c6/trade/trade_paths.cpp ranges	implemented	-
+0x2bfd3a0	c6::trade::Movement::Edit	tests/c6/trade/trade_paths.cpp jobs	implemented	One movement pool per manager in place of the process singleton.
+0x2bf9580	c6::trade::PathfinderCachingJob::PathfinderCachingJob	tests/c6/trade/trade_paths.cpp jobs	implemented	Explicit game binding. Platform job bookkeeping is external.
+0x2c04f20	c6::trade::PathfinderCachingJob::PathfinderCachingJob	tests/c6/trade/trade_paths.cpp jobs	implemented	Shared work and claims, independent result nodes. Platform job bookkeeping is external.

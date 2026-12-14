@@ -83,9 +83,9 @@ only successful reads with positive progress weight participate.
 ## Verification and limits
 
 These observations come from static inspection of the pinned Linux XP2
-library in the [handoff](../HANDOFF.md). The [direct tests](../tests/requirements.cpp)
+library in the [handoff](../HANDOFF.md). The [direct tests](../tests/c6/requirements/requirements.cpp)
 use synthetic definitions, shared members and signal listeners. The
-[victory checks](../tests/victory.cpp) exercise stock player defeat, a
+[victory checks](../tests/c6/victory/victory.cpp) exercise stock player defeat, a
 multi-member team victory, a transient trigger and saved progress. There
 is no live or recorded outcome comparison for this component. No direct RNG
 draw was found in these methods. A supplied leaf or listener can have effects.
@@ -118,7 +118,7 @@ newly created children. A reused member consumes no ID.
 Both the subject cache and the system's creation lists hold weak references.
 Temporary leaves stay alive until explicitly released in reverse order.
 Ownership queries compare context object pointers. Reference queries use
-the existing recursive ID comparisons. The [direct tests](../tests/requirement_system.cpp)
+the existing recursive ID comparisons. The [direct tests](../tests/c6/requirements/requirement_system.cpp)
 also drive a modifier from rejected owner through subject eligibility to
 deactivation, checking that the subject and its listeners are released.
 

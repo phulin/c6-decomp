@@ -2,11 +2,11 @@
 
 The [function records](functions/plot_views.tsv) cover 100 distinct addresses.
 All 55 previously unrecorded plot instance and city attribute entries from the
-local worklist have direct calls in [the tests](../tests/plot_views.cpp).
+local worklist have direct calls in [the tests](../tests/c6/plot_yield/plot_views.cpp).
 
 ## Live state
 
-[Instance](../include/c6/plot_views.hpp) borrows a terrain builder and a dense
+[Instance](../include/c6/plot_yield/plot_views.hpp) borrows a terrain builder and a dense
 map plot. It reads area identity from the builder's area table and landmass
 identity from the city's landmass size table. Supply the current per-plot
 region pointers as the third argument for region queries. Rebind the span
@@ -64,7 +64,7 @@ determine the flow and crossing tests. Research in the supplied
 `c6-re/evidence/linux` directory includes `plot-versions.json` and
 `city-attribute-default-invariant.json` for initialization and sparse defaults.
 
-[The purchase test](../tests/found_city.cpp) compares the eight post-purchase
+[The purchase test](../tests/c6/found_city/found_city.cpp) compares the eight post-purchase
 plot domain masks, yield effect IDs and owning city keys against
 `city-plot-purchase-territory-after-63283.json`. It uses synthetic land and
 worker inputs. The remaining direct tests use synthetic state, including the

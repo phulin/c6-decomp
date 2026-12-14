@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustDistrictWithinOneHexEspionageDefenseBonus.hpp"
+
+// XP2 test 0x234add0 AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName
+// XP2 test 0x234ade0 AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeInfo
+// XP2 test 0x24319e0 AdjustDistrictWithinOneHexEspionageDefenseBonus::~AdjustDistrictWithinOneHexEspionageDefenseBonus
+// XP2 test 0x2484ed0 AdjustDistrictWithinOneHexEspionageDefenseBonus::AdjustDistrictWithinOneHexEspionageDefenseBonus

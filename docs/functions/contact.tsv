@@ -1,28 +1,28 @@
 rva	implementation	test	status	limits
-0x206dec0	c6::diplomacy::PlayerDiplomacy::GetVisibilityOn	tests/contact.cpp visibility_levels	implemented	Valid player slot
-0x2919e10	c6::contact::FirstMeeting::Create	tests/contact.cpp hospitality	implemented	Typed statement value with unset session. Allocation and destruction use C++ lifetimes
-0x291a340	c6::contact::FirstMeeting::SetHospitalityCityLocation	tests/contact.cpp hospitality	implemented	-
-0x2a597f0	c6::contact::Manager::FindClosest	tests/contact.cpp hospitality	implemented	Supplied owning city and owner queries for the preferred-owner branch
-0x2aa1980	c6::diplomacy::PlayerDiplomacy::OnPlayersMet	tests/contact.cpp queries	implemented	Uses player IDs for live instances and -1 for null
-0x2aa63e0	c6::diplomacy::PlayerDiplomacy::RecheckVisibilityOn	tests/contact.cpp visibility_levels	implemented	Ordered definition references supplied
-0x2aa65a0	c6::diplomacy::PlayerDiplomacy::HasMet	tests/contact.cpp queries	implemented	Allocated players bound in relations
-0x2aa78a0	c6::diplomacy::PlayerDiplomacy::HasAllied	tests/contact.cpp source_activity	implemented	Shared alliance table
-0x2aa86f0	c6::diplomacy::PlayerDiplomacy::HasDelegationAt	tests/contact.cpp source_activity	implemented	-
-0x2aa8710	c6::diplomacy::PlayerDiplomacy::HasEmbassyAt	tests/contact.cpp source_activity	implemented	-
-0x2aa9f10	c6::diplomacy::PlayerDiplomacy::SetHasMet	tests/contact.cpp queries	implemented	Rechecks diplomatic visibility before each global write. Diagnostic logs omitted
-0x2aaa040	c6::diplomacy::PlayerDiplomacy::GetMetTurn	tests/contact.cpp queries	implemented	Allocated players bound in relations
-0x2aacfd0	c6::diplomacy::PlayerDiplomacy::GetNumMinorsMet	tests/contact.cpp queries	implemented	Live ever-alive list
-0x2aad330	c6::diplomacy::PlayerDiplomacy::SetVisibilityOn	tests/contact.cpp visibility_levels	implemented	Report delivery supplied
-0x2aad560	c6::diplomacy::PlayerDiplomacy::IsVisibilitySourceActive	tests/contact.cpp source_activity	implemented	Definition references and spy level supplied. Uses live routes and posts
-0x2aad7a0	c6::diplomacy::PlayerDiplomacy::GetDynamicVisibility	tests/contact.cpp visibility_levels	implemented	-
-0x2aad820	c6::diplomacy::PlayerDiplomacy::RecheckVisibilityOnAll	tests/contact.cpp visibility_levels	implemented	Live alive list
-0x2aae9b0	c6::diplomacy::PlayerDiplomacy::AddDynamicVisibility	tests/contact.cpp visibility_levels	implemented	-
-0x2aae9e0	c6::diplomacy::PlayerDiplomacy::RemoveDynamicVisibility	tests/contact.cpp visibility_levels	implemented	Stable survivor order
-0x2ab76e0	c6::diplomacy::PlayerDiplomacy::SetVisibilitySource	tests/contact.cpp visibility_levels	implemented	-
-0x2ab7710	c6::diplomacy::PlayerDiplomacy::GetVisibilitySource	tests/contact.cpp visibility_levels	implemented	-
-0x2b51f50	c6::contact::Manager::Meet	tests/contact.cpp meeting_order	implemented	Also meeting_branches and hospitality. Movement lookup and external subscribers supplied
-0x2b970b0	c6::contact::HasTradingPostInOpponentCity	tests/contact.cpp source_activity	implemented	Trade city list supplied
-0x2be2780	c6::contact::Manager::ViewPlot	tests/contact.cpp view_plot	implemented	Supplied live plot owner
-0x2be2880	c6::contact::Manager::ViewUnit	tests/contact.cpp view_unit	implemented	Also archived_contact checks selected native fields at the ViewUnit boundary
-0x2be2980	c6::contact::Manager::UnitMoved	tests/contact.cpp unit_moved	implemented	Caller supplies current TurnUnit
-0x2c43960	c6::contact::Manager::CompleteMovement	tests/contact.cpp complete_movement	implemented	Unit component lookup supplied
+0x206dec0	c6::diplomacy::PlayerDiplomacy::GetVisibilityOn	tests/c6/contact/contact.cpp visibility_levels	implemented	Valid player slot
+0x2919e10	c6::contact::FirstMeeting::Create	tests/c6/contact/contact.cpp hospitality	implemented	Typed statement value with unset session. Allocation and destruction use C++ lifetimes
+0x291a340	c6::contact::FirstMeeting::SetHospitalityCityLocation	tests/c6/contact/contact.cpp hospitality	implemented	-
+0x2a597f0	c6::contact::Manager::FindClosest	tests/c6/contact/contact.cpp hospitality	implemented	Supplied owning city and owner queries for the preferred-owner branch
+0x2aa1980	c6::diplomacy::PlayerDiplomacy::OnPlayersMet	tests/c6/contact/contact.cpp queries	implemented	Uses player IDs for live instances and -1 for null
+0x2aa63e0	c6::diplomacy::PlayerDiplomacy::RecheckVisibilityOn	tests/c6/contact/contact.cpp visibility_levels	implemented	Ordered definition references supplied
+0x2aa65a0	c6::diplomacy::PlayerDiplomacy::HasMet	tests/c6/contact/contact.cpp queries	implemented	Allocated players bound in relations
+0x2aa78a0	c6::diplomacy::PlayerDiplomacy::HasAllied	tests/c6/contact/contact.cpp source_activity	implemented	Shared alliance table
+0x2aa86f0	c6::diplomacy::PlayerDiplomacy::HasDelegationAt	tests/c6/contact/contact.cpp source_activity	implemented	-
+0x2aa8710	c6::diplomacy::PlayerDiplomacy::HasEmbassyAt	tests/c6/contact/contact.cpp source_activity	implemented	-
+0x2aa9f10	c6::diplomacy::PlayerDiplomacy::SetHasMet	tests/c6/contact/contact.cpp queries	implemented	Rechecks diplomatic visibility before each global write. Diagnostic logs omitted
+0x2aaa040	c6::diplomacy::PlayerDiplomacy::GetMetTurn	tests/c6/contact/contact.cpp queries	implemented	Allocated players bound in relations
+0x2aacfd0	c6::diplomacy::PlayerDiplomacy::GetNumMinorsMet	tests/c6/contact/contact.cpp queries	implemented	Live ever-alive list
+0x2aad330	c6::diplomacy::PlayerDiplomacy::SetVisibilityOn	tests/c6/contact/contact.cpp visibility_levels	implemented	Report delivery supplied
+0x2aad560	c6::diplomacy::PlayerDiplomacy::IsVisibilitySourceActive	tests/c6/contact/contact.cpp source_activity	implemented	Definition references and spy level supplied. Uses live routes and posts
+0x2aad7a0	c6::diplomacy::PlayerDiplomacy::GetDynamicVisibility	tests/c6/contact/contact.cpp visibility_levels	implemented	-
+0x2aad820	c6::diplomacy::PlayerDiplomacy::RecheckVisibilityOnAll	tests/c6/contact/contact.cpp visibility_levels	implemented	Live alive list
+0x2aae9b0	c6::diplomacy::PlayerDiplomacy::AddDynamicVisibility	tests/c6/contact/contact.cpp visibility_levels	implemented	-
+0x2aae9e0	c6::diplomacy::PlayerDiplomacy::RemoveDynamicVisibility	tests/c6/contact/contact.cpp visibility_levels	implemented	Stable survivor order
+0x2ab76e0	c6::diplomacy::PlayerDiplomacy::SetVisibilitySource	tests/c6/contact/contact.cpp visibility_levels	implemented	-
+0x2ab7710	c6::diplomacy::PlayerDiplomacy::GetVisibilitySource	tests/c6/contact/contact.cpp visibility_levels	implemented	-
+0x2b51f50	c6::contact::Manager::Meet	tests/c6/contact/contact.cpp meeting_order	implemented	Also meeting_branches and hospitality. Movement lookup and external subscribers supplied
+0x2b970b0	c6::contact::HasTradingPostInOpponentCity	tests/c6/contact/contact.cpp source_activity	implemented	Trade city list supplied
+0x2be2780	c6::contact::Manager::ViewPlot	tests/c6/contact/contact.cpp view_plot	implemented	Supplied live plot owner
+0x2be2880	c6::contact::Manager::ViewUnit	tests/c6/contact/contact.cpp view_unit	implemented	Also archived_contact checks selected native fields at the ViewUnit boundary
+0x2be2980	c6::contact::Manager::UnitMoved	tests/c6/contact/contact.cpp unit_moved	implemented	Caller supplies current TurnUnit
+0x2c43960	c6::contact::Manager::CompleteMovement	tests/c6/contact/contact.cpp complete_movement	implemented	Unit component lookup supplied

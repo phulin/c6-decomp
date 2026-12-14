@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/unit_owner.hpp"
-#include "c6/found_religion.hpp"
+#include "c6/unit_owner/unit_owner.hpp"
+#include "c6/religion/found_religion.hpp"
 
 #include <array>
 #include <stdexcept>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/plot_yield.hpp"
-#include "c6/game_components.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
+#include "c6/components/game_components.hpp"
 
 #include <array>
 #include <cstdint>
@@ -68,33 +68,6 @@ struct AIController {
     [[nodiscard]] bool ShouldDestroy() const noexcept;
     void MarkForDestroy() noexcept;
 
-#if 0 // XP2 scaffold
-// GameCore::AI::Control::Instance
-public:
-    // XP2 declaration 0x201cee0
-    AIController();
-    // XP2 declaration 0x201cf10
-    ~AIController();
-    // XP2 declaration 0x201cf20
-    bool Initialize(GameCore::IDType id, GameCore::AI::Control::Callbacks * functionoid);
-    // No separate body
-    GameCore::AI::Control::ControlPriority GetRunPriority() const;
-    // XP2 declaration 0x2021440
-    GameCore::AI::Control::ControlPriority GetRecruitPriority() const;
-    // XP2 declaration 0x200dc90
-    GameCore::AI::Control::Callbacks & GetCallbacks() const;
-    // No separate body
-    void ChangeCallbacks(GameCore::AI::Control::Callbacks *);
-    // XP2 declaration 0x213c870
-    void SetRunPriority(GameCore::AI::Control::ControlPriority priority);
-    // No separate body
-    void SetRecruitPriority(GameCore::AI::Control::ControlPriority);
-private:
-    // XP2 declaration 0x201ce70
-    void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x201ce00
-    void Write(Serialization::OStream & stream) const;
-#endif // XP2 scaffold
 };
 
 class TurnEffects;
@@ -140,51 +113,6 @@ struct AIControl {
     void DoTurnDeactivate(bool final);
     void DoTurnActivate(bool first, Random& gameplay);
 
-#if 0 // XP2 scaffold
-// GameCore::AI::Control::Manager
-public:
-    // XP2 declaration 0x201d2b0
-    AIControl();
-    // XP2 declaration 0x201d690
-    ~AIControl();
-    // XP2 declaration 0x201d9a0
-    void Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x201dde0
-    void InitializePostLoad();
-    // XP2 declaration 0x201d810
-    void Uninitialize();
-    // XP2 declaration 0x2018e10
-    bool IsInitialized() const;
-    // XP2 declaration 0x201e410
-    GameCore::AI::Control::Instance * CreateController(GameCore::AI::Control::Callbacks * functionoid);
-    // XP2 declaration 0x201f040
-    void SubmitContract(GameCore::AI::Control::Handle & contract);
-    // XP2 declaration 0x201f0e0
-    void DirectlyAddContract(GameCore::AI::Control::Contract * contract);
-    // XP2 declaration 0x201f100
-    void RemoveContract(GameCore::IDType id);
-    // XP2 declaration 0x201f1e0
-    GameCore::AI::Control::Contract * FindContract(GameCore::IDType id);
-    // XP2 declaration 0x201f250
-    bool CheckContract(GameCore::IDType id) const;
-    // XP2 declaration 0x201dc60
-    void OnUnitCreated(GameCore::Unit::Instance * unit);
-    // XP2 declaration 0x201dd70
-    void OnPlayerConnectionChange(GameCore::PlayerTypes player);
-    // XP2 declaration 0x201f3a0
-    void GetMyCities(GameCore::IDType id, GameCore::IdList & cityList) const;
-    // XP2 declaration 0x201f470
-    void RecruitUnits(GameCore::AI::Control::ControlPriority priority, GameCore::IDType id, GameCore::AI::Control::UnitEvaluator * evaluator, int value, bool overrideLocks) const;
-    // XP2 declaration 0x201f930
-    void AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const;
-private:
-    // XP2 declaration 0x201dbd0
-    void InitArchive();
-    // XP2 declaration 0x201d0c0
-    void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x201cf80
-    void Write(Serialization::OStream & stream) const;
-#endif // XP2 scaffold
 };
 
 struct NpcUnitDefinition {
@@ -264,20 +192,6 @@ struct CampLocation {
 private:
     std::int32_t index;
 
-#if 0 // XP2 scaffold
-// GameCore::Barbarian::CampLocation
-public:
-    // XP2 declaration 0x2833270
-    AutoVariableString toString() const;
-    // No separate body
-    CampLocation(const GameCore::Barbarian::CampLocation &);
-    // No separate body
-    CampLocation(GameCore::Barbarian::CampLocation &&);
-    // XP2 declaration 0x28337f0
-    GameCore::Barbarian::CampLocation & operator=(const GameCore::Barbarian::CampLocation & rhs);
-    // XP2 declaration 0x2839610
-    GameCore::Barbarian::CampLocation & operator=(GameCore::Barbarian::CampLocation && rhs);
-#endif // XP2 scaffold
 };
 
 struct CampSite {
@@ -287,18 +201,6 @@ struct CampSite {
     std::int32_t index = -1, score_q8 = -256;
     [[nodiscard]] bool operator<(const CampSite& other) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Barbarian::CampLocationEvaluation
-public:
-    // XP2 declaration 0x283cc80
-    CampSite(GameCore::Barbarian::CampLocationEvaluation &&);
-    // XP2 declaration 0x283ce40
-    GameCore::Barbarian::CampLocationEvaluation & operator=(const GameCore::Barbarian::CampLocationEvaluation &);
-    // XP2 declaration 0x283d590
-    GameCore::Barbarian::CampLocationEvaluation & operator=(GameCore::Barbarian::CampLocationEvaluation &&);
-    // XP2 declaration 0x2831f50
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct CampRegion {
@@ -307,50 +209,6 @@ struct CampRegion {
     bool has_location = false, complete = false;
     void Execute(const BarbarianManager& manager);
 
-#if 0 // XP2 scaffold
-// GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int>
-public:
-    // XP2 declaration 0x283c600
-    RegionEvaluator(GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int> &&);
-    // XP2 declaration 0x283c730
-    // XP2 declaration 0x283c760
-    virtual ~RegionEvaluator();  // virtual slot 0
-    // XP2 declaration 0x283dc10
-    RegionEvaluator();
-    // XP2 declaration 0x2832ad0
-    void Initialize(GameCore::PlayerTypes player, GameCore::IDType region, c6::CampRegion::EvalFcn evaluator, c6::CampRegion::InitFcn initializor);
-    // No separate body
-    void InitializeFromLoad(c6::CampRegion::EvalFcn);
-    // No separate body
-    void Reset();
-    // No separate body
-    GameCore::IDType GetRegion() const;
-    // No separate body
-    bool IsReady() const;
-    // XP2 declaration 0x2832db0
-    bool HasLocation() const;
-    // XP2 declaration 0x2832e10
-    c6::CampRegion::iterator begin();
-    // No separate body
-    c6::CampRegion::const_iterator begin() const;
-    // XP2 declaration 0x2832e00
-    c6::CampRegion::iterator end();
-    // No separate body
-    c6::CampRegion::const_iterator end() const;
-    // XP2 declaration 0x2832df0
-    GameCore::Barbarian::CampLocationEvaluation & back();
-    // XP2 declaration 0x2832dc0
-    const GameCore::Barbarian::CampLocationEvaluation & back() const;
-    // No separate body
-    void Read(Serialization::IStream &);
-    // No separate body
-    void Write(Serialization::OStream &) const;
-    // No separate body
-    AutoVariableString toString() const;
-protected:
-    // XP2 declaration 0x283ce30
-    int & Scratchpad();
-#endif // XP2 scaffold
 };
 
 struct TribeType {
@@ -398,22 +256,6 @@ struct ClanPlayerStats {
     ClanPlayerStats();
     void AddHiredUnit(std::int32_t type);
 
-#if 0 // XP2 scaffold
-// GameCore::Barbarian::Instance::ClanPlayerStats
-public:
-    // XP2 declaration 0x282a970
-    ~ClanPlayerStats();
-    // XP2 declaration 0x282a9f0
-    GameCore::Barbarian::Instance::ClanPlayerStats & operator=(const GameCore::Barbarian::Instance::ClanPlayerStats &);
-    // XP2 declaration 0x282ad90
-    ClanPlayerStats(const GameCore::Barbarian::Instance::ClanPlayerStats &);
-    // XP2 declaration 0x282b140
-    ClanPlayerStats(GameCore::Barbarian::Instance::ClanPlayerStats &&);
-    // XP2 declaration 0x282b510
-    GameCore::Barbarian::Instance::ClanPlayerStats & operator=(GameCore::Barbarian::Instance::ClanPlayerStats &&);
-    // XP2 declaration 0x2829cf0
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 using InciteTargets = std::vector<std::pair<std::int32_t, std::int32_t>>;
@@ -514,21 +356,6 @@ struct BarbarianTribe : ClanProperties {
     bool StartCityAttackBehaviorTree(BarbarianManager&, const TribeTarget&);
     void OnTurnActivate(BarbarianManager&, Random&);
 
-#if 0 // XP2 scaffold
-// GameCore::Barbarian::Instance
-public:
-    // XP2 declaration 0x2838390
-    ~BarbarianTribe();
-    // XP2 declaration 0x2827970
-    const GameCore::City::Instance * GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner) const;
-    // XP2 declaration 0x2825470
-    AutoVariableString toString() const;
-private:
-    // XP2 declaration 0x2827590
-    void AdjustForceNeeded(uint & numMelee, uint & numRanged, uint & numSiege, uint & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
-    // XP2 declaration 0x28276a0
-    const GameCore::Definition::BarbarianAttackForce * GetAttackForceForTribe(GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
-#endif // XP2 scaffold
 };
 
 struct UniqueUnitClaim {
@@ -564,62 +391,6 @@ struct Clans {
     void OnTribeDestroyed(const BarbarianTribe*);
     [[nodiscard]] bool IsClanExcludeUnitType(const NpcPlayer&, std::int32_t type) const;
 
-#if 0 // XP2 scaffold
-// GameCore::Barbarian::ClansManager
-// Native 0x8: GameCore::Message::Handle m_kOnTribeCreated;
-// Native 0x18: GameCore::Message::Handle m_kOnTribeDestroyed;
-// Native 0x28: GameCore::Message::Handle m_kOnTribeStoleTech;
-// Native 0x38: GameCore::Message::Handle m_kOnTribeClaimedUniqueUnit;
-// Native 0x48: GameCore::Message::Handle m_kOnTribeConvertedToCiv;
-// Native 0x58: GameCore::Message::Handle m_kOnTribeRaided;
-// Native 0x68: GameCore::Message::Handle m_kOnTribeHired;
-// Native 0x78: GameCore::Message::Handle m_kOnTribeBribed;
-// Native 0x88: GameCore::Message::Handle m_kOnTribeBribeExpired;
-// Native 0x98: GameCore::Message::Handle m_kOnTribeRansomed;
-// Native 0xa8: GameCore::Message::Handle m_kOnTribeIncited;
-// Native 0xb8: GameCore::Message::Handle m_kOnCityBuilt;
-// Native 0xc8: GameCore::Message::Handle m_kOnGameTurnEnded;
-// Native 0xd8: GameCore::ParentPtr<GameCore::Barbarian::Manager> m_pBarbarianManager;
-// Native 0xe0: GameCore::Barbarian::UniqueUnitClaimList m_aUniqueUnitClaims;
-// Native 0x100: int m_iUniqueUnitClaimCounter;
-// Native 0x104: int m_iConversionPointThreshold;
-public:
-    // XP2 declaration 0x283b040
-    ~Clans();
-    // XP2 declaration 0x283b160
-    GameCore::Barbarian::ClansManager & operator=(GameCore::Barbarian::ClansManager &&);
-    // XP2 declaration 0x2636e20
-    Clans();
-    // XP2 declaration 0x263c5c0
-    void LogEvent(int iTribeIndex, String::Basic sEvent);
-    // XP2 declaration 0x2638c40
-    GameCore::BarbarianTribeTypes SelectTribeTypeForPlot(GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2638d60
-    int GetTribePriorityForPlot(GameCore::BarbarianTribeTypes eTribeType, GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2638ec0
-    static bool TestBarbarianTribeMapCondition(GameCore::Definition::BarbarianTribe_MapConditionSet * pkSetInfo, GameCore::Map::Plot::Instance * pkPlot);
-    // XP2 declaration 0x263a260
-    GameCore::TechTypes GetBestTechStealForTribe(GameCore::Barbarian::Instance * pkTribe) const;
-    // No separate body
-    void LogClanSpawned(GameCore::Barbarian::Instance &);
-    // No separate body
-    void LogClanDestroyed(GameCore::Barbarian::Instance &);
-    // XP2 declaration 0x263c7a0
-    AutoVariableString toString() const;
-private:
-    // XP2 declaration 0x263b250
-    void OnTribeClaimedUniqueUnit(GameCore::Barbarian::Instance * pkTribe, GameCore::UnitTypes eUnit);
-    // XP2 declaration 0x263b140
-    void OnTribeStoleTech(GameCore::Barbarian::Instance * pkTribe, GameCore::TechTypes eTech);
-    // XP2 declaration 0x263b360
-    void OnTribeConvertedToCiv(GameCore::Barbarian::Instance * pkTribe, GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x263c460
-    void OnGameTurnEnded(uint uiCurrentTurn);
-    // XP2 declaration 0x26376a0
-    void InitializeLogging();
-    // XP2 declaration 0x2638560
-    void LogStats();
-#endif // XP2 scaffold
 };
 
 struct BarbarianManager : components::Component {
@@ -740,17 +511,6 @@ struct BarbarianManager : components::Component {
     void CreateCamps(Random&);
     void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
 
-#if 0 // XP2 scaffold
-// GameCore::Barbarian::Manager
-public:
-    // XP2 declaration 0x28332c0
-    // XP2 declaration 0x28333e0
-    virtual ~BarbarianManager();  // virtual slot 0
-    // XP2 declaration 0x282ea30
-    void AdjustForceNeeded(int tribe, uint & numMelee, uint & numRanged, uint & numSiege, uint & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
-    // XP2 declaration 0x282eb00
-    GameCore::Definition::BarbarianAttackForceReference GetAttackForceForTribe(int tribe, GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
-#endif // XP2 scaffold
 };
 
 struct FreeCitySite {
@@ -802,27 +562,6 @@ struct FreeCity {
                        std::vector<NpcUnit*>& created);
     void OnTurnActivate(FreeCitiesManager&, Random&);
 
-#if 0 // XP2 scaffold
-// GameCore::FreeCities::Instance
-public:
-    // XP2 declaration 0x29507b0
-    ~FreeCity();
-    // XP2 declaration 0x2cb2690
-    int GetIndex() const;
-    // XP2 declaration 0x2cb2630
-    const GameCore::PlotCoord & GetLocation() const;
-    // XP2 declaration 0x2cb26a0
-    int GetX() const;
-    // XP2 declaration 0x2cb26b0
-    int GetY() const;
-    // XP2 declaration 0x294bc20
-    AutoVariableString toString() const;
-private:
-    // XP2 declaration 0x294bbc0
-    void InitializeSignals();
-    // XP2 declaration 0x294cbd0
-    bool StartRetaliationBehaviorTree(GameCore::PlayerTypes target);
-#endif // XP2 scaffold
 };
 
 struct FreeCitiesManager final : components::Component {
@@ -859,21 +598,6 @@ struct FreeCitiesManager final : components::Component {
     void OnCityTransferred(const FreeCityTransfer&, std::int32_t new_owner);
     void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
 
-#if 0 // XP2 scaffold
-// GameCore::FreeCities::Manager
-public:
-    // XP2 declaration 0x294ede0
-    // XP2 declaration 0x294ee70
-    virtual ~FreeCitiesManager();  // virtual slot 0
-    // XP2 declaration 0x294dd90
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x294de10
-    static GameCore::FreeCities::Manager * CreateComponent();
-    // XP2 declaration 0x2cead50
-    const GameCore::Player::Instance & GetPlayer() const;
-    // No separate body
-    GameCore::Player::Instance & EditPlayer();
-#endif // XP2 scaffold
 };
 
 } // namespace c6

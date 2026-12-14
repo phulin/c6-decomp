@@ -1,0 +1,32 @@
+#include "xp2/GameCore/Definition/DiplomaticStateTransition.hpp"
+
+// XP2 test 0x2096a90 DiplomaticStateTransition::GetTransitionState
+// XP2 test 0x2096aa0 DiplomaticStateTransition::GetTransitionStateReference
+// XP2 test 0x2096ac0 DiplomaticStateTransition::GetRequireTransitionMax
+// XP2 test 0x2096ae0 DiplomaticStateTransition::GetRequireTransitionMin
+// XP2 test 0x2096b00 DiplomaticStateTransition::GetAllowTransitionMax
+// XP2 test 0x2096b20 DiplomaticStateTransition::GetAllowTransitionMin
+// XP2 test 0x2096b40 DiplomaticStateTransition::GetThrottleTurns
+// XP2 test 0x2096b50 DiplomaticStateTransition::GetAllowTransitionCheck
+// XP2 test 0x2096b80 DiplomaticStateTransition::GetAllowTransitionCheckHash
+// XP2 test 0x2096b90 DiplomaticStateTransition::GetOnTransitionAction
+// XP2 test 0x2096bc0 DiplomaticStateTransition::GetOnTransitionActionHash
+// XP2 test 0x20971e0 DiplomaticStateTransition::GetCollectionIndex
+// XP2 test 0x21f37b0 DiplomaticStateTransition::SetAllowTransitionCheck
+// XP2 test 0x21f3830 DiplomaticStateTransition::SetBaseState
+// XP2 test 0x21f3850 DiplomaticStateTransition::SetOnTransitionAction
+// XP2 test 0x21f38d0 DiplomaticStateTransition::SetTransitionState
+// XP2 test 0x222d0d0 DiplomaticStateTransition::DiplomaticStateTransition
+// XP2 test 0x222d190 DiplomaticStateTransition::SetDatabaseRowId
+// XP2 test 0x222d1a0 DiplomaticStateTransition::SetAllowTransitionMax
+// XP2 test 0x222d1b0 DiplomaticStateTransition::SetAllowTransitionMin
+// XP2 test 0x222d1c0 DiplomaticStateTransition::SetRequireTransitionMax
+// XP2 test 0x222d1d0 DiplomaticStateTransition::SetRequireTransitionMin
+// XP2 test 0x222d1e0 DiplomaticStateTransition::SetThrottleTurns
+// XP2 test 0x227a980 DiplomaticStateTransition::~DiplomaticStateTransition
+// XP2 test 0x227a9c0 DiplomaticStateTransition::~DiplomaticStateTransition
+// XP2 test 0x228c630 DiplomaticStateTransition::GetDatabaseRowId
+// XP2 test 0x228ca00 DiplomaticStateTransition::SetBaseStateReference
+// XP2 test 0x228ca30 DiplomaticStateTransition::SetTransitionStateReference
+// XP2 test 0x22c01e0 DiplomaticStateTransition::SetCollectionIndex
+// XP2 test 0x231b900 DiplomaticStateTransition::ResolveProperties

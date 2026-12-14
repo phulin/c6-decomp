@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/DiplomaticTriggerRequiredStateCollectionPropertyBuilder.hpp"
+
+// XP2 test 0x228ca40 DiplomaticTriggerRequiredStateCollectionPropertyBuilder::GetPropertySql
+// XP2 test 0x228ca80 DiplomaticTriggerRequiredStateCollectionPropertyBuilder::AssignProperty

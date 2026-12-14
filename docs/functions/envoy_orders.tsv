@@ -1,109 +1,109 @@
 rva	implementation	test	status	limits
-0x21f17f0	c6::influence::EnvoyOrders::IsResourceLuxury	tests/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
-0x21f1880	c6::influence::EnvoyOrders::IsResourceStrategic	tests/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
-0x234b220	c6::influence::AdjustDuplicateFirstInfluenceToken::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234b2a0	c6::influence::AdjustDuplicateFirstInfluenceToken::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x234b2e0	c6::influence::AdjustDuplicateFirstInfluenceToken::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x234b340	c6::influence::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234b3c0	c6::influence::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x234b3e0	c6::influence::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x234b420	c6::influence::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234b4a0	c6::influence::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x234b4c0	c6::influence::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x234db20	c6::influence::AdjustInfluencePointsPerTurn::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234dba0	c6::influence::AdjustInfluencePointsPerTurn::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x234dbe0	c6::influence::AdjustInfluencePointsPerTurn::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x234f360	c6::influence::AdjustPlayerLevyDiscount::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved Percent Q8.
-0x234f3e0	c6::influence::AdjustPlayerLevyDiscount::Apply	tests/envoy_orders.cpp:effects	implemented	Shared levy manager discount list.
-0x234f400	c6::influence::AdjustPlayerLevyDiscount::Remove	tests/envoy_orders.cpp:effects	implemented	First matching value.
-0x234f600	c6::influence::AdjustPlayerOpenBordersFromInfluence::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234f630	c6::influence::AdjustPlayerOpenBordersFromInfluence::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x234f650	c6::influence::AdjustPlayerOpenBordersFromInfluence::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x2350ad0	c6::influence::AdjustPlayerTokenOnFirstMeeting::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2350b50	c6::influence::AdjustPlayerTokenOnFirstMeeting::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x2350b90	c6::influence::AdjustPlayerTokenOnFirstMeeting::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x2350bf0	c6::influence::AdjustPlayerTokenOnTradeRouteStarted::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2350c70	c6::influence::AdjustPlayerTokenOnTradeRouteStarted::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x2350cb0	c6::influence::AdjustPlayerTokenOnTradeRouteStarted::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x2352810	c6::influence::AdjustPlayerYieldChangePerTributary::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x23528d0	c6::influence::AdjustPlayerYieldChangePerTributary::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x2352920	c6::influence::AdjustPlayerYieldChangePerTributary::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x2352990	c6::influence::AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2352a50	c6::influence::AdjustPlayerYieldChangePerUsedInfluenceToken::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x2352aa0	c6::influence::AdjustPlayerYieldChangePerUsedInfluenceToken::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x2352c90	c6::influence::AdjustPlayerYieldModifierPerTributary::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2352d50	c6::influence::AdjustPlayerYieldModifierPerTributary::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x2352da0	c6::influence::AdjustPlayerYieldModifierPerTributary::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x236ba50	c6::village::GrantInfluenceToken::Initialize	tests/village.cpp envoy	implemented	Resolved Amount Q8. See village.tsv for Apply.
-0x236baf0	c6::village::GrantInfluenceToken::Remove	tests/village.cpp envoy	implemented	-
-0x236bb00	c6::village::GrantInfluenceToken::SupportsRemove	tests/village.cpp envoy	implemented	-
-0x23a4750	c6::influence::AdjustDisableInfluence::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x23a47b0	c6::influence::AdjustDisableInfluence::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x23a47d0	c6::influence::AdjustDisableInfluence::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x23a4800	c6::influence::AdjustDisableInfluence::SupportsRemove	tests/envoy_orders.cpp:effects	implemented	-
-0x23a4f80	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize	tests/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x23a5000	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Apply	tests/envoy_orders.cpp:effects	implemented	-
-0x23a5020	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Remove	tests/envoy_orders.cpp:effects	implemented	-
-0x23aac10	c6::influence::AlliancePlayersShareSuzerain::Initialize	tests/envoy_requirements.cpp suzerain	implemented	Retain the modifier owner.
-0x23aac70	c6::influence::AlliancePlayersShareSuzerain::Apply	tests/envoy_requirements.cpp suzerain	implemented	Supplied alliance interface returning a stable pair. Turn comes from EnvoyOrders.
-0x23aacc0	c6::influence::AlliancePlayersShareSuzerain::Remove	tests/envoy_requirements.cpp suzerain	implemented	Same interface and turn source as Apply.
-0x23d5130	c6::influence::AdjustPlayerSuzerainBonusDisabled::Initialize	tests/envoy_requirements.cpp unique_bonus	implemented	-
-0x23d5140	c6::influence::AdjustPlayerSuzerainBonusDisabled::Apply	tests/envoy_requirements.cpp unique_bonus	implemented	Live count. Signal subscriptions supplied.
-0x23d5160	c6::influence::AdjustPlayerSuzerainBonusDisabled::Remove	tests/envoy_requirements.cpp unique_bonus	implemented	-
-0x23d5180	c6::influence::AdjustPlayerSuzerainBonusDisabled::SupportsRemove	tests/envoy_requirements.cpp unique_bonus	implemented	-
-0x2421fc0	c6::influence::EnvoyPlayer::ChangeYieldPerTributary	tests/envoy_orders.cpp:yields	implemented	-
-0x2422030	c6::influence::EnvoyPlayer::ChangeYieldPerGivenToken	tests/envoy_orders.cpp:yields	implemented	-
-0x2422110	c6::influence::EnvoyPlayer::ChangeYieldModifierPerTributary	tests/envoy_orders.cpp:yields	implemented	-
-0x242c830	c6::influence::EnvoyPlayer::ChangeSendInfluenceTokenFavorByBonusType	tests/congress.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
-0x28996a0	c6::influence::EnvoyOrders::OnCityToken	tests/envoy_orders.cpp:city_effects	implemented	City subscription uses BindGame. Supply live cities, buyable plots and workers.
-0x29e24a0	c6::influence::EnvoyOrders::OnHistoryToken	tests/envoy_orders.cpp:history	implemented	Live history subscriber with BindGame. Direct tests supply moment callback.
-0x29eb580	c6::influence::EnvoyPlayer::GetSuzerainChangedCount	tests/envoy_orders.cpp:history	implemented	-
-0x2a743e0	c6::influence::EnvoyOrders::GetCurrentGovernment	tests/envoy_orders.cpp:operation	implemented	Live policies supplied
-0x2b1f540	c6::influence::EnvoyPlayer::Initialize	tests/envoy_orders.cpp:lifecycle	implemented	Yield count and optional log setup supplied. Archive bookkeeping excluded.
-0x2b202b0	c6::influence::EnvoyPlayer::Reset	tests/envoy_orders.cpp:lifecycle	implemented	Fixed storage for 64 player slots. Archive bookkeeping excluded.
-0x2b206f0	c6::influence::EnvoyPlayer::Uninitialize	tests/envoy_orders.cpp:lifecycle	implemented	Fixed storage for 64 player slots. Archive bookkeeping excluded.
-0x2b21450	c6::influence::EnvoyOrders::GetTokensReceived	tests/envoy_orders.cpp:counts	implemented	-
-0x2b21490	c6::influence::EnvoyOrders::GetVirtualTokensReceived	tests/envoy_orders.cpp:counts	implemented	-
-0x2b21510	c6::influence::EnvoyOrders::ChangeTokensReceived	tests/envoy_orders.cpp:real_changes	implemented	Safe rejection of all out-of-range slots
-0x2b215d0	c6::influence::EnvoyOrders::CountTokensGivenToAnyPlayer	tests/envoy_orders.cpp:counts	implemented	Live roster supplied
-0x2b219b0	c6::influence::EnvoyOrders::GetYieldFromGivenTokens	tests/envoy_orders.cpp:yields	implemented	Ordered live roster supplied
-0x2b21a40	c6::influence::EnvoyPlayer::GetYieldPerGivenToken	tests/envoy_orders.cpp:yields	implemented	-
-0x2b21a90	c6::influence::EnvoyPlayer::SetYieldPerGivenToken	tests/envoy_orders.cpp:yields	implemented	-
-0x2b21ae0	c6::influence::EnvoyOrders::GetYieldFromTributaries	tests/envoy_orders.cpp:yields	implemented	Ordered live roster supplied
-0x2b21b70	c6::influence::EnvoyPlayer::GetYieldPerTributary	tests/envoy_orders.cpp:yields	implemented	-
-0x2b21bc0	c6::influence::EnvoyPlayer::SetYieldPerTributary	tests/envoy_orders.cpp:yields	implemented	-
-0x2b21c10	c6::influence::EnvoyOrders::GetYieldModifierFromTributaries	tests/envoy_orders.cpp:yields	implemented	Ordered live roster supplied
-0x2b21ca0	c6::influence::EnvoyPlayer::GetYieldModifierPerTributary	tests/envoy_orders.cpp:yields	implemented	-
-0x2b21cf0	c6::influence::EnvoyPlayer::SetYieldModifierPerTributary	tests/envoy_orders.cpp:yields	implemented	-
-0x2b22690	c6::influence::EnvoyOrders::BlockInfluenceFrom	tests/envoy_orders.cpp:blocking	implemented	-
-0x2b22710	c6::influence::EnvoyOrders::SetTokensReceived	tests/envoy_orders.cpp:real_changes	implemented	Religion, capital, Congress and game subscribers bound by caller
-0x2b22a20	c6::influence::EnvoyOrders::UnblockInfluenceFrom	tests/envoy_orders.cpp:blocking	implemented	-
-0x2b22aa0	c6::influence::EnvoyOrders::ChangeVirtualTokensReceived	tests/envoy_orders.cpp:virtual_changes	implemented	Safe rejection of all out-of-range slots
-0x2b22ae0	c6::influence::EnvoyOrders::SetVirtualTokensReceived	tests/envoy_orders.cpp:virtual_changes	implemented	Game subscribers supplied
-0x2b22c70	c6::influence::EnvoyOrders::GetMostTokensReceived	tests/envoy_orders.cpp:counts	implemented	Live roster supplied
-0x2b22ce0	c6::influence::EnvoyOrders::GetTotalTokensReceived	tests/envoy_orders.cpp:counts	implemented	Live roster supplied
-0x2b22d50	c6::influence::EnvoyOrders::GetEnemyNonVirtualTokensReceived	tests/envoy_orders.cpp:counts	implemented	Live roster supplied
-0x2b22de0	c6::influence::EnvoyOrders::IsSuzerainUniqueBonusDisabled	tests/envoy_orders.cpp:conflict	implemented	-
-0x2b22df0	c6::influence::EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount	tests/envoy_orders.cpp:conflict	implemented	Game signal callback supplied
-0x2b22ea0	c6::influence::EnvoyOrders::IncrementOpenBordersCount	tests/envoy_orders.cpp:borders	implemented	Live diplomacy and turn supplied
-0x2b22fa0	c6::influence::EnvoyOrders::DecrementOpenBordersCount	tests/envoy_orders.cpp:borders	implemented	Live diplomacy and turn supplied
-0x2b230a0	c6::influence::EnvoyOrders::IncrementCopyStrategicsCount	tests/envoy_orders.cpp:resources	implemented	-
-0x2b23120	c6::influence::EnvoyOrders::DecrementCopyStrategicsCount	tests/envoy_orders.cpp:resources	implemented	-
-0x2b231a0	c6::influence::EnvoyOrders::GetCopyStrategicsCount	tests/envoy_orders.cpp:resources	implemented	All invalid slots safely return zero
-0x2b231c0	c6::influence::EnvoyOrders::IncrementCopyLuxuriesCount	tests/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
-0x2b23330	c6::influence::EnvoyOrders::DecrementCopyLuxuriesCount	tests/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
-0x2b23640	c6::influence::EnvoyOrders::OnPlayerResourcesChanged	tests/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
-0x2b238e0	c6::influence::EnvoyOrders::OnPlayersMet	tests/envoy_orders.cpp:meeting	implemented	Historical roster, bonus parameter, optional capital plot, sight, notice and war bindings supplied
-0x2b23d00	c6::influence::EnvoyOrders::OnWarDeclared	tests/envoy_orders.cpp:conflict	implemented	War and peace execution supplied
-0x2b23e20	c6::influence::EnvoyOrders::OnPeaceDeclared	tests/envoy_orders.cpp:conflict	implemented	War and peace execution supplied
-0x2b23f30	c6::influence::EnvoyOrders::OnPlayerDestroyed	tests/envoy_orders.cpp:destruction	implemented	Historical roster and game state supplied
-0x2b23fb0	c6::influence::EnvoyOrders::ClearAllTokensReceived	tests/envoy_orders.cpp:destruction	implemented	Historical roster and game state supplied
-0x2b24030	c6::influence::EnvoyOrders::OnCityLiberated	tests/envoy_orders.cpp:liberation	implemented	Current era award and peace execution supplied
-0x2b24160	c6::influence::EnvoyOrders::OnTradeRouteStarted	tests/envoy_orders.cpp:route	implemented	Valid city owners resolved against live player slots
-0x2b24460	c6::influence::EnvoyOrders::UpdateSuzerain	tests/envoy_orders.cpp:selection, takeover and city_effects	implemented	War, peace, notification and optional visibility or levy hooks. Resource definitions supplied.
-0x2b24b50	c6::influence::EnvoyOrders::ChangeTokensReceivedModifier	tests/envoy_orders.cpp:virtual_changes	implemented	Game subscribers supplied
-0x2b24e60	c6::influence::EnvoyOrders::GetMaxTokensReceived	tests/envoy_orders.cpp:counts	implemented	-
-0x2b24ed0	c6::influence::EnvoyOrders::GrantPlayerSuzerainship	tests/envoy_orders.cpp:control_grant	implemented	Valid slots, live roster and peace execution supplied
-0x2b24f90	c6::influence::EnvoyOrders::RemoveNonSuzerainTokens	tests/envoy_orders.cpp:control_grant	implemented	Historical roster supplied
-0x2b25b30	c6::influence::EnvoyPlayer::GetSendInfluenceTokenFavorByBonusType	tests/envoy_orders.cpp:real_changes	implemented	Field supplied alongside religion or Congress state
-0x2c0b710	c6::influence::EnvoyOrders::HasAnyRoute	tests/envoy_orders.cpp:operation	implemented	Trade manager supplied
+0x21f17f0	c6::influence::EnvoyOrders::IsResourceLuxury	tests/c6/influence/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
+0x21f1880	c6::influence::EnvoyOrders::IsResourceStrategic	tests/c6/influence/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
+0x234b220	c6::influence::AdjustDuplicateFirstInfluenceToken::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x234b2a0	c6::influence::AdjustDuplicateFirstInfluenceToken::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234b2e0	c6::influence::AdjustDuplicateFirstInfluenceToken::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234b340	c6::influence::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x234b3c0	c6::influence::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234b3e0	c6::influence::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234b420	c6::influence::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x234b4a0	c6::influence::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234b4c0	c6::influence::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234db20	c6::influence::AdjustInfluencePointsPerTurn::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x234dba0	c6::influence::AdjustInfluencePointsPerTurn::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234dbe0	c6::influence::AdjustInfluencePointsPerTurn::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234f360	c6::influence::AdjustPlayerLevyDiscount::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved Percent Q8.
+0x234f3e0	c6::influence::AdjustPlayerLevyDiscount::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	Shared levy manager discount list.
+0x234f400	c6::influence::AdjustPlayerLevyDiscount::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	First matching value.
+0x234f600	c6::influence::AdjustPlayerOpenBordersFromInfluence::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x234f630	c6::influence::AdjustPlayerOpenBordersFromInfluence::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x234f650	c6::influence::AdjustPlayerOpenBordersFromInfluence::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2350ad0	c6::influence::AdjustPlayerTokenOnFirstMeeting::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x2350b50	c6::influence::AdjustPlayerTokenOnFirstMeeting::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2350b90	c6::influence::AdjustPlayerTokenOnFirstMeeting::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2350bf0	c6::influence::AdjustPlayerTokenOnTradeRouteStarted::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x2350c70	c6::influence::AdjustPlayerTokenOnTradeRouteStarted::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2350cb0	c6::influence::AdjustPlayerTokenOnTradeRouteStarted::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2352810	c6::influence::AdjustPlayerYieldChangePerTributary::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x23528d0	c6::influence::AdjustPlayerYieldChangePerTributary::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2352920	c6::influence::AdjustPlayerYieldChangePerTributary::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2352990	c6::influence::AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x2352a50	c6::influence::AdjustPlayerYieldChangePerUsedInfluenceToken::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2352aa0	c6::influence::AdjustPlayerYieldChangePerUsedInfluenceToken::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2352c90	c6::influence::AdjustPlayerYieldModifierPerTributary::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x2352d50	c6::influence::AdjustPlayerYieldModifierPerTributary::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x2352da0	c6::influence::AdjustPlayerYieldModifierPerTributary::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x236ba50	c6::village::GrantInfluenceToken::Initialize	tests/c6/village/village.cpp envoy	implemented	Resolved Amount Q8. See village.tsv for Apply.
+0x236baf0	c6::village::GrantInfluenceToken::Remove	tests/c6/village/village.cpp envoy	implemented	-
+0x236bb00	c6::village::GrantInfluenceToken::SupportsRemove	tests/c6/village/village.cpp envoy	implemented	-
+0x23a4750	c6::influence::AdjustDisableInfluence::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x23a47b0	c6::influence::AdjustDisableInfluence::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x23a47d0	c6::influence::AdjustDisableInfluence::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x23a4800	c6::influence::AdjustDisableInfluence::SupportsRemove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x23a4f80	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize	tests/c6/influence/envoy_orders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x23a5000	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Apply	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x23a5020	c6::influence::AdjustDuplicateInfluenceTokenWhenSameReligion::Remove	tests/c6/influence/envoy_orders.cpp:effects	implemented	-
+0x23aac10	c6::influence::AlliancePlayersShareSuzerain::Initialize	tests/c6/requirements/envoy.cpp suzerain	implemented	Retain the modifier owner.
+0x23aac70	c6::influence::AlliancePlayersShareSuzerain::Apply	tests/c6/requirements/envoy.cpp suzerain	implemented	Supplied alliance interface returning a stable pair. Turn comes from EnvoyOrders.
+0x23aacc0	c6::influence::AlliancePlayersShareSuzerain::Remove	tests/c6/requirements/envoy.cpp suzerain	implemented	Same interface and turn source as Apply.
+0x23d5130	c6::influence::AdjustPlayerSuzerainBonusDisabled::Initialize	tests/c6/requirements/envoy.cpp unique_bonus	implemented	-
+0x23d5140	c6::influence::AdjustPlayerSuzerainBonusDisabled::Apply	tests/c6/requirements/envoy.cpp unique_bonus	implemented	Live count. Signal subscriptions supplied.
+0x23d5160	c6::influence::AdjustPlayerSuzerainBonusDisabled::Remove	tests/c6/requirements/envoy.cpp unique_bonus	implemented	-
+0x23d5180	c6::influence::AdjustPlayerSuzerainBonusDisabled::SupportsRemove	tests/c6/requirements/envoy.cpp unique_bonus	implemented	-
+0x2421fc0	c6::influence::EnvoyPlayer::ChangeYieldPerTributary	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x2422030	c6::influence::EnvoyPlayer::ChangeYieldPerGivenToken	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x2422110	c6::influence::EnvoyPlayer::ChangeYieldModifierPerTributary	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x242c830	c6::influence::EnvoyPlayer::ChangeSendInfluenceTokenFavorByBonusType	tests/c6/congress/congress.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
+0x28996a0	c6::influence::EnvoyOrders::OnCityToken	tests/c6/influence/envoy_orders.cpp:city_effects	implemented	City subscription uses BindGame. Supply live cities, buyable plots and workers.
+0x29e24a0	c6::influence::EnvoyOrders::OnHistoryToken	tests/c6/influence/envoy_orders.cpp:history	implemented	Live history subscriber with BindGame. Direct tests supply moment callback.
+0x29eb580	c6::influence::EnvoyPlayer::GetSuzerainChangedCount	tests/c6/influence/envoy_orders.cpp:history	implemented	-
+0x2a743e0	c6::influence::EnvoyOrders::GetCurrentGovernment	tests/c6/influence/envoy_orders.cpp:operation	implemented	Live policies supplied
+0x2b1f540	c6::influence::EnvoyPlayer::Initialize	tests/c6/influence/envoy_orders.cpp:lifecycle	implemented	Yield count and optional log setup supplied. Archive bookkeeping excluded.
+0x2b202b0	c6::influence::EnvoyPlayer::Reset	tests/c6/influence/envoy_orders.cpp:lifecycle	implemented	Fixed storage for 64 player slots. Archive bookkeeping excluded.
+0x2b206f0	c6::influence::EnvoyPlayer::Uninitialize	tests/c6/influence/envoy_orders.cpp:lifecycle	implemented	Fixed storage for 64 player slots. Archive bookkeeping excluded.
+0x2b21450	c6::influence::EnvoyOrders::GetTokensReceived	tests/c6/influence/envoy_orders.cpp:counts	implemented	-
+0x2b21490	c6::influence::EnvoyOrders::GetVirtualTokensReceived	tests/c6/influence/envoy_orders.cpp:counts	implemented	-
+0x2b21510	c6::influence::EnvoyOrders::ChangeTokensReceived	tests/c6/influence/envoy_orders.cpp:real_changes	implemented	Safe rejection of all out-of-range slots
+0x2b215d0	c6::influence::EnvoyOrders::CountTokensGivenToAnyPlayer	tests/c6/influence/envoy_orders.cpp:counts	implemented	Live roster supplied
+0x2b219b0	c6::influence::EnvoyOrders::GetYieldFromGivenTokens	tests/c6/influence/envoy_orders.cpp:yields	implemented	Ordered live roster supplied
+0x2b21a40	c6::influence::EnvoyPlayer::GetYieldPerGivenToken	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x2b21a90	c6::influence::EnvoyPlayer::SetYieldPerGivenToken	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x2b21ae0	c6::influence::EnvoyOrders::GetYieldFromTributaries	tests/c6/influence/envoy_orders.cpp:yields	implemented	Ordered live roster supplied
+0x2b21b70	c6::influence::EnvoyPlayer::GetYieldPerTributary	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x2b21bc0	c6::influence::EnvoyPlayer::SetYieldPerTributary	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x2b21c10	c6::influence::EnvoyOrders::GetYieldModifierFromTributaries	tests/c6/influence/envoy_orders.cpp:yields	implemented	Ordered live roster supplied
+0x2b21ca0	c6::influence::EnvoyPlayer::GetYieldModifierPerTributary	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x2b21cf0	c6::influence::EnvoyPlayer::SetYieldModifierPerTributary	tests/c6/influence/envoy_orders.cpp:yields	implemented	-
+0x2b22690	c6::influence::EnvoyOrders::BlockInfluenceFrom	tests/c6/influence/envoy_orders.cpp:blocking	implemented	-
+0x2b22710	c6::influence::EnvoyOrders::SetTokensReceived	tests/c6/influence/envoy_orders.cpp:real_changes	implemented	Religion, capital, Congress and game subscribers bound by caller
+0x2b22a20	c6::influence::EnvoyOrders::UnblockInfluenceFrom	tests/c6/influence/envoy_orders.cpp:blocking	implemented	-
+0x2b22aa0	c6::influence::EnvoyOrders::ChangeVirtualTokensReceived	tests/c6/influence/envoy_orders.cpp:virtual_changes	implemented	Safe rejection of all out-of-range slots
+0x2b22ae0	c6::influence::EnvoyOrders::SetVirtualTokensReceived	tests/c6/influence/envoy_orders.cpp:virtual_changes	implemented	Game subscribers supplied
+0x2b22c70	c6::influence::EnvoyOrders::GetMostTokensReceived	tests/c6/influence/envoy_orders.cpp:counts	implemented	Live roster supplied
+0x2b22ce0	c6::influence::EnvoyOrders::GetTotalTokensReceived	tests/c6/influence/envoy_orders.cpp:counts	implemented	Live roster supplied
+0x2b22d50	c6::influence::EnvoyOrders::GetEnemyNonVirtualTokensReceived	tests/c6/influence/envoy_orders.cpp:counts	implemented	Live roster supplied
+0x2b22de0	c6::influence::EnvoyOrders::IsSuzerainUniqueBonusDisabled	tests/c6/influence/envoy_orders.cpp:conflict	implemented	-
+0x2b22df0	c6::influence::EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount	tests/c6/influence/envoy_orders.cpp:conflict	implemented	Game signal callback supplied
+0x2b22ea0	c6::influence::EnvoyOrders::IncrementOpenBordersCount	tests/c6/influence/envoy_orders.cpp:borders	implemented	Live diplomacy and turn supplied
+0x2b22fa0	c6::influence::EnvoyOrders::DecrementOpenBordersCount	tests/c6/influence/envoy_orders.cpp:borders	implemented	Live diplomacy and turn supplied
+0x2b230a0	c6::influence::EnvoyOrders::IncrementCopyStrategicsCount	tests/c6/influence/envoy_orders.cpp:resources	implemented	-
+0x2b23120	c6::influence::EnvoyOrders::DecrementCopyStrategicsCount	tests/c6/influence/envoy_orders.cpp:resources	implemented	-
+0x2b231a0	c6::influence::EnvoyOrders::GetCopyStrategicsCount	tests/c6/influence/envoy_orders.cpp:resources	implemented	All invalid slots safely return zero
+0x2b231c0	c6::influence::EnvoyOrders::IncrementCopyLuxuriesCount	tests/c6/influence/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
+0x2b23330	c6::influence::EnvoyOrders::DecrementCopyLuxuriesCount	tests/c6/influence/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
+0x2b23640	c6::influence::EnvoyOrders::OnPlayerResourcesChanged	tests/c6/influence/envoy_orders.cpp:resources	implemented	Resource definitions and live deals context supplied
+0x2b238e0	c6::influence::EnvoyOrders::OnPlayersMet	tests/c6/influence/envoy_orders.cpp:meeting	implemented	Historical roster, bonus parameter, optional capital plot, sight, notice and war bindings supplied
+0x2b23d00	c6::influence::EnvoyOrders::OnWarDeclared	tests/c6/influence/envoy_orders.cpp:conflict	implemented	War and peace execution supplied
+0x2b23e20	c6::influence::EnvoyOrders::OnPeaceDeclared	tests/c6/influence/envoy_orders.cpp:conflict	implemented	War and peace execution supplied
+0x2b23f30	c6::influence::EnvoyOrders::OnPlayerDestroyed	tests/c6/influence/envoy_orders.cpp:destruction	implemented	Historical roster and game state supplied
+0x2b23fb0	c6::influence::EnvoyOrders::ClearAllTokensReceived	tests/c6/influence/envoy_orders.cpp:destruction	implemented	Historical roster and game state supplied
+0x2b24030	c6::influence::EnvoyOrders::OnCityLiberated	tests/c6/influence/envoy_orders.cpp:liberation	implemented	Current era award and peace execution supplied
+0x2b24160	c6::influence::EnvoyOrders::OnTradeRouteStarted	tests/c6/influence/envoy_orders.cpp:route	implemented	Valid city owners resolved against live player slots
+0x2b24460	c6::influence::EnvoyOrders::UpdateSuzerain	tests/c6/influence/envoy_orders.cpp:selection, takeover and city_effects	implemented	War, peace, notification and optional visibility or levy hooks. Resource definitions supplied.
+0x2b24b50	c6::influence::EnvoyOrders::ChangeTokensReceivedModifier	tests/c6/influence/envoy_orders.cpp:virtual_changes	implemented	Game subscribers supplied
+0x2b24e60	c6::influence::EnvoyOrders::GetMaxTokensReceived	tests/c6/influence/envoy_orders.cpp:counts	implemented	-
+0x2b24ed0	c6::influence::EnvoyOrders::GrantPlayerSuzerainship	tests/c6/influence/envoy_orders.cpp:control_grant	implemented	Valid slots, live roster and peace execution supplied
+0x2b24f90	c6::influence::EnvoyOrders::RemoveNonSuzerainTokens	tests/c6/influence/envoy_orders.cpp:control_grant	implemented	Historical roster supplied
+0x2b25b30	c6::influence::EnvoyPlayer::GetSendInfluenceTokenFavorByBonusType	tests/c6/influence/envoy_orders.cpp:real_changes	implemented	Field supplied alongside religion or Congress state
+0x2c0b710	c6::influence::EnvoyOrders::HasAnyRoute	tests/c6/influence/envoy_orders.cpp:operation	implemented	Trade manager supplied

@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228cb60 DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228cbc0 DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder::AssignProperty

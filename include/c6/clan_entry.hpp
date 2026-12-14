@@ -1,7 +1,7 @@
 #pragma once
 
 #include "c6/npc.hpp"
-#include "c6/player_operations.hpp"
+#include "c6/player_operations/player_operations.hpp"
 
 namespace c6 {
 
@@ -119,20 +119,6 @@ struct BribeClan final : BaseHandler {
 private:
     Id plot() const;
 
-#if 0 // XP2 scaffold
-// GameCore::Player::Operations::BribeClan
-public:
-    // XP2 declaration 0x26a4d90
-    virtual ~BribeClan();  // virtual slot 0
-    // XP2 declaration 0x26a4c00
-    virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;  // virtual slot 9
-    // XP2 declaration 0x26a4cc0
-    virtual bool Write(Serialization::OStream & saveTo) const;  // virtual slot 7
-    // XP2 declaration 0x26a4cd0
-    virtual bool Read(Serialization::IStream & loadFrom);  // virtual slot 8
-    // XP2 declaration 0x26a4ce0
-    static GameCore::Player::Operations::BaseHandler * Create();
-#endif // XP2 scaffold
 };
 
 } // namespace player_operations

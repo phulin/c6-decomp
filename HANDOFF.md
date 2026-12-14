@@ -1,21 +1,21 @@
 # c6-decomp handoff
 
-Continue in `/home/phulin/c6-decomp` on local `main`. There is no published remote for this work.
+Continue in `/home/phulin/c6-decomp` on local `main`.
 
 ## User intent
 
 Build a fresh, standalone C++20 simulator by reconstructing the simulation-relevant Linux Gathering Storm GameCore functions one at a time from the user-supplied material. Ignore the Rust simulator entirely. Exclude UI, graphics, and presentation. Preserve the logical data structures, ownership, numeric widths, rounding, and ordered state changes. Record native function addresses in comments. The runtime needs no matching padding, vtables or memory layouts. Add direct unit tests for each function as it lands. Compare results and changes to state against the original, including RNG consumption and rejected operations. Report the limits of the evidence.
 
-Built-in AI decision-making is out of scope. Supply choices and orders externally for every player. Reconstruct the scheduler, action legality, state changes, and gameplay RNG effects needed to execute those orders. Leave strategy, move selection, and behavior trees to the caller.
+Reconstruct autonomous barbarian and city-state turns, including the shared decision logic they use. Supply major civilization choices and orders externally. Preserve scheduler behavior, action legality, state changes and gameplay RNG consumption. See the [NPC worklist](docs/npc.md#autonomous-barbarians-and-city-states).
 
 This experimental project targets the pinned Linux XP2 build only. Do not implement backwards compatibility, older save formats or migrations. An archived comparison uses a previously recorded run of this build as test evidence. Prioritize simulation behavior, state changes and RNG.
 
 ## Where to resume
 
-1. Start with the [in-tree scaffold](docs/stitching.md). Search for `XP2 declaration .* stock` and the matching `XP2 pending` and `XP2 test` addresses. Use `python3 tools/xp2.py 0x...` for the pinned GNU objdump listing. Use no Capstone or decompiler. Consult the [class ownership map](docs/scaffold_owners.tsv). Prefer the XP2 DWARF owner and inheritance when simulator adapters combine different native types. Move completed methods and tests out of disabled blocks and run `python3 tools/stitch_audit.py` after updating the function records.
-2. Start with the [ranked callback worklist](docs/runtime_worklist.md) for the eight pending victory methods and DLC follow-ups. Choose related gameplay functions from the [inventory](docs/inventory.md) and [local worklist](target/inventory/worklist.tsv). The 1,416 confirmed XP2 entries and 8,919 candidates include partially reconstructed functions. Check the existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.
-3. Extend the [sequential hotseat driver](docs/hotseat.md) in `src/hotseat.cpp`. External choices already drive two capitals through research, civics, government and policy changes, building production, worker locks, yield preferences, gold purchases and end-turn messages. Connect additional unit and world managers through their live owners. Keep unsupported commands explicit and test rejected requests.
-4. Keep the two sources of test evidence separate. The six-round XP2 recordings verify 54 scheduler handoffs. The 15-turn test in `tests/game.cpp` checks computed city and player state and gameplay RNG on synthetic terrain with supplied rules. Compare gameplay against captures where the starting state and choices are known.
+1. Read the [implementation guide](docs/stitching.md). Match the `XP2 declaration`, `XP2 pending` and `XP2 test` markers by RVA. The pending definition contains the original assembly. Use `python3 tools/xp2.py 0x...` for the pinned GNU objdump listing. Use no Capstone or decompiler. Consult the [class ownership map](docs/scaffold_owners.tsv) and prioritize XP2 DWARF ownership and inheritance. Run `python3 tools/stitch_audit.py` after updating the function records.
+2. Review the [simulation worklist](docs/runtime_worklist.md). The 2,916 leads include 93 stock paths previously filtered by role and 899 barbarian or city-state candidates. Check the [inventory](docs/inventory.md), existing code and Linux research under `/home/phulin/c6-re` first. Supplement gaps with the matching executable and annotated project.
+3. Extend the [sequential hotseat driver](docs/hotseat.md) in `src/c6/hotseat.cpp`. External choices already drive two capitals through research, civics, government and policy changes, building production, worker locks, yield preferences, gold purchases and end-turn messages. Connect additional unit and world managers through their live owners. Keep unsupported commands explicit and test rejected requests.
+4. Keep the two sources of test evidence separate. The six-round XP2 recordings verify 54 scheduler handoffs. The 15-turn test in `tests/c6/game.cpp` checks computed city and player state and gameplay RNG on synthetic terrain with supplied rules. Compare gameplay against captures where the starting state and choices are known.
 
 ## Decompile one native function at a time
 
@@ -29,7 +29,7 @@ The [function records](docs/functions/) connect addresses to C++ definitions, te
 
 The production build is C++ only. CMake builds a static library and a line-oriented CLI. `Cargo.toml` and `tests/checks.rs` are dependency-free launchers for the required test runner. They have no simulator dependency.
 
-| Files under include/c6, src and tests | Scope and evidence |
+| Files under include, src and tests | Scope and evidence |
 |---|---|
 | random | Random and ScopedRandom, counters, lock behavior, seed-only equality, copy vs assignment, normal 18-byte serialization. Live native comparisons cover Random operations and the normal wire format. Direct tests cover ScopedRandom and reading historical vectors. The loader discards their elements and leaves the next record aligned. |
 | [geometry](docs/geometry.md) | Live distance and adjacency checks on 44×26 and 84×54 horizontal cylinders. Commit 094b184 corrected the subtraction order for 103 edge cases. Dense plot lookup, directions, neighbors and ring traversal have direct unit tests. |
@@ -41,7 +41,7 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [governors](docs/governors.md) | Appointment, promotion, assignment, establishment and selected effects. Player activation advances site time before city upkeep. |
 | [identity](docs/identity.md) | City loyalty, pressure, forecasts and transfer selection. The [transfer manager](docs/city_transfer.md) performs deferred ownership changes and refreshes roster views. |
 | [Great People](docs/great_people.md) | Global timeline and gameplay RNG, player points, faith, recruitment and era costs. The [grant manager](docs/great_grants.md) places units and processes guarantees before lapsed claims. |
-| [district adjacency](docs/district_adjacency.md) | Plot and district bonuses and penalties use the initialized map and rule data. |
+| [district adjacency](docs/functions/district_adjacency.tsv) | Plot and district bonuses and penalties use the initialized map and rule data. |
 | [eras](docs/eras.md) | Era changes, golden and dark ages, commemorations, player era progression and pressure ranking. A four-turn test connects a golden age, Congress and a city-state trade quest. |
 | [score](docs/score.md) | Score by category, era changes and per-turn caching. The activation test uses live buildings and population. |
 | [city yields](docs/city_yield.md) | Worked plots, population, buildings, districts, production kind, power and modifiers. Some map and route queries remain external. |
@@ -118,7 +118,7 @@ A smoke example after building is available through the CLI.
 printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'growth 9 768' 'snapshot' | target/cpp/c6-decomp game
 ```
 
-The setup seeds are gameplay, map and policy. Growth should print `2 767`. See [README.md](README.md) for command formats and `tests/game.cpp` for examples.
+The setup seeds are gameplay, map and policy. Growth should print `2 767`. See [README.md](README.md) for command formats and `tests/c6/game.cpp` for examples.
 
 ## Reproduce verification
 
@@ -143,5 +143,5 @@ Archived comparisons separately matched 32,444 damage cases, 54 scheduling bound
 - The user supplied the research workspace in `/home/phulin/c6-re` at `cd6565e7e76cabbff0ec59181887d14b00794e95`. The annotated Linux Ghidra database is in `../c6-ghidra/projects/c6-linux.gpr`. See `../c6-ghidra/DB-IDENTITIES.json`. Use isolated temporary copies for concurrent investigations. Leave shared projects untouched.
 - Linux XP2 is Steam build 15296837, Aspyr 1.0.12.9, changelist 363760. `../c6-assets-linux/libGameCore_XP2.so` SHA-256 is `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`. The test runner verifies the matching host, nine asset hashes and 29 dependencies. Do not use the historical Windows build.
 - For the inventory see `../c6-native-arena/artifacts/accepted-inline-stack-perf-100r/perf-script.txt` and `../c6-re/docs/native-arena-current-stack-perf.md`. For turn fixtures see `../c6-re/evidence/linux/small-player-turn-31769.json` and `../c6-re/artifacts/linux-plantation-luxury/native-1/action/round-1-owner1/turn-readiness.jsonl`. For growth see `../c6-re/docs/linux-granary-growth.md`. Some required local catalogs are ignored by Git.
-- Each agent may investigate the supplied material, implement the observed behavior and write direct tests in the same assignment. Record evidence, references and uncertainty. Keep game code, binaries, captures and decompiler output out of source control. Production must remain independent. The user explicitly wants a fresh effort with no Rust simulator reference.
+- Each agent may investigate the supplied material, implement the observed behavior and write direct tests in the same assignment. Record evidence, references and uncertainty. Keep binaries and captures out of source control. Retain the GNU objdump listing inside each pending definition. Production must remain independent. The user explicitly wants a fresh effort with no Rust simulator reference.
 - Root coordinates integration and publication. Use fresh `gpt-6.3-astra` agents at medium effort with `fork_turns: "none"` for scoped tasks. The five reusable slots are `/home/phulin/.codex/worktrees/xp2-wave-{1..5}/c6-decomp` on branches `codex/xp2-wave-{1..5}`. Check status before reusing a slot, preserve concurrent edits and retain its build directory. Rebase completed branches onto local `main` and fast-forward to keep history linear. Use only explicit paths for Git staging and `git commit --only -m "..." -- paths...`. Use 300-second or longer waits and output limits of 10,000 tokens.

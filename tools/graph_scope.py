@@ -44,7 +44,7 @@ def stock_callbacks(names, callbacks):
     finally:
         con.close()
     # The 64 switch cases at 0x283eb90 construct these wrappers in site order.
-    # See src/research_init.cpp for each case, including repeated listeners.
+    # See src/c6/research/research_init.cpp for each case, including repeated listeners.
     multiplicity = {11: 2, 13: 2, 15: 2, 21: 3, 26: 2, 47: 2, 48: 0, 54: 2, 60: 2, 61: 2, 62: 2}
     cases = [k for k in range(64) for _ in range(multiplicity.get(k, 1))]
     listeners = sorted((r["site"], r["target"]) for r in callbacks if r["source"] == "0x283eb90")

@@ -1,0 +1,1137 @@
+#include "c6/deals/deals.hpp"
+#include "c6/deals/deal_terms.hpp"
+#include "c6/deal_messages/deal_messages.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
+#include "c6/diplomacy/treaty_terms.hpp"
+
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <tuple>
+
+namespace {
+using namespace c6::deals;
+using Kind = c6::ResourceOwnership;
+using enum Direction;
+constexpr Int q = 256;
+
+void Check(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
+
+struct Game {
+    std::vector<std::optional<c6::ResourceConsumption>> rules{
+        std::nullopt, c6::ResourceConsumption{true, 0, 1, 10},
+        c6::ResourceConsumption{false, 0, 0, 0}};
+    c6::PlayerResources stock0{c6::Economic{100}, rules};
+    c6::PlayerResources stock1{c6::Economic{100}, rules};
+    c6::Treasury treasury0{0}, treasury1{1};
+    c6::TreasuryInputs gold0, gold1;
+    Context context;
+    Manager manager{context};
+
+    Game() {
+        context.consumption = rules;
+        context.players.emplace(0, Player{treasury0, gold0, stock0});
+        context.players.emplace(1, Player{treasury1, gold1, stock1});
+        context.turn = 7;
+    }
+};
+
+void TestCandidateAmounts() {
+    Game g;
+    auto& c = g.context;
+    auto& m = g.manager;
+    Items out;
+    m.GetPossibleDealItems(nullptr, 0, 1, 0, out);
+    m.GetPossibleDealItems(nullptr, 0, 1, 0, 10, out);
+    m.CreatePossibleDealItems(nullptr, 0, 1, 0x12345, 0, out);
+    Gold::CreatePossible(m, nullptr, 0, 9, 0, out);
+    Check(out.empty(), "zero type, unknown creator and missing recipient");
+    g.gold0.beliefs_q8 = 7 * q - 1;
+    const c6::UnitUpkeep units[]{{2, 1, 0, 0}};
+    g.gold0.units = units;
+    Gold::CreatePossible(m, nullptr, 0, 1, 7, out);
+    Check(out.size() == 1 && !out[0]->amount && !out[0]->duration && !out[0]->id && !out[0]->deal,
+          "zero balance still has a detached cash candidate");
+    c.gold_duration = true;
+    g.treasury0.SetGoldBalance(3 * q + 1);
+    m.GetPossibleDealItems(nullptr, 0, 1, Gold::type, out);
+    Check(out.size() == 3 && out[1]->amount == 3 && out[2]->duration == 30 && out[2]->amount == 4,
+          "append cash and positive net income after expenses");
+    g.gold0.beliefs_q8 = 3 * q - 1;
+    m.CreatePossibleDealItems(nullptr, 0, 1, Gold::type, 42, out);
+    Check(out.size() == 4 && out[3]->amount == 3, "fractional net income suppressed");
+    PossibleTable table;
+    std::vector<std::string_view> fields;
+    table.set_field = [&](std::string_view key, PossibleTable::Field value) {
+        fields.push_back(key);
+        if (key == "Type") Check(std::get<Int>(value) == Int(Gold::type), "signed type");
+        if (key == "IsValid") Check(std::get<bool>(value) == table.valid, "Lua boolean");
+        if (key == "ValidationReason") Check(std::holds_alternative<std::monostate>(value),
+                                               "missing reason and vector both produce nil");
+        if (key == "AiDesirability") Check(std::get<Int>(value) == -77, "signed desirability");
+    };
+    table.localize = [&](std::string_view key, auto args) {
+        Check(fields.back() == "MaxAmount" && key == "LOC_DEAL_GOLD_NOT_ENOUGH_YIELD" &&
+              args.empty(), "localized before validation fields");
+        return "Insufficient income";
+    };
+    Int calls = 0;
+    c.reject = [&](Reason) { ++calls; };
+    c.desirability = [&](Int viewer, const Item& item) {
+        Check(viewer == 1 && &item == out[2].get() && table.validation_result == 0, "quote after validation");
+        return -77;
+    };
+    out[2]->Item::SetPossibleTableItems(table, 1);
+    Check(fields == std::vector<std::string_view>{"Type", "SubType", "Duration", "MaxAmount",
+              "IsValid", "ValidationResult", "ValidationReason", "AiDesirability"} &&
+          table.validation_messages == std::vector<std::string>{"Insufficient income"},
+          "base field order and local validation vector");
+    Check(table.type == Gold::type && table.subtype == 0 && table.duration == 30 &&
+          table.max_amount == 4 && !table.valid && table.reason == Reason::gold_per_turn &&
+          table.desirability == -77 && !calls, "stored amount, local rejection and injected valuation");
+    Check(!out[2]->IsValid(nullptr) && calls == 1, "normal rejection callback restored");
+    fields.clear();
+    out[1]->Item::SetPossibleTableItems(table);
+    Check(table.valid && !table.reason && table.validation_messages.empty() &&
+          fields.size() == 7 && fields.back() == "ValidationReason" && table.desirability == -77,
+          "viewer sentinel skips the write and preserves an existing quote");
+    table.localize = {};
+    c.players.at(1).alive = false;
+    out[1]->Item::SetPossibleTableItems(table);
+    Check(table.valid && table.reason == Reason::players && table.validation_messages ==
+          std::vector<std::string>{"LOC_DEAL_INVALID_PLAYER"}, "success register with a rejection");
+    c.players.at(1).alive = true;
+    out.clear();
+    c6::plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.resources = {{0x12345678, 0xa9f06a65, ""}, {0x81234567, 0xc163880a, ""}, {12, 17, ""}};
+    c.definitions = &defs;
+    g.stock0.ChangeResourceAmount(0, Kind::Owned, 6);
+    g.stock0.ChangeReservedResourceAmount(0, 2);
+    g.stock0.ChangeResourceAmount(1, Kind::Owned, 16);
+    g.stock0.ChangeResourceAmount(2, Kind::Owned, 3);
+    g.stock1.ChangeResourceAmount(1, Kind::Owned, 10);
+    Instance offer{c, 0, 1};
+    offer.Append<Resources>(0, 1, 30, 2, 0);
+    Resources::CreatePossible(m, &offer, 0, 1, 0, out);
+    Check(out.empty(), "resource enumeration requires duration trading even for stockpiles");
+    c.resource_duration = true;
+    m.GetPossibleDealItems(&offer, 0, 1, Resources::type, 81, out);
+    Check(out.size() == 2 && out[0]->amount == 4 && out[0]->duration == 30 &&
+          !out[0]->IsValid(&offer) && out[1]->amount == 10 && !out[1]->duration,
+          "ordered tradable resources ignore proposal and receiver when listing");
+    auto& resource = static_cast<Resources&>(*out[0]);
+    resource.SetResource(Int(0x81234567));
+    Check(resource.GetResource() == 1 && m.GetItemValueType(Resources::type, 0, 0x12345678) == 0,
+          "resource lookup by hash");
+    PossibleTable stock;
+    defs.resources[1].name = "LOC_IRON";
+    std::vector<std::string_view> keys;
+    stock.set_field = [&](std::string_view key, PossibleTable::Field value) {
+        keys.push_back(key);
+        if (key == "ForTypeName" && stock.for_type == 1)
+            Check(std::get<std::string_view>(value) == "LOC_IRON", "raw resource name");
+    };
+    out[1]->SetPossibleTableItems(stock);
+    Check(stock.for_type_name == "LOC_IRON" && keys.at(7) == "ForType" && keys.at(8) == "ForTypeName",
+          "resource writes follow common fields");
+    Check(stock.for_type == 1 && stock.max_amount == 10 && !stock.valid && !stock.validation_result &&
+          !stock.reason && !stock.desirability, "full receiver invalid without output reason");
+    Resources unresolved{c, 0, 1, 0, 0, -1};
+    unresolved.parent_id = 7; // Bypass validation of stock positions.
+    unresolved.SetPossibleTableItems(stock);
+    Check(stock.for_type == UINT32_MAX && !stock.for_type_name, "missing resource clears name");
+    unresolved.resource = Int(0x81234567);
+    unresolved.SetPossibleTableItems(stock);
+    Check(stock.for_type == 0x81234567 && stock.for_type_name == "LOC_IRON",
+          "second index lookup only affects the resource name");
+    unresolved.resource = 0;
+    unresolved.SetPossibleTableItems(stock);
+    Check(stock.for_type_name == "", "empty definition name is still a string");
+    resource.SetResource(0);
+    auto* live = m.GetWorkingDeal(outgoing, 0, 1);
+    live->AddItem(out[0]);
+    Check(live->Validate() == 1 && m.EnactWorkingDeal(0, 1) == 1 &&
+          g.stock1.GetResourceAmount(0, Kind::Imported) == 4, "candidate ownership to active export");
+}
+
+void TestCandidateFields() {
+    Game g;
+    auto& c = g.context;
+    const auto check = [](const Item& item, bool values, bool durations, bool amounts) {
+        Check(item.HasPossibleValues() == values && item.HasPossibleDurations() == durations &&
+              item.HasPossibleAmounts() == amounts, "candidate editing permissions");
+    };
+    check(Gold{c}, false, true, true);
+    check(Favor{c}, false, false, true);
+    check(Resources{c}, false, false, true);
+    check(GreatWork{c}, false, false, true);
+    check(Cities{c}, true, false, false);
+    check(Captive{c}, true, false, false);
+    for (Id kind : {Agreements::research, Agreements::joint_war, Agreements::third_party_war, Agreements::alliance})
+        check(Agreements{c, 0, 1, 3, kind}, true, false, false);
+    check(Agreements{c, 0, 1, 3, Agreements::open_borders}, false, false, false);
+}
+
+struct LifetimeProbe : Item {
+    std::vector<Int>& destroyed;
+    LifetimeProbe(Context& c, std::vector<Int>& log, Int player)
+        : Item(c, player, 0, 0, 0), destroyed(log) {}
+    void DoTurn(Id) override {}
+    ~LifetimeProbe() override { destroyed.push_back(from); }
+};
+
+void TestDealRegistration() {
+    Game g;
+    auto& m = g.manager;
+    auto& c = g.context;
+    c6::diplomacy::Manager sessions;
+    sessions.local_player = 0;
+    sessions.players[0].active = true;
+    sessions.players[1].ai = true;
+    c.sessions = &sessions;
+    ItemCreator entry{nullptr, Gold::CreatePossible, Agreements::TranslateValueType};
+    Check(!entry.create && entry.generate == Gold::CreatePossible &&
+          entry.translate == Agreements::TranslateValueType, "creator function bindings");
+    Check(m.GetParameterManager().size() == 2 && m.GetParameterManager().at(Item::value_key) == "Value" &&
+          m.GetParameterManager().at(Agreements::war_type_key) == "WarType", "parameter registration");
+    Check(m.GetItemValueType(0, 1, 33) == 33 && m.GetItemValueType(Favor::type, 0, 7) == 7 &&
+          Gold::TranslateValueType(1, 15) == 15 && Favor::TranslateValueType(2, 18) == 18,
+          "identity translations");
+    auto& deal = *m.GetWorkingDeal(outgoing, 0, 1);
+    deal.Append<Gold>(0, 1, 0, 1);
+    Int reports = 0;
+    c.report_session = [&](Id type, Int a, Int b, Int action) {
+        Check(type == 0x34ef1bb7 && !a && b == 1 && action == 4, "rejected session report");
+        ++reports;
+    };
+    Check(m.CreateDiplomacySession(4, deal, 0, 1, sessions) == 9 && !reports &&
+          sessions.HasOpenSession(0, 1), "issue proposal");
+    Check(m.CreateDiplomacySession(4, deal, 0, 1, sessions) == 9 && reports == 1, "duplicate session");
+    sessions.pending_deals.emplace_back(0, 1);
+    m.AddDeal(m.CreateDeal(0, 1));
+    m.next_id = 99;
+    m.Uninitialize();
+    Check(m.next_id == 1000 && !Manager::CreateDealItem(c, Gold::type) &&
+          !m.GetDealByID(0) && m.GetPlayerDeals(0).empty() && sessions.pending_deals.empty() &&
+          !m.RemoveWorkingDeal(outgoing, 0, 1), "reset all views, pending and owned lists");
+    m.Initialize();
+    Check(Manager::CreateDealItem(c, Gold::type) && m.GetParameterManager().size() == 2,
+          "restore registration");
+    std::vector<Int> destroyed;
+    destroyed.reserve(2);
+    {
+        PlayerWorkingDeals owner;
+        auto& pair = owner.proposals.emplace_back();
+        pair.outgoing = m.CreateDeal(1, 7);
+        pair.incoming = m.CreateDeal(7, 1);
+        pair.incoming->Append<LifetimeProbe>(destroyed, 7);
+        pair.outgoing->Append<LifetimeProbe>(destroyed, 1);
+        {
+            PlayerDeals view;
+            view.active.push_back(pair.incoming.get());
+        }
+        Check(destroyed.empty(), "player list only borrows items");
+    }
+    Check(destroyed == std::vector<Int>{7, 1}, "destroy incoming before outgoing");
+    PlayerDeals list;
+    PlayerWorkingDeals working;
+    WorkingDeal slots;
+    Check(list.player == -1 && working.player == -1 && slots.other == -1 &&
+          !slots.outgoing && !slots.incoming, "empty lists and slots");
+    slots.other = 7;
+    slots.incoming = m.CreateDeal(7, 1);
+    slots.outgoing = m.CreateDeal(1, 7);
+    WorkingDeal moved{std::move(slots)};
+    Check(!slots.outgoing && !slots.incoming && moved.other == 7, "move both slots");
+    slots = std::move(moved);
+    list.player = working.player = 1;
+    list.active.push_back(slots.outgoing.get());
+    working.proposals.push_back(std::move(slots));
+    PlayerDeals active{std::move(list)};
+    PlayerWorkingDeals copy{std::move(working)};
+    list = std::move(active);
+    working = std::move(copy);
+    Check(list.player == 1 && working.player == 1 &&
+          list.active[0] == working.proposals[0].outgoing.get() &&
+          working.proposals[0].incoming->first == 7, "ownership preserved through list moves");
+}
+
+void TestProposalEditing() {
+    Game g;
+    auto& c = g.context;
+    std::vector<Int> destroyed;
+    destroyed.reserve(1);
+    {
+        Instance temporary{c, 8, 1};
+        temporary.Append<LifetimeProbe>(destroyed, 8);
+    }
+    Check(destroyed == std::vector<Int>{8}, "proposal owns item lifetime");
+    Instance offer{c, 0, 1};
+    Items terms;
+    terms.push_back(Gold::Create(c));
+    terms.push_back(Resources::Create(c));
+    for (auto& item : terms) item->SetPlayers(0, 1);
+    offer.AddItems(terms);
+    auto* cash = offer.EditItemByID(2);
+    auto* ore = offer.EditItemByType(0, 1, Resources::type, 0);
+    Check(terms.empty() && &offer.EditItems() == &offer.items && cash && ore &&
+          cash->from == 0 && cash->to == 1 && cash->deal == &offer && !offer.EditItemByID(77) &&
+          !offer.EditItemByType(1, 0, Resources::type, 0), "bulk ownership and directed edits");
+    std::vector<Id> ids{90};
+    Check(offer.GetItemIDs(ids) == 2 && ids == std::vector<Id>{2, 3}, "replace IDs in order");
+    ore->SetParent(cash);
+    Check(ore->IsChild() && ore->EditParent() == cash && offer.GetItemParent(ore) == cash &&
+          offer.EditItemParent(ore) == cash && !offer.EditItemParent(nullptr) &&
+          !offer.GetItemParent(cash), "mutable and const parent resolution");
+    ore->SetParent(nullptr);
+    Check(!ore->IsChild() && !ore->EditParent() && !offer.GetItemParent(ore), "clear parent");
+    ore->SetParent(cash);
+    Check(!offer.HasUnacceptableItems(), "initial acceptance");
+    offer.SetUnacceptableItem(-1);
+    offer.SetUnacceptableItem(2);
+    offer.SetUnacceptableItemByID(9);
+    Check(!offer.HasUnacceptableItems(), "unresolved positions ignored");
+    offer.SetUnacceptableItem(1);
+    Check(!cash->unacceptable && ore->unacceptable && offer.HasUnacceptableItems(), "position flag");
+    offer.SetUnacceptableItemByID(2);
+    Check(cash->unacceptable && !offer.RemoveItemIndex(UINT32_MAX) &&
+          offer.RemoveItemIndex(0) && offer.items.empty(), "ID flag and recursive index removal");
+
+    auto& a = offer.Append<Agreements>(1, 0, 4, Agreements::peace);
+    a.EditParameters()[Item::value_key] = {32, 3};
+    Check(a.GetParameters().at(Item::value_key) == Parameter{32, 3} &&
+          offer.EditItemByValue(0, 1, Agreements::type, 0, 32) == &a &&
+          offer.FindItemByValue(0, 1, Agreements::type, Agreements::peace, 32) == &a &&
+          !offer.EditItemByValue(0, 1, Agreements::type, Agreements::peace, 31) &&
+          !offer.FindItemByValue(0, 1, Instance::any_type, 0, 32) &&
+          !offer.FindEnactedItemByValue(0, 1, Agreements::type, 0, 32), "reverse and exact value");
+    a.enacted_turn = c.turn;
+    Check(offer.FindEnactedItemByValue(0, 1, Agreements::type, 0, 32) == &a, "active value");
+    c.turn += 4;
+    Check(!offer.FindEnactedItemByValue(0, 1, Agreements::type, 0, 32), "expired value excluded");
+    offer.ClearItemsByValue(0, 1, Instance::any_type, 0, 32);
+    Check(offer.items.empty(), "wildcard clearing");
+    offer.Append<Gold>(0, 1, 0, 1);
+    auto& keep = offer.Append<Gold>(0, 1, 0, 2);
+    offer.Append<Gold>(0, 1, 0, 3);
+    offer.Append<Gold>(0, 1, 30, 4);
+    Check(offer.RemoveMutuallyExclusiveItems(keep) && offer.items.size() == 2 &&
+          offer.items.front().get() == &keep && !offer.RemoveMutuallyExclusiveItems(keep),
+          "exclude self and retain timed gold");
+    Item* exclude[]{&keep};
+    Check(offer.RemoveInvalidItems(exclude) && offer.items.size() == 1 &&
+          !offer.RemoveInvalidItems(exclude) && offer.Validate() == 0, "standalone invalid retained");
+    Check(offer.RemoveInvalidItems() && offer.items.empty(), "unprotected invalid removed");
+    auto& treaty = offer.Append<Agreements>(0, 1, 6, Agreements::peace);
+    treaty.locked = true;
+    offer.Append<Gold>(0, 1, 0, 19);
+    Check(offer.Validate() == 1 && offer.items.size() == 2 && offer.items.back()->from == 1 &&
+          offer.items.back()->locked, "generate counterpart, discard invalid and restart");
+    treaty.duration = 18;
+    Check(offer.Validate() == 1 && offer.items.back()->duration == 18, "update existing counterpart");
+}
+
+void TestProposalTerms() {
+    Game g;
+    auto& c = g.context;
+    struct Custom : Item {
+        explicit Custom(Context& context) : Item(context) {}
+        void DoTurn(Id) override {}
+        bool IsBidirectional() const override { return true; }
+    };
+    Custom custom{c};
+    Check(custom.from == -1 && custom.to == -1 && !custom.duration && !custom.amount &&
+          custom.enacted_turn == -1 && !custom.deal, "base item defaults");
+    Instance both{c, 0, 1};
+    auto term = std::make_unique<Custom>(c);
+    term->from = 0;
+    term->to = 1;
+    both.AddItem(std::move(term));
+    Check(both.GetItemCount(1, 0, Instance::any_type, UINT32_MAX) == 1,
+          "bidirectional item included in reverse");
+    Gold gold{c};
+    Resources resource{c};
+    Check(!gold.id && !gold.parent_id && !gold.deal && !gold.stored_type && !gold.subtype &&
+          gold.enacted_turn == -1 && !gold.duration && gold.from == -1 && gold.to == -1 &&
+          !gold.locked && !gold.unacceptable && !gold.from_renewed && !gold.to_renewed &&
+          !gold.amount && gold.parameters.empty() && gold.GetType() == 0x05eb0df7 &&
+          resource.GetType() == 0xc03f9783 && resource.resource == -1 && !resource.amount,
+          "default terms, class hash distinct from stored type");
+    Instance owner{c};
+    Check(owner.first == -1 && owner.second == -1 && !owner.enacted && !owner.demand &&
+          !owner.gift && !owner.id && owner.items.empty(), "detached proposal defaults");
+    Gold other{c, 0, 1, 2, 6};
+    other.id = 40;
+    other.parent_id = 10;
+    other.stored_type = 11;
+    other.subtype = 12;
+    other.from_renewed = other.to_renewed = other.unacceptable = other.locked = true;
+    other.parameters[4] = {99, 3};
+    gold.deal = &owner;
+    Check(&gold.Item::Assign(other) == &gold && gold.Item::IsEquivalent(other) &&
+          !gold.IsEquivalent(other) && !gold.amount && gold.deal == &owner &&
+          gold.id == 40 && gold.parent_id == 10 && gold.from_renewed && gold.to_renewed &&
+          gold.locked && gold.unacceptable && gold.parameters == other.parameters,
+          "base assignment preserves owner, skips derived amount");
+    Check(!gold.IsBidirectional() && gold.GetOtherPlayer(0) == 1 && gold.GetOtherPlayer(4) == 0,
+          "one-way term and other party fallback");
+    Check(&gold.Assign(resource) == &gold && gold.id == 40 && !gold.amount &&
+          &gold.Assign(other) == &gold && gold.IsEquivalent(other), "gold class dispatch");
+    other.parent_id = 55;
+    other.locked = false;
+    other.parameters.clear();
+    Check(gold.IsEquivalent(other) && gold.parameters.size() == 1 && gold.locked,
+          "equivalence ignores flags and parameters");
+    other.subtype = 44;
+    Check(!gold.Item::IsEquivalent(other) && !resource.IsEquivalent(other), "subtype and class mismatch");
+    Resources ore{c, 1, 0, 3, 1, 2};
+    ore.id = 10;
+    Check(gold.IsAssociatedWith(ore) && ore.IsAssociatedWith(gold) &&
+          !ore.IsAssociatedWith(other), "either parent direction");
+    resource.Assign(ore);
+    resource.Assign(gold);
+    Check(resource.amount == 1 && resource.resource == 2 && resource.IsEquivalent(ore),
+          "cross-type resource assignment ignored");
+    ore.amount = 7;
+    ore.parent_id = 5;
+    Check(resource.IsEquivalent(ore), "timed resource ignores parent and amount");
+    resource.duration = ore.duration = 0;
+    Check(!resource.IsEquivalent(ore), "immediate resource requires same parent");
+    resource.parent_id = 5;
+    Check(resource.IsEquivalent(ore), "immediate amount ignored");
+    ore.resource = 1;
+    Check(!resource.IsEquivalent(ore), "resource identity matters");
+}
+
+void TestProposalOwnership() {
+    Game g;
+    auto& c = g.context;
+    Instance source{c, 0, 1};
+    auto gold = Manager::CreateDealItem(c, Gold::type);
+    auto ore = Manager::CreateDealItem(c, Resources::type);
+    auto unknown = Manager::CreateDealItem(c, 0);
+    Check(dynamic_cast<Gold*>(gold.get()) && dynamic_cast<Resources*>(ore.get()) &&
+          !unknown && !source.AddItem(unknown) && !source.AddItem(std::move(unknown)),
+          "creator lookup and null terms");
+    gold->Assign(Gold{c, 0, 1, 0, 4});
+    auto* first = source.AddItem(gold);
+    Check(!gold && first->deal == &source && first->id == 2, "transferred ownership and new id");
+    ore->Assign(Resources{c, 1, 0, 3, 1, 2});
+    ore->id = 12;
+    ore->parent_id = first->id;
+    auto* second = source.AddItem(std::move(ore));
+    auto& child = source.Append<Gold>(1, 0, 2, 9);
+    child.parent_id = second->id;
+    const Item* excluded[]{first};
+    Check(!ore && second->id == 12 && child.id == 13 && source.FindEquivalent(*first) == first &&
+          !source.FindEquivalent(*first, excluded), "lookup exclusion and preserved IDs");
+    std::vector<Item*> linked{nullptr};
+    Check(source.FindAssociatedItems(*second, linked) && linked == std::vector<Item*>{first, &child},
+          "associated terms in deal order");
+    Check(source.GetItemCount(1, 0, Instance::any_type, UINT32_MAX) == 2 &&
+          source.GetItemCount(1, 0, Resources::type, 2) == 1 &&
+          !source.GetItemCount(1, 0, Resources::type, 3) &&
+          !source.GetItemCount(0, 1, Resources::type, 2), "direction, type and value filters");
+    source.id = 7;
+    source.gift = true;
+    child.locked = true;
+    child.parameters[123] = {456};
+    Instance copied{source};
+    Check(&copied.Assign(copied) == &copied && copied.id == 7 && copied.gift &&
+          copied.items.at(2).get() != &child && copied.items.at(2)->parameters == child.parameters &&
+          copied.items[2]->locked && copied.items[2]->deal == &copied, "deep copy to detached proposal");
+    Check(!source.RemoveItemByID(99) && source.RemoveItemByID(2) && source.items.empty(),
+          "remove ID and recursively linked terms");
+    source.Assign(copied);
+    Check(!source.RemoveItemByPointer(copied.items[1].get()) &&
+          source.RemoveItemByPointer(source.items[1].get()) && source.items.empty(),
+          "pointer identity and removal of parent and child");
+    source.Assign(copied);
+    auto replacement = std::make_unique<Gold>(c, 0, 1, 0, 4);
+    replacement->id = 27;
+    Check(source.AddItem(std::move(replacement))->id == 27 && source.items.size() == 1 &&
+          !source.FindAssociatedItems(*source.items.front(), linked) && linked.empty(),
+          "equivalent term replaces old family");
+    source.enacted = true;
+    source.items.front()->enacted_turn = 4;
+    Instance active{c};
+    active.Append<Gold>(1, 0, 2, 6);
+    Check(&active.Assign(source) == &active && active.enacted && active.items.size() == 1 &&
+          active.items.front()->enacted_turn == 4 && active.items.front()->deal == &active &&
+          active.items.front().get() != source.items.front().get() && active.IsEquivalent(source),
+          "active copy preserves stamps and rebinds the item without enacting");
+    active.Enact();
+    Check(active.items.front()->enacted_turn == 4, "active copy skips repeated enactment");
+
+    auto& m = g.manager;
+    m.CopyIncomingToOutgoingWorkingDeal(-1, 0);
+    auto* in = m.GetWorkingDeal(incoming, 1, 0);
+    in->Assign(copied);
+    m.CopyIncomingToOutgoingWorkingDeal(1, 0);
+    auto* out = m.GetWorkingDeal(outgoing, 1, 0);
+    Check(out->first == 0 && out->second == 1 && out->items[2]->locked &&
+          out->items[1].get() != in->items[1].get() && out->items[1]->deal == out,
+          "copy incoming preserves ordering of original parties");
+    std::swap(out->items[0], out->items[1]);
+    Check(!m.AreWorkingDealsEqual(-1, 0) && m.AreWorkingDealsEqual(1, 0) &&
+          in->IsEquivalent(*in) && in->IsEquivalent(*out), "distinct unordered matches");
+    out->items[0]->amount += 1;
+    Check(in->IsEquivalent(*out), "amount ignored for equivalent resources");
+    out->items[1]->amount += 1;
+    Check(!m.AreWorkingDealsEqual(1, 0), "gold amount differs");
+    Instance pair{c}, others{c};
+    Check(!pair.AddItem(0u) && pair.AddItem(Gold::type)->id == 2 &&
+          !pair.IsEquivalent(others), "type factory and unequal count");
+    pair.Append<Gold>(-1, -1, 0, 0);
+    others.AddItem(Gold::type);
+    others.AddItem(Resources::type);
+    Check(!pair.IsEquivalent(others), "cannot reuse a single matching term");
+}
+
+void TestItem() {
+    Game g;
+    auto& c = g.context;
+    Gold item{c, 0, 1, 3, 4};
+    Instance deal{c, 0, 1};
+    Check(!item.IsEnacted() && item.GetEndTurn() == 2, "initial enacted turn -1");
+    Check(item.Item::IsValid(nullptr) == 1, "living pair");
+    item.to = 0;
+    Check(item.Item::IsValid(nullptr) == 0, "self trade");
+    item.to = 1;
+    c.players.at(0).alive = false;
+    Check(!item.Item::IsValid(nullptr), "dead sender");
+    c.players.at(0).alive = true;
+    c.players.at(1).alive = false;
+    Check(!item.Item::IsValid(nullptr), "dead receiver");
+    c.players.at(1).alive = true;
+    item.Item::Enact(99);
+    item.PostEnact(99);
+    item.OnRemoveFromDeal(deal);
+    Check(item.IsEnacted() && item.enacted_turn == 7 && item.GetEndTurn() == 10,
+          "stamp and default no-op hooks");
+    int queries = 0;
+    c.at_war = [&](Int a, Int b) { ++queries; return a == 0 && b == 1 && c.turn == 8; };
+    Check(!item.IsExpired(), "normal term");
+    c.turn = 8;
+    Check(item.IsExpired(), "war");
+    c.turn = 10;
+    Check(item.IsExpired() && queries == 2, "end turn inclusive and skips war query");
+    item.enacted_turn = std::numeric_limits<Int>::max();
+    Check(item.GetEndTurn() == std::numeric_limits<Int>::min() + 2, "wrapped signed end");
+}
+
+void TestGold() {
+    Game g;
+    auto& c = g.context;
+    std::vector<Reason> reasons;
+    c.reject = [&](Reason r) { reasons.push_back(r); };
+    Gold gold{c, 0, 1, 0, 5};
+    auto& a = g.treasury0;
+    auto& b = g.treasury1;
+    a.SetGoldBalance(5 * q - 1);
+    Check(gold.GetMaxAmount() == 4 && !gold.IsValid(nullptr) && reasons.back() == Reason::gold,
+          "lump limit floors balance");
+    c.players.at(0).alive = false;
+    gold.DoTransfer();
+    Check(gold.IsValid(nullptr) == 1 && reasons.back() == Reason::players,
+          "gold override returns success on base failure");
+    c.players.at(0).alive = true;
+    c.players.at(1).alive = false;
+    gold.DoTransfer();
+    Check(a.GetGoldBalance() == 5 * q - 1 && b.GetGoldBalance() == 0, "both must live to transfer");
+    c.players.at(1).alive = true;
+    gold.DoTransfer();
+    Check(a.GetGoldBalance() == q - 1 && b.GetGoldBalance() == 4 * q, "payment capped at whole balance");
+    a.SetGoldBalance(6 * q);
+    gold.Enact(8);
+    Check(a.GetGoldBalance() == q && b.GetGoldBalance() == 9 * q && gold.IsExpired(),
+          "one-time payment in full");
+    gold.DoTurn(8);
+    Check(g.gold0.deal_items.empty() && g.gold1.deal_items.empty(), "never registered");
+
+    const c6::UnitUpkeep units[]{{2, 1, 0, 0}};
+    g.gold0.units = units;
+    g.gold0.beliefs_q8 = 7 * q - 1;
+    Gold timed{c, 0, 1, 2, 5};
+    timed.id = 42;
+    Check(timed.GetMaxAmount() == 4 && !timed.IsValid(nullptr) &&
+          reasons.back() == Reason::gold_per_turn, "net yield, not balance");
+    c.players.at(0).valid = false;
+    Check(timed.GetMaxAmount() == 0, "invalid sender");
+    c.players.at(0).valid = true;
+    g.gold0.beliefs_q8++;
+    Check(timed.IsValid(nullptr) == 1, "exact income accepted");
+    timed.Enact(9);
+    Check(a.GetGoldBalance() == q && b.GetGoldBalance() == 9 * q, "no up-front payment");
+    Check(g.gold0.deal_items.at({9, 42}).gold == 5 && g.gold1.deal_items.at({9, 42}).from_player == 0,
+          "full amount despite low balance");
+    Check(a.GetTotalMaintenance(g.gold0) == 7 * q && b.GetGoldYield(g.gold1) == 5 * q &&
+          a.GetLastIncomeExcludingTrade() == 12 * q, "both keys registered and cache refreshed");
+    c.turn = 8;
+    g.gold0.current_turn = c.turn;
+    c6::MaintenanceSteps steps;
+    Check(a.CalculateTotalMaintenance(g.gold0, &steps).Value() == 7 * q && steps.size() == 2 &&
+          steps.back().details.size() == 1 && steps.back().details.front().turns_left == 1,
+          "outgoing item carries duration and enactment turn into maintenance");
+    timed.DoTurn(9);
+    Check(b.GetGoldYield(g.gold1) == 5 * q, "early upkeep leaves recurring transfer");
+    c.turn = 9;
+    timed.DoTurn(9);
+    Check(a.GetTotalMaintenance(g.gold0) == 2 * q && b.GetGoldYield(g.gold1) == 0 &&
+          a.GetLastIncomeExcludingTrade() == 7 * q, "sender deregisters both keys");
+}
+
+void TestImports() {
+    using Event = std::tuple<Int, Kind, Int>;
+    std::vector<Event> events;
+    Game g;
+    auto& a = g.context.players.at(0);
+    auto& b = g.context.players.at(1);
+    a.effects.amount_changed = [&](Int r, Kind k, Int d) { events.emplace_back(r, k, d); };
+    b.effects.amount_changed = a.effects.amount_changed;
+    b.import_started = [&](Int r, Int n) {
+        events.emplace_back(-1, Kind::Imported, n);
+        Check(b.resources.GetResourceAmount(r, Kind::Imported) == 0, "signal precedes import");
+    };
+    a.resources.ChangeResourceAmount(0, Kind::Owned, 3);
+    a.BeginExportResource(0, 2);
+    b.BeginImportResource(0, 2);
+    Check(a.resources.GetAvailableResourceAmount(0) == 1 && b.resources.GetAvailableResourceAmount(0) == 2,
+          "temporary transfer");
+    a.EndExportResource(0, 2);
+    b.EndImportResource(0, 2);
+    Check(events == std::vector<Event>{{0, Kind::Owned, -2}, {0, Kind::Exported, 2},
+                                      {-1, Kind::Imported, 2}, {0, Kind::Imported, 2},
+                                      {0, Kind::Exported, -2}, {0, Kind::Owned, 2},
+                                      {0, Kind::Imported, -2}}, "stock mutation order");
+    Check(a.resources.GetAvailableResourceAmount(0) == 3 && !b.resources.HasResource(0, Kind::Imported),
+          "temporary transfer reversed");
+}
+
+void TestResourceQuotes() {
+    Game g;
+    auto& c = g.context;
+    g.stock0.ChangeResourceAmount(0, Kind::Owned, 6);
+    g.stock0.ChangeReservedResourceAmount(0, 2);
+    g.stock0.ChangeResourceAmount(0, Kind::Imported, 5);
+    g.stock0.ChangeResourceAmount(1, Kind::Owned, 20);
+    g.stock1.ChangeResourceAmount(1, Kind::Owned, 8);
+    Instance proposal{c, 0, 1};
+    auto& item = proposal.Append<Resources>(0, 1, 3, 2, 0);
+    proposal.Append<Resources>(1, 0, 2, 8, 0);
+    proposal.Append<Resources>(0, 1, 5, 1, 0);
+    proposal.Append<Gold>(0, 1, 3, 100);
+    Check(Resources::GetRemainingResourceAmount(c, 0, 0, &proposal) == 1 &&
+          Resources::GetRemainingResourceAmount(c, 0, 1, &proposal) == 10 &&
+          Resources::GetRemainingResourceAmount(c, 4, 0, nullptr) == 0,
+          "owned net of reservations, capped before matching proposals");
+    Check(item.GetMaxAmount() == 3 && item.IsValid(&proposal), "own term added back");
+    Resources extra{c, 0, 1, 4, 2, 0};
+    Check(extra.IsValid(nullptr) && !extra.IsValid(&proposal), "another offer uses remaining stock");
+    extra.parent_id = 4;
+    Check(extra.IsValid(&proposal), "child bypass");
+    extra.parent_id = 0;
+    extra.enacted_turn = 1;
+    Check(extra.IsValid(&proposal), "enacted bypass");
+    extra.to = 0;
+    Check(!extra.IsValid(&proposal), "base failure takes precedence");
+    Resources instant{c, 0, 1, 0, 7, 1};
+    Check(instant.GetMaxAmount() == 2 && instant.IsValid(nullptr),
+          "instant validation checks only positive recipient space");
+    g.stock1.ChangeResourceAmount(1, Kind::Owned, 2);
+    Check(!instant.IsValid(nullptr), "recipient full");
+    g.stock1.ChangeReservedResourceAmount(1, 1);
+    Check(instant.GetMaxAmount() == 1 && instant.IsValid(nullptr), "receiver reservations counted");
+}
+
+void TestResources() {
+    Game g;
+    auto& c = g.context;
+    g.stock0.ChangeResourceAmount(0, Kind::Owned, 3);
+    g.stock0.ChangeResourceAmount(1, Kind::Owned, 2);
+    {
+        Resources item{c, 0, 1, 0, 5, 1};
+        item.Enact(123);
+        Check(g.stock0.GetAvailableResourceAmount(1) == 0 && g.stock1.GetAvailableResourceAmount(1) == 5,
+              "stockpile delta is not limited to sender balance");
+        item.Revoke();
+        Check(!item.IsEnacted() && g.stock1.GetAvailableResourceAmount(1) == 5, "instant grant permanent");
+        Resources other{c, 0, 1, 0, 2, 2};
+        other.Enact(123);
+        Check(g.stock0.GetAvailableResourceAmount(2) == 0 && g.stock1.GetAvailableResourceAmount(2) == 0,
+              "non-accumulating instant ignored");
+    }
+    {
+        Resources item{c, 0, 1, 2, 1, 0};
+        item.Enact(5);
+        item.DoTurn(5);
+        Check(item.enacted_turn == 7 && g.stock1.GetAvailableResourceAmount(0) == 1, "live import");
+        c.turn = 9;
+        c.initialized = false;
+        item.Revoke();
+        Check(item.IsEnacted(), "uninitialized game preserves stamp");
+        c.initialized = true;
+        c.players.at(1).alive = false;
+        item.DoTurn(5);
+        item.Revoke();
+        Check(!item.IsEnacted() && g.stock0.GetAvailableResourceAmount(0) == 3 &&
+              g.stock1.GetAvailableResourceAmount(0) == 0, "valid dead participant still revoked once");
+    }
+    c.players.at(1).alive = true;
+    {
+        Resources item{c, 0, 1, 2, 2, 0};
+        item.Enact(5);
+        Check(g.stock0.GetAvailableResourceAmount(0) == 1, "export applied");
+    }
+    Check(g.stock0.GetAvailableResourceAmount(0) == 3 && g.stock1.GetAvailableResourceAmount(0) == 0,
+          "resource destruction revokes live term");
+    Resources invalid{c, 0, 1, 2, 2, -1};
+    invalid.Enact(8);
+    invalid.Revoke();
+    Check(!invalid.IsEnacted(), "invalid resource clears stamp");
+    c.players.at(1).alive = false;
+    c.players.at(1).valid = false;
+    Resources skipped{c, 0, 1, 2, 2, 0};
+    skipped.Enact(8);
+    Check(skipped.IsEnacted() && g.stock0.GetAvailableResourceAmount(0) == 3, "stamp before alive gate");
+    skipped.Revoke();
+    Check(!skipped.IsEnacted() && g.stock0.GetAvailableResourceAmount(0) == 3, "invalid player skips reversal");
+}
+
+// An injected item exercises the virtual call boundaries and non-Boolean failures.
+struct Probe final : Item {
+    std::vector<Int>& events;
+    Int code;
+    Int status = 1;
+    Probe(Context& c, Int sender, Int duration, std::vector<Int>& events, Int code)
+        : Item(c, sender, 1 - sender, duration, 0), events(events), code(code) {}
+    Int IsValid(const Instance* proposal) const override {
+        Check(proposal == deal, "owner passed to validation");
+        events.push_back(code);
+        return status;
+    }
+    void Enact(Id owner) override {
+        Check(owner == deal->id && deal->enacted, "enact after flag");
+        Item::Enact(owner);
+        events.push_back(10 + code);
+    }
+    void PostEnact(Id owner) override {
+        Check(owner == deal->id, "post-enact owner");
+        events.push_back(20 + code);
+    }
+    void DoTurn(Id owner) override {
+        Check(owner == deal->id, "turn owner");
+        events.push_back(30 + code);
+    }
+    void OnRemoveFromDeal(Instance& old) override {
+        Check(!deal && !old.GetItemByID(id), "remove after erasure and unlink");
+        events.push_back(40 + code);
+    }
+};
+
+void TestDealFields() {
+    Game g;
+    auto& c = g.context;
+    Instance deal{c, 1, 0};
+    Check(deal.GetPlayer1() == 1 && deal.GetPlayer2() == 0 && !deal.IsDemand() && !deal.IsGift() &&
+          deal.GetItems().empty() && deal.GetItemCount() == 0, "empty proposal");
+    deal.SetID(0xfffffffe);
+    deal.SetIsDemand(true);
+    deal.SetIsGift(true);
+    Check(deal.GetID() == 0xfffffffe && deal.IsDemand() && deal.IsGift(), "independent flags");
+    deal.SetIsGift(false);
+    Check(deal.IsDemand() && !deal.IsGift(), "gift cleared");
+
+    struct Term : Item {
+        using Item::Item;
+        void DoTurn(Id) override {}
+        bool IsBidirectional() const override { return true; }
+    } item(c, 0, 1, 4, 9);
+    item.SetDeal(&deal);
+    item.SetID(6);
+    item.SetParentID(5);
+    item.SetFromPlayer(3);
+    item.SetToPlayer(2);
+    item.SetSubType(0xff000007);
+    item.SetDuration(-3);
+    item.SetLocked(true);
+    item.SetUnacceptable(true);
+    Check(item.GetDeal() == &deal && item.GetID() == 6 && item.GetParentID() == 5 &&
+          item.GetFromPlayer() == 3 && item.GetToPlayer() == 2 && item.GetSubType() == 0xff000007 &&
+          item.GetDuration() == -3 && item.GetEnactedTurn() == -1 && item.IsLocked() &&
+          item.IsUnacceptable(), "base fields");
+    item.SetUnacceptable(false);
+    Check(!item.IsUnacceptable() && item.IsLocked(), "lock unaffected");
+    item.SetAmount(100);
+    item.SetValueType({44, 3});
+    Check(item.GetAmount() == 0 && item.GetMaxAmount() == 0 && item.GetMinAmount() == 0 &&
+          item.GetValueType() == Parameter{44, 3} && item.GetValueCategory() == 0 &&
+          !item.IsMutuallyExclusiveWith(item) && item.ValidateAssociated(item), "base defaults");
+    std::vector<std::unique_ptr<Item>> result;
+    result.push_back(Gold::Create(c));
+    item.MakeAssociated(result);
+    Check(result.empty(), "base association clears output");
+    struct Validator final : Term {
+        using Term::Term;
+        mutable std::vector<Id> visited;
+        bool ValidateAssociated(Item& term) const override {
+            visited.push_back(term.GetID());
+            return term.GetID() != 6;
+        }
+    } validator(c);
+    Item* children[]{&item, nullptr, &validator};
+    Check(static_cast<Item&>(validator).ValidateAssociated(std::span<Item* const>{}) &&
+          !static_cast<Item&>(validator).ValidateAssociated(children) &&
+          validator.visited == std::vector<Id>{6, 0}, "skip null and keep checking after failure");
+
+    std::vector<Int> events;
+    auto& one = deal.Append<Probe>(0, 2, events, 1);
+    auto& two = deal.Append<Probe>(0, 3, events, 2);
+    auto& three = deal.Append<Term>(0, 1, 4, 0);
+    auto& four = deal.Append<Gold>(0, 1, 0, 4);
+    one.SetSubType(7);
+    two.SetSubType(7);
+    three.SetSubType(8);
+    Check(deal.GetItemCount() == 4 && deal.GetItems().front().get() == &one, "live ordered items");
+    deal.SetUnacceptableItems(std::array<Int, 5>{-1, 4, 1, 1, 2});
+    deal.SetUnacceptableItems({});
+    Check(!one.IsUnacceptable() && two.IsUnacceptable() && three.IsUnacceptable() &&
+          !four.IsUnacceptable(), "valid zero-based positions only and no reset");
+    deal.ClearItemsByType(1, 0, Instance::any_type, 7);
+    Check(deal.GetItemCount() == 4, "one way");
+    deal.ClearItemsByType(0, 1, 0, 7);
+    Check(events == std::vector<Int>{41, 42} && deal.GetItemCount() == 2,
+          "adjacent erases run hooks in order");
+    deal.ClearItemsByType(1, 0, Instance::any_type, 0);
+    Check(deal.GetItemCount() == 1 && deal.GetItems()[0].get() == &four, "bidirectional match");
+    deal.ClearItemsByType(0, 1, Gold::type, 0);
+    Check(deal.GetItems().empty() && deal.IsDemand(), "filter preserves deal state");
+}
+
+void TestSpecificTerms() {
+    Game g;
+    auto& c = g.context;
+    Gold gold{c, 0, 1, 0, 5}, other{c, 0, 1, 0, 1};
+    Resources ore{c, 0, 1, 0, 3, 1}, luxury{c, 0, 1, 12, 3, 2};
+    Favor favor{c, 0, 1, 0, 4}, reverse{c, 1, 0, 0, 5};
+    Item* amounts[]{&gold, &ore, &favor};
+    for (Item* entry : amounts) {
+        entry->SetAmount(-3);
+        Check(entry->GetAmount() == -3 && entry->GetValueCategory() == entry->GetType(),
+              "signed amount and category");
+    }
+    Check(gold.IsMutuallyExclusiveWith(other) && !gold.IsMutuallyExclusiveWith(favor),
+          "immediate gold and different class");
+    other.SetDuration(2);
+    Check(!gold.IsMutuallyExclusiveWith(other), "immediate versus ongoing");
+    gold.SetDuration(9);
+    Check(gold.IsMutuallyExclusiveWith(other), "both ongoing");
+    other.SetToPlayer(0);
+    Check(!gold.IsMutuallyExclusiveWith(other), "gold direction");
+    Check(favor.IsMutuallyExclusiveWith(reverse), "immediate favor regardless of direction");
+    reverse.SetDuration(1);
+    Check(!favor.IsMutuallyExclusiveWith(reverse), "ongoing favor");
+    Check(ore.IsMutuallyExclusiveWith(luxury), "resource checks endpoints and subtype");
+    luxury.SetSubType(10);
+    Check(!ore.IsMutuallyExclusiveWith(luxury), "different resource subtype");
+    luxury.SetSubType(ore.GetSubType());
+    luxury.SetFromPlayer(1);
+    Check(!ore.IsMutuallyExclusiveWith(luxury), "different resource sender");
+    c6::plot_yield::Definitions defs{};
+    defs.resources = {{0x81456789u, 0, "ore"}, {0x82345678u, 0, "salt"}};
+    c.definitions = &defs;
+    ore.SetValueType({0x82345678u, 3});
+    Check(ore.resource == 1 && ore.GetValueType() == Parameter{1} &&
+          Resources::TranslateValueType(defs, 3, 0) == 0, "resource hash and index");
+    ore.SetValueType({UINT32_MAX});
+    Check(ore.resource == -1, "invalid resource");
+    Captive spy(c), another(c);
+    GreatWork art(c), copy(c);
+    Cities city(c), same(c);
+    city.SetValueType({43});
+    same.SetValueType({45});
+    Check(city.IsMutuallyExclusiveWith(same), "unresolved owners yield the same invalid city component");
+    city.SetFromPlayer(0);
+    same.SetFromPlayer(0);
+    city.SetSubType(0);
+    same.SetSubType(0);
+    Agreements research(c, 0, 1, 1, Agreements::research);
+    Check(research.GetValueCategory() == 0x58ff9801u, "research agreements");
+    research.SetAgreementType(Agreements::peace);
+    Check(!research.GetValueCategory(), "peace has no value category");
+    Check(Captive::TranslateValueType(1, 4) == 4 && GreatWork::TranslateValueType(7, 6) == 6 &&
+          Cities::TranslateValueType(0, UINT32_MAX) == UINT32_MAX, "pass-through translations");
+    for (const auto& [a, b] : std::array<std::pair<Item*, Item*>, 3>{
+             {{&spy, &another}, {&art, &copy}, {&city, &same}}}) {
+        a->SetValueType({43, 3});
+        b->SetValueType({43, 2});
+        Check(a->GetValueCategory() == a->GetType() && a->IsMutuallyExclusiveWith(*b),
+              "equivalent items excluded");
+        b->SetValueType({45});
+        Check(!a->IsMutuallyExclusiveWith(*b), "different values");
+    }
+    Check(spy.GetValueType() == Parameter{43} && art.GetValueType() == Parameter{43} &&
+          city.GetValueType() == Parameter{43, 3}, "city uses unsigned tag");
+}
+
+void TestInstance() {
+    std::vector<Int> events;
+    Game g;
+    auto& c = g.context;
+    Instance deal{c, 0, 1};
+    Check(deal.IsExpired() && deal.GetNextItemID() == 1 && deal.IsValid() == 1, "empty proposal");
+    Check(deal.GetOtherPlayer(0) == 1 && deal.GetOtherPlayer(1) == 0 && deal.GetOtherPlayer(9) == 0,
+          "non-first maps to first");
+    deal.id = 31;
+    deal.demand = deal.gift = true;
+    auto& one = deal.Append<Probe>(0, 2, events, 1);
+    auto& two = deal.Append<Probe>(1, 0, events, 2);
+    auto& three = deal.Append<Probe>(1, 3, events, 3);
+    Check(one.id == 2 && two.id == 3 && deal.GetNextItemID() == 5 &&
+          deal.GetItemByID(4) == &three && !deal.GetItemByID(1), "new IDs scan after append");
+    one.status = 0;
+    two.status = 7;
+    Check(deal.IsValid() == 7 && events == std::vector<Int>{1, 2, 3}, "last failure, all visited");
+    events.clear();
+    c.players.at(1).alive = false;
+    Check(!deal.IsValid() && events.empty(), "invalid participants skip item checks");
+    c.players.at(1).alive = true;
+    deal.DoTurn(0);
+    Check(events.empty() && deal.items.size() == 3, "inactive guard");
+    c.enacted = [&](Int a, Int b, const Instance& d) {
+        Check(a == 0 && b == 1 && d.items.size() == 3, "enact signal before cleanup");
+        events.push_back(50);
+    };
+    c.demand = [&](Int a, Int b) {
+        Check(a == 0 && b == 1 && deal.items.size() == 2, "demand after cleanup");
+        events.push_back(51);
+    };
+    deal.Enact();
+    deal.Enact();
+    Check(events == std::vector<Int>{11, 12, 13, 21, 22, 23, 50, 42, 51}, "two passes and repeat guard");
+    events.clear();
+    c.turn = 9;
+    Check(!deal.IsExpired(), "partially expired");
+    deal.DoTurn(1);
+    Check(events == std::vector<Int>{33, 41}, "only active sender ticks, all terms swept");
+    Check(deal.RemoveItem(0) == 0 && events.back() == 43 && deal.IsExpired(), "explicit remove");
+    deal.Append<Gold>(0, 1, 1, 1);
+    deal.ClearItems();
+    Check(deal.items.empty() && !deal.enacted && !deal.gift && !deal.demand && !deal.id &&
+          deal.first == 0 && deal.second == 1, "clear preserves participants");
+}
+
+void TestWar() {
+    Game g;
+    auto& c = g.context;
+    Instance deal{c, 0, 1};
+    int reports = 0, war_queries = 0;
+    c.at_war = [&](Int, Int) { ++war_queries; return true; };
+    c.started_war = [](Int sender, Int) { return sender == 1; };
+    c.war_expiration = [&](Int a, Int b, const Item& item) {
+        Check(a == 1 && b == 0 && &item == deal.items.front().get(), "initiator first, item still linked");
+        ++reports;
+    };
+    deal.Append<Gold>(0, 1, 30, 1);
+    deal.Append<Gold>(1, 0, 30, 1);
+    deal.RemoveExpiredItems();
+    Check(reports == 1 && deal.items.empty() && war_queries == 4, "one signal, repeated war queries");
+    deal.Append<Gold>(1, 0, 30, 1);
+    deal.RemoveExpiredItems();
+    Check(reports == 2, "sender initiated second cancellation");
+}
+
+void TestRegistry() {
+    Game g;
+    auto& m = g.manager;
+    Check(!m.EditPlayerDeals(-1) && m.GetPlayerDeals(0).empty(), "missing lists");
+    auto* list = m.EditPlayerDeals(0);
+    Check(list && list == m.EditPlayerDeals(0), "reuse player list");
+    auto deal = m.CreateDeal(0, 1);
+    Check(deal->first == 0 && deal->second == 1 && !deal->id && !deal->enacted, "new deal");
+    deal->id = 81;
+    auto* entry = deal.get();
+    auto& term = deal->Append<Gold>(0, 1, 20, 4);
+    m.AddDeal(nullptr);
+    m.AddDeal(std::move(deal));
+    Check(!deal && m.GetDealByID(81) == entry && !m.GetDealByID(80), "manager ownership");
+    Check(m.GetDealItemByID(81, 2) == &term && !m.GetDealItemByID(81, 99) &&
+          !m.GetDealItemByID(82, 2), "compound keys");
+    Check(m.PlayersHaveDeal(1, 0) && !m.PlayersHaveDeal(0, 2) && m.GetPlayerDeals(0).front() == entry,
+          "both indexed");
+    m.EditPlayerDeals(2)->push_back(entry);
+    m.RemoveDealFromPlayers(entry);
+    Check(!m.PlayersHaveDeal(1, 0) && m.GetPlayerDeals(2).empty() && m.GetDealByID(81),
+          "unlink all indexes without destroying");
+    m.AddDeal(m.CreateDeal(1, 2));
+    Check(m.RemoveDeal(0) == 0 && !m.GetDealByID(81) && m.PlayersHaveDeal(2, 1), "stable erase");
+    m.AddDeal(m.CreateDeal(-1, 2));
+    Check(m.GetPlayerDeals(2).size() == 2, "negative party skipped");
+    m.RemoveExpiredDeals();
+    Check(m.GetPlayerDeals(2).empty() && !m.GetDealByID(0), "adjacent expirations");
+}
+
+void TestCancellation() {
+    Game g;
+    g.stock0.ChangeResourceAmount(0, Kind::Owned, 4);
+    auto& manager = g.manager;
+    auto* deal = manager.GetWorkingDeal(outgoing, 0, 1);
+    deal->Append<Resources>(0, 1, 4, 2, 0);
+    Check(manager.EnactWorkingDeal(0, 1) == 1 && g.stock1.GetAvailableResourceAmount(0) == 2,
+          "active resource contract");
+    bool expired = false;
+    g.context.report_expired = [&](Int, Int, Id) { expired = true; };
+    manager.RemoveDealFromPlayers(deal);
+    manager.RemoveDealByPointer(deal);
+    Check(!expired && !manager.PlayersHaveDeal(0, 1) && !manager.GetDealByID(1000) &&
+          g.stock0.GetAvailableResourceAmount(0) == 4 && !g.stock1.GetAvailableResourceAmount(0),
+          "early cancellation revokes exports without expiration report");
+}
+
+void TestWorking() {
+    std::vector<Int> events;
+    Game g;
+    auto& m = g.manager;
+    auto& c = g.context;
+    Check(!m.EditPlayerWorkingDeals(-1) && !m.EditPlayerWorkingDeals(-1, 1) &&
+          !m.GetWorkingDeal(outgoing, 4, 0) && !m.RemoveWorkingDeal(incoming, -1, 0), "invalid slots");
+    auto* pairs = m.EditPlayerWorkingDeals(0);
+    auto* pair = m.EditPlayerWorkingDeals(0, 1);
+    Check(pairs->size() == 1 && pair == m.EditPlayerWorkingDeals(0, 1), "pair reuse");
+    auto* offer = m.GetWorkingDeal(outgoing, 0, 1);
+    auto* opposite = m.GetWorkingDeal(incoming, 0, 1);
+    Check(offer == m.GetWorkingDeal(outgoing, 0, 1) && offer != opposite, "directional slots");
+    auto saved = m.RemoveWorkingDeal(incoming, 0, 1);
+    Check(saved.get() == opposite && !pair->incoming && pair->outgoing.get() == offer, "ownership transfer");
+    offer->Append<Gold>(0, 1, 0, 5);
+    m.ClearWorkingDeal(outgoing, 0, 1);
+    Check(offer->items.empty(), "clear retains working slot");
+    m.ClearWorkingDeal(outgoing, 0, -1);
+    auto& term = offer->Append<Gold>(0, 1, 0, 5);
+    m.GetWorkingDeal(incoming, 1, 0)->Append<Gold>(1, 0, 0, 1);
+    Check(!m.EnactWorkingDeal(0, 9) && !m.EnactWorkingDeal(0, 1) && m.next_id == 1000 &&
+          !m.GetDealByID(1000) && m.EditPlayerWorkingDeals(1, 0)->incoming &&
+          &term == offer->items.front().get(), "failed validation preserves both proposals");
+    g.treasury0.SetGoldBalance(6 * q);
+    c.evaluate_q8 = [&](Int player, const Instance& d) {
+        Check(m.GetDealByID(1000) == &d && !d.enacted &&
+              !m.EditPlayerWorkingDeals(1, 0)->incoming, "registered and counterpart removed before AI");
+        events.push_back(10 + player);
+        return 0;
+    };
+    c.enacted = [&](Int, Int, const Instance& d) {
+        Check(m.GetDealItemByID(d.id, 2) == &term && g.treasury1.GetGoldBalance() == 5 * q,
+              "payment precedes signal");
+        events.push_back(20);
+    };
+    c.recheck_visibility = [&](Int a, Int b) { events.push_back(30 + a * 2 + b); };
+    c.report_enacted = [&](Int a, Int b) { events.push_back(40 + a * 2 + b); };
+    c.report_expired = [&](Int a, Int b, Id id) {
+        Check(a == 0 && b == 1 && id == 1000 && m.GetDealByID(id) == offer, "report before erase");
+        events.push_back(50);
+    };
+    Check(m.EnactWorkingDeal(0, 1) == 1 && m.next_id == 1001 && !m.GetDealByID(1000) &&
+          !m.PlayersHaveDeal(0, 1), "instant deal expired immediately");
+    Check(events == std::vector<Int>{10, 11, 20, 31, 32, 41, 50}, "acceptance order");
+}
+
+void TestModifiers() {
+    Game g;
+    auto& c = g.context;
+    Instance d{c, 0, 1};
+    std::vector<Int> events;
+    c.find_item_by_type = [&](const Instance& source, Int a, Int b, Id type, Id sub) {
+        Check(&source == &d && a == 0 && b == 1 && type == 0x8bbf84cc && sub == 0x209afa81,
+              "exclusion lookup");
+        return true;
+    };
+    c.evaluate_q8 = [&](Int player, const Instance&) {
+        events.push_back(player);
+        return player == 0 ? 11 * q : 11 * q - 1;
+    };
+    c.change_one_sided_value = [&](Int a, Int b, Int value) {
+        Check(a == 1 - b, "counterparty blackboard");
+        events.push_back(a * 100 + value);
+    };
+    g.manager.UpdateDiploModifiers(d, 0, 1);
+    Check(events.empty(), "exempt item bypass");
+    c.find_item_by_type = {};
+    g.manager.UpdateDiploModifiers(d, 0, 1);
+    Check(events == std::vector<Int>{0, 1, 111}, "both valuations first, strict threshold");
+    c.lopsided_threshold = 9;
+    events.clear();
+    g.manager.UpdateDiploModifiers(d, 0, 1);
+    Check(events == std::vector<Int>{0, 1, 111, 10}, "floor and cross-apply both valuations");
+}
+
+void TestUpkeep() {
+    for (Int active : {0, 1, 2, -1}) {
+        Game g;
+        auto& m = g.manager;
+        auto& c = g.context;
+        g.stock0.ChangeResourceAmount(0, Kind::Owned, 2);
+        g.gold0.beliefs_q8 = 6 * q;
+        auto* d = m.GetWorkingDeal(outgoing, 0, 1);
+        d->Append<Gold>(0, 1, 2, 4);
+        d->Append<Resources>(0, 1, 2, 1, 0);
+        Check(m.EnactWorkingDeal(0, 1) == 1 && g.stock1.GetAvailableResourceAmount(0) == 1 &&
+              m.PlayersHaveDeal(1, 0), "live mixed deal");
+        c.turn = 8;
+        m.DoTurn(0);
+        Check(m.GetDealByID(1000) && g.gold1.deal_items.size() == 1, "not yet expired");
+        c.turn = 9;
+        (void)g.treasury0.DoTaxForGold(g.gold0);
+        (void)g.treasury1.DoTaxForGold(g.gold1);
+        Check(g.treasury0.GetGoldBalance() == 2 * q && g.treasury1.GetGoldBalance() == 4 * q,
+              "tax sees face value before deal tick");
+        int reports = 0;
+        c.report_expired = [&](Int, Int, Id id) {
+            Check(id == 1000 && m.PlayersHaveDeal(0, 1), "still linked at report");
+            Check(m.GetDealByID(id)->items.size() == (active == 0 || active == 1 ? 0u : 2u),
+                  "nonparticipants skip instance cleanup");
+            ++reports;
+        };
+        m.DoTurn(active);
+        Check(reports == 1 && !m.PlayersHaveDeal(0, 1) && !m.GetDealByID(1000), "global sweep");
+        Check(g.stock0.GetAvailableResourceAmount(0) == 2 && g.stock1.GetAvailableResourceAmount(0) == 0,
+              "resource restored once on every path");
+        Check(g.gold0.deal_items.empty() && g.gold1.deal_items.empty() &&
+              g.treasury1.GetGoldYield(g.gold1) == 0 && g.treasury0.GetTotalMaintenance(g.gold0) == 0,
+              "removed items cannot pay");
+        Check(g.treasury0.GetLastIncomeExcludingTrade() == (active == 0 ? 6 : 10) * q,
+              "only sender tick refreshes treasury cache");
+        (void)g.treasury0.DoTaxForGold(g.gold0);
+        Check(g.treasury0.GetGoldBalance() == 8 * q, "next collection omits expired transfer");
+    }
+}
+}  // namespace
+
+int main() {
+    try {
+        TestProposalEditing();
+        TestDealRegistration();
+        TestCandidateAmounts();
+        TestCandidateFields();
+        TestProposalTerms();
+        TestProposalOwnership();
+        TestItem();
+        TestGold();
+        TestImports();
+        TestResourceQuotes();
+        TestResources();
+        TestDealFields();
+        TestSpecificTerms();
+        TestInstance();
+        TestWar();
+        TestRegistry();
+        TestCancellation();
+        TestWorking();
+        TestModifiers();
+        TestUpkeep();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

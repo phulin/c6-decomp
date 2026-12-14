@@ -105,7 +105,7 @@ on each call. City and district objects expose the interface here. Missing
 interfaces and stale records reject both calls. Other object types that
 expose a city in XP2 need their own interface bindings.
 
-The [synthetic test](../tests/tourism_effects.cpp) attaches a 150 percent
+The [synthetic test](../tests/c6/tourism/tourism_effects.cpp) attaches a 150 percent
 modifier. The city requires seven power. Three units of wind power yield
 four tourism. A 50 percent supply bonus raises production to 4.5 power
 and six tourism. Deactivation clears the tourism contribution without recalculating
@@ -144,7 +144,7 @@ truncates separately, including consecutive additions at one plot.
 
 The player records national parks after all cities. District adjacency
 and green power contribute to city output only. For a synthetic building,
-the [turn test](../tests/tourism.cpp) banks 39 culture, records 5 tourism
+the [turn test](../tests/c6/tourism/tourism.cpp) banks 39 culture, records 5 tourism
 and applies 7 tourism to a major that meets the era threshold.
 
 ## Great Work queries and player modifiers
@@ -202,7 +202,7 @@ rejects a divisor that converts to zero Q8 before the native integer divide.
 
 At `0x2a7cb20`, each positive building rate contributes once per unpillaged
 copy, including in cities pending deletion. Supply a dense definition count
-and city views for the same player. The [test](../tests/tourism.cpp)
+and city views for the same player. The [test](../tests/c6/tourism/tourism.cpp)
 binds both components to the [Congress](congress.md) player. A second query
 checks that changed tourism and pillage state immediately affect the total.
 

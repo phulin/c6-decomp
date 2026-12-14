@@ -1,8 +1,8 @@
 #pragma once
 
-#include "c6/governors.hpp"
-#include "c6/plot_yield.hpp"
-#include "c6/requirements.hpp"
+#include "c6/governors/governors.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
+#include "c6/requirements/requirements.hpp"
 
 namespace c6::found_city { struct World; }
 namespace c6::builder { struct Planting; }
@@ -18,18 +18,6 @@ struct AdjustCityAppeal {
     bool Apply(City&) const;
     bool Remove(City&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustCityAppeal
-public:
-    // XP2 declaration 0x24311f0
-    virtual ~AdjustCityAppeal();  // virtual slot 0
-    // XP2 declaration 0x2471ca0
-    AdjustCityAppeal();
-    // XP2 declaration 0x23462c0
-    static const char * GetTypeName();
-    // XP2 declaration 0x23462d0
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct AdjustFeatureAppealModifier {
@@ -38,18 +26,6 @@ struct AdjustFeatureAppealModifier {
     bool Apply(City&) const;
     bool Remove(City&) const;
 
-#if 0 // XP2 scaffold
-// GameEffects::Effects::AdjustFeatureAppealModifier
-public:
-    // XP2 declaration 0x2431c10
-    virtual ~AdjustFeatureAppealModifier();  // virtual slot 0
-    // XP2 declaration 0x24894e0
-    AdjustFeatureAppealModifier();
-    // XP2 declaration 0x234c050
-    static const char * GetTypeName();
-    // XP2 declaration 0x234c060
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 
 struct Instance {
@@ -79,26 +55,6 @@ struct Instance {
     [[nodiscard]] std::function<void(Index)> CityUpdater();
     [[nodiscard]] plot_yield::Rules& Yields() const;
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Appeal::Instance
-public:
-    // XP2 declaration 0x2bd3dc0
-    virtual ~Instance();  // virtual slot 0
-    // XP2 declaration 0x2bd3520
-    Instance();
-    // XP2 declaration 0x2bd34f0
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2bd3510
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2bd3580
-    virtual void InitializePostLoad();  // virtual slot 6
-    // XP2 declaration 0x2bd3590
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2bd3550
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2bd3560
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-#endif // XP2 scaffold
 };
 
 // Resolve the subject's current plot on each query. A mobile unit has a
@@ -124,16 +80,6 @@ private:
     bool fixed_ = true;
     requirements::Unsubscribe moved_{};
 
-#if 0 // XP2 scaffold
-// GameEffects::Requirements::PlotRequirement
-public:
-protected:
-    // XP2 declaration 0x238f0b0
-    // XP2 declaration 0x23f8b20
-    virtual ~PlotRequirement();  // virtual slot 0
-    // No separate body
-    virtual GameEffects::RequirementState TestPlot(const GameCore::Map::Plot::Instance *) = 0;  // virtual slot 25
-#endif // XP2 scaffold
 };
 
 class PlotIsAppealBetween final : public PlotRequirement {
@@ -150,16 +96,5 @@ private:
     Index minimum_ = 0, maximum_ = 0;
     requirements::Unsubscribe changed_{};
 
-#if 0 // XP2 scaffold
-// GameEffects::Requirements::PlotIsAppealBetween
-public:
-    // XP2 declaration 0x238e400
-    // XP2 declaration 0x238e460
-    virtual ~PlotIsAppealBetween();  // virtual slot 0
-    // XP2 declaration 0x238e480
-    static const char * GetTypeName();
-    // XP2 declaration 0x238e490
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-#endif // XP2 scaffold
 };
 } // namespace c6::appeal

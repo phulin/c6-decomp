@@ -1,42 +1,42 @@
 rva	implementation	test	status	limits
-0x23473d0	c6::village::AdjustCityPopulation::operator()	tests/village.cpp nearest_city	implemented	Population subscribers bound by caller
-0x234fc90	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::Initialize	tests/village.cpp civic_boost	implemented	Resolved Amount Q8 and Source string supplied.
-0x234fdb0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::operator()	tests/village.cpp civic_boost, archived_entries	implemented	Player and gameplay RNG supplied.
-0x234fdd0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::Remove	tests/village.cpp civic_boost	implemented	-
-0x234fde0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::SupportsRemove	tests/village.cpp civic_boost	implemented	-
-0x234fe10	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::Initialize	tests/village.cpp tech_boost	implemented	Resolved Amount Q8 and Source string supplied.
-0x234ff30	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::operator()	tests/village.cpp tech_boost, archived_entries	implemented	Player and gameplay RNG supplied.
-0x234ff50	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::Remove	tests/village.cpp tech_boost	implemented	-
-0x234ff60	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::SupportsRemove	tests/village.cpp tech_boost	implemented	-
-0x2357c50	c6::village::AdjustUnitGrantExperience::operator()	tests/village.cpp experience_grant, archived_entries	implemented	Requires live unit experience
-0x2358100	c6::village::AdjustUnitHeal::operator()	tests/village.cpp healing	implemented	Health effects bound by caller
-0x235bec0	c6::village::AdjustUnitUpgradeGoodyHut::operator()	tests/village.cpp replacement	implemented	Bound upgrade manager
-0x236b010	c6::village::GrantFreeUnitByClass::Initialize	tests/village.cpp free_units	implemented	Resolved promotion class index.
-0x236b080	c6::village::GrantFreeUnitByClass::operator()	tests/village.cpp free_units	implemented	Bound city training manager and eligibility query
-0x236b0e0	c6::village::GrantFreeUnitByClass::Remove	tests/village.cpp free_units	implemented	One-shot effect.
-0x236b0f0	c6::village::GrantFreeUnitByClass::SupportsRemove	tests/village.cpp free_units	implemented	One-shot effect.
-0x236b3a0	c6::village::GrantFreeUnitInCity::Initialize	tests/village.cpp free_units	implemented	Resolved unit type, signed Q8 Amount and AllowUniqueOverride flag.
-0x236b490	c6::village::GrantFreeUnitInCity::operator()	tests/village.cpp free_units	implemented	Bound city training manager
-0x236b510	c6::village::GrantFreeUnitInCity::Remove	tests/village.cpp free_units	implemented	One-shot effect.
-0x236b520	c6::village::GrantFreeUnitInCity::SupportsRemove	tests/village.cpp free_units	implemented	One-shot effect.
-0x236bad0	c6::village::GrantInfluenceToken::operator()	tests/village.cpp envoy	implemented	Bound player influence
-0x236cf60	c6::village::GrantRelic::Initialize	tests/village.cpp relic_grant	implemented	Resolved Amount Q8 and RelicSource string
-0x236d0b0	c6::village::GrantRelic::Apply	tests/village.cpp relic_grant	implemented	Supply capital and live relic manager
-0x236d150	c6::village::GrantRelic::Remove	tests/village.cpp relic_grant	implemented	-
-0x236d160	c6::village::GrantRelic::SupportsRemove	tests/village.cpp relic_grant	implemented	-
-0x236ece0	c6::village::GrantYield::operator()	tests/village.cpp yield_grant, attachments	implemented	Yield indices supplied
-0x23a06f0	c6::village::UnitNearestOwnerCity::GetItems	tests/village.cpp nearest_city	implemented	Resolved unit or city subject
-0x23d1f50	c6::village::AdjustMostAdvancedStrategicResourceCount::operator()	tests/village.cpp strategic	implemented	Resolved resource prerequisites and era references
-0x23e4b20	c6::village::GoodyHut::OnUnitGoodyHutTriggered_AttachGameEffects	tests/village.cpp attachments	implemented	Resolved subtype and immediate modifier bindings
-0x23e4dd0	c6::village::GoodyHut::OnPlotGoodyHutTriggered_AttachGameEffects	tests/village.cpp attachments	implemented	Resolved subtype, city and immediate modifier bindings
-0x2b062b0	c6::village::GoodyHut::Initialize	tests/village.cpp lifecycle	implemented	Participant flag defaults to configured slot
-0x2b06320	c6::village::GoodyHut::Reset	tests/village.cpp lifecycle	implemented	Resolved category collection
-0x2b06380	c6::village::GoodyHut::Uninitialize	tests/village.cpp lifecycle	implemented	-
-0x2b06390	c6::village::GoodyHut::GetNewType	tests/village.cpp selection, archived_entries	implemented	Ordered definition references and initialized counters
-0x2b068e0	c6::village::GoodyHut::IsValid	tests/village.cpp eligibility, selection, relic_grant	implemented	Resolved XP2 flags and live city order
-0x2b06db0	c6::village::GoodyHut::ApplyGoodyHut	tests/village.cpp application, archived_entries, notifications	implemented	Excludes visualization. Movement event and promotion check require bindings
-0x2b2be60	c6::village::GoodyHut::GetIgnoreGoodyHutTurn	tests/village.cpp start_era	implemented	StartEra flags by index
-0x2bf50f0	c6::village::GoodyHut::GetUpgradeUnitTypeForGoodyHut	tests/village.cpp upgrades	implemented	Resolved upgrade references and era links
-0x2bf52d0	c6::village::GoodyHut::CanUpgradeUnitWithGoodyHut	tests/village.cpp upgrades	implemented	-
-0x2c18b60	c6::village::Experience::CanEarnExperience	tests/village.cpp experience_modifiers	implemented	Base and XP2 definition flags supplied
-0x2c49380	c6::village::Upgrade::GoodyHutUpgradeUnit	tests/village.cpp replacement	implemented	Live upgrade XP state. Embarkation and processed event subscribers optional
+0x23473d0	c6::village::AdjustCityPopulation::operator()	tests/c6/village/village.cpp nearest_city	implemented	Population subscribers bound by caller
+0x234fc90	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::Initialize	tests/c6/village/village.cpp civic_boost	implemented	Resolved Amount Q8 and Source string supplied.
+0x234fdb0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::operator()	tests/c6/village/village.cpp civic_boost, archived_entries	implemented	Player and gameplay RNG supplied.
+0x234fdd0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::Remove	tests/c6/village/village.cpp civic_boost	implemented	-
+0x234fde0	c6::village::AdjustPlayerRandomCivicBoostGoodyHut::SupportsRemove	tests/c6/village/village.cpp civic_boost	implemented	-
+0x234fe10	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::Initialize	tests/c6/village/village.cpp tech_boost	implemented	Resolved Amount Q8 and Source string supplied.
+0x234ff30	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::operator()	tests/c6/village/village.cpp tech_boost, archived_entries	implemented	Player and gameplay RNG supplied.
+0x234ff50	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::Remove	tests/c6/village/village.cpp tech_boost	implemented	-
+0x234ff60	c6::village::AdjustPlayerRandomTechnologyBoostGoodyHut::SupportsRemove	tests/c6/village/village.cpp tech_boost	implemented	-
+0x2357c50	c6::village::AdjustUnitGrantExperience::operator()	tests/c6/village/village.cpp experience_grant, archived_entries	implemented	Requires live unit experience
+0x2358100	c6::village::AdjustUnitHeal::operator()	tests/c6/village/village.cpp healing	implemented	Health effects bound by caller
+0x235bec0	c6::village::AdjustUnitUpgradeGoodyHut::operator()	tests/c6/village/village.cpp replacement	implemented	Bound upgrade manager
+0x236b010	c6::village::GrantFreeUnitByClass::Initialize	tests/c6/village/village.cpp free_units	implemented	Resolved promotion class index.
+0x236b080	c6::village::GrantFreeUnitByClass::operator()	tests/c6/village/village.cpp free_units	implemented	Bound city training manager and eligibility query
+0x236b0e0	c6::village::GrantFreeUnitByClass::Remove	tests/c6/village/village.cpp free_units	implemented	One-shot effect.
+0x236b0f0	c6::village::GrantFreeUnitByClass::SupportsRemove	tests/c6/village/village.cpp free_units	implemented	One-shot effect.
+0x236b3a0	c6::village::GrantFreeUnitInCity::Initialize	tests/c6/village/village.cpp free_units	implemented	Resolved unit type, signed Q8 Amount and AllowUniqueOverride flag.
+0x236b490	c6::village::GrantFreeUnitInCity::operator()	tests/c6/village/village.cpp free_units	implemented	Bound city training manager
+0x236b510	c6::village::GrantFreeUnitInCity::Remove	tests/c6/village/village.cpp free_units	implemented	One-shot effect.
+0x236b520	c6::village::GrantFreeUnitInCity::SupportsRemove	tests/c6/village/village.cpp free_units	implemented	One-shot effect.
+0x236bad0	c6::village::GrantInfluenceToken::operator()	tests/c6/village/village.cpp envoy	implemented	Bound player influence
+0x236cf60	c6::village::GrantRelic::Initialize	tests/c6/village/village.cpp relic_grant	implemented	Resolved Amount Q8 and RelicSource string
+0x236d0b0	c6::village::GrantRelic::Apply	tests/c6/village/village.cpp relic_grant	implemented	Supply capital and live relic manager
+0x236d150	c6::village::GrantRelic::Remove	tests/c6/village/village.cpp relic_grant	implemented	-
+0x236d160	c6::village::GrantRelic::SupportsRemove	tests/c6/village/village.cpp relic_grant	implemented	-
+0x236ece0	c6::village::GrantYield::operator()	tests/c6/village/village.cpp yield_grant, attachments	implemented	Yield indices supplied
+0x23a06f0	c6::village::UnitNearestOwnerCity::GetItems	tests/c6/village/village.cpp nearest_city	implemented	Resolved unit or city subject
+0x23d1f50	c6::village::AdjustMostAdvancedStrategicResourceCount::operator()	tests/c6/village/village.cpp strategic	implemented	Resolved resource prerequisites and era references
+0x23e4b20	c6::village::GoodyHut::OnUnitGoodyHutTriggered_AttachGameEffects	tests/c6/village/village.cpp attachments	implemented	Resolved subtype and immediate modifier bindings
+0x23e4dd0	c6::village::GoodyHut::OnPlotGoodyHutTriggered_AttachGameEffects	tests/c6/village/village.cpp attachments	implemented	Resolved subtype, city and immediate modifier bindings
+0x2b062b0	c6::village::GoodyHut::Initialize	tests/c6/village/village.cpp lifecycle	implemented	Participant flag defaults to configured slot
+0x2b06320	c6::village::GoodyHut::Reset	tests/c6/village/village.cpp lifecycle	implemented	Resolved category collection
+0x2b06380	c6::village::GoodyHut::Uninitialize	tests/c6/village/village.cpp lifecycle	implemented	-
+0x2b06390	c6::village::GoodyHut::GetNewType	tests/c6/village/village.cpp selection, archived_entries	implemented	Ordered definition references and initialized counters
+0x2b068e0	c6::village::GoodyHut::IsValid	tests/c6/village/village.cpp eligibility, selection, relic_grant	implemented	Resolved XP2 flags and live city order
+0x2b06db0	c6::village::GoodyHut::ApplyGoodyHut	tests/c6/village/village.cpp application, archived_entries, notifications	implemented	Excludes visualization. Movement event and promotion check require bindings
+0x2b2be60	c6::village::GoodyHut::GetIgnoreGoodyHutTurn	tests/c6/village/village.cpp start_era	implemented	StartEra flags by index
+0x2bf50f0	c6::village::GoodyHut::GetUpgradeUnitTypeForGoodyHut	tests/c6/village/village.cpp upgrades	implemented	Resolved upgrade references and era links
+0x2bf52d0	c6::village::GoodyHut::CanUpgradeUnitWithGoodyHut	tests/c6/village/village.cpp upgrades	implemented	-
+0x2c18b60	c6::village::Experience::CanEarnExperience	tests/c6/village/village.cpp experience_modifiers	implemented	Base and XP2 definition flags supplied
+0x2c49380	c6::village::Upgrade::GoodyHutUpgradeUnit	tests/c6/village/village.cpp replacement	implemented	Live upgrade XP state. Embarkation and processed event subscribers optional

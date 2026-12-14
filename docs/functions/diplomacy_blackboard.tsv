@@ -1,45 +1,45 @@
 rva	implementation	test	status	limits
-0x2adaef0	c6::diplomacy::DiplomaticModifierTracker::DiplomaticModifierTracker	tests/diplomacy_blackboard.cpp Tracker	implemented	Inactive, zero values, generic label, visibility -1
-0x2adccc0	c6::diplomacy::DiplomaticModifierTracker::IsActive	tests/diplomacy_blackboard.cpp Tracker	implemented	Active bit independent of value
-0x20a0960	c6::diplomacy::DiplomaticModifierTracker::Value	tests/diplomacy_blackboard.cpp Tracker	implemented	Raw signed Q8
-0x2adcd70	c6::diplomacy::DiplomaticModifierTracker::Visibility	tests/diplomacy_blackboard.cpp Tracker	implemented	Signed visibility
-0x2adcce0	c6::diplomacy::DiplomaticModifierTracker::GetName	tests/diplomacy_blackboard.cpp Tracker	implemented	Supplied tracker label
-0x2adb110	c6::diplomacy::DiplomaticModifierTracker::Update	tests/diplomacy_blackboard.cpp Tracker	implemented	Signed timer and Q8 products for sign checks, including fractional underflow
-0x2adaf80	c6::diplomacy::DiplomaticModifierTracker::Initialize	tests/diplomacy_blackboard.cpp Tracker	implemented	Sign adjustments, active short interval update and magnitude cap
-0x2adb2f0	c6::diplomacy::DiplomaticModifierTracker::Activate	tests/diplomacy_blackboard.cpp Tracker	implemented	One transition with directional initial clamp
-0x2adb390	c6::diplomacy::DiplomaticModifierTracker::Deactivate	tests/diplomacy_blackboard.cpp Tracker	implemented	Clear immediately for nonpositive reduction interval
-0x206da50	c6::diplomacy::PlayerDiplomacy::GetBlackboard	tests/diplomacy_blackboard.cpp Records	implemented	Read the owned board
-0x2423810	c6::diplomacy::PlayerDiplomacy::EditBlackboard	tests/diplomacy_blackboard.cpp Records	implemented	Mutable board, save delta bookkeeping excluded
-0x2adb3c0	c6::diplomacy::DiplomacyBlackboard::DiplomacyBlackboard	tests/diplomacy_blackboard.cpp Records	implemented	Containers start empty, pre-initialization counters have defined local defaults
-0x2adb4b0	c6::diplomacy::DiplomacyBlackboard::Initialize	tests/diplomacy_blackboard.cpp Initialize	implemented	Both native flag bytes supplied, 64 bound-100 gameplay draws when clear, diagnostic setup excluded
-0x2adb730	c6::diplomacy::DiplomacyBlackboard::Uninitialize	tests/diplomacy_blackboard.cpp Initialize	implemented	Clear only the tracker vector
-0x2adccd0	c6::diplomacy::DiplomacyBlackboard::GetPlayer	tests/diplomacy_blackboard.cpp Initialize	implemented	Owner represented by its stable diplomacy component
-0x2adb740	c6::diplomacy::DiplomacyBlackboard::Activate	tests/diplomacy_blackboard.cpp Board	implemented	Reinitialize before checking whether to activate, diagnostic output excluded
-0x2adbab0	c6::diplomacy::DiplomacyBlackboard::Deactivate	tests/diplomacy_blackboard.cpp Board	implemented	Create missing row even on removal, diagnostic output excluded
-0x2adbcb0	c6::diplomacy::DiplomacyBlackboard::Update	tests/diplomacy_blackboard.cpp Board	implemented	All initialized player rows in order, diagnostic output excluded
-0x20a08f0	c6::diplomacy::DiplomacyBlackboard::GetAllDiplomaticModifiersFrom	tests/diplomacy_blackboard.cpp Board	implemented	One ordered row by reference
-0x2adbf40	c6::diplomacy::DiplomacyBlackboard::GetDiplomaticModifier	tests/diplomacy_blackboard.cpp Board	implemented	Sum visible raw Q8 values including inactive trackers
-0x2adc090	c6::diplomacy::DiplomacyBlackboard::GetDiplomaticModifierFrom	tests/diplomacy_blackboard.cpp Board	implemented	Unique modifier id and signed visibility cutoff
-0x2adcf60	c6::diplomacy::DiplomacyBlackboard::GetId	tests/diplomacy_blackboard.cpp Records	implemented	Signed 64-bit pair, modifier in upper word
-0x2423870	c6::diplomacy::DiplomacyBlackboard::GetBrokenPromisesOn	tests/diplomacy_blackboard.cpp Initialize	implemented	Read independent signed event count
-0x2423890	c6::diplomacy::DiplomacyBlackboard::ResetBrokenPromisesOn	tests/diplomacy_blackboard.cpp Initialize	implemented	Preserve the breach turn
-0x2423910	c6::diplomacy::DiplomacyBlackboard::GetKeptPromisesOn	tests/diplomacy_blackboard.cpp Initialize	implemented	Read independent signed event count
-0x2423960	c6::diplomacy::DiplomacyBlackboard::GetNoPromisesOn	tests/diplomacy_blackboard.cpp Initialize	implemented	Read independent signed event count
-0x2429360	c6::diplomacy::DiplomacyBlackboard::GetBrokenPledgesOn	tests/diplomacy_blackboard.cpp Initialize	implemented	Read independent signed event count
-0x2429380	c6::diplomacy::DiplomacyBlackboard::ResetBrokenPledgesOn	tests/diplomacy_blackboard.cpp Initialize	implemented	Clear only broken pledges
-0x24293b0	c6::diplomacy::DiplomacyBlackboard::GetKeptPledgesOn	tests/diplomacy_blackboard.cpp Initialize	implemented	Read independent signed event count
-0x2429400	c6::diplomacy::DiplomacyBlackboard::GetNoPledgesOn	tests/diplomacy_blackboard.cpp Initialize	implemented	Read independent signed event count
-0x2429450	c6::diplomacy::DiplomacyBlackboard::GetFirstImpression	tests/diplomacy_blackboard.cpp Initialize	implemented	Stored first impression by player slot
-0x24239b0	c6::diplomacy::DiplomacyBlackboard::GetOneSidedTradeValueTo	tests/diplomacy_blackboard.cpp Initialize	implemented	Signed accumulated value by player slot
-0x2adc020	c6::diplomacy::DiplomacyBlackboard::ChangeOneSidedTradeValueTo	tests/diplomacy_blackboard.cpp Initialize	implemented	Supplied global maximum times ten, no lower cap. Also tested in Deal
-0x2adc1d0	c6::diplomacy::DiplomacyBlackboard::GetFixed	tests/diplomacy_blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
-0x2adc290	c6::diplomacy::DiplomacyBlackboard::GetFixed	tests/diplomacy_blackboard.cpp Records	implemented	Missing rows return a shared zero
-0x2adc300	c6::diplomacy::DiplomacyBlackboard::SetFixed	tests/diplomacy_blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
-0x2adc3d0	c6::diplomacy::DiplomacyBlackboard::GetUnsigned	tests/diplomacy_blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
-0x2adc490	c6::diplomacy::DiplomacyBlackboard::GetUnsigned	tests/diplomacy_blackboard.cpp Records	implemented	Missing rows return a shared zero
-0x2adc500	c6::diplomacy::DiplomacyBlackboard::SetUnsigned	tests/diplomacy_blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
-0x2adc5d0	c6::diplomacy::DiplomacyBlackboard::GetBool	tests/diplomacy_blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
-0x2adc690	c6::diplomacy::DiplomacyBlackboard::GetBool	tests/diplomacy_blackboard.cpp Records	implemented	Missing rows return a shared zero
-0x2adc700	c6::diplomacy::DiplomacyBlackboard::SetBool	tests/diplomacy_blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
-0x2aca960	c6::diplomacy::DiplomaticModifierTracker::DiplomaticModifierTracker	tests/diplomacy_blackboard.cpp Tracker	implemented	Copies label, counters and signed Q8 values.
-0x2910560	c6::diplomacy::PlayerDiplomacy::GetBlackboard	tests/diplomacy.cpp TestTurn	implemented	Mutable access to the owned board.
+0x2adaef0	c6::diplomacy::DiplomaticModifierTracker::DiplomaticModifierTracker	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Inactive, zero values, generic label, visibility -1
+0x2adccc0	c6::diplomacy::DiplomaticModifierTracker::IsActive	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Active bit independent of value
+0x20a0960	c6::diplomacy::DiplomaticModifierTracker::Value	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Raw signed Q8
+0x2adcd70	c6::diplomacy::DiplomaticModifierTracker::Visibility	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Signed visibility
+0x2adcce0	c6::diplomacy::DiplomaticModifierTracker::GetName	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Supplied tracker label
+0x2adb110	c6::diplomacy::DiplomaticModifierTracker::Update	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Signed timer and Q8 products for sign checks, including fractional underflow
+0x2adaf80	c6::diplomacy::DiplomaticModifierTracker::Initialize	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Sign adjustments, active short interval update and magnitude cap
+0x2adb2f0	c6::diplomacy::DiplomaticModifierTracker::Activate	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	One transition with directional initial clamp
+0x2adb390	c6::diplomacy::DiplomaticModifierTracker::Deactivate	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Clear immediately for nonpositive reduction interval
+0x206da50	c6::diplomacy::PlayerDiplomacy::GetBlackboard	tests/c6/diplomacy/blackboard.cpp Records	implemented	Read the owned board
+0x2423810	c6::diplomacy::PlayerDiplomacy::EditBlackboard	tests/c6/diplomacy/blackboard.cpp Records	implemented	Mutable board, save delta bookkeeping excluded
+0x2adb3c0	c6::diplomacy::DiplomacyBlackboard::DiplomacyBlackboard	tests/c6/diplomacy/blackboard.cpp Records	implemented	Containers start empty, pre-initialization counters have defined local defaults
+0x2adb4b0	c6::diplomacy::DiplomacyBlackboard::Initialize	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Both native flag bytes supplied, 64 bound-100 gameplay draws when clear, diagnostic setup excluded
+0x2adb730	c6::diplomacy::DiplomacyBlackboard::Uninitialize	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Clear only the tracker vector
+0x2adccd0	c6::diplomacy::DiplomacyBlackboard::GetPlayer	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Owner represented by its stable diplomacy component
+0x2adb740	c6::diplomacy::DiplomacyBlackboard::Activate	tests/c6/diplomacy/blackboard.cpp Board	implemented	Reinitialize before checking whether to activate, diagnostic output excluded
+0x2adbab0	c6::diplomacy::DiplomacyBlackboard::Deactivate	tests/c6/diplomacy/blackboard.cpp Board	implemented	Create missing row even on removal, diagnostic output excluded
+0x2adbcb0	c6::diplomacy::DiplomacyBlackboard::Update	tests/c6/diplomacy/blackboard.cpp Board	implemented	All initialized player rows in order, diagnostic output excluded
+0x20a08f0	c6::diplomacy::DiplomacyBlackboard::GetAllDiplomaticModifiersFrom	tests/c6/diplomacy/blackboard.cpp Board	implemented	One ordered row by reference
+0x2adbf40	c6::diplomacy::DiplomacyBlackboard::GetDiplomaticModifier	tests/c6/diplomacy/blackboard.cpp Board	implemented	Sum visible raw Q8 values including inactive trackers
+0x2adc090	c6::diplomacy::DiplomacyBlackboard::GetDiplomaticModifierFrom	tests/c6/diplomacy/blackboard.cpp Board	implemented	Unique modifier id and signed visibility cutoff
+0x2adcf60	c6::diplomacy::DiplomacyBlackboard::GetId	tests/c6/diplomacy/blackboard.cpp Records	implemented	Signed 64-bit pair, modifier in upper word
+0x2423870	c6::diplomacy::DiplomacyBlackboard::GetBrokenPromisesOn	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Read independent signed event count
+0x2423890	c6::diplomacy::DiplomacyBlackboard::ResetBrokenPromisesOn	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Preserve the breach turn
+0x2423910	c6::diplomacy::DiplomacyBlackboard::GetKeptPromisesOn	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Read independent signed event count
+0x2423960	c6::diplomacy::DiplomacyBlackboard::GetNoPromisesOn	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Read independent signed event count
+0x2429360	c6::diplomacy::DiplomacyBlackboard::GetBrokenPledgesOn	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Read independent signed event count
+0x2429380	c6::diplomacy::DiplomacyBlackboard::ResetBrokenPledgesOn	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Clear only broken pledges
+0x24293b0	c6::diplomacy::DiplomacyBlackboard::GetKeptPledgesOn	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Read independent signed event count
+0x2429400	c6::diplomacy::DiplomacyBlackboard::GetNoPledgesOn	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Read independent signed event count
+0x2429450	c6::diplomacy::DiplomacyBlackboard::GetFirstImpression	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Stored first impression by player slot
+0x24239b0	c6::diplomacy::DiplomacyBlackboard::GetOneSidedTradeValueTo	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Signed accumulated value by player slot
+0x2adc020	c6::diplomacy::DiplomacyBlackboard::ChangeOneSidedTradeValueTo	tests/c6/diplomacy/blackboard.cpp Initialize	implemented	Supplied global maximum times ten, no lower cap. Also tested in Deal
+0x2adc1d0	c6::diplomacy::DiplomacyBlackboard::GetFixed	tests/c6/diplomacy/blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
+0x2adc290	c6::diplomacy::DiplomacyBlackboard::GetFixed	tests/c6/diplomacy/blackboard.cpp Records	implemented	Missing rows return a shared zero
+0x2adc300	c6::diplomacy::DiplomacyBlackboard::SetFixed	tests/c6/diplomacy/blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
+0x2adc3d0	c6::diplomacy::DiplomacyBlackboard::GetUnsigned	tests/c6/diplomacy/blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
+0x2adc490	c6::diplomacy::DiplomacyBlackboard::GetUnsigned	tests/c6/diplomacy/blackboard.cpp Records	implemented	Missing rows return a shared zero
+0x2adc500	c6::diplomacy::DiplomacyBlackboard::SetUnsigned	tests/c6/diplomacy/blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
+0x2adc5d0	c6::diplomacy::DiplomacyBlackboard::GetBool	tests/c6/diplomacy/blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
+0x2adc690	c6::diplomacy::DiplomacyBlackboard::GetBool	tests/c6/diplomacy/blackboard.cpp Records	implemented	Missing rows return a shared zero
+0x2adc700	c6::diplomacy::DiplomacyBlackboard::SetBool	tests/c6/diplomacy/blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
+0x2aca960	c6::diplomacy::DiplomaticModifierTracker::DiplomaticModifierTracker	tests/c6/diplomacy/blackboard.cpp Tracker	implemented	Copies label, counters and signed Q8 values.
+0x2910560	c6::diplomacy::PlayerDiplomacy::GetBlackboard	tests/c6/diplomacy/diplomacy.cpp TestTurn	implemented	Mutable access to the owned board.

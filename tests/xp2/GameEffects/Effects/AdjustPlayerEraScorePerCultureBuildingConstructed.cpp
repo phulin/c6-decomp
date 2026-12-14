@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerEraScorePerCultureBuildingConstructed.hpp"
+
+// XP2 test 0x23a6670 AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeName
+// XP2 test 0x23a6680 AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeInfo
+// XP2 test 0x24360d0 AdjustPlayerEraScorePerCultureBuildingConstructed::~AdjustPlayerEraScorePerCultureBuildingConstructed
+// XP2 test 0x25895d0 AdjustPlayerEraScorePerCultureBuildingConstructed::AdjustPlayerEraScorePerCultureBuildingConstructed

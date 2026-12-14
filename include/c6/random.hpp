@@ -39,30 +39,6 @@ public:
     void Write(std::ostream& output) const;
     void Read(std::istream& input);
 
-#if 0 // XP2 scaffold
-// GameCore::Random
-public:
-    // XP2 declaration 0x2d48cb0
-    // XP2 declaration 0x2d48cd0
-    virtual ~Random();  // virtual slot 0
-    // XP2 declaration 0x2d48cc0
-    void Uninitialize();
-    // No separate body
-    bool IsLocked() const;
-    // XP2 declaration 0x2d48bb0
-    AutoVariableString toString() const;
-    // XP2 declaration 0x2d48ec0
-    const c6::Random::SeedHistory & GetSeedHistory() const;
-    // XP2 declaration 0x2d48f30
-    bool GetCallStackDebuggingEnabled() const;
-    // XP2 declaration 0x2d48f40
-    void SetCallStackDebuggingEnabled(bool enabled);
-    // XP2 declaration 0x2d48f50
-    void ClearCallstacks();
-protected:
-    // XP2 declaration 0x2d48d50
-    void RecordCallStack();
-#endif // XP2 scaffold
 };
 
 std::istream& operator>>(std::istream& input, Random& random);

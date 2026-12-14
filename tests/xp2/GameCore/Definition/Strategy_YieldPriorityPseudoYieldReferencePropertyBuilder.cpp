@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2321e70 Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2321e80 Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder::AssignProperty

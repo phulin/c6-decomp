@@ -1,72 +1,72 @@
 rva	implementation	test	status	limits
-0x23539a0	c6::religious_actions::AdjustReligiousCombatLoss::Initialize	tests/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
-0x2353a20	c6::religious_actions::AdjustReligiousCombatLoss::Apply	tests/religious_actions.cpp modifiers	implemented	Resolved founder player.
-0x2353a60	c6::religious_actions::AdjustReligiousCombatLoss::Remove	tests/religious_actions.cpp modifiers	implemented	Resolved founder player.
-0x2353aa0	c6::religious_actions::AdjustReligiousCombatLoss::SupportsRemove	tests/religious_actions.cpp modifiers	implemented	-
-0x23a3580	c6::religious_actions::AdjustCityReligionIgnoreCombat::Initialize	tests/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
-0x23a35e0	c6::religious_actions::AdjustCityReligionIgnoreCombat::Apply	tests/religious_actions.cpp modifiers	implemented	-
-0x23a3600	c6::religious_actions::AdjustCityReligionIgnoreCombat::Remove	tests/religious_actions.cpp modifiers	implemented	-
-0x23a3800	c6::religious_actions::AdjustCityReligiousCombatBonus::Initialize	tests/religious_actions.cpp modifiers	implemented	Resolved Q8 amount.
-0x23a3880	c6::religious_actions::AdjustCityReligiousCombatBonus::Apply	tests/religious_actions.cpp modifiers	implemented	-
-0x23a38a0	c6::religious_actions::AdjustCityReligiousCombatBonus::Remove	tests/religious_actions.cpp modifiers	implemented	-
-0x23a9370	c6::religious_actions::AdjustUnitDirectLoyaltyDamage::Initialize	tests/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
-0x23a93f0	c6::religious_actions::AdjustUnitDirectLoyaltyDamage::Apply	tests/religious_actions.cpp modifiers	implemented	-
-0x23a9410	c6::religious_actions::AdjustUnitDirectLoyaltyDamage::Remove	tests/religious_actions.cpp modifiers	implemented	-
-0x23cd9c0	c6::religious_actions::AdjustAnyoneCondemnsFavor::Initialize	tests/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
-0x23cda80	c6::religious_actions::AdjustAnyoneCondemnsFavor::Apply	tests/religious_actions.cpp modifiers	implemented	-
-0x23cdac0	c6::religious_actions::AdjustAnyoneCondemnsFavor::Remove	tests/religious_actions.cpp modifiers	implemented	-
-0x23cfaa0	c6::religious_actions::AdjustCondemnProhibited::Initialize	tests/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
-0x23cfb60	c6::religious_actions::AdjustCondemnProhibited::Apply	tests/religious_actions.cpp modifiers	implemented	-
-0x23cfba0	c6::religious_actions::AdjustCondemnProhibited::Remove	tests/religious_actions.cpp modifiers	implemented	-
-0x23d8760	c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::Initialize	tests/religious_actions.cpp modifiers	implemented	Resolved Q8 amount and religion definition index.
-0x23d8820	c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::Apply	tests/religious_actions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
-0x23d8840	c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::Remove	tests/religious_actions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
-0x2422270	c6::religion::PlayerReligion::ChangeCombatLoss	tests/religious_actions.cpp modifiers	implemented	-
-0x2428620	c6::religion::CityReligion::SetReligionIgnoreCombat	tests/religious_actions.cpp modifiers	implemented	-
-0x2428680	c6::religion::CityReligion::ChangeReligiousCombatBonus	tests/religious_actions.cpp modifiers	implemented	-
-0x2428f80	c6::movement::MovementModifiers::ChangeDirectLoyaltyDamage	tests/religious_actions.cpp modifiers	implemented	-
-0x242afd0	c6::religion::ReligionData::ChangeAnyoneCondemnsFavor	tests/religious_actions.cpp modifiers	implemented	-
-0x242b5e0	c6::religion::ReligionData::SetCondemnProhibited	tests/religious_actions.cpp modifiers	implemented	-
-0x242cfe0	c6::religion::PlayerReligion::ChangeUnitsReligionStrengthByReligion	tests/religious_actions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
-0x2a16cf0	c6::religion::GameReligion::EditReligion	tests/religious_actions.cpp modifiers	implemented	-
-0x2b5efd0	c6::religious_actions::Rules::SpreadReligiousPressure	tests/religious_actions.cpp pressure	implemented	Ordered ever-alive city views. Localized display omitted.
-0x2b60c00	c6::religious_actions::Rules::ApplyReligiousCombatImpact	tests/religious_actions.cpp pressure	implemented	Uses live religion founder and supplied global parameters.
-0x2b61740	c6::religion::PlayerReligion::GetUnitsReligionStrengthByReligion	tests/religious_actions.cpp modifiers	implemented	Supply resolved definition index for a religion other than none.
-0x2b62610	c6::religion::PlayerReligion::GetCombatLoss	tests/religious_actions.cpp modifiers	implemented	-
-0x2b62620	c6::religion::CityReligion::IsReligionIgnoreCombat	tests/religious_actions.cpp modifiers	implemented	-
-0x2be22e0	c6::religion::CityReligion::GetReligiousCombatBonus	tests/religious_actions.cpp modifiers	implemented	-
-0x2c28c00	c6::religious_actions::ChangeActionCharges	tests/religious_actions.cpp modifiers	implemented	-
-0x2d7f130	c6::religious_actions::CondemnHeretic::Register	tests/religious_actions.cpp registration	implemented	-
-0x2d7f1b0	c6::religious_actions::CondemnHeretic::Create	tests/religious_actions.cpp registration	implemented	-
-0x2d7f1f0	c6::religious_actions::CondemnHeretic::CondemnHeretic	tests/religious_actions.cpp registration	implemented	-
-0x2d7f210	c6::religious_actions::CondemnHeretic::CanStart	tests/religious_actions.cpp condemnation	implemented	Resolved war and human state. Untranslated reasons.
-0x2d7f530	c6::religious_actions::CondemnHeretic::Start	tests/religious_actions.cpp condemnation	implemented	Notification and Congress bindings supplied. Layer iteration assumes stable backing slots.
-0x2d7f910	c6::religious_actions::CondemnHeretic::MakeRequest	tests/religious_actions.cpp registration	implemented	-
-0x2d90cb0	c6::religious_actions::SpreadDissent::Register	tests/religious_actions.cpp registration	implemented	-
-0x2d90d30	c6::religious_actions::SpreadDissent::Create	tests/religious_actions.cpp registration	implemented	-
-0x2d90d70	c6::religious_actions::SpreadDissent::GetCommandType	tests/religious_actions.cpp registration	implemented	-
-0x2d90d90	c6::religious_actions::SpreadDissent::SpreadDissent	tests/religious_actions.cpp registration	implemented	-
-0x2d90db0	c6::religious_actions::SpreadDissent::CanStart	tests/religious_actions.cpp dissent_command	implemented	City center and owner resolved from live plot. Ability query supplied.
-0x2d90f60	c6::religious_actions::SpreadDissent::Start	tests/religious_actions.cpp dissent_command	implemented	Requires identity context, formation and relic binding when used.
-0x2d91270	c6::religious_actions::SpreadDissent::MakeRequests	tests/religious_actions.cpp registration	implemented	-
-0x2d91300	c6::religious_actions::SpreadDissent::MakeParameters	tests/religious_actions.cpp registration	implemented	-
-0x2d91460	c6::religious_actions::SpreadDissent::InspectTarget	tests/religious_actions.cpp dissent_command	implemented	City center and owner resolved from live plot. Ability query supplied.
-0x2d914c0	c6::movement::MovementModifiers::GetDirectLoyaltyDamage	tests/religious_actions.cpp modifiers	implemented	-
-0x2d914d0	c6::religious_actions::SpreadDissent::EditParameters	tests/religious_actions.cpp registration	implemented	-
-0x2d92770	c6::religious_actions::XP2CondemnHeretic::Register	tests/religious_actions.cpp registration	implemented	-
-0x2d927f0	c6::religious_actions::XP2CondemnHeretic::Create	tests/religious_actions.cpp registration	implemented	-
-0x2d92860	c6::religious_actions::XP2CondemnHeretic::XP2CondemnHeretic	tests/religious_actions.cpp registration	implemented	-
-0x2d92880	c6::religious_actions::XP2CondemnHeretic::CanStart	tests/religious_actions.cpp condemnation	implemented	Resolved war and human state. Untranslated reasons.
-0x2d92c70	c6::religious_actions::XP2CondemnHeretic::Start	tests/religious_actions.cpp condemnation	implemented	Notification and Congress bindings supplied. Layer iteration assumes stable backing slots.
-0x2d930b0	c6::religion::ReligionData::IsAnyoneCondemns	tests/religious_actions.cpp modifiers	implemented	-
-0x2d930c0	c6::religion::ReligionData::IsCondemnProhibited	tests/religious_actions.cpp modifiers	implemented	-
-0x2d930d0	c6::religion::ReligionData::GetAnyoneCondemnsFavor	tests/religious_actions.cpp modifiers	implemented	-
-0x2da82a0	c6::religious_actions::ReligiousHeal::Register	tests/religious_actions.cpp registration	implemented	-
-0x2da82d0	c6::religious_actions::ReligiousHeal::Create	tests/religious_actions.cpp registration	implemented	-
-0x2da8310	c6::religious_actions::ReligiousHeal::GetOperationType	tests/religious_actions.cpp registration	implemented	-
-0x2da8340	c6::religious_actions::ReligiousHeal::ReligiousHeal	tests/religious_actions.cpp registration	implemented	-
-0x2da8370	c6::religious_actions::ReligiousHeal::CanStart	tests/religious_actions.cpp healing	implemented	-
-0x2da8400	c6::religious_actions::ReligiousHeal::Start	tests/religious_actions.cpp healing	implemented	Visibility, health and healed subscribers supplied.
-0x2da8790	c6::religious_actions::ReligiousHeal::MakeRequest	tests/religious_actions.cpp registration	implemented	-
-0x2da87b0	c6::religious_actions::ReligiousHeal::GetHealTargets	tests/religious_actions.cpp healing	implemented	-
-0x2da8a80	c6::religious_actions::ReligiousHeal::GetOperationHash	tests/religious_actions.cpp registration	implemented	-
+0x23539a0	c6::religious_actions::AdjustReligiousCombatLoss::Initialize	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
+0x2353a20	c6::religious_actions::AdjustReligiousCombatLoss::Apply	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved founder player.
+0x2353a60	c6::religious_actions::AdjustReligiousCombatLoss::Remove	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved founder player.
+0x2353aa0	c6::religious_actions::AdjustReligiousCombatLoss::SupportsRemove	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23a3580	c6::religious_actions::AdjustCityReligionIgnoreCombat::Initialize	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
+0x23a35e0	c6::religious_actions::AdjustCityReligionIgnoreCombat::Apply	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23a3600	c6::religious_actions::AdjustCityReligionIgnoreCombat::Remove	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23a3800	c6::religious_actions::AdjustCityReligiousCombatBonus::Initialize	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved Q8 amount.
+0x23a3880	c6::religious_actions::AdjustCityReligiousCombatBonus::Apply	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23a38a0	c6::religious_actions::AdjustCityReligiousCombatBonus::Remove	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23a9370	c6::religious_actions::AdjustUnitDirectLoyaltyDamage::Initialize	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
+0x23a93f0	c6::religious_actions::AdjustUnitDirectLoyaltyDamage::Apply	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23a9410	c6::religious_actions::AdjustUnitDirectLoyaltyDamage::Remove	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23cd9c0	c6::religious_actions::AdjustAnyoneCondemnsFavor::Initialize	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
+0x23cda80	c6::religious_actions::AdjustAnyoneCondemnsFavor::Apply	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23cdac0	c6::religious_actions::AdjustAnyoneCondemnsFavor::Remove	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23cfaa0	c6::religious_actions::AdjustCondemnProhibited::Initialize	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved effect arguments.
+0x23cfb60	c6::religious_actions::AdjustCondemnProhibited::Apply	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23cfba0	c6::religious_actions::AdjustCondemnProhibited::Remove	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x23d8760	c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::Initialize	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Resolved Q8 amount and religion definition index.
+0x23d8820	c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::Apply	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
+0x23d8840	c6::religious_actions::AdjustUnitsReligiousStrengthByReligionType::Remove	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
+0x2422270	c6::religion::PlayerReligion::ChangeCombatLoss	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2428620	c6::religion::CityReligion::SetReligionIgnoreCombat	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2428680	c6::religion::CityReligion::ChangeReligiousCombatBonus	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2428f80	c6::movement::MovementModifiers::ChangeDirectLoyaltyDamage	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x242afd0	c6::religion::ReligionData::ChangeAnyoneCondemnsFavor	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x242b5e0	c6::religion::ReligionData::SetCondemnProhibited	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x242cfe0	c6::religion::PlayerReligion::ChangeUnitsReligionStrengthByReligion	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
+0x2a16cf0	c6::religion::GameReligion::EditReligion	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2b5efd0	c6::religious_actions::Rules::SpreadReligiousPressure	tests/c6/religious_actions/religious_actions.cpp pressure	implemented	Ordered ever-alive city views. Localized display omitted.
+0x2b60c00	c6::religious_actions::Rules::ApplyReligiousCombatImpact	tests/c6/religious_actions/religious_actions.cpp pressure	implemented	Uses live religion founder and supplied global parameters.
+0x2b61740	c6::religion::PlayerReligion::GetUnitsReligionStrengthByReligion	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	Supply resolved definition index for a religion other than none.
+0x2b62610	c6::religion::PlayerReligion::GetCombatLoss	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2b62620	c6::religion::CityReligion::IsReligionIgnoreCombat	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2be22e0	c6::religion::CityReligion::GetReligiousCombatBonus	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2c28c00	c6::religious_actions::ChangeActionCharges	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2d7f130	c6::religious_actions::CondemnHeretic::Register	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d7f1b0	c6::religious_actions::CondemnHeretic::Create	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d7f1f0	c6::religious_actions::CondemnHeretic::CondemnHeretic	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d7f210	c6::religious_actions::CondemnHeretic::CanStart	tests/c6/religious_actions/religious_actions.cpp condemnation	implemented	Resolved war and human state. Untranslated reasons.
+0x2d7f530	c6::religious_actions::CondemnHeretic::Start	tests/c6/religious_actions/religious_actions.cpp condemnation	implemented	Notification and Congress bindings supplied. Layer iteration assumes stable backing slots.
+0x2d7f910	c6::religious_actions::CondemnHeretic::MakeRequest	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d90cb0	c6::religious_actions::SpreadDissent::Register	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d90d30	c6::religious_actions::SpreadDissent::Create	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d90d70	c6::religious_actions::SpreadDissent::GetCommandType	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d90d90	c6::religious_actions::SpreadDissent::SpreadDissent	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d90db0	c6::religious_actions::SpreadDissent::CanStart	tests/c6/religious_actions/religious_actions.cpp dissent_command	implemented	City center and owner resolved from live plot. Ability query supplied.
+0x2d90f60	c6::religious_actions::SpreadDissent::Start	tests/c6/religious_actions/religious_actions.cpp dissent_command	implemented	Requires identity context, formation and relic binding when used.
+0x2d91270	c6::religious_actions::SpreadDissent::MakeRequests	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d91300	c6::religious_actions::SpreadDissent::MakeParameters	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d91460	c6::religious_actions::SpreadDissent::InspectTarget	tests/c6/religious_actions/religious_actions.cpp dissent_command	implemented	City center and owner resolved from live plot. Ability query supplied.
+0x2d914c0	c6::movement::MovementModifiers::GetDirectLoyaltyDamage	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2d914d0	c6::religious_actions::SpreadDissent::EditParameters	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d92770	c6::religious_actions::XP2CondemnHeretic::Register	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d927f0	c6::religious_actions::XP2CondemnHeretic::Create	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d92860	c6::religious_actions::XP2CondemnHeretic::XP2CondemnHeretic	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2d92880	c6::religious_actions::XP2CondemnHeretic::CanStart	tests/c6/religious_actions/religious_actions.cpp condemnation	implemented	Resolved war and human state. Untranslated reasons.
+0x2d92c70	c6::religious_actions::XP2CondemnHeretic::Start	tests/c6/religious_actions/religious_actions.cpp condemnation	implemented	Notification and Congress bindings supplied. Layer iteration assumes stable backing slots.
+0x2d930b0	c6::religion::ReligionData::IsAnyoneCondemns	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2d930c0	c6::religion::ReligionData::IsCondemnProhibited	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2d930d0	c6::religion::ReligionData::GetAnyoneCondemnsFavor	tests/c6/religious_actions/religious_actions.cpp modifiers	implemented	-
+0x2da82a0	c6::religious_actions::ReligiousHeal::Register	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2da82d0	c6::religious_actions::ReligiousHeal::Create	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2da8310	c6::religious_actions::ReligiousHeal::GetOperationType	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2da8340	c6::religious_actions::ReligiousHeal::ReligiousHeal	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2da8370	c6::religious_actions::ReligiousHeal::CanStart	tests/c6/religious_actions/religious_actions.cpp healing	implemented	-
+0x2da8400	c6::religious_actions::ReligiousHeal::Start	tests/c6/religious_actions/religious_actions.cpp healing	implemented	Visibility, health and healed subscribers supplied.
+0x2da8790	c6::religious_actions::ReligiousHeal::MakeRequest	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-
+0x2da87b0	c6::religious_actions::ReligiousHeal::GetHealTargets	tests/c6/religious_actions/religious_actions.cpp healing	implemented	-
+0x2da8a80	c6::religious_actions::ReligiousHeal::GetOperationHash	tests/c6/religious_actions/religious_actions.cpp registration	implemented	-

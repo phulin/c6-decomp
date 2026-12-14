@@ -1,33 +1,33 @@
 rva	implementation	test	status	limits
-0x234a0e0	c6::player_effects::AdjustDistrictAirSlots::Initialize	tests/player_effects.cpp air_slots	implemented	Resolved Amount in signed Q8.
-0x234a160	c6::player_effects::AdjustDistrictAirSlots::Apply	tests/player_effects.cpp air_slots	implemented	Live signed slot modifier.
-0x234a180	c6::player_effects::AdjustDistrictAirSlots::Remove	tests/player_effects.cpp air_slots	implemented	Applies the negated delta.
-0x2369a00	c6::player_effects::GrantAirSlots::Initialize	tests/player_effects.cpp air_slots	implemented	Resolved Amount in signed Q8.
-0x2369a80	c6::player_effects::GrantAirSlots::Apply	tests/player_effects.cpp air_slots	implemented	Live signed slot modifier.
-0x2369aa0	c6::player_effects::GrantAirSlots::Remove	tests/player_effects.cpp air_slots	implemented	Applies the negated delta.
-0x23d9900	c6::player_effects::CityRecommissionReactor::Initialize	tests/player_effects.cpp recommission	implemented	No arguments read.
-0x23d9910	c6::player_effects::CityRecommissionReactor::Apply	tests/player_effects.cpp recommission	implemented	Building XP2 rows joined to base indices in definition order. Uses the bound age manager.
-0x23d99f0	c6::player_effects::CityRecommissionReactor::Remove	tests/player_effects.cpp recommission	implemented	Always false.
-0x291cb30	c6::DistrictCombat::Initialize	tests/district_instance.cpp reset	implemented	Borrow the placed district. No other combat state changes.
-0x2920ba0	c6::AdjacencyBonusMirror::MatchesAddition	tests/district_adjacency.cpp CheckDistrictModifiers	implemented	Compare the ordered yield pair only.
-0x2920bc0	c6::AdjacencyBonusMirror::MatchesRemoval	tests/district_adjacency.cpp CheckDistrictModifiers	implemented	Compare the ordered yield pair only.
-0x2b1cf40	c6::builder::Player::Initialize	tests/builder.cpp placement	implemented	Live parent, reset and archive ID. No dirty tracking.
-0x2b1cfb0	c6::builder::Player::Reset	tests/builder.cpp placement	implemented	Clear the plot list and independent size word.
-0x2b1d110	c6::builder::Player::GetImprovementPlots	tests/builder.cpp placement	implemented	Bounded signed index copy. Leave unused output slots unchanged.
-0x2b1d570	c6::builder::Player::GetPlayer	tests/builder.cpp placement	implemented	Requires an initialized parent.
-0x2b2bf10	c6::initialization::Initializer::GetDistrictProductionRate	tests/district_instance.cpp district_costs	implemented	Resolve the configured era, then query the start collection by index. Missing row returns 1.
-0x2b2c630	c6::initialization::StartEra::GetDistrictProductionRate	tests/district_instance.cpp district_costs	implemented	Signed definition value.
-0x2b82470	c6::score::Player::GetNumUniqueDistrictsAvailable	tests/score.cpp TestDistrictAvailability, tests/civics.cpp CheckBoosts	implemented	Uses live zoning prerequisites and replacement mapping. Supply knowledge queries.
-0x2b82530	c6::score::Player::GetAverageNumConstructableDistricts	tests/score.cpp TestDistrictAvailability, tests/district_instance.cpp district_costs	implemented	Exact completed specialty types including pillaged instances. Float ratio converted to Q8.
-0x2bd5360	c6::climate::Manager::OnPlotCityOwnershipChanged	tests/terrain.cpp ownership_protection	implemented	Requires bound city, terrain and plot views. Coastal event delivery supplied.
-0x2be2ca0	c6::components::DistrictRules::Initialize	tests/game_components.cpp rules	implemented	Clear the last read version.
-0x2be2cb0	c6::components::DistrictRules::InitializePostLoad	tests/game_components.cpp rules	implemented	Empty post-load hook.
-0x2be5560	c6::builder::CultureBombRecord::MoveBackward	tests/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
-0x2be55b0	c6::builder::CultureBombRecord::UninitializedMove	tests/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
-0x2be5650	c6::builder::CultureBombRecord::MoveBackwardGeneric	tests/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
-0x2be5660	c6::builder::CultureBombRecord::MoveBackwardChooser	tests/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
-0x2be5670	c6::builder::CultureBombRecord::MoveBackwardImpl	tests/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
-0x2bea940	c6::components::ImprovementRules::Initialize	tests/game_components.cpp rules	implemented	Clear the last read version.
-0x2bea950	c6::components::ImprovementRules::InitializePostLoad	tests/game_components.cpp rules	implemented	Empty post-load hook.
-0x2bf5a80	c6::components::YieldRules::Initialize	tests/game_components.cpp rules	implemented	Clear the last read version.
-0x2bf5a90	c6::components::YieldRules::InitializePostLoad	tests/game_components.cpp rules	implemented	Empty post-load hook.
+0x234a0e0	c6::player_effects::AdjustDistrictAirSlots::Initialize	tests/c6/player_effects/player_effects.cpp air_slots	implemented	Resolved Amount in signed Q8.
+0x234a160	c6::player_effects::AdjustDistrictAirSlots::Apply	tests/c6/player_effects/player_effects.cpp air_slots	implemented	Live signed slot modifier.
+0x234a180	c6::player_effects::AdjustDistrictAirSlots::Remove	tests/c6/player_effects/player_effects.cpp air_slots	implemented	Applies the negated delta.
+0x2369a00	c6::player_effects::GrantAirSlots::Initialize	tests/c6/player_effects/player_effects.cpp air_slots	implemented	Resolved Amount in signed Q8.
+0x2369a80	c6::player_effects::GrantAirSlots::Apply	tests/c6/player_effects/player_effects.cpp air_slots	implemented	Live signed slot modifier.
+0x2369aa0	c6::player_effects::GrantAirSlots::Remove	tests/c6/player_effects/player_effects.cpp air_slots	implemented	Applies the negated delta.
+0x23d9900	c6::player_effects::CityRecommissionReactor::Initialize	tests/c6/player_effects/player_effects.cpp recommission	implemented	No arguments read.
+0x23d9910	c6::player_effects::CityRecommissionReactor::Apply	tests/c6/player_effects/player_effects.cpp recommission	implemented	Building XP2 rows joined to base indices in definition order. Uses the bound age manager.
+0x23d99f0	c6::player_effects::CityRecommissionReactor::Remove	tests/c6/player_effects/player_effects.cpp recommission	implemented	Always false.
+0x291cb30	c6::DistrictCombat::Initialize	tests/c6/district_instance.cpp reset	implemented	Borrow the placed district. No other combat state changes.
+0x2920ba0	c6::AdjacencyBonusMirror::MatchesAddition	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	Compare the ordered yield pair only.
+0x2920bc0	c6::AdjacencyBonusMirror::MatchesRemoval	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	Compare the ordered yield pair only.
+0x2b1cf40	c6::builder::Player::Initialize	tests/c6/builder/builder.cpp placement	implemented	Live parent, reset and archive ID. No dirty tracking.
+0x2b1cfb0	c6::builder::Player::Reset	tests/c6/builder/builder.cpp placement	implemented	Clear the plot list and independent size word.
+0x2b1d110	c6::builder::Player::GetImprovementPlots	tests/c6/builder/builder.cpp placement	implemented	Bounded signed index copy. Leave unused output slots unchanged.
+0x2b1d570	c6::builder::Player::GetPlayer	tests/c6/builder/builder.cpp placement	implemented	Requires an initialized parent.
+0x2b2bf10	c6::initialization::Initializer::GetDistrictProductionRate	tests/c6/district_instance.cpp district_costs	implemented	Resolve the configured era, then query the start collection by index. Missing row returns 1.
+0x2b2c630	c6::initialization::StartEra::GetDistrictProductionRate	tests/c6/district_instance.cpp district_costs	implemented	Signed definition value.
+0x2b82470	c6::score::Player::GetNumUniqueDistrictsAvailable	tests/c6/score/score.cpp TestDistrictAvailability, tests/c6/civics/civics.cpp CheckBoosts	implemented	Uses live zoning prerequisites and replacement mapping. Supply knowledge queries.
+0x2b82530	c6::score::Player::GetAverageNumConstructableDistricts	tests/c6/score/score.cpp TestDistrictAvailability, tests/c6/district_instance.cpp district_costs	implemented	Exact completed specialty types including pillaged instances. Float ratio converted to Q8.
+0x2bd5360	c6::climate::Manager::OnPlotCityOwnershipChanged	tests/c6/terrain/terrain.cpp ownership_protection	implemented	Requires bound city, terrain and plot views. Coastal event delivery supplied.
+0x2be2ca0	c6::components::DistrictRules::Initialize	tests/c6/components/game_components.cpp rules	implemented	Clear the last read version.
+0x2be2cb0	c6::components::DistrictRules::InitializePostLoad	tests/c6/components/game_components.cpp rules	implemented	Empty post-load hook.
+0x2be5560	c6::builder::CultureBombRecord::MoveBackward	tests/c6/builder/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
+0x2be55b0	c6::builder::CultureBombRecord::UninitializedMove	tests/c6/builder/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
+0x2be5650	c6::builder::CultureBombRecord::MoveBackwardGeneric	tests/c6/builder/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
+0x2be5660	c6::builder::CultureBombRecord::MoveBackwardChooser	tests/c6/builder/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
+0x2be5670	c6::builder::CultureBombRecord::MoveBackwardImpl	tests/c6/builder/builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
+0x2bea940	c6::components::ImprovementRules::Initialize	tests/c6/components/game_components.cpp rules	implemented	Clear the last read version.
+0x2bea950	c6::components::ImprovementRules::InitializePostLoad	tests/c6/components/game_components.cpp rules	implemented	Empty post-load hook.
+0x2bf5a80	c6::components::YieldRules::Initialize	tests/c6/components/game_components.cpp rules	implemented	Clear the last read version.
+0x2bf5a90	c6::components::YieldRules::InitializePostLoad	tests/c6/components/game_components.cpp rules	implemented	Empty post-load hook.

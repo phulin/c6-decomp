@@ -1,30 +1,30 @@
 rva	implementation	test	status	limits
-0x2377b40	c6::requirements::CivilizationLevel::GetTypeName	tests/game_requirements.cpp registration	implemented	-
-0x2377b60	c6::requirements::CivilizationLevel::OnInitialize	tests/game_requirements.cpp levels	implemented	-
-0x2377c60	c6::requirements::CivilizationLevel::Test	tests/game_requirements.cpp levels	implemented	-
-0x237ad20	c6::requirements::MapHasFeature::GetTypeName	tests/game_requirements.cpp registration	implemented	-
-0x237ad40	c6::requirements::MapHasFeature::OnInitialize	tests/game_requirements.cpp feature	implemented	-
-0x2380270	c6::requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeName	tests/game_requirements.cpp registration	implemented	-
-0x2380290	c6::requirements::PlayerHasCivilizationOrLeaderTrait::OnInitialize	tests/game_requirements.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
-0x2380340	c6::requirements::PlayerHasCivilizationOrLeaderTrait::Test	tests/game_requirements.cpp traits	implemented	XP2 discards Contains results and returns NotMet. Trait collections resolved by host.
-0x23b4dd0	c6::requirements::GameEraAtLeastExpansion::GetTypeName	tests/game_requirements.cpp registration	implemented	-
-0x23b4df0	c6::requirements::GameEraAtLeastExpansion::OnInitialize	tests/game_requirements.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
-0x23b4fb0	c6::requirements::GameEraAtLeastExpansion::Test	tests/game_requirements.cpp era_thresholds	implemented	-
-0x23b5000	c6::requirements::GameEraAtLeastExpansion::OnGameEraChanged	tests/game_requirements.cpp era_thresholds	implemented	-
-0x23b5050	c6::requirements::GameEraAtMostExpansion::GetTypeName	tests/game_requirements.cpp registration	implemented	-
-0x23b5070	c6::requirements::GameEraAtMostExpansion::OnInitialize	tests/game_requirements.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
-0x23b5230	c6::requirements::GameEraAtMostExpansion::Test	tests/game_requirements.cpp era_thresholds	implemented	-
-0x23b5280	c6::requirements::GameEraAtMostExpansion::OnGameEraChanged	tests/game_requirements.cpp era_thresholds	implemented	-
-0x23b52d0	c6::requirements::GameEraIs::GetTypeName	tests/game_requirements.cpp registration	implemented	-
-0x23b52f0	c6::requirements::GameEraIs::OnInitialize	tests/game_requirements.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
-0x23b54b0	c6::requirements::GameEraIs::Test	tests/game_requirements.cpp era_thresholds	implemented	-
-0x23b5500	c6::requirements::GameEraIs::OnGameEraChanged	tests/game_requirements.cpp era_thresholds	implemented	-
-0x23b5550	c6::requirements::GameHasCivilizationOrLeaderTrait::GetTypeName	tests/game_requirements.cpp registration	implemented	-
-0x23b5580	c6::requirements::GameHasCivilizationOrLeaderTrait::OnInitialize	tests/game_requirements.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
-0x23b5630	c6::requirements::GameHasCivilizationOrLeaderTrait::Test	tests/game_requirements.cpp traits	implemented	Resolved trait indices and player definition rows.
-0x23bfd00	c6::requirements::PlayerIsSameSex::GetTypeName	tests/game_requirements.cpp registration	implemented	-
-0x23bfd20	c6::requirements::PlayerIsSameSex::OnInitialize	tests/game_requirements.cpp levels	implemented	-
-0x23bfd30	c6::requirements::PlayerIsSameSex::Test	tests/game_requirements.cpp levels	implemented	Bind leader definition strings by leader hash.
-0x2411220	c6::requirements::GameEraAtLeastExpansion::OnInitialize lambda era change	tests/game_requirements.cpp era_thresholds	implemented	-
-0x2411300	c6::requirements::GameEraAtMostExpansion::OnInitialize lambda era change	tests/game_requirements.cpp era_thresholds	implemented	-
-0x24113e0	c6::requirements::GameEraIs::OnInitialize lambda era change	tests/game_requirements.cpp era_thresholds	implemented	-
+0x2377b40	c6::requirements::CivilizationLevel::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
+0x2377b60	c6::requirements::CivilizationLevel::OnInitialize	tests/c6/requirements/game.cpp levels	implemented	-
+0x2377c60	c6::requirements::CivilizationLevel::Test	tests/c6/requirements/game.cpp levels	implemented	-
+0x237ad20	c6::requirements::MapHasFeature::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
+0x237ad40	c6::requirements::MapHasFeature::OnInitialize	tests/c6/requirements/game.cpp feature	implemented	-
+0x2380270	c6::requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
+0x2380290	c6::requirements::PlayerHasCivilizationOrLeaderTrait::OnInitialize	tests/c6/requirements/game.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
+0x2380340	c6::requirements::PlayerHasCivilizationOrLeaderTrait::Test	tests/c6/requirements/game.cpp traits	implemented	XP2 discards Contains results and returns NotMet. Trait collections resolved by host.
+0x23b4dd0	c6::requirements::GameEraAtLeastExpansion::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
+0x23b4df0	c6::requirements::GameEraAtLeastExpansion::OnInitialize	tests/c6/requirements/game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
+0x23b4fb0	c6::requirements::GameEraAtLeastExpansion::Test	tests/c6/requirements/game.cpp era_thresholds	implemented	-
+0x23b5000	c6::requirements::GameEraAtLeastExpansion::OnGameEraChanged	tests/c6/requirements/game.cpp era_thresholds	implemented	-
+0x23b5050	c6::requirements::GameEraAtMostExpansion::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
+0x23b5070	c6::requirements::GameEraAtMostExpansion::OnInitialize	tests/c6/requirements/game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
+0x23b5230	c6::requirements::GameEraAtMostExpansion::Test	tests/c6/requirements/game.cpp era_thresholds	implemented	-
+0x23b5280	c6::requirements::GameEraAtMostExpansion::OnGameEraChanged	tests/c6/requirements/game.cpp era_thresholds	implemented	-
+0x23b52d0	c6::requirements::GameEraIs::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
+0x23b52f0	c6::requirements::GameEraIs::OnInitialize	tests/c6/requirements/game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
+0x23b54b0	c6::requirements::GameEraIs::Test	tests/c6/requirements/game.cpp era_thresholds	implemented	-
+0x23b5500	c6::requirements::GameEraIs::OnGameEraChanged	tests/c6/requirements/game.cpp era_thresholds	implemented	-
+0x23b5550	c6::requirements::GameHasCivilizationOrLeaderTrait::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
+0x23b5580	c6::requirements::GameHasCivilizationOrLeaderTrait::OnInitialize	tests/c6/requirements/game.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
+0x23b5630	c6::requirements::GameHasCivilizationOrLeaderTrait::Test	tests/c6/requirements/game.cpp traits	implemented	Resolved trait indices and player definition rows.
+0x23bfd00	c6::requirements::PlayerIsSameSex::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
+0x23bfd20	c6::requirements::PlayerIsSameSex::OnInitialize	tests/c6/requirements/game.cpp levels	implemented	-
+0x23bfd30	c6::requirements::PlayerIsSameSex::Test	tests/c6/requirements/game.cpp levels	implemented	Bind leader definition strings by leader hash.
+0x2411220	c6::requirements::GameEraAtLeastExpansion::OnInitialize lambda era change	tests/c6/requirements/game.cpp era_thresholds	implemented	-
+0x2411300	c6::requirements::GameEraAtMostExpansion::OnInitialize lambda era change	tests/c6/requirements/game.cpp era_thresholds	implemented	-
+0x24113e0	c6::requirements::GameEraIs::OnInitialize lambda era change	tests/c6/requirements/game.cpp era_thresholds	implemented	-

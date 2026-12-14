@@ -1,0 +1,36 @@
+#include "xp2/GameCore/Definition/BarbarianTribe.hpp"
+
+// XP2 test 0x21e9990 BarbarianTribe::SetCityAttackOperation
+// XP2 test 0x21e99b0 BarbarianTribe::SetDefenderTag
+// XP2 test 0x21e99d0 BarbarianTribe::SetMeleeTag
+// XP2 test 0x21e99f0 BarbarianTribe::SetName
+// XP2 test 0x21e9a50 BarbarianTribe::SetRaidingBehaviorTree
+// XP2 test 0x21e9a70 BarbarianTribe::SetRangedTag
+// XP2 test 0x21e9a90 BarbarianTribe::SetRequiredResource
+// XP2 test 0x21e9b00 BarbarianTribe::SetScoutingBehaviorTree
+// XP2 test 0x21e9b20 BarbarianTribe::SetScoutTag
+// XP2 test 0x21e9b40 BarbarianTribe::SetSiegeTag
+// XP2 test 0x21e9b60 BarbarianTribe::SetSupportTag
+// XP2 test 0x21e9bd0 BarbarianTribe::SetTribeType
+// XP2 test 0x2221f40 BarbarianTribe::BarbarianTribe
+// XP2 test 0x2222100 BarbarianTribe::SetDatabaseRowId
+// XP2 test 0x2222110 BarbarianTribe::SetCityAttackBoldness
+// XP2 test 0x2222120 BarbarianTribe::SetIsIsCoastal
+// XP2 test 0x2222140 BarbarianTribe::SetPercentRangedUnits
+// XP2 test 0x2222150 BarbarianTribe::SetRaidingBoldness
+// XP2 test 0x2222160 BarbarianTribe::SetResourceRange
+// XP2 test 0x2222170 BarbarianTribe::SetTurnsToWarriorSpawn
+// XP2 test 0x2278790 BarbarianTribe::~BarbarianTribe
+// XP2 test 0x2278840 BarbarianTribe::~BarbarianTribe
+// XP2 test 0x22833a0 BarbarianTribe::GetDatabaseRowId
+// XP2 test 0x2283670 BarbarianTribe::SetAttackCollection
+// XP2 test 0x2283790 BarbarianTribe::SetRequiredResourceReference
+// XP2 test 0x2283a80 BarbarianTribe::SetTribeNames
+// XP2 test 0x22ac0f0 BarbarianTribe::SetCollectionIndex
+// XP2 test 0x22ac620 BarbarianTribe::GetTypeHash
+// XP2 test 0x231ad00 BarbarianTribe::ResolveProperties
+// XP2 test 0x231ad30 BarbarianTribe::GetTypeName
+// XP2 test 0x2829790 BarbarianTribe::GetScoutingBehaviorTree
+// XP2 test 0x2829920 BarbarianTribe::GetRaidingBehaviorTree
+// XP2 test 0x2829940 BarbarianTribe::GetCityAttackOperation
+// XP2 test 0x28299b0 BarbarianTribe::GetAttackCollection

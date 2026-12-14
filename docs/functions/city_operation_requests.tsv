@@ -1,59 +1,59 @@
 rva	implementation	test	status	limits
-0x1fe6f30	c6::BuildOperation::BuildOperation	tests/city_operation_requests.cpp messages	implemented	-
-0x2d21920	c6::BuildOperation::operator=	tests/city_operation_requests.cpp messages	implemented	-
-0x2d21850	c6::BuildRequest::operator=	tests/city_operation_requests.cpp messages	implemented	-
-0x271c960	c6::CachedTurn::IsTurnActive	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x27e3260	c6::CachedTurn::CanUnreadyTurn	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x2d21840	c6::city_operations::Message::GetInstanceName	tests/city_operation_requests.cpp messages	implemented	-
-0x2d215b0	c6::city_operations::Message::Message	tests/city_operation_requests.cpp messages	implemented	-
-0x2d21610	c6::city_operations::Message::Message	tests/city_operation_requests.cpp messages	implemented	-
-0x2d218a0	c6::city_operations::Message::CreateMessage	tests/city_operation_requests.cpp messages	implemented	-
-0x2d21680	c6::city_operations::Message::Init	tests/city_operation_requests.cpp messages	implemented	-
-0x2d21910	c6::city_operations::Message::GetUnreadiesTurn	tests/city_operation_requests.cpp messages	implemented	-
-0x2d216b0	c6::city_operations::Message::Execute	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x271c4b0	c6::city_operations::Cache::CanStartOperation	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x271c5c0	c6::city_operations::Cache::RequestOperation	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x2c7bf20	c6::city_operations::CityOperations::CanStart	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x2c7c010	c6::city_operations::CityOperations::Request	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x2c7e2d0	c6::city_operations::RequestCityOperation	tests/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x2015830	c6::city_operations::Types<ProductionKind::building>::IndexToHash	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x1ffb930	c6::city_operations::Types<ProductionKind::building>::HashToIndex	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x200dea0	c6::city_operations::Types<ProductionKind::building>::WriteIndexToHash	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4ed30	c6::city_operations::Types<ProductionKind::building>::Write	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4ed60	c6::city_operations::Types<ProductionKind::building>::Read	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2005d70	c6::city_operations::Types<ProductionKind::unit>::IndexToHash	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x1ffc120	c6::city_operations::Types<ProductionKind::unit>::HashToIndex	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2002750	c6::city_operations::Types<ProductionKind::unit>::WriteIndexToHash	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4ec50	c6::city_operations::Types<ProductionKind::unit>::Write	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4ec80	c6::city_operations::Types<ProductionKind::unit>::Read	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x20054a0	c6::city_operations::Types<ProductionKind::district>::IndexToHash	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x1ffbbd0	c6::city_operations::Types<ProductionKind::district>::HashToIndex	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x20024c0	c6::city_operations::Types<ProductionKind::district>::WriteIndexToHash	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4ebe0	c6::city_operations::Types<ProductionKind::district>::Write	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4ec10	c6::city_operations::Types<ProductionKind::district>::Read	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x20e9ab0	c6::city_operations::Types<ProductionKind::project>::IndexToHash	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x1ffc3c0	c6::city_operations::Types<ProductionKind::project>::HashToIndex	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x20e81f0	c6::city_operations::Types<ProductionKind::project>::WriteIndexToHash	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4f500	c6::city_operations::Types<ProductionKind::project>::Write	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4f530	c6::city_operations::Types<ProductionKind::project>::Read	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d50050	c6::city_operations::Codec::WriteOperation	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d50080	c6::city_operations::Codec::ReadOperation	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4fc90	c6::city_operations::Codec::WriteFormation	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d4fcc0	c6::city_operations::Codec::ReadFormation	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d21800	c6::city_operations::Codec::WriteMode	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d21820	c6::city_operations::Codec::ReadMode	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2821770	c6::city_operations::Codec::WriteParameters	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x28216f0	c6::city_operations::Codec::ReadParameters	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d214d0	c6::city_operations::Codec::WriteRequest	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d21530	c6::city_operations::Codec::ReadRequest	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d21750	c6::city_operations::Codec::PutInBufferBody	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2d21780	c6::city_operations::Codec::SetFromBufferBody	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2822620	c6::city_operations::Codec::WriteBuild	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2822740	c6::city_operations::Codec::ReadBuild	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2822960	c6::BuildParameters::SetBuildingType	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2822970	c6::BuildParameters::SetUnitType	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2822990	c6::BuildParameters::SetDistrictType	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x28229a0	c6::BuildParameters::SetProjectType	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2822980	c6::BuildParameters::SetMilitaryFormationType	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x2822950	c6::BuildParameters::SetModifiers	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
-0x1fe57c0	c6::BuildParameters::SetLocation	tests/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x1fe6f30	c6::BuildOperation::BuildOperation	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x2d21920	c6::BuildOperation::operator=	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x2d21850	c6::BuildRequest::operator=	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x271c960	c6::CachedTurn::IsTurnActive	tests/c6/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x27e3260	c6::CachedTurn::CanUnreadyTurn	tests/c6/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2d21840	c6::city_operations::Message::GetInstanceName	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x2d215b0	c6::city_operations::Message::Message	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x2d21610	c6::city_operations::Message::Message	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x2d218a0	c6::city_operations::Message::CreateMessage	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x2d21680	c6::city_operations::Message::Init	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x2d21910	c6::city_operations::Message::GetUnreadiesTurn	tests/c6/city_operation_requests.cpp messages	implemented	-
+0x2d216b0	c6::city_operations::Message::Execute	tests/c6/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x271c4b0	c6::city_operations::Cache::CanStartOperation	tests/c6/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x271c5c0	c6::city_operations::Cache::RequestOperation	tests/c6/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2c7bf20	c6::city_operations::CityOperations::CanStart	tests/c6/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2c7c010	c6::city_operations::CityOperations::Request	tests/c6/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2c7e2d0	c6::city_operations::RequestCityOperation	tests/c6/city_operation_requests.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x2015830	c6::city_operations::Types<ProductionKind::building>::IndexToHash	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x1ffb930	c6::city_operations::Types<ProductionKind::building>::HashToIndex	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x200dea0	c6::city_operations::Types<ProductionKind::building>::WriteIndexToHash	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4ed30	c6::city_operations::Types<ProductionKind::building>::Write	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4ed60	c6::city_operations::Types<ProductionKind::building>::Read	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2005d70	c6::city_operations::Types<ProductionKind::unit>::IndexToHash	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x1ffc120	c6::city_operations::Types<ProductionKind::unit>::HashToIndex	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2002750	c6::city_operations::Types<ProductionKind::unit>::WriteIndexToHash	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4ec50	c6::city_operations::Types<ProductionKind::unit>::Write	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4ec80	c6::city_operations::Types<ProductionKind::unit>::Read	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x20054a0	c6::city_operations::Types<ProductionKind::district>::IndexToHash	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x1ffbbd0	c6::city_operations::Types<ProductionKind::district>::HashToIndex	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x20024c0	c6::city_operations::Types<ProductionKind::district>::WriteIndexToHash	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4ebe0	c6::city_operations::Types<ProductionKind::district>::Write	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4ec10	c6::city_operations::Types<ProductionKind::district>::Read	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x20e9ab0	c6::city_operations::Types<ProductionKind::project>::IndexToHash	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x1ffc3c0	c6::city_operations::Types<ProductionKind::project>::HashToIndex	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x20e81f0	c6::city_operations::Types<ProductionKind::project>::WriteIndexToHash	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4f500	c6::city_operations::Types<ProductionKind::project>::Write	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4f530	c6::city_operations::Types<ProductionKind::project>::Read	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d50050	c6::city_operations::Codec::WriteOperation	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d50080	c6::city_operations::Codec::ReadOperation	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4fc90	c6::city_operations::Codec::WriteFormation	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d4fcc0	c6::city_operations::Codec::ReadFormation	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d21800	c6::city_operations::Codec::WriteMode	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d21820	c6::city_operations::Codec::ReadMode	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2821770	c6::city_operations::Codec::WriteParameters	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x28216f0	c6::city_operations::Codec::ReadParameters	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d214d0	c6::city_operations::Codec::WriteRequest	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d21530	c6::city_operations::Codec::ReadRequest	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d21750	c6::city_operations::Codec::PutInBufferBody	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2d21780	c6::city_operations::Codec::SetFromBufferBody	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2822620	c6::city_operations::Codec::WriteBuild	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2822740	c6::city_operations::Codec::ReadBuild	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2822960	c6::BuildParameters::SetBuildingType	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2822970	c6::BuildParameters::SetUnitType	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2822990	c6::BuildParameters::SetDistrictType	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x28229a0	c6::BuildParameters::SetProjectType	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2822980	c6::BuildParameters::SetMilitaryFormationType	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x2822950	c6::BuildParameters::SetModifiers	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
+0x1fe57c0	c6::BuildParameters::SetLocation	tests/c6/city_operation_requests.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.

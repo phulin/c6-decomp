@@ -1,38 +1,38 @@
 rva	implementation	test	status	limits
-0x23440a0	c6::player_effects::AddPlayerProjectAvailability::Initialize	tests/player_grants.cpp projects	implemented	Caller supplies decoded modifier arguments.
-0x2344110	c6::player_effects::AddPlayerProjectAvailability::Apply	tests/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2344130	c6::player_effects::AddPlayerProjectAvailability::Remove	tests/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2344150	c6::player_effects::AddPlayerProjectAvailability::SupportsRemove	tests/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x234d640	c6::player_effects::AdjustImprovementGoodyHut::Initialize	tests/player_grants.cpp improvements	implemented	Caller supplies decoded modifier arguments.
-0x234d6f0	c6::player_effects::AdjustImprovementGoodyHut::Apply	tests/player_grants.cpp improvements	implemented	-
-0x234d710	c6::player_effects::AdjustImprovementGoodyHut::Remove	tests/player_grants.cpp improvements	implemented	-
-0x2352170	c6::player_effects::AdjustPlayerValidImprovement::Initialize	tests/player_grants.cpp improvements	implemented	Caller supplies decoded modifier arguments.
-0x2352240	c6::player_effects::AdjustPlayerValidImprovement::Apply	tests/player_grants.cpp improvements	implemented	Target is the live player resolved by ID.
-0x23522a0	c6::player_effects::AdjustPlayerValidImprovement::Remove	tests/player_grants.cpp improvements	implemented	Target is the live player resolved by ID.
-0x23ccce0	c6::player_effects::AdjustAdditionalPillaging::Initialize	tests/player_grants.cpp pillage_grants	implemented	Caller supplies decoded modifier arguments.
-0x23cce50	c6::player_effects::AdjustAdditionalPillaging::Apply	tests/player_grants.cpp pillage_grants	implemented	-
-0x23cce70	c6::player_effects::AdjustAdditionalPillaging::Remove	tests/player_grants.cpp pillage_grants	implemented	-
-0x23d2460	c6::player_effects::AdjustPlayerAddChopYield::Initialize	tests/player_grants.cpp chopping	implemented	Caller supplies decoded modifier arguments.
-0x23d2550	c6::player_effects::AdjustPlayerAddChopYield::Apply	tests/player_grants.cpp chopping	implemented	-
-0x23d2570	c6::player_effects::AdjustPlayerAddChopYield::Remove	tests/player_grants.cpp chopping	implemented	-
-0x23d2590	c6::player_effects::AdjustPlayerAddChopYield::SupportsRemove	tests/player_grants.cpp chopping	implemented	-
-0x23d2740	c6::player_effects::AdjustPlayerBanChop::Initialize	tests/player_grants.cpp chopping	implemented	Caller supplies decoded modifier arguments.
-0x23d27b0	c6::player_effects::AdjustPlayerBanChop::Apply	tests/player_grants.cpp chopping	implemented	-
-0x23d27d0	c6::player_effects::AdjustPlayerBanChop::Remove	tests/player_grants.cpp chopping	implemented	-
-0x23d27f0	c6::player_effects::AdjustPlayerBanChop::SupportsRemove	tests/player_grants.cpp chopping	implemented	-
-0x24213b0	c6::player_effects::Grants::SetModifiedGoody	tests/player_grants.cpp improvements	implemented	-
-0x24213e0	c6::player_effects::Grants::RemoveModifiedGoody	tests/player_grants.cpp improvements	implemented	-
-0x285c2a0	c6::player_effects::Grants::JustRemoveProject	tests/player_grants.cpp queue_removal	implemented	City reporting callback and existing front/reservation handlers.
-0x285c460	c6::player_effects::Grants::RemoveProject	tests/player_grants.cpp queue_removal	implemented	City reporting callback and existing front/reservation handlers.
-0x2b31f80	c6::player_effects::Grants::AddSpecialAllowedImprovement	tests/player_grants.cpp improvements	implemented	-
-0x2b31fa0	c6::player_effects::Grants::RemoveSpecialAllowedImprovement	tests/player_grants.cpp improvements	implemented	-
-0x2b32080	c6::player_effects::Grants::GetSpecialAllowedImprovement	tests/player_grants.cpp improvements	implemented	-
-0x2b320e0	c6::player_effects::Grants::AddSpecialAllowedProject	tests/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2b32110	c6::player_effects::Grants::RemoveSpecialAllowedProject	tests/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2b321f0	c6::player_effects::Grants::GetSpecialAllowedProject	tests/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2b32220	c6::player_effects::Grants::AddChopFeatureBehavior	tests/player_grants.cpp chopping	implemented	-
-0x2b32260	c6::player_effects::Grants::RemoveChopFeatureBehavior	tests/player_grants.cpp chopping	implemented	Same feature with matching ban flag or matching yield drops all matching entries.
-0x2b32720	c6::player_effects::Grants::AddAdditionalPillaging	tests/player_grants.cpp pillage_grants	implemented	-
-0x2b32770	c6::player_effects::Grants::RemoveAdditionalPillaging	tests/player_grants.cpp pillage_grants	implemented	-
-0x2b32860	c6::player_effects::Grants::GetAdditionalPillagingPlunderTypesImprovement	tests/player_grants.cpp pillage_grants	implemented	-
-0x2b328f0	c6::player_effects::Grants::GetAdditionalPillagingPlunderTypesDistrict	tests/player_grants.cpp pillage_grants	implemented	-
+0x23440a0	c6::player_effects::AddPlayerProjectAvailability::Initialize	tests/c6/player_effects/player_grants.cpp projects	implemented	Caller supplies decoded modifier arguments.
+0x2344110	c6::player_effects::AddPlayerProjectAvailability::Apply	tests/c6/player_effects/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
+0x2344130	c6::player_effects::AddPlayerProjectAvailability::Remove	tests/c6/player_effects/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
+0x2344150	c6::player_effects::AddPlayerProjectAvailability::SupportsRemove	tests/c6/player_effects/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
+0x234d640	c6::player_effects::AdjustImprovementGoodyHut::Initialize	tests/c6/player_effects/player_grants.cpp improvements	implemented	Caller supplies decoded modifier arguments.
+0x234d6f0	c6::player_effects::AdjustImprovementGoodyHut::Apply	tests/c6/player_effects/player_grants.cpp improvements	implemented	-
+0x234d710	c6::player_effects::AdjustImprovementGoodyHut::Remove	tests/c6/player_effects/player_grants.cpp improvements	implemented	-
+0x2352170	c6::player_effects::AdjustPlayerValidImprovement::Initialize	tests/c6/player_effects/player_grants.cpp improvements	implemented	Caller supplies decoded modifier arguments.
+0x2352240	c6::player_effects::AdjustPlayerValidImprovement::Apply	tests/c6/player_effects/player_grants.cpp improvements	implemented	Target is the live player resolved by ID.
+0x23522a0	c6::player_effects::AdjustPlayerValidImprovement::Remove	tests/c6/player_effects/player_grants.cpp improvements	implemented	Target is the live player resolved by ID.
+0x23ccce0	c6::player_effects::AdjustAdditionalPillaging::Initialize	tests/c6/player_effects/player_grants.cpp pillage_grants	implemented	Caller supplies decoded modifier arguments.
+0x23cce50	c6::player_effects::AdjustAdditionalPillaging::Apply	tests/c6/player_effects/player_grants.cpp pillage_grants	implemented	-
+0x23cce70	c6::player_effects::AdjustAdditionalPillaging::Remove	tests/c6/player_effects/player_grants.cpp pillage_grants	implemented	-
+0x23d2460	c6::player_effects::AdjustPlayerAddChopYield::Initialize	tests/c6/player_effects/player_grants.cpp chopping	implemented	Caller supplies decoded modifier arguments.
+0x23d2550	c6::player_effects::AdjustPlayerAddChopYield::Apply	tests/c6/player_effects/player_grants.cpp chopping	implemented	-
+0x23d2570	c6::player_effects::AdjustPlayerAddChopYield::Remove	tests/c6/player_effects/player_grants.cpp chopping	implemented	-
+0x23d2590	c6::player_effects::AdjustPlayerAddChopYield::SupportsRemove	tests/c6/player_effects/player_grants.cpp chopping	implemented	-
+0x23d2740	c6::player_effects::AdjustPlayerBanChop::Initialize	tests/c6/player_effects/player_grants.cpp chopping	implemented	Caller supplies decoded modifier arguments.
+0x23d27b0	c6::player_effects::AdjustPlayerBanChop::Apply	tests/c6/player_effects/player_grants.cpp chopping	implemented	-
+0x23d27d0	c6::player_effects::AdjustPlayerBanChop::Remove	tests/c6/player_effects/player_grants.cpp chopping	implemented	-
+0x23d27f0	c6::player_effects::AdjustPlayerBanChop::SupportsRemove	tests/c6/player_effects/player_grants.cpp chopping	implemented	-
+0x24213b0	c6::player_effects::Grants::SetModifiedGoody	tests/c6/player_effects/player_grants.cpp improvements	implemented	-
+0x24213e0	c6::player_effects::Grants::RemoveModifiedGoody	tests/c6/player_effects/player_grants.cpp improvements	implemented	-
+0x285c2a0	c6::player_effects::Grants::JustRemoveProject	tests/c6/player_effects/player_grants.cpp queue_removal	implemented	City reporting callback and existing front/reservation handlers.
+0x285c460	c6::player_effects::Grants::RemoveProject	tests/c6/player_effects/player_grants.cpp queue_removal	implemented	City reporting callback and existing front/reservation handlers.
+0x2b31f80	c6::player_effects::Grants::AddSpecialAllowedImprovement	tests/c6/player_effects/player_grants.cpp improvements	implemented	-
+0x2b31fa0	c6::player_effects::Grants::RemoveSpecialAllowedImprovement	tests/c6/player_effects/player_grants.cpp improvements	implemented	-
+0x2b32080	c6::player_effects::Grants::GetSpecialAllowedImprovement	tests/c6/player_effects/player_grants.cpp improvements	implemented	-
+0x2b320e0	c6::player_effects::Grants::AddSpecialAllowedProject	tests/c6/player_effects/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
+0x2b32110	c6::player_effects::Grants::RemoveSpecialAllowedProject	tests/c6/player_effects/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
+0x2b321f0	c6::player_effects::Grants::GetSpecialAllowedProject	tests/c6/player_effects/player_grants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
+0x2b32220	c6::player_effects::Grants::AddChopFeatureBehavior	tests/c6/player_effects/player_grants.cpp chopping	implemented	-
+0x2b32260	c6::player_effects::Grants::RemoveChopFeatureBehavior	tests/c6/player_effects/player_grants.cpp chopping	implemented	Same feature with matching ban flag or matching yield drops all matching entries.
+0x2b32720	c6::player_effects::Grants::AddAdditionalPillaging	tests/c6/player_effects/player_grants.cpp pillage_grants	implemented	-
+0x2b32770	c6::player_effects::Grants::RemoveAdditionalPillaging	tests/c6/player_effects/player_grants.cpp pillage_grants	implemented	-
+0x2b32860	c6::player_effects::Grants::GetAdditionalPillagingPlunderTypesImprovement	tests/c6/player_effects/player_grants.cpp pillage_grants	implemented	-
+0x2b328f0	c6::player_effects::Grants::GetAdditionalPillagingPlunderTypesDistrict	tests/c6/player_effects/player_grants.cpp pillage_grants	implemented	-

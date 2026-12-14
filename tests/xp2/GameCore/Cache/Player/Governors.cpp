@@ -1,0 +1,36 @@
+#include "xp2/GameCore/Cache/Player/Governors.hpp"
+
+// XP2 test 0x27a48e0 Governors::GetGovernorPoints
+// XP2 test 0x27a4940 Governors::CanAppoint
+// XP2 test 0x27a4950 Governors::CanPromote
+// XP2 test 0x27a4960 Governors::GetGovernorPointsSpent
+// XP2 test 0x27a49c0 Governors::GetBaseTurnsUntilEstablished
+// XP2 test 0x27d7800 Governors::Governors
+// XP2 test 0x27d7810 Governors::~Governors
+// XP2 test 0x27d7820 Governors::Initialize
+// XP2 test 0x27d7830 Governors::Update
+// XP2 test 0x27d7850 Governors::Uninitialize
+// XP2 test 0x27d7880 Governors::Check
+// XP2 test 0x27d7890 Governors::Fill
+// XP2 test 0x27d79b0 Governors::Update
+// XP2 test 0x27d79c0 Governors::HasGovernor
+// XP2 test 0x27d7a20 Governors::CanAppointGovernor
+// XP2 test 0x27d7a90 Governors::CanEverAppointGovernor
+// XP2 test 0x27d7b00 Governors::CanPromoteGovernor
+// XP2 test 0x27d7b70 Governors::CanEarnPromotion
+// XP2 test 0x27d7c00 Governors::GetAssignedGovernor
+// XP2 test 0x27d7c90 Governors::GetAssignedCity
+// XP2 test 0x27d7cc0 Governors::GetTurnsToEstablish
+// XP2 test 0x27d7d10 Governors::IsGovernorEstablished
+// XP2 test 0x27d7d20 Governors::CanAssignGovernor
+// XP2 test 0x27d7e20 Governors::GetGovernor
+// XP2 test 0x27d7e80 Governors::GetGovernorList
+// XP2 test 0x27d7f00 Governors::HasTitleBeenConsidered
+// XP2 test 0x27d7f20 Governors::SetTitleConsidered
+// XP2 test 0x27d7f40 Governors::GetSecretSociety
+// XP2 test 0x27d7fb0 Governors::IsAwareOfSecretSociety
+// XP2 test 0x27d8010 Values::Values
+// XP2 test 0x27d8020 Values::~Values
+// XP2 test 0x27d8050 Values::operator=
+// XP2 test 0x27d99a0 Values::Values
+// XP2 test 0x27da230 Values::Values

@@ -1,6 +1,6 @@
 # Founding a religion and adding beliefs
 
-The [function records](functions/found_religion.tsv) cover two separate decisions. A unit chooses a holy city and earns beliefs. A subsequent player command chooses the religion, after which separate commands add individual beliefs. The [tests](../tests/found_religion.cpp) run the decisions against the same unit, city, player and game records.
+The [function records](functions/found_religion.tsv) cover two separate decisions. A unit chooses a holy city and earns beliefs. A subsequent player command chooses the religion, after which separate commands add individual beliefs. The [tests](../tests/c6/religion/found_religion.cpp) run the decisions against the same unit, city, player and game records.
 
 ## Unit operation
 

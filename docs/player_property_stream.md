@@ -55,7 +55,7 @@ name lookup and registration for other owners need bindings.
 
 ## Verification
 
-`tests/player_property_stream.cpp` exercises both player branches, partial
+`tests/c6/initialization/player_property_stream.cpp` exercises both player branches, partial
 reads, archive edits, scalar bit patterns, strings, nested names, arrays,
 rejections and unchanged gameplay and map RNG counters. Offline checks run
 after building the property and unit checks.

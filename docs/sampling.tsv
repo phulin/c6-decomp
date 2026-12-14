@@ -1,0 +1,286 @@
+rva	draw	baseline_source	file_pending	reach	category	queued	candidate	skip	finding	symbol
+0x2cd6e50	file	src/lua/lua_i_player_configuration.cpp	21	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Lua::IPlayerConfiguration::HandleMissingInstance
+0x20d4e50	file	src/ai/game_effect_analyzers/grant_combat_adjacency_effect.cpp	4	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::GrantCombatAdjacencyEffect::InitializeData
+0x27f4630	file	src/game_core_unit_ability_reflection.cpp	3	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::UnitAbility::Reflection::Variants1::~Variants1
+0x26d3980	file	src/ai/bt_build_improvement.cpp	9	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::BehaviorTree::BuildMilitaryImprovementNode::Update
+0x272b690	file	src/game_core_emergency_manager_reflection.cpp	15	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Emergency::Reflection::DynamicData1::DynamicData1
+0x2c7b6f0	file	src/export_city_culture.cpp	11	outside	output	0	0	0	No lead from initial screen	GameCore::Exports::CityCulture::FillCache
+0x239a210	file	src/trade_collections.cpp	8	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Collections::AllianceTradeRoutes::~AllianceTradeRoutes
+0x236c300	file	src/effects/game_effects_effects_grant_player_yield_unit_cost.cpp	7	outside	metadata	0	0	0	No lead from initial screen	GameEffects::Effects::GrantPlayerYieldUnitCost::GetTypeInfo
+0x236c310	file	src/effects/game_effects_effects_grant_player_yield_unit_cost.cpp	7	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Effects::GrantPlayerYieldUnitCost::Initialize
+0x236c3d0	file	src/effects/game_effects_effects_grant_player_yield_unit_cost.cpp	7	outside	unconfigured-rule	1	1	0	Already queued via slot+xml	GameEffects::Effects::GrantPlayerYieldUnitCost::Apply
+0x236c530	file	src/effects/game_effects_effects_grant_player_yield_unit_cost.cpp	7	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Effects::GrantPlayerYieldUnitCost::Remove
+0x290c910	file	src/game_stream.cpp	36	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Context::Instance::IsInitialized
+0x2335090	file	src/game_effect_events.cpp	1	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::ObjectPool::~ObjectPool
+0x275c3b0	file	src/cache/cache_game_heroes_manager_event_stream.cpp	17	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::GameHeroesManager::EventStream::Manager::Uninitialize
+0x26ae6a0	file	src/rules_placement_shared.cpp	1	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Rules::Placement::Shared::Instance::Instance
+0x2c882b0	file	src/game_core_i_game_eras.cpp	2	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Interfaces::IGameEras1::IGameEras1
+0x2c86ac0	file	src/game_core_i_game_eras.cpp	2	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Interfaces::IGameEras1::GetInterfaceId
+0x2436f10	file	src/effects/game_effects_effects_trade_route_effect.cpp	3	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::TradeRouteEffect::~TradeRouteEffect
+0x23af6b0	file	src/effects/game_effects_effects_trade_route_effect.cpp	3	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Effects::TradeRouteEffect::Initialize
+0x2ccc510	file	src/lua/lua_i_map_route_builder.cpp	6	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Lua::IMapRouteBuilder::RegisterMembers
+0x2cd01b0	file	src/lua/lua_i_notification_instance.cpp	31	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Lua::INotificationInstance::lIsNeeded
+0x231d440	file	src/definition/definition_plot_eval_condition.cpp	23	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::PlotEvalCondition::GetTypeName
+0x255a2d0	file	src/game_effects_factories_simple_requirement_factory/requirement_factory/u_to_y_04.cpp	168	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::RequirementFactory<GameEffects::Requirements::UnitHasPromotion>::ValidateDefinition
+0x27bb300	file	src/cache/cache_map_city_plots.cpp	13	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::Map::CityPlots::Uninitialize
+0x21fb780	file	src/definition/definition_governor_cannot_assign.cpp	3	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::GovernorCannotAssignCollectionBuilder::BuildDefinition
+0x2779b40	file	src/cache/cache_lua_i_city_cultural_identity.cpp	20	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::Lua::ICityCulturalIdentity::GetTypeName
+0x20e1a00	file	src/ai/game_effect_analyzers/adjust_unit_attack_wall_effect.cpp	4	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::AdjustUnitAttackWallEffect::AttackData::~AttackData
+0x27c4d30	file	src/cache/cache_object_pairing_manager_event_stream.cpp	17	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::ObjectPairing::EventStream::Manager::Add
+0x27b4e70	file	src/cache/cache_lua_i_units.cpp	17	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::Lua::IUnits::lGetUnitCountInPlot
+0x24d9c40	file	src/effects/game_effects_effects_diplomacy_agenda_paranoid.cpp	10	outside	policy	0	0	0	No lead from initial screen	GameEffects::Effects::DiplomacyAgendaParanoid::DiplomacyAgendaParanoid
+0x21f43e0	file	src/definition/definition_diplomatic_visibility_source.cpp	34	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::DiplomaticVisibilitySourceCollectionBuilder::GetBuilderSql
+0x22798c0	file	src/definition/definition_city_event.cpp	14	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::CityEvent::~CityEvent
+0x2216610	file	src/definition/definition_resource_trade_route_yield.cpp	16	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::Resource_TradeRouteYieldCollectionBuilder::GetBuilderSql
+0x2342a30	file	src/game_effects_collections_team_captured_cities.cpp	9	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Collections::TeamCapturedCities::IsStreamingCollection
+0x2342b80	file	src/game_effects_collections_team_captured_cities.cpp	9	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Collections::TeamCapturedCities::GetItems
+0x2342a40	file,unconfigured-rule	src/game_effects_collections_team_captured_cities.cpp	9	outside	unconfigured-rule	0	1	0	TeamCapturedCities registers 0x2342b00 at 0x2342a51. Verify rule attachment.	GameEffects::Collections::TeamCapturedCities::OnInitialize
+0x2342b00	file	src/game_effects_collections_team_captured_cities.cpp	9	outside	unconfigured-rule	0	1	0	Checks the city owner's team then calls SimpleCollection::AddItem at 0x2342b50.	GameEffects::Collections::TeamCapturedCities::OnCityConquered
+0x2d72eb0	file	src/world_builder/world_builder_serialization_database.cpp	14	outside	mode	0	0	0	No lead from initial screen	GameCore::WorldBuilder::SerializationDatabase::Bootstrap
+0x280e030	file	src/cache/xp1_cache_lua_i_game.cpp	6	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::Lua::XP1::IGame::lGetEmergencyManager
+0x24604d0	file	src/memory/game_effects_memory/allocator/n_to_p_27.cpp	245	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Memory::Allocator<std::__1::__shared_ptr_emplace<GameEffects::Collections::OwnerCity, GameEffects::Memory::Allocator<GameEffects::Collections::OwnerCity> > >::allocate
+0x22bd350	address	src/definition/definition_infrastructure/definition_collection_with_type_index/a_to_p_01.cpp	979	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty>::reserve
+0x24befc0	address	src/game_effects_factories_effect_factory/effect_factory/a_to_d_06.cpp	800	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitIgnoreTerrainCost>::~EffectFactory
+0x2dc5260	address	src/builder_operations.cpp	68	record-only	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::~BuildImprovementAdjacent
+0x21eb8f0	address	src/research.cpp	88	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::Boost::SetRequirementSetId
+0x25c0da0	address	src/memory/game_effects_memory/allocator/p_to_p_29.cpp	235	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Memory::Allocator<std::__1::__shared_ptr_emplace<GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel, GameEffects::Memory::Allocator<GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel> > >::allocate
+0x26c38f0	address	src/ai/blackboard.cpp	75	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::BehaviorTree::Blackboard::Write
+0x22554a0	address	src/definition/definition_infrastructure/definition_collection_builder.cpp	649	outside	catalog	0	0	0	No lead from initial screen	void GameCore::Definition::DefinitionCollectionBuilder::BuildCollection<GameCore::Definition::Improvement_ValidAdjacentTerrainCollectionBuilder, GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidAdjacentTerrain> >
+0x223e400	address	src/definition/definition_infrastructure/scaler_property_builder/d_to_m_02.cpp	100	outside	catalog	0	0	0	No lead from initial screen	void GameCore::Definition::ScalerPropertyBuilder<GameCore::Definition::MajorStartingUnitEraReferencePropertyBuilder>::ResolveReferences<GameCore::Definition::DefinitionCollection<GameCore::Definition::MajorStartingUnit>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era> >
+0x2586250	address	src/game_effects_factories_effect_factory/effect_factory/a_to_a_03.cpp	800	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital>::GetSupportsRemove
+0x27eb2f0	address	src/cache/cache_event_stream_node_policy.cpp	1275	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerStats::EventStream::Entry>::BlockAllocatorEventStreamNodePolicy
+0x2433860	address	src/effects/game_effects_effects_adjust_valid_features_wonders.cpp	7	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustValidFeaturesWonders::~AdjustValidFeaturesWonders
+0x24e9930	address	src/game_effects_factories_effect_factory/effect_factory/d_to_g_07.cpp	800	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantPlayerFaithFromRemoveFeature>::GetTypeName
+0x2485c90	address	src/game_effects_factories_effect_factory/effect_factory/a_to_a_02.cpp	800	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictYieldModifier>::ValidateDefinition
+0x20cb200	address	src/ai/game_effect_analyzers/adjust_plot_yield_effect.cpp	4	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::AdjustPlotYieldEffect::InitializeData
+0x27ed520	address	src/cache/cache_player_techs_event_stream.cpp	22	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChanged
+0x2712d90	address	src/cache/cache_city_cultural_identity.cpp	44	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::City::CulturalIdentity::Values::operator=
+0x2c4efa0	address	src/signals/proto_signal/p_to_s_02.cpp	871	typed	shared	0	0	0	No lead from initial screen	GameCore::Message::SignalBase::ProtoSignal<void 
+0x230a690	address	src/definition/definition_infrastructure/definition_collection_with_type_index/p_to_w_02.cpp	512	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::size
+0x2232f10	address	src/definition/definition_era_xp2.cpp	15	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::Era_XP2::Era_XP2
+0x2076640	address	src/ai/diplomatic_state.cpp	57	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::StateVector::~StateVector
+0x248d5d0	address	src/memory/game_effects_memory/allocator/a_to_a_07.cpp	234	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Memory::Allocator<std::__1::__shared_ptr_emplace<GameEffects::Effects::AdjustGoldDispersal, GameEffects::Memory::Allocator<GameEffects::Effects::AdjustGoldDispersal> > >::deallocate
+0x2689930	address	src/signals/proto_signal/p_to_s_02.cpp	871	outside	other-template	0	0	0	No lead from initial screen	GameCore::Message::SignalBase::ProtoSignal<void 
+0x24e5140	address	src/game_effects_factories_effect_factory/effect_factory/d_to_g_07.cpp	800	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantFreeCheapestBuilding>::GetTypeName
+0x2623360	address	src/memory/game_effects_memory/allocator/n_to_p_27.cpp	245	direct	shared	0	0	0	No lead from initial screen	GameEffects::Memory::Allocator<std::__1::__shared_ptr_emplace<GameEffects::Objects::Unit, GameEffects::Memory::Allocator<GameEffects::Objects::Unit> > >::~Allocator
+0x2832e20	address,npc	src/utilities_weighted_vector.cpp	224	outside	policy	0	0	1	Camp placement calls this vector append via 0x282fcb0. Check order in the existing caller.	GameCore::Utilities::WeightedVector<GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int>*, 1>::push_back
+0x25ece60	address	src/memory/game_effects_memory/allocator/a_to_a_04.cpp	234	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Memory::Allocator<std::__1::__shared_ptr_emplace<GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses, GameEffects::Memory::Allocator<GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses> > >::Allocator<GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses>
+0x233e060	address	src/game_effects_collections_all_artifact_extractions.cpp	7	outside	unconfigured-rule	1	1	0	Already queued via slot+xml	GameEffects::Collections::AllArtifactExtractions::GetItems
+0x2771880	address	src/cache/cache_lua_i_city.cpp	40	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::Lua::ICity::lGetDistricts
+0x24aa6a0	address	src/game_effects_factories_effect_factory/effect_factory/a_to_a_05.cpp	800	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustResourceYieldByCount>::GetSupportsRemove
+0x2235ba0	address	src/definition/definition_goody_hut_sub_type_xp2.cpp	13	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::GoodyHutSubType_XP2::GoodyHutSubType_XP2
+0x25d0bd0	address	src/game_effects_factories_simple_requirement_factory/requirement_factory/p_to_u_03.cpp	700	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerSharesHomeContinent>::Create
+0x2367530	address	src/diplomacy_effects.cpp	92	outside	metadata	0	0	0	No lead from initial screen	GameEffects::Effects::DiplomacyNoPromise::GetTypeName
+0x23a8730	address	src/spy_operations.cpp	128	outside	metadata	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustSpyOffensiveOperationTime::GetTypeInfo
+0x29c3380	address	src/game_gossip_occurrence_handlers.cpp	664	outside	output	0	0	0	No lead from initial screen	GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, 
+0x24f9720	address	src/game_effects_registry/registry.cpp	1160	outside	effect-factory	0	0	0	No lead from initial screen	void GameEffects::Registry<GameEffects::IModifierEffectFactory>::Register<GameEffects::Factories::EffectFactory<GameEffects::Effects::PurchaseProductionInCity> >
+0x2d5dc60	address	src/world_builder/world_builder_configuration_manager.cpp	12	outside	mode	0	0	0	No lead from initial screen	GameCore::WorldBuilder::Configuration::Manager::GetInstance
+0x252f1a0	address	src/game_effects_factories_simple_requirement_factory/requirement_factory/o_to_p_02.cpp	700	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsNeighbor>::ValidateDefinition
+0x2c7b190	address	src/export_city_citizens.cpp	12	outside	output	0	0	0	No lead from initial screen	GameCore::Exports::CityCitizens::Destroy
+0x2320f70	address	src/definition/definition_start_bias_feature.cpp	19	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::StartBiasFeatureCivilizationReferencePropertyBuilder::GetPropertySql
+0x21f4590	address	src/definition/definition_diplomatic_visibility_source_xp1.cpp	16	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::DiplomaticVisibilitySource_XP1CollectionBuilder::GetBuilderSql
+0x21b6e50	address	src/ai/trade.cpp	28	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::Trade::CityTradeConnection::CityTradeConnection
+0x26c4e60	address	src/ai/behavior_tree_utility.cpp	544	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::BehaviorTree::BlackboardVector<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1u, 0u> > >::reserve
+0x242c4e0	address	src/game_effects_registry/auto_register/a_to_a_04.cpp	100	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerHealingFromDispersal> >::AutoRegister
+0x26df930	address	src/ai/clear_plots.cpp	11	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::BehaviorTree::PurchasePlotNode::Update
+0x2c5cfc0	address	src/congress.cpp	196	record-only	archive	0	0	0	No lead from initial screen	GameCore::Congress::ResolutionMinorCivBonusTarget::Read
+0x2424860	address	src/attachment_effects.cpp	35	stack	plumbing	0	0	0	No lead from initial screen	GameEffects::Effects::UnitEffect::UnitEffect
+0x2a52580	address	src/pathfinder_node_vector.cpp	8	direct	shared	0	0	0	No lead from initial screen	GameCore::Pathfinder::NodeVector<GameCore::Pathfinder::PackedCoord, 6u, Types::LinearAlloc::Default<1u, 0u> >::size
+0x266c590	address	src/signals/proto_signal/p_to_s_02.cpp	871	direct	shared	0	0	0	No lead from initial screen	GameCore::Message::SignalBase::ProtoSignal<void 
+0x268a830	address	src/signals/proto_signal/p_to_s_02.cpp	871	outside	other-template	0	0	0	No lead from initial screen	GameCore::Message::SignalBase::ProtoSignal<void 
+0x2596270	address	src/memory/game_effects_memory/allocator/a_to_a_16.cpp	234	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Memory::Allocator<GameEffects::Effects::AdjustUnitPillageImprovementModifier>::Allocator
+0x227f700	address	src/definition/definition_random_event_improvement_placement.cpp	11	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::RandomEvent_ImprovementPlacement::~RandomEvent_ImprovementPlacement
+0x23178b0	address	src/definition/definition_visibility.cpp	15	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::Visibility::SetCollectionIndex
+0x23cf700	address	src/plot_effects.cpp	57	outside	metadata	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustCityYieldPerFlood::GetTypeInfo
+0x21b9400	address	src/ai/unit_planning_manager.cpp	45	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::Planning::Manager::DoTurnDeactivate
+0x2224b20	address	src/definition/definition_building.cpp	137	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::Building::SetMaxWorldInstances
+0x2432270	address	src/resource_effects.cpp	84	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities::~AdjustPlayerOwnedBonusResourceAmenities
+0x224dd60	address	src/definition/definition_infrastructure/definition_collection_builder.cpp	649	outside	catalog	0	0	0	No lead from initial screen	void GameCore::Definition::DefinitionCollectionBuilder::BuildCollection<GameCore::Definition::CivilizationLeaderCollectionBuilder, GameCore::Definition::DefinitionCollection<GameCore::Definition::CivilizationLeader> >
+0x27fb500	address	src/cache/cache_unit_ability_event_stream.cpp	16	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::UnitAbility::EventStream::Manager::Clear
+0x280d100	address	src/congress/game_core_world_congress_reflection.cpp	2	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Congress::Reflection::Constants1::~Constants1
+0x2247590	address	src/definition/definition_infrastructure/definition_collection_with_type_index/p_to_w_02.cpp	512	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::DefinitionCollectionWithTypeIndex
+0x2432d70	address	src/apostle_operations.cpp	12	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians
+0x26046c0	address	src/congress_effects.cpp	72	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::AdjustPlayerSendInfluenceTokenFavorByBonusType
+0x2c93cc0	address	src/game_core_i_unit.cpp	8	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Interfaces::IUnit1::IUnit1
+0x229b970	address	src/definition/definition_infrastructure/definition_collection/p_to_u_02.cpp	482	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_ResourceCost>::begin
+0x2b312f0	mixed	src/initialization.cpp	99	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Player::Instance::RestoreVisualState
+0x2d0c760	mixed	src/resource_reveal.cpp	2	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Map::Resource::Builder::RestoreVisualState
+0x2920990	mixed	src/district_instance.cpp	14	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::District::Instance::RestoreVisualState
+0x2a01040	mixed	src/game_name_manager.cpp	11	outside	behavior-review	0	1	0	City-state path via 0x2138af0. Check RNG use in delegated name generation before omitting.	GameCore::Game::NameManager::GenerateUnitName
+0x2d4d170	mixed	src/scripting_manager.cpp	15	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Scripting::Manager::Initialize
+0x29dfe70	mixed	src/history.cpp	55	stack	review	0	0	0	No lead from initial screen	GameCore::Game::History::Moment::GenerateInstanceDescription
+0x2de8600	mixed	src/rivers.cpp	25	old-slots	review	0	0	0	No lead from initial screen	GameCore::Map::River::Manager::SendNotification
+0x2898500	mixed	src/found_city.cpp	37	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::City::Instance::RestoreVisualState
+0x2d2ef30	mixed	src/blocking.cpp	147	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Reporting::Notification::Manager::Reset
+0x2d4d1a0	mixed	src/scripting_manager.cpp	15	direct	review	0	0	0	No lead from initial screen	GameCore::Scripting::Manager::IsGameCoreState
+0x2d4d450	mixed	src/scripting_manager.cpp	15	direct	review	0	0	0	No lead from initial screen	GameCore::Scripting::Manager::UnloadState
+0x2a426c0	mixed	src/world_turn.cpp	7	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Map::Component::IInstance::RestoreVisualState
+0x288c220	mixed	src/growth.cpp	89	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::City::Growth::RestoreVisualState
+0x28634a0	mixed	src/city/city_buildings.cpp	14	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::City::BuildingName::toString
+0x265af30	mixed	src/starting_grants.cpp	52	direct	review	0	0	0	No lead from initial screen	GameCore::Unit::Instance::IsHero
+0x2d525d0	mixed	src/stopwatch.cpp	8	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Stopwatch::SetLoggingDepth
+0x2d4d1e0	mixed	src/scripting_manager.cpp	15	direct	review	0	0	0	No lead from initial screen	GameCore::Scripting::Manager::LoadGameplayScripts
+0x2d52600	mixed	src/stopwatch.cpp	8	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Stopwatch::PeekTimer
+0x2df3210	mixed	src/map/xp2_map_terrain_manager.cpp	26	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Map::Terrain::NamedTerritory::toString
+0x2c75b30	mixed	src/deals.cpp	18	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Diplomacy::Deal::Manager::IsLoggingEnabledA
+0x296b120	mixed	src/climate.cpp	28	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Game::Climate::Manager::RestoreVisualState
+0x2c726a0	mixed	src/deals.cpp	18	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Diplomacy::Deal::Item::Instance::MakeLoggingDescription
+0x2667940	mixed	src/player.cpp	25	record-only	behavior-review	0	0	0	No lead from initial screen	GameCore::Player::Manager::ObserverCanSeePlayer
+0x2a06ff0	mixed	src/culture_operations.cpp	19	outside	bindings-output	0	0	0	No lead from initial screen	GameCore::Game::NationalParks::RestoreVisualState
+0x2278a50	npc	src/definition/definition_barbarian_tribe_map_condition.cpp	28	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition
+0x2346030	npc	src/growth_effects.cpp	141	outside	metadata	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustCityAmenitiesFromCityStates::GetTypeInfo
+0x20a0db0	npc	src/game_core_index_types.cpp	321	outside	other-template	0	0	0	No lead from initial screen	GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus>, &GameCore::Definitions::GetMinorCivBonusDefinitions, void>::begin
+0x21eaad0	npc	src/definition/definition_barbarian_tribe_map_condition.cpp	28	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::BarbarianTribe_MapConditionCollectionBuilder::GetBuilderCountSql
+0x29b9920	npc	src/game_gossip_occurrence_handlers.cpp	664	outside	output	0	0	0	No lead from initial screen	GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, 
+0x24b43d0	npc	src/game_effects_factories_effect_factory/effect_factory/a_to_a_05.cpp	800	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitConvertsBarbarians>::GetTypeName
+0x2cb2690	npc	src/npc.cpp	89	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::FreeCities::Instance::GetIndex
+0x25b61a0	npc	src/game_effects_factories_simple_requirement_factory/requirement_factory/a_to_o_01.cpp	700	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::RequirementFactory<GameEffects::Requirements::OpponentIsBarbarian>::Create
+0x2708980	npc	src/cache/cache_barbarian_tribe_manager.cpp	24	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::Barbarian::Manager::Manager
+0x263d090	npc	src/definition/definition_barbarian_tribe_map_condition.cpp	28	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::BarbarianTribe_MapCondition::GetFeatureType
+0x1fff520	npc	src/ai/civ_knowledge.cpp	157	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::BarbarianKnowledge::LogBarbarianKnowledge
+0x274b6d0	npc	src/cache/cache_game_eras.cpp	83	outside	output	0	0	0	No lead from initial screen	GameCore::Cache::Game::Eras::GetPlayerPreviousEraScorePerNonBarbarianUnitSeaKilled
+0x231ae00	npc	src/definition/definition_infrastructure/definition_collection/a_to_p_01.cpp	933	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribeForce>::end
+0x276fc20	npc	src/lua/lua_method_wrapper/method_wrapper/a_to_m_01.cpp	308	outside	bindings-output	0	0	0	No lead from initial screen	int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>::BasicLuaMethod<int, int, GameCore::PlayerTypes>
+0x258b670	npc	src/game_effects_registry/registry.cpp	1160	outside	effect-factory	0	0	0	No lead from initial screen	void GameEffects::Registry<GameEffects::IModifierEffectFactory>::Register<GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled> >
+0x25fe790	npc	src/game_effects_factories_effect_factory/effect_factory/a_to_a_03.cpp	800	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR>::GetSupportsRemove
+0x29c49d0	npc	src/game_gossip_occurrence_handlers.cpp	664	outside	output	0	0	0	No lead from initial screen	GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, 
+0x256d4a0	npc	src/memory/game_effects_memory/allocator/p_to_p_28.cpp	231	outside	effect-factory	0	0	0	No lead from initial screen	GameEffects::Memory::Allocator<GameEffects::Collections::PlayerCityStateUnits>::Allocator
+0x237cc70	npc	src/conquest_requirements.cpp	6	outside	bindings-output	0	0	0	No lead from initial screen	GameEffects::Requirements::PlayerConqueredXCityStates::PushTextArguments
+0x20f0080	npc	src/ai/game_requirement_analyzers.cpp	231	outside	policy	0	0	0	No lead from initial screen	GameCore::AI::PlayerIsMinorCivRequirement::MeetsRequirement
+0x231ae10	npc	src/definition/definition_barbarian_tribe_force.cpp	12	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::BarbarianTribeForce::ResolveProperties
+0x22615b0	npc	src/definition/definition_infrastructure/definition_collection_builder.cpp	649	outside	catalog	0	0	0	No lead from initial screen	void GameCore::Definition::DefinitionCollectionBuilder::ResolveProperties<GameCore::Definition::BarbarianTribe_ExtraUnitCollectionBuilder, GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribe_ExtraUnit> >
+0x2283380	npc	src/definition/definition_infrastructure/definition_collection_with_type_index/a_to_p_01.cpp	979	outside	catalog	0	0	0	No lead from initial screen	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribe>::begin
+0x28976c0	behavior-review	src/found_city.cpp	37	outside	behavior-review	0	1	0	City yield setter sends an event. Check for script use or equivalent logic.	GameCore::City::Instance::SetYieldChange
+0x28cd070	behavior-review	src/ranged_operations.cpp	43	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Combat::Manager::TestRangedAttackInto
+0x2d98fc0	behavior-review	src/builder_operations.cpp	68	outside	behavior-review	0	0	1	Inactive base slot. XP2 selects 0x2dc58f0.	GameCore::Unit::Operations::BuildRoute::Start
+0x2844e70	behavior-review	src/research_init.cpp	17	outside	behavior-review	1	1	0	Already queued via trigger	GameCore::Boost::Manager::OnHaveMajorityReligion
+0x232ffd0	behavior-review	src/modifiers.cpp	41	outside	behavior-review	0	0	1	Archive state restoration via AttachModifierWithState. No direct caller found.	GameEffects::ModifierSystem::CreateDynamicModifier
+0x28e3d10	behavior-review	src/combat_results.cpp	36	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Combat::Member::SetID
+0x2da9df0	behavior-review	src/builder_operations.cpp	68	outside	behavior-review	0	0	1	Inactive operation slot at 0x2da2305.	GameCore::Unit::Operations::RemoveImprovement::CanStart
+0x2b52b80	behavior-review	src/player.cpp	25	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Player::Manager::SetAsObserver
+0x2be05b0	behavior-review	src/combat.cpp	22	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Rules::Combat::Instance::CanAttackTarget
+0x2d9a7c0	behavior-review	src/coastal_raid.cpp	14	outside	behavior-review	0	0	1	Inactive operation slot at 0x2da2305.	GameCore::Unit::Operations::CoastalRaid::CanStart
+0x2d972f0	behavior-review	src/unit/unit_operations_build_improvement.cpp	22	outside	behavior-review	0	0	1	Inactive base slot. XP2 selects 0x2dc2230.	GameCore::Unit::Operations::BuildImprovement::CanStart
+0x2bcba00	behavior-review	src/map/resource_manager.cpp	7	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Map::Resource::Manager::IsResourceVisible
+0x2865260	behavior-review	src/production.cpp	85	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::City::Buildings::RestoreVisibility
+0x2422c30	behavior-review	src/found_city.cpp	37	outside	behavior-review	0	1	0	City level limit mutation called by unconfigured effect 0x23596a0 and 0x23596c0.	GameCore::City::Instance::ChangeMaxUnitLevel
+0x2d4d180	behavior-review	src/scripting_manager.cpp	15	record-only	behavior-review	0	0	0	No lead from initial screen	GameCore::Scripting::Manager::StartupGame
+0x2df1450	behavior-review	src/terrain.cpp	29	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Map::Terrain::Manager::FillCache
+0x28cca90	behavior-review	src/ranged_operations.cpp	43	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Combat::Manager::RangedAttackInto
+0x2d9fb40	behavior-review	src/harvest.cpp	12	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Unit::Operations::HarvestResource::MakeRequest
+0x2920a20	behavior-review	src/district_instance.cpp	14	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::District::Instance::RestoreVisibility
+0x2bcc6d0	behavior-review	src/map/resource_manager.cpp	7	outside	behavior-review	0	0	1	Only direct caller is NearestCityJob at 0x26d7700. No sampled NPC path.	GameCore::Map::Resource::Manager::CanAccessResourceForUnitUpgrade
+0x29718e0	behavior-review	src/climate.cpp	28	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Game::Climate::Manager::IsFeatureValid
+0x23307d0	behavior-review	src/modifiers.cpp	41	outside	behavior-review	0	0	0	No lead from initial screen	GameEffects::ModifierSystem::DynamicModifierDesynced
+0x2bbb890	behavior-review	src/visibility.cpp	35	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Map::Player::Visibility::Instance::IsGroupLayerIndexVisible
+0x28683a0	behavior-review	src/production.cpp	85	outside	behavior-review	0	1	0	Check Great Work location query against tile and individual. No direct caller found.	GameCore::City::Buildings::HasGreatWorkInTile
+0x28cea90	behavior-review	src/ranged_operations.cpp	43	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Combat::Manager::IsEnemyAt
+0x2ba5890	behavior-review	src/player/player_units.cpp	16	outside	behavior-review	1	1	0	Already queued via direct-callee	GameCore::Player::Units::RemoveFreePass
+0x28ccac0	behavior-review	src/ranged_operations.cpp	43	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Combat::Manager::RangedAttackInto
+0x2bd3580	behavior-review	src/appeal.cpp	22	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Rules::Appeal::Instance::InitializePostLoad
+0x28bc470	behavior-review	src/city_state.cpp	9	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::City::Manager::CreateCity
+0x2bf4040	behavior-review	src/game_components.cpp	69	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Rules::Units::Instance::InitializePostLoad
+0x2ae23c0	behavior-review	src/production.cpp	85	outside	behavior-review	0	1	0	Check modified district unlock tech lookup. No direct caller found.	GameCore::Player::Districts::FindDistrictUnlockModifiedTech
+0x2949050	behavior-review	src/movement.cpp	36	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Formation::Movement::ConsumesAllMoves
+0x2a42370	behavior-review	src/map_instance.cpp	52	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Map::CityPlots::Clear
+0x2b52ec0	behavior-review	src/player.cpp	25	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Player::Manager::FindProperty
+0x2c8f5d0	behavior-review	src/production.cpp	85	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Player::Districts::End
+0x2844180	behavior-review	src/research_init.cpp	17	outside	behavior-review	1	1	0	Already queued via trigger	GameCore::Boost::Manager::CheckResourceRevealed
+0x28c8fe0	behavior-review	src/city_turn.cpp	36	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::City::TurnManager::DoTurn
+0x2d7d070	behavior-review	src/great_activation.cpp	6	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Unit::Commands::ActivateGreatPerson::MakeRequest
+0x2bd3e00	behavior-review	src/rules_i_instance.cpp	3	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Rules::IInstance::InitializePostLoad
+0x28e3120	behavior-review	src/combat_results.cpp	36	outside	behavior-review	0	0	0	No lead from initial screen	GameCore::Combat::Results::Clear
+0x2d52610	access-adapter	src/stopwatch.cpp	8	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Stopwatch::GetTimerDelta
+0x2c5d8f0	access-adapter	src/congress.cpp	196	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Congress::ResolutionYieldTarget::GetPossibleResolutionTargetStrings
+0x2c5d2c0	access-adapter	src/congress.cpp	196	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Congress::ResolutionGovernorTarget::GetPossibleResolutionTargetStringsForUI
+0x285d300	access-adapter	src/production.cpp	85	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::City::BuildQueue::GetUnitListSize
+0x2d72510	access-adapter	src/rivers.cpp	25	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Map::River::Instance::EditPlots
+0x29319a0	access-adapter	src/emergency.cpp	18	outside	access-adapter	0	1	0	Enumerates cities and plot indices. Check emergency target ordering and caller availability.	GameCore::Emergency::Manager::GetLowestLoyaltyCities
+0x2b52f60	access-adapter	src/player.cpp	25	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Player::Manager::GetProperty
+0x2c5b970	access-adapter	src/congress.cpp	196	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Congress::ResolutionProjectTarget::GetChosenTargetNames
+0x2cb7340	access-adapter	src/disaster_damage.cpp	13	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Game::RandomEvents::GetStormPercentChance
+0x2c88a60	access-adapter	src/game_core_i_game_national_parks.cpp	2	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Interfaces::IGameNationalParks1::GetInterfaceId
+0x281dca0	access-adapter	src/purchase.cpp	18	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::City::Commands::Purchase::EditParameters
+0x285d510	access-adapter	src/production.cpp	85	outside	access-adapter	0	0	1	Only direct callers are cache Check and Fill.	GameCore::City::BuildQueue::GetUnitsCorpsResourceCost
+0x28bcfc0	access-adapter	src/district_instance.cpp	14	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::District::Instance::GetAutoArchive
+0x2c5bd30	access-adapter	src/congress.cpp	196	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Congress::ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetStrings
+0x2c94510	access-adapter	src/game_core_i_unit_rock_band.cpp	2	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Interfaces::IUnitRockBand1::GetInterfaceId
+0x2daa130	access-adapter	src/unit_pillage.cpp	22	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Unit::Operations::Repair::GetOperationType
+0x28777d0	access-adapter	src/identity.cpp	11	outside	access-adapter	0	1	0	Identity calculation used by unconfigured strength effect 0x23a9a60 and 0x23a9b80.	GameCore::City::CulturalIdentity::GetAccumulatedIdentityPercent
+0x2a42040	access-adapter	src/map_instance.cpp	52	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Map::CityPlots::EditPurchasedByCity
+0x271d440	access-adapter	src/city_turn.cpp	36	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::City::Power::GetTemporaryPowerSources
+0x2c8a830	access-adapter	src/game_core_i_map_city_plots.cpp	2	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Interfaces::IMapCityPlots1::GetInterfaceId
+0x2be52f0	access-adapter	src/game_components.cpp	69	outside	access-adapter	0	1	0	Reads EMERGENCY_FAVOR for 0x2be5300 and 0x2be5350. Check active XP2 payout path.	GameCore::Rules::Economic::Instance::GetFavorForEmergency
+0x2d98940	access-adapter	src/unit/unit_operations_build_improvement.cpp	22	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Unit::Operations::BuildImprovement::EditParameters
+0x2d48f30	access-adapter	src/random.cpp	9	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Random::GetCallStackDebuggingEnabled
+0x2c5f0f0	access-adapter	src/congress.cpp	196	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Congress::ResolutionUnitOperationTarget::GetChosenTargetNames
+0x2c5a700	access-adapter	src/congress.cpp	196	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Congress::ResolutionPolicyTarget::GetTargetStringForUI
+0x2d97150	access-adapter	src/unit/unit_operations_build_improvement.cpp	22	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Unit::Operations::BuildImprovement::GetOperationType
+0x2c87d80	access-adapter	src/weather.cpp	46	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Game::Climate::DroughtModel::GetNumDroughts
+0x2c72530	access-adapter	src/deals.cpp	18	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Diplomacy::Deal::Item::Instance::GetSubTypeNameID
+0x2cb73e0	access-adapter	src/disaster_damage.cpp	13	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Game::RandomEvents::GetStormClimateIncreasedChance
+0x2c91820	access-adapter	src/game_core_i_player_visibility.cpp	2	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Interfaces::IPlayerVisibility1::GetInterfaceId
+0x2c5dfe0	access-adapter	src/congress.cpp	196	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Congress::ResolutionBuildingTarget::GetPossibleResolutionTargetStrings
+0x2cb74e0	access-adapter	src/weather.cpp	46	outside	access-adapter	0	0	0	No lead from initial screen	GameCore::Game::Climate::StormModel::GetStormByIndex
+0x23a1ff0	unconfigured-rule	src/effects/game_effects_effects_adjust_bonus_rate.cpp	7	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustBonusRate::Apply
+0x237a340	unconfigured-rule	src/requirements/game_effects_requirements_game_is_multiplayer.cpp	6	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Requirements::GameIsMultiplayer::OnInitialize
+0x23596c0	unconfigured-rule	src/effects/game_effects_effects_adjust_unit_max_level.cpp	7	outside	unconfigured-rule	0	1	0	AdjustUnitMaxLevel removal calls city mutation 0x2422c30. Check inverse of 0x23596a0.	GameEffects::Effects::AdjustUnitMaxLevel::Remove
+0x233ee40	unconfigured-rule	src/game_effects_collections_all_teams.cpp	8	outside	unconfigured-rule	0	1	0	Enumerates alive players and reads teams. Check duplicate team handling.	GameEffects::Collections::AllTeams::GetItems
+0x236d420	unconfigured-rule	src/effects/game_effects_effects_grant_strength_per_adjacent_unit_type.cpp	16	outside	unconfigured-rule	1	1	0	Already queued via slot+xml	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::Apply
+0x23477c0	unconfigured-rule	src/effects/game_effects_effects_adjust_city_property.cpp	7	outside	unconfigured-rule	1	1	0	Already queued via slot+xml	GameEffects::Effects::AdjustCityProperty::Apply
+0x2384090	unconfigured-rule	src/requirements/game_effects_requirements_player_has_most_promotion_class.cpp	9	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Requirements::PlayerHasMostPromotionClass::OnGameTurnStarted
+0x2369c90	unconfigured-rule	src/effects/game_effects_effects_grant_city_owner_influence_token_wonder.cpp	7	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::Remove
+0x235cfc0	unconfigured-rule	src/effects/game_effects_effects_assign_city_property.cpp	8	outside	unconfigured-rule	0	1	0	Check city property argument conversion and missing values for AssignCityProperty.	GameEffects::Effects::AssignCityProperty::Initialize
+0x235d690	unconfigured-rule	src/effects/game_effects_effects_assign_district_property.cpp	8	outside	unconfigured-rule	0	1	0	Check district property state after removing an assignment.	GameEffects::Effects::AssignDistrictProperty::Remove
+0x235ec80	unconfigured-rule	src/effects/game_effects_effects_city_grant_hero.cpp	8	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Effects::CityGrantHero::Initialize
+0x23a1670	unconfigured-rule	src/effects/game_effects_effects_adjust_accumulating_bonus.cpp	7	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustAccumulatingBonus::Apply
+0x237f8b0	unconfigured-rule	src/requirements/game_effects_requirements_player_has_at_least_num_buildings.cpp	6	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Requirements::PlayerHasAtLeastNumBuildings::Test
+0x23823e0	unconfigured-rule	src/requirements/game_effects_requirements_player_has_golden_horde_victory.cpp	19	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetUnpillagedImprovementScore
+0x2380b70	unconfigured-rule	src/requirements/game_effects_requirements_player_has_comp_stomp_victory.cpp	16	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Requirements::PlayerHasCompStompVictory::FilterByHighestScore
+0x239e9f0	unconfigured-rule	src/game_effects_collections_player_captured_cities.cpp	10	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Collections::PlayerCapturedCities::OnCityConquered
+0x233f290	unconfigured-rule	src/game_effects_collections_all_unit_deaths.cpp	7	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Collections::AllUnitDeaths::OnInitialize
+0x2396fd0	unconfigured-rule	src/requirements/game_effects_requirements_unit_has_promotion.cpp	5	outside	unconfigured-rule	0	1	0	Reads HasPromotion at 0x2c18330 then sets requirement state via 0x2338cd0.	GameEffects::Requirements::UnitHasPromotion::OnInitialize
+0x2343910	unconfigured-rule	src/effects/game_effects_effects_add_belief.cpp	8	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Effects::AddBelief::Initialize
+0x2382700	unconfigured-rule	src/requirements/game_effects_requirements_player_has_golden_horde_victory.cpp	19	outside	unconfigured-rule	0	0	0	No lead from initial screen	GameEffects::Requirements::PlayerHasGoldenHordeVictory::Test
+0x2347830	unconfigured-rule	src/effects/game_effects_effects_adjust_city_property.cpp	7	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Effects::AdjustCityProperty::Remove
+0x2391960	unconfigured-rule	src/requirements/game_effects_requirements_specific_leader_eliminated.cpp	6	outside	unconfigured-rule	1	1	0	Already queued via xml-class	GameEffects::Requirements::SpecificLeaderEliminated::Test
+0x235e1b0	unconfigured-rule	src/effects/game_effects_effects_assign_unit_property.cpp	8	outside	unconfigured-rule	0	1	0	Calls EditDynamicProperties and lexical conversion. Check type and overwrite semantics.	GameEffects::Effects::AssignUnitProperty::Apply
+0x2ba0aa0	lifecycle-service	src/player/player_tree.cpp	5	record-only	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Player::TreeManagement::TreeManagement
+0x2609760	lifecycle-service	src/governors.cpp	130	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustPreventStructuralDamage::AdjustPreventStructuralDamage
+0x24b0be0	lifecycle-service	src/unit_progression.cpp	59	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustUnitAttackExperienceModifier::AdjustUnitAttackExperienceModifier
+0x23c4a60	lifecycle-service	src/plot_unit_requirements.cpp	36	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Requirements::PlotAdjacentFriendlyTerritory::~PlotAdjacentFriendlyTerritory
+0x27f10b0	lifecycle-service	src/game_core_player_treasury_reflection.cpp	2	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::PlayerTreasury::Reflection::Variants1::operator=
+0x254a590	lifecycle-service	src/plot_requirements.cpp	114	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Requirements::PlotResourceTagMatches::PlotResourceTagMatches
+0x2432cc0	lifecycle-service	src/unit_modifiers.cpp	137	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustUnitClearTerrainStartMovement::~AdjustUnitClearTerrainStartMovement
+0x2bec2a0	lifecycle-service	src/game_components.cpp	69	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Rules::Manager::~Manager
+0x2c8d150	lifecycle-service	src/game_core_i_player.cpp	2	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Interfaces::IPlayer1::IPlayer1
+0x26ac700	lifecycle-service	src/combat.cpp	22	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Rules::Combat::Shared::Instance::Instance
+0x24bf330	lifecycle-service	src/movement_effects.cpp	72	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::AdjustUnitIgnoreTerrainCost
+0x2385b80	lifecycle-service	src/standing_requirements.cpp	55	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Requirements::PlayerIncomeLead::~PlayerIncomeLead
+0x2431c10	lifecycle-service	src/appeal.cpp	22	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustFeatureAppealModifier::~AdjustFeatureAppealModifier
+0x2435530	lifecycle-service	src/plot_requirements.cpp	114	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Requirements::PlotResourceTagMatches::~PlotResourceTagMatches
+0x25eaa40	lifecycle-service	src/growth_effects.cpp	141	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustCityFreePower::AdjustCityFreePower
+0x2d287e0	lifecycle-service	src/unit_commands.cpp	64	outside	lifecycle-service	0	0	0	No lead from initial screen	GameCore::Messages::UnitCommand::~UnitCommand
+0x237d7f0	lifecycle-service	src/victory.cpp	21	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Requirements::PlayerDefaultDefeat::~PlayerDefaultDefeat
+0x2433270	lifecycle-service	src/religion_effects.cpp	162	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustUnitInitiationYield::~AdjustUnitInitiationYield
+0x2434860	lifecycle-service	src/village.cpp	49	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::GrantRelic::~GrantRelic
+0x2434b60	lifecycle-service	src/religion_effects.cpp	162	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::NaturalWonderRelic::~NaturalWonderRelic
+0x23822f0	lifecycle-service	src/requirements/game_effects_requirements_player_has_golden_horde_victory.cpp	19	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Requirements::PlayerHasGoldenHordeVictory::AddStatusIcon
+0x2434a90	lifecycle-service	src/effects/game_effects_effects_grant_yield_per_feature_type_in_city.cpp	4	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::~GrantYieldPerFeatureTypeInCity
+0x2433450	lifecycle-service	src/unit_modifiers.cpp	137	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustUnitNumAttacks::~AdjustUnitNumAttacks
+0x257a7e0	lifecycle-service	src/identity_effects.cpp	64	outside	lifecycle-service	0	0	0	No lead from initial screen	GameEffects::Effects::AdjustCityIdentityPerCitizen::AdjustCityIdentityPerCitizen
+0x26f75d0	barbarian	src/ai/operation_city_attack.cpp	19	outside	policy	0	1	0	NPC root for barbarian / Barbarian City Attack/Operation Siege City	GameCore::AI::BehaviorTree::OperationSiegeCityNode::Update
+0x26db2d0	barbarian	src/ai/bt_priority_node.cpp	2	outside	policy	0	1	0	NPC root for barbarian / Raid City/Priority	GameCore::AI::BehaviorTree::PriorityNode::Update
+0x26db2e0	barbarian	src/ai/bt_priority_node.cpp	2	outside	policy	0	1	0	NPC root for barbarian / Raid City/Priority	GameCore::AI::BehaviorTree::PriorityNode::ParentUpdate
+0x26d8f30	barbarian	src/ai/bt_move_unit.cpp	15	outside	policy	0	1	0	NPC root for barbarian / Barbarian Found City/Protect Unit	GameCore::AI::BehaviorTree::ProtectUnitNode::Execute
+0x26db490	barbarian	src/ai/bt_run_behavior_tree.cpp	4	outside	policy	0	1	0	NPC root for barbarian / Raid City/Decode Trigger	GameCore::AI::BehaviorTree::DecodeTriggerNode::Update
+0x26f4ec0	barbarian	src/ai/operation_city_attack.cpp	19	outside	policy	0	1	0	NPC root for barbarian / Raid City/Operation Attack City	GameCore::AI::BehaviorTree::OperationAttackCityNode::Update
+0x26fe1f0	barbarian	src/ai/operation_support.cpp	28	outside	policy	0	1	0	NPC root for barbarian / Escort Worker To Camp/Operation Change Target	GameCore::AI::BehaviorTree::OperationChangeTarget::Execute
+0x26d5160	barbarian,city-state	src/ai/bt_concurrent_node.cpp	2	outside	policy	0	1	0	NPC root for barbarian / Raid City/Concurrent, city-state / Upgrade Units/Concurrent	GameCore::AI::BehaviorTree::ConcurrentNode::ParentUpdate
+0x26d8180	city-state	src/ai/bt_move_unit.cpp	15	outside	policy	0	1	0	NPC root for barbarian / Barbarian Found City/Move Unit, city-state / Upgrade Units/Move Unit	GameCore::AI::BehaviorTree::MoveUnitNode::Update
+0x26d9930	city-state	src/ai/bt_move_unit.cpp	15	outside	policy	0	1	0	NPC root for city-state / Upgrade Units/Upgrade Units	GameCore::AI::BehaviorTree::UpgradeUnitsNode::Execute
+0x1fd3c40	city-state	src/ai/city_build.cpp	17	outside	policy	0	1	0	NPC root for city-state / stock-city-state-opening-scores.T5NPdR/value_start@0x1fd4906	GameCore::AI::CityPlotEvaluation::Execute
+0x2122f70	city-state	src/ai/grand_strategic.cpp	77	outside	policy	0	1	0	NPC root for city-state / stock-city-state-opening-knowledge.jS8iSK/calculate_unit_efficiency@0x212303a	GameCore::AI::GrandStrategic::DoOffTurn
+0x21c7290	city-state	src/plot_yield.cpp	206	outside	policy	0	1	0	NPC root for city-state / stock-city-state-opening-scores.T5NPdR/value_start@0x21c7730	GameCore::AI::ValueManager::NetValue
+0x26d98a0	city-state	src/ai/bt_move_unit.cpp	15	outside	policy	0	1	0	NPC root for city-state / Upgrade Units/Upgrade Units	GameCore::AI::BehaviorTree::UpgradeUnitsNode::Update
+0x21c31b0	city-state	src/plot_yield.cpp	206	outside	policy	0	1	0	NPC root for city-state / stock-city-state-opening-scores.T5NPdR/value_start@0x21c460b	GameCore::AI::ValueManager::Value

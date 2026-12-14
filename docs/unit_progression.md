@@ -1,6 +1,6 @@
 # Unit progression effects
 
-The [function records](functions/unit_progression.tsv) cover 57 addresses on the Linux XP2 worklist and five supporting functions outside it. Two existing [village records](functions/village.tsv) already cover applying experience and upgrades. The [progression tests](../tests/unit_progression.cpp) and [village tests](../tests/village.cpp) call the new entry points directly.
+The [function records](functions/unit_progression.tsv) cover 57 addresses on the Linux XP2 worklist and five supporting functions outside it. Two existing [village records](functions/village.tsv) already cover applying experience and upgrades. The [progression tests](../tests/c6/unit_progression/unit_progression.cpp) and [village tests](../tests/c6/village/village.cpp) call the new entry points directly.
 
 ## Evidence and bindings
 

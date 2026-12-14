@@ -1,44 +1,44 @@
 rva	implementation	test	status	limits
-0x281dda0	c6::CityCommandRegistry::RegisterRangeAttack	tests/city_range_attack.cpp parameters	implemented	-
-0x281de30	c6::city_command_requests::RangeAttack::Write	tests/city_range_attack.cpp parameters	implemented	-
-0x281de70	c6::city_command_requests::RangeAttack::Read(istream)	tests/city_range_attack.cpp parameters	implemented	-
-0x281deb0	c6::city_command_requests::RangeAttack::Read(Inputs)	tests/city_range_attack.cpp parameters	implemented	Scalar typed map.
-0x281df30	c6::RangeAttack::CanStart	tests/city_range_attack.cpp admission	implemented	Supplied district bindings. Explicit target and sight scan with optional output arrays.
-0x281e3d0	c6::RangeAttack::Start	tests/city_range_attack.cpp admission	implemented	Local result reports firing. Base command report also runs without firing.
-0x281e470	c6::city_command_requests::RangeAttack::MakeParameters	tests/city_range_attack.cpp parameters	implemented	-
-0x281e4f0	c6::RangeAttack::SetParameters	tests/city_range_attack.cpp parameters	implemented	-
-0x281e510	c6::RangeAttack::MakeRequest	tests/city_range_attack.cpp parameters	implemented	Guard malformed custom factories.
-0x281e5c0	c6::city_range_attack::District::HasRemainingAttacks	tests/city_range_attack.cpp defenders	implemented	-
-0x281e720	c6::city_command_requests::RangeAttack::RangeAttack	tests/city_range_attack.cpp parameters	implemented	-
-0x281e800	c6::RangeAttack::UpdatesEndTurnBlockingState	tests/city_range_attack.cpp parameters	implemented	-
-0x28c9da0	c6::city_range_attack::Manager::GetEnemyDefensibleDistrict	tests/city_range_attack.cpp defenders	implemented	Placement provides district attributes.
-0x28cbbe0	c6::city_range_attack::Manager::ResolveCombat	tests/city_range_attack.cpp resolution, reports	implemented	Live sight, unit accounting and ordered effects. Supply special combat resolution, forced retreats, report, stats and signal consumers.
-0x28cc710	c6::city_range_attack::Manager::RangedAttackInto	tests/city_range_attack.cpp resolution	implemented	Supplied district and unit bindings. Uses the district branches of generation and resolution.
-0x28cc7e0	c6::city_range_attack::Manager::GetBestDefender	tests/city_range_attack.cpp defenders	implemented	Layer zero, live unit state, movement, war and team visibility bindings.
-0x28cc990	c6::city_range_attack::Manager::GenerateCombatResults(District,Unit)	tests/city_range_attack.cpp results, generation_controls	implemented	Borrowed district and unit. Support flag 0x80 preserves existing support members.
-0x28cd010	c6::city_range_attack::Manager::TestRangedAttackInto	tests/city_range_attack.cpp defenders	implemented	Placement provides district attributes.
-0x28cd390	c6::city_range_attack::Manager::GetCombatTypeFromMembers	tests/city_range_attack.cpp generation_controls	implemented	District side of shared type inference.
-0x28cdef0	c6::city_range_attack::Manager::GenerateCombatResults(Results)	tests/city_range_attack.cpp results, generation_controls	implemented	Shared type inference and four-member retreat pass. Supply retreat lookup, special generator and individual combat rules.
-0x28cedd0	c6::city_range_attack::Manager::IsEnemy	tests/city_range_attack.cpp defenders	implemented	Live placement diplomacy.
-0x28cf160	c6::city_range_attack::Manager::GetCombatType	tests/city_range_attack.cpp generation_controls	implemented	Uses the district defense and trained ranged bindings.
-0x28cf1a0	c6::city_range_attack::Manager::SetCombatTypeFromMembers	tests/city_range_attack.cpp generation_controls	implemented	-
-0x28cf220	c6::city_range_attack::Manager::GenerateRangedCombatResults	tests/city_range_attack.cpp results, generation_controls	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
-0x28d1340	c6::city_range_attack::Manager::GenerateRangedDistrictVsUnitCombatResults	tests/city_range_attack.cpp results, tests/ranged_operations.cpp district_strike	implemented	Stock parameters. Supplied proposals. Keeps Q8 strength and modifier for existing rounding accessors.
-0x28d5590	c6::city_range_attack::Manager::ResolveRangedCombat	tests/city_range_attack.cpp resolution	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
-0x28d5eb0	c6::city_range_attack::Manager::ApplyWarWeariness	tests/city_range_attack.cpp weariness	implemented	Shared unit, district and plot rules. Supply live owners, major flags, diplomacy, declaration points, era value and multipliers.
-0x28d5eb0	c6::city_combat::ApplyWarWeariness	tests/city_range_attack.cpp weariness, tests/ranged_operations.cpp war_targets	implemented	Shared unit, district and plot rules. Supply live owners, major flags, diplomacy, declaration points, era value and multipliers.
-0x28d8050	c6::city_range_attack::Manager::AwardJointWarExperience	tests/city_range_attack.cpp joint_war	implemented	Ordered live units and promotion state. Presentation omitted.
-0x28d96d0	c6::city_range_attack::Manager::ResolveRangedDistrictVsUnitCombat	tests/city_range_attack.cpp results	implemented	Delayed kill and relic, notification and event effects supplied.
-0x28dff70	c6::city_range_attack::Manager::IsInAlliedLand	tests/city_range_attack.cpp weariness	implemented	Live plot owner and alliance table.
-0x28e31b0	c6::city_range_attack::Results::ClearSupportMembers	tests/city_range_attack.cpp generation_controls	implemented	Clears borrowed unit references, preserving other member fields.
-0x29201f0	c6::city_range_attack::District::ChangeRemainingAttackCount	tests/city_range_attack.cpp defenders	implemented	-
-0x29205b0	c6::city_range_attack::District::GetAttackRange	tests/city_range_attack.cpp defenders	implemented	Supplied definition range and live city modifier.
-0x2aad070	c6::city_range_attack::Manager::GetJointWarExperiencePartners	tests/city_range_attack.cpp joint_war	implemented	-
-0x2aad0d0	c6::city_range_attack::Manager::GetJointWarPartners	tests/city_range_attack.cpp joint_war	implemented	Per-player joint war range and plunder supplied.
-0x2bd9300	c6::city_range_attack::Manager::CalculateDamage	tests/city_range_attack.cpp damage	implemented	Stock global parameters.
-0x2bd93b0	c6::city_range_attack::Manager::CalculateExperienceEarned	tests/city_range_attack.cpp damage	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
-0x2bd93b0	c6::city_combat::CalculateExperienceEarned	tests/city_range_attack.cpp damage, tests/ranged_operations.cpp experience	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
-0x2bdc950	c6::city_range_attack::Manager::GetDefenseStrengthModifier	tests/city_range_attack.cpp damage, district_strength	implemented	Ranged combat under stock rules. Bind terrain, proposal and player bonuses. Preview text omitted.
-0x2bdd140	c6::city_range_attack::Manager::GetDistrictStrengthReductionForDamage	tests/city_range_attack.cpp damage	implemented	Stock district multiplier.
-0x2bdefe0	c6::city_range_attack::Manager::GetAttackStrengthModifier	tests/city_range_attack.cpp damage, district_strength	implemented	Live or supplied garrison and proposal adjustment. Preview text omitted.
-0x2bdfdf0	c6::city_range_attack::Manager::IsBetterDefenderThan	tests/city_range_attack.cpp defenders	implemented	District overload.
+0x281dda0	c6::CityCommandRegistry::RegisterRangeAttack	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	-
+0x281de30	c6::city_command_requests::RangeAttack::Write	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	-
+0x281de70	c6::city_command_requests::RangeAttack::Read(istream)	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	-
+0x281deb0	c6::city_command_requests::RangeAttack::Read(Inputs)	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	Scalar typed map.
+0x281df30	c6::RangeAttack::CanStart	tests/c6/city_combat/city_range_attack.cpp admission	implemented	Supplied district bindings. Explicit target and sight scan with optional output arrays.
+0x281e3d0	c6::RangeAttack::Start	tests/c6/city_combat/city_range_attack.cpp admission	implemented	Local result reports firing. Base command report also runs without firing.
+0x281e470	c6::city_command_requests::RangeAttack::MakeParameters	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	-
+0x281e4f0	c6::RangeAttack::SetParameters	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	-
+0x281e510	c6::RangeAttack::MakeRequest	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	Guard malformed custom factories.
+0x281e5c0	c6::city_range_attack::District::HasRemainingAttacks	tests/c6/city_combat/city_range_attack.cpp defenders	implemented	-
+0x281e720	c6::city_command_requests::RangeAttack::RangeAttack	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	-
+0x281e800	c6::RangeAttack::UpdatesEndTurnBlockingState	tests/c6/city_combat/city_range_attack.cpp parameters	implemented	-
+0x28c9da0	c6::city_range_attack::Manager::GetEnemyDefensibleDistrict	tests/c6/city_combat/city_range_attack.cpp defenders	implemented	Placement provides district attributes.
+0x28cbbe0	c6::city_range_attack::Manager::ResolveCombat	tests/c6/city_combat/city_range_attack.cpp resolution, reports	implemented	Live sight, unit accounting and ordered effects. Supply special combat resolution, forced retreats, report, stats and signal consumers.
+0x28cc710	c6::city_range_attack::Manager::RangedAttackInto	tests/c6/city_combat/city_range_attack.cpp resolution	implemented	Supplied district and unit bindings. Uses the district branches of generation and resolution.
+0x28cc7e0	c6::city_range_attack::Manager::GetBestDefender	tests/c6/city_combat/city_range_attack.cpp defenders	implemented	Layer zero, live unit state, movement, war and team visibility bindings.
+0x28cc990	c6::city_range_attack::Manager::GenerateCombatResults(District,Unit)	tests/c6/city_combat/city_range_attack.cpp results, generation_controls	implemented	Borrowed district and unit. Support flag 0x80 preserves existing support members.
+0x28cd010	c6::city_range_attack::Manager::TestRangedAttackInto	tests/c6/city_combat/city_range_attack.cpp defenders	implemented	Placement provides district attributes.
+0x28cd390	c6::city_range_attack::Manager::GetCombatTypeFromMembers	tests/c6/city_combat/city_range_attack.cpp generation_controls	implemented	District side of shared type inference.
+0x28cdef0	c6::city_range_attack::Manager::GenerateCombatResults(Results)	tests/c6/city_combat/city_range_attack.cpp results, generation_controls	implemented	Shared type inference and four-member retreat pass. Supply retreat lookup, special generator and individual combat rules.
+0x28cedd0	c6::city_range_attack::Manager::IsEnemy	tests/c6/city_combat/city_range_attack.cpp defenders	implemented	Live placement diplomacy.
+0x28cf160	c6::city_range_attack::Manager::GetCombatType	tests/c6/city_combat/city_range_attack.cpp generation_controls	implemented	Uses the district defense and trained ranged bindings.
+0x28cf1a0	c6::city_range_attack::Manager::SetCombatTypeFromMembers	tests/c6/city_combat/city_range_attack.cpp generation_controls	implemented	-
+0x28cf220	c6::city_range_attack::Manager::GenerateRangedCombatResults	tests/c6/city_combat/city_range_attack.cpp results, generation_controls	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
+0x28d1340	c6::city_range_attack::Manager::GenerateRangedDistrictVsUnitCombatResults	tests/c6/city_combat/city_range_attack.cpp results, tests/c6/ranged_operations/ranged_operations.cpp district_strike	implemented	Stock parameters. Supplied proposals. Keeps Q8 strength and modifier for existing rounding accessors.
+0x28d5590	c6::city_range_attack::Manager::ResolveRangedCombat	tests/c6/city_combat/city_range_attack.cpp resolution	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
+0x28d5eb0	c6::city_range_attack::Manager::ApplyWarWeariness	tests/c6/city_combat/city_range_attack.cpp weariness	implemented	Shared unit, district and plot rules. Supply live owners, major flags, diplomacy, declaration points, era value and multipliers.
+0x28d5eb0	c6::city_combat::ApplyWarWeariness	tests/c6/city_combat/city_range_attack.cpp weariness, tests/c6/ranged_operations/ranged_operations.cpp war_targets	implemented	Shared unit, district and plot rules. Supply live owners, major flags, diplomacy, declaration points, era value and multipliers.
+0x28d8050	c6::city_range_attack::Manager::AwardJointWarExperience	tests/c6/city_combat/city_range_attack.cpp joint_war	implemented	Ordered live units and promotion state. Presentation omitted.
+0x28d96d0	c6::city_range_attack::Manager::ResolveRangedDistrictVsUnitCombat	tests/c6/city_combat/city_range_attack.cpp results	implemented	Delayed kill and relic, notification and event effects supplied.
+0x28dff70	c6::city_range_attack::Manager::IsInAlliedLand	tests/c6/city_combat/city_range_attack.cpp weariness	implemented	Live plot owner and alliance table.
+0x28e31b0	c6::city_range_attack::Results::ClearSupportMembers	tests/c6/city_combat/city_range_attack.cpp generation_controls	implemented	Clears borrowed unit references, preserving other member fields.
+0x29201f0	c6::city_range_attack::District::ChangeRemainingAttackCount	tests/c6/city_combat/city_range_attack.cpp defenders	implemented	-
+0x29205b0	c6::city_range_attack::District::GetAttackRange	tests/c6/city_combat/city_range_attack.cpp defenders	implemented	Supplied definition range and live city modifier.
+0x2aad070	c6::city_range_attack::Manager::GetJointWarExperiencePartners	tests/c6/city_combat/city_range_attack.cpp joint_war	implemented	-
+0x2aad0d0	c6::city_range_attack::Manager::GetJointWarPartners	tests/c6/city_combat/city_range_attack.cpp joint_war	implemented	Per-player joint war range and plunder supplied.
+0x2bd9300	c6::city_range_attack::Manager::CalculateDamage	tests/c6/city_combat/city_range_attack.cpp damage	implemented	Stock global parameters.
+0x2bd93b0	c6::city_range_attack::Manager::CalculateExperienceEarned	tests/c6/city_combat/city_range_attack.cpp damage	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
+0x2bd93b0	c6::city_combat::CalculateExperienceEarned	tests/c6/city_combat/city_range_attack.cpp damage, tests/c6/ranged_operations/ranged_operations.cpp experience	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
+0x2bdc950	c6::city_range_attack::Manager::GetDefenseStrengthModifier	tests/c6/city_combat/city_range_attack.cpp damage, district_strength	implemented	Ranged combat under stock rules. Bind terrain, proposal and player bonuses. Preview text omitted.
+0x2bdd140	c6::city_range_attack::Manager::GetDistrictStrengthReductionForDamage	tests/c6/city_combat/city_range_attack.cpp damage	implemented	Stock district multiplier.
+0x2bdefe0	c6::city_range_attack::Manager::GetAttackStrengthModifier	tests/c6/city_combat/city_range_attack.cpp damage, district_strength	implemented	Live or supplied garrison and proposal adjustment. Preview text omitted.
+0x2bdfdf0	c6::city_range_attack::Manager::IsBetterDefenderThan	tests/c6/city_combat/city_range_attack.cpp defenders	implemented	District overload.

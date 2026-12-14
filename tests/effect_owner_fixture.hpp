@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/effect_owners.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
 #include "terrain_fixture.hpp"
 
 namespace {

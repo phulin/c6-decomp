@@ -1,6 +1,6 @@
 # Barbarian clans and city-state conversion
 
-[Implementation](../src/tribe_conversion.cpp) · [Bindings](../include/c6/tribe_conversion.hpp) · [Tests](../tests/tribe_conversion.cpp) · [Function records](functions/tribe_conversion.tsv)
+[Implementation](../src/c6/tribe_conversion.cpp) · [Bindings](../include/c6/tribe_conversion.hpp) · [Tests](../tests/c6/tribe_conversion.cpp) · [Function records](functions/tribe_conversion.tsv)
 
 ## Binding a game
 

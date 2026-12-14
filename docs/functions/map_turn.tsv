@@ -1,78 +1,78 @@
 rva	implementation	test	status	limits
-0x21d5990	c6::map_turn::RiverManager::GetRiverTypes	tests/map_turn.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
-0x21d59e0	c6::map_turn::RiverManager::GetRiver	tests/map_turn.cpp river_manager	implemented	-
-0x2a13560	c6::map_turn::RiverManager::GetNumFloods	tests/map_turn.cpp river_manager	implemented	-
-0x2a13670	c6::world::Volcano::GetAffectedPlots	tests/map_turn.cpp volcano	implemented	Initialized affected list
-0x2d61470	c6::plot_yield::River::GetID	tests/map_turn.cpp river_types	implemented	Initialized instance ID.
-0x2d66ff0	c6::plot_yield::River::GetType	tests/map_turn.cpp river_types	implemented	Initialized named river type.
-0x2dd1e90	c6::world::Volcano::StoreVolcanoData	tests/map_turn.cpp volcano_data	implemented	Initialized random event rows, configured realism and game speed. Nonzero Q8 divisors.
-0x2dd2150	c6::world::Volcano::GetEruptions	tests/map_turn.cpp volcano	implemented	-
-0x2dd21a0	c6::world::Volcano::SetErupting	tests/map_turn.cpp volcano	implemented	Optional reporting subscriber and visibility lookup
-0x2dd2410	c6::world::Volcano::DoTurn	tests/map_turn.cpp volcano	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2dd2670	c6::world::Volcano::IsErupting	tests/map_turn.cpp volcano	implemented	Supplied current turn
-0x2dd26e0	c6::world::NaturalWonderVolcano::GetEruptions	tests/map_turn.cpp wonder	implemented	-
-0x2dd2730	c6::world::NaturalWonderVolcano::SetErupting	tests/map_turn.cpp wonder	implemented	Optional reporting subscriber and visibility lookup
-0x2dd2880	c6::world::NaturalWonderVolcano::DoTurn	tests/map_turn.cpp wonder	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2dd29e0	c6::world::NaturalWonderVolcano::IsErupting	tests/map_turn.cpp wonder	implemented	Supplied current turn
-0x2dd2a50	c6::map_turn::FeatureManager::Get	tests/map_turn.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
-0x2dd2ab0	c6::map_turn::FeatureManager::Edit	tests/map_turn.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
-0x2dd2b10	c6::map_turn::FeatureManager::RegisterComponent	tests/map_turn.cpp feature_slot	implemented	Map-local component index and supplied factory.
-0x2dd2ea0	c6::map_turn::VolcanoManager::Initialize	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd2eb0	c6::map_turn::VolcanoManager::Uninitialize	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd2ec0	c6::map_turn::VolcanoManager::Reset	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd32b0	c6::map_turn::VolcanoManager::RebuildVolcanoMap	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd33f0	c6::map_turn::FeatureManager::CalculateSusceptibleTiles	tests/map_turn.cpp susceptible_tiles	implemented	Initialized affected lists and wonder footprints
-0x2dd3610	c6::map_turn::FeatureManager::DoTurn	tests/map_turn.cpp susceptible_tiles	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2dd3630	c6::map_turn::FeatureManager::UpdateVolcanoes	tests/map_turn.cpp volcano_history	implemented	Supplied current turn and reporting subscribers
-0x2dd5c30	c6::world::Volcanoes::MarkErupted	tests/map_turn.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
-0x2dd5d50	c6::world::Volcanoes::GetVolcano	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd5e00	c6::world::Volcanoes::GetVolcanoTypeAtIndex	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd5e50	c6::map_turn::VolcanoManager::GetVolcanoType	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd5f60	c6::world::Volcanoes::GetVolcanosEffecting	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd6300	c6::world::Volcanoes::GetVolcanoLocation	tests/map_turn.cpp volcano_history	implemented	Initialized volcano indices
-0x2dd6510	c6::world::Volcanoes::GetTotalVolcanoes	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd65d0	c6::world::Volcanoes::GetNumEruptions	tests/map_turn.cpp volcano_history	implemented	-
-0x2dd6680	c6::map_turn::VolcanoManager::CanSufferEruption	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd6760	c6::map_turn::VolcanoManager::IsActive	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd6790	c6::map_turn::VolcanoManager::IsErupting	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers. Current turn supplied.
-0x2dd67e0	c6::map_turn::VolcanoManager::IsAffectedByEruption	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers. Current turn supplied.
-0x2dd68f0	c6::map_turn::FeatureManager::GetEruptionSusceptibleTiles	tests/map_turn.cpp susceptible_tiles	implemented	Supplied revelation query
-0x2dd69a0	c6::map_turn::VolcanoManager::IsTileEruptionSusceptible	tests/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd6a70	c6::world::Volcanoes::GetVolcanicPeriod	tests/map_turn.cpp volcano_data	implemented	Nonnegative minimum severity and nonzero stored Q8 periods.
-0x2dd6c90	c6::world::Volcanoes::GetDefaultEruptionDuration	tests/map_turn.cpp volcano_history	implemented	-
-0x2dd6cb0	c6::map_turn::FeatureManager::GetAffectedNaturalWonderPlots	tests/map_turn.cpp susceptible_tiles	implemented	Live plot rules, wonder footprints of at most six tiles
-0x2dd7f90	c6::world::Volcanoes::GetNaturalWonderVolcanoLocation	tests/map_turn.cpp volcano_history	implemented	Initialized wonder footprints
-0x2dd8060	c6::world::Volcanoes::MarkEruptedNaturalWonder	tests/map_turn.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
-0x2dd8110	c6::world::Volcanoes::GetNumNaturalWondersEruptions	tests/map_turn.cpp volcano_history	implemented	-
-0x2dd86a0	c6::map_turn::StoreVolcanoPlot::operator()	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd86d0	c6::map_turn::NamedVolcano::operator()	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd9250	c6::world::Volcano::Volcano()	tests/map_turn.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
-0x2dd9610	c6::world::Volcano::GetEruptionPeriods	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd9760	c6::world::NaturalWonderVolcano::NaturalWonderVolcano()	tests/map_turn.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
-0x2dd9a40	c6::world::Volcano::IsNaturalWonder	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd9a80	c6::world::NaturalWonderVolcano::IsNaturalWonder	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd9b50	c6::world::Volcanoes::GetNumVolcanoes	tests/map_turn.cpp volcano_data	implemented	-
-0x2dd9b60	c6::world::Volcanoes::GetNumNaturalWonderVolcanoes	tests/map_turn.cpp volcano_data	implemented	-
-0x2ddcd40	c6::world::Volcano::Volcano(Volcano&&)	tests/map_turn.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
-0x2dde5f0	c6::world::NaturalWonderVolcano::NaturalWonderVolcano(NaturalWonderVolcano&&)	tests/map_turn.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
-0x2de2640	c6::world::NaturalWonderVolcano::NaturalWonderVolcano(const NaturalWonderVolcano&)	tests/map_turn.cpp volcano_records	implemented	Standard storage for site data.
-0x2de2bf0	c6::world::Volcano::Volcano(const Volcano&)	tests/map_turn.cpp volcano_records	implemented	Standard storage for site data.
-0x2de4290	c6::plot_yield::River::SetFlooded	tests/map_turn.cpp river	implemented	Optional reporting subscriber and visibility lookup
-0x2de4450	c6::plot_yield::River::IsFlooded	tests/map_turn.cpp river	implemented	Supplied current turn
-0x2de44b0	c6::plot_yield::River::DoTurn	tests/map_turn.cpp river	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2de4640	c6::plot_yield::River::IsPlotInFloodplain	tests/map_turn.cpp river	implemented	-
-0x2de4f50	c6::map_turn::RiverDataModel::GetRiver	tests/map_turn.cpp river_manager	implemented	-
-0x2de5020	c6::map_turn::RiverDataModel::GetRiverByID	tests/map_turn.cpp river_types	implemented	Initialized instances in model order.
-0x2de50e0	c6::map_turn::RiverDataModel::GetRiverTypes	tests/map_turn.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
-0x2de5930	c6::map_turn::RiverDataModel::GetFloodplainLocation	tests/map_turn.cpp river_manager	implemented	Initialized floodplain indices
-0x2de5b00	c6::map_turn::RiverDataModel::GetNumFloods	tests/map_turn.cpp river_manager	implemented	-
-0x2de5b50	c6::map_turn::RiverDataModel::GetRiverInstanceForFloodplain	tests/map_turn.cpp river_manager	implemented	River model order
-0x2de5c50	c6::map_turn::RiverDataModel::IsFlooded	tests/map_turn.cpp river_manager	implemented	Supplied current turn
-0x2de67b0	c6::map_turn::RiverManager::DoTurn	tests/map_turn.cpp river_manager	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2de67c0	c6::map_turn::RiverManager::UpdateFloods	tests/map_turn.cpp river_manager	implemented	Supplied current turn and reporting subscribers
-0x2de92a0	c6::map_turn::RiverManager::MarkFlooded	tests/map_turn.cpp river_manager	implemented	Prevention supplied by caller, optional reporting subscriber
-0x2de95e0	c6::map_turn::RiverManager::DamageAllStructures	tests/spy_operations.cpp river_damage	implemented	Bound damage manager on the same map. Requires a valid river type.
-0x2de9780	c6::map_turn::RiverManager::GetDefaultFloodDuration	tests/map_turn.cpp river_manager	implemented	-
-0x2de9d00	c6::plot_yield::River::IsFloodable	tests/map_turn.cpp river	implemented	-
-0x2de9d20	c6::plot_yield::River::GetNumFloods	tests/map_turn.cpp river	implemented	-
-0x2dea170	c6::map_turn::RiverManager::GetFloodplainLocation	tests/map_turn.cpp river_manager	implemented	Initialized floodplain indices
+0x21d5990	c6::map_turn::RiverManager::GetRiverTypes	tests/c6/map_turn.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
+0x21d59e0	c6::map_turn::RiverManager::GetRiver	tests/c6/map_turn.cpp river_manager	implemented	-
+0x2a13560	c6::map_turn::RiverManager::GetNumFloods	tests/c6/map_turn.cpp river_manager	implemented	-
+0x2a13670	c6::world::Volcano::GetAffectedPlots	tests/c6/map_turn.cpp volcano	implemented	Initialized affected list
+0x2d61470	c6::plot_yield::River::GetID	tests/c6/map_turn.cpp river_types	implemented	Initialized instance ID.
+0x2d66ff0	c6::plot_yield::River::GetType	tests/c6/map_turn.cpp river_types	implemented	Initialized named river type.
+0x2dd1e90	c6::world::Volcano::StoreVolcanoData	tests/c6/map_turn.cpp volcano_data	implemented	Initialized random event rows, configured realism and game speed. Nonzero Q8 divisors.
+0x2dd2150	c6::world::Volcano::GetEruptions	tests/c6/map_turn.cpp volcano	implemented	-
+0x2dd21a0	c6::world::Volcano::SetErupting	tests/c6/map_turn.cpp volcano	implemented	Optional reporting subscriber and visibility lookup
+0x2dd2410	c6::world::Volcano::DoTurn	tests/c6/map_turn.cpp volcano	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd2670	c6::world::Volcano::IsErupting	tests/c6/map_turn.cpp volcano	implemented	Supplied current turn
+0x2dd26e0	c6::world::NaturalWonderVolcano::GetEruptions	tests/c6/map_turn.cpp wonder	implemented	-
+0x2dd2730	c6::world::NaturalWonderVolcano::SetErupting	tests/c6/map_turn.cpp wonder	implemented	Optional reporting subscriber and visibility lookup
+0x2dd2880	c6::world::NaturalWonderVolcano::DoTurn	tests/c6/map_turn.cpp wonder	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd29e0	c6::world::NaturalWonderVolcano::IsErupting	tests/c6/map_turn.cpp wonder	implemented	Supplied current turn
+0x2dd2a50	c6::map_turn::FeatureManager::Get	tests/c6/map_turn.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
+0x2dd2ab0	c6::map_turn::FeatureManager::Edit	tests/c6/map_turn.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
+0x2dd2b10	c6::map_turn::FeatureManager::RegisterComponent	tests/c6/map_turn.cpp feature_slot	implemented	Map-local component index and supplied factory.
+0x2dd2ea0	c6::map_turn::VolcanoManager::Initialize	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd2eb0	c6::map_turn::VolcanoManager::Uninitialize	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd2ec0	c6::map_turn::VolcanoManager::Reset	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd32b0	c6::map_turn::VolcanoManager::RebuildVolcanoMap	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd33f0	c6::map_turn::FeatureManager::CalculateSusceptibleTiles	tests/c6/map_turn.cpp susceptible_tiles	implemented	Initialized affected lists and wonder footprints
+0x2dd3610	c6::map_turn::FeatureManager::DoTurn	tests/c6/map_turn.cpp susceptible_tiles	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd3630	c6::map_turn::FeatureManager::UpdateVolcanoes	tests/c6/map_turn.cpp volcano_history	implemented	Supplied current turn and reporting subscribers
+0x2dd5c30	c6::world::Volcanoes::MarkErupted	tests/c6/map_turn.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
+0x2dd5d50	c6::world::Volcanoes::GetVolcano	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd5e00	c6::world::Volcanoes::GetVolcanoTypeAtIndex	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd5e50	c6::map_turn::VolcanoManager::GetVolcanoType	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd5f60	c6::world::Volcanoes::GetVolcanosEffecting	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd6300	c6::world::Volcanoes::GetVolcanoLocation	tests/c6/map_turn.cpp volcano_history	implemented	Initialized volcano indices
+0x2dd6510	c6::world::Volcanoes::GetTotalVolcanoes	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd65d0	c6::world::Volcanoes::GetNumEruptions	tests/c6/map_turn.cpp volcano_history	implemented	-
+0x2dd6680	c6::map_turn::VolcanoManager::CanSufferEruption	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd6760	c6::map_turn::VolcanoManager::IsActive	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd6790	c6::map_turn::VolcanoManager::IsErupting	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers. Current turn supplied.
+0x2dd67e0	c6::map_turn::VolcanoManager::IsAffectedByEruption	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers. Current turn supplied.
+0x2dd68f0	c6::map_turn::FeatureManager::GetEruptionSusceptibleTiles	tests/c6/map_turn.cpp susceptible_tiles	implemented	Supplied revelation query
+0x2dd69a0	c6::map_turn::VolcanoManager::IsTileEruptionSusceptible	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd6a70	c6::world::Volcanoes::GetVolcanicPeriod	tests/c6/map_turn.cpp volcano_data	implemented	Nonnegative minimum severity and nonzero stored Q8 periods.
+0x2dd6c90	c6::world::Volcanoes::GetDefaultEruptionDuration	tests/c6/map_turn.cpp volcano_history	implemented	-
+0x2dd6cb0	c6::map_turn::FeatureManager::GetAffectedNaturalWonderPlots	tests/c6/map_turn.cpp susceptible_tiles	implemented	Live plot rules, wonder footprints of at most six tiles
+0x2dd7f90	c6::world::Volcanoes::GetNaturalWonderVolcanoLocation	tests/c6/map_turn.cpp volcano_history	implemented	Initialized wonder footprints
+0x2dd8060	c6::world::Volcanoes::MarkEruptedNaturalWonder	tests/c6/map_turn.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
+0x2dd8110	c6::world::Volcanoes::GetNumNaturalWondersEruptions	tests/c6/map_turn.cpp volcano_history	implemented	-
+0x2dd86a0	c6::map_turn::StoreVolcanoPlot::operator()	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd86d0	c6::map_turn::NamedVolcano::operator()	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd9250	c6::world::Volcano::Volcano()	tests/c6/map_turn.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
+0x2dd9610	c6::world::Volcano::GetEruptionPeriods	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd9760	c6::world::NaturalWonderVolcano::NaturalWonderVolcano()	tests/c6/map_turn.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
+0x2dd9a40	c6::world::Volcano::IsNaturalWonder	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd9a80	c6::world::NaturalWonderVolcano::IsNaturalWonder	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd9b50	c6::world::Volcanoes::GetNumVolcanoes	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2dd9b60	c6::world::Volcanoes::GetNumNaturalWonderVolcanoes	tests/c6/map_turn.cpp volcano_data	implemented	-
+0x2ddcd40	c6::world::Volcano::Volcano(Volcano&&)	tests/c6/map_turn.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
+0x2dde5f0	c6::world::NaturalWonderVolcano::NaturalWonderVolcano(NaturalWonderVolcano&&)	tests/c6/map_turn.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
+0x2de2640	c6::world::NaturalWonderVolcano::NaturalWonderVolcano(const NaturalWonderVolcano&)	tests/c6/map_turn.cpp volcano_records	implemented	Standard storage for site data.
+0x2de2bf0	c6::world::Volcano::Volcano(const Volcano&)	tests/c6/map_turn.cpp volcano_records	implemented	Standard storage for site data.
+0x2de4290	c6::plot_yield::River::SetFlooded	tests/c6/map_turn.cpp river	implemented	Optional reporting subscriber and visibility lookup
+0x2de4450	c6::plot_yield::River::IsFlooded	tests/c6/map_turn.cpp river	implemented	Supplied current turn
+0x2de44b0	c6::plot_yield::River::DoTurn	tests/c6/map_turn.cpp river	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2de4640	c6::plot_yield::River::IsPlotInFloodplain	tests/c6/map_turn.cpp river	implemented	-
+0x2de4f50	c6::map_turn::RiverDataModel::GetRiver	tests/c6/map_turn.cpp river_manager	implemented	-
+0x2de5020	c6::map_turn::RiverDataModel::GetRiverByID	tests/c6/map_turn.cpp river_types	implemented	Initialized instances in model order.
+0x2de50e0	c6::map_turn::RiverDataModel::GetRiverTypes	tests/c6/map_turn.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
+0x2de5930	c6::map_turn::RiverDataModel::GetFloodplainLocation	tests/c6/map_turn.cpp river_manager	implemented	Initialized floodplain indices
+0x2de5b00	c6::map_turn::RiverDataModel::GetNumFloods	tests/c6/map_turn.cpp river_manager	implemented	-
+0x2de5b50	c6::map_turn::RiverDataModel::GetRiverInstanceForFloodplain	tests/c6/map_turn.cpp river_manager	implemented	River model order
+0x2de5c50	c6::map_turn::RiverDataModel::IsFlooded	tests/c6/map_turn.cpp river_manager	implemented	Supplied current turn
+0x2de67b0	c6::map_turn::RiverManager::DoTurn	tests/c6/map_turn.cpp river_manager	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2de67c0	c6::map_turn::RiverManager::UpdateFloods	tests/c6/map_turn.cpp river_manager	implemented	Supplied current turn and reporting subscribers
+0x2de92a0	c6::map_turn::RiverManager::MarkFlooded	tests/c6/map_turn.cpp river_manager	implemented	Prevention supplied by caller, optional reporting subscriber
+0x2de95e0	c6::map_turn::RiverManager::DamageAllStructures	tests/c6/spy_operations.cpp river_damage	implemented	Bound damage manager on the same map. Requires a valid river type.
+0x2de9780	c6::map_turn::RiverManager::GetDefaultFloodDuration	tests/c6/map_turn.cpp river_manager	implemented	-
+0x2de9d00	c6::plot_yield::River::IsFloodable	tests/c6/map_turn.cpp river	implemented	-
+0x2de9d20	c6::plot_yield::River::GetNumFloods	tests/c6/map_turn.cpp river	implemented	-
+0x2dea170	c6::map_turn::RiverManager::GetFloodplainLocation	tests/c6/map_turn.cpp river_manager	implemented	Initialized floodplain indices

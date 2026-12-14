@@ -2,7 +2,7 @@
 
 The [function records](functions/player_operation_requests.tsv) connect the
 Linux XP2 exports, request streams and message to the [player operation
-handlers](player_operations.md). The [tests](../tests/player_operation_requests.cpp)
+handlers](player_operations.md). The [tests](../tests/c6/player_operations/player_operation_requests.cpp)
 use synthetic state and byte strings. No game or network session ran.
 
 ## Validation, submission and execution

@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerEraScorePerNaturalWonderDiscovered.hpp"
+
+// XP2 test 0x23a6d90 AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeName
+// XP2 test 0x23a6da0 AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeInfo
+// XP2 test 0x2436190 AdjustPlayerEraScorePerNaturalWonderDiscovered::~AdjustPlayerEraScorePerNaturalWonderDiscovered
+// XP2 test 0x258b610 AdjustPlayerEraScorePerNaturalWonderDiscovered::AdjustPlayerEraScorePerNaturalWonderDiscovered

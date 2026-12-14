@@ -1,6 +1,6 @@
 # Unit pillage and repair
 
-Register the four [handlers](../include/c6/unit_pillage.hpp) in
+Register the four [handlers](../include/c6/unit_pillage/unit_pillage.hpp) in
 `skip_turn::Context::handlers` at the initialized runtime IDs. Use the
 actor's live movement, operation and formation records, and the same
 [builder world](builder.md) as construction. The manager supplies the current
@@ -82,7 +82,7 @@ distinguish active handlers and base checks.
 
 ## Checks and evidence
 
-The [tests](../tests/unit_pillage.cpp) use selected observations from
+The [tests](../tests/c6/unit_pillage/unit_pillage.cpp) use selected observations from
 `c6-re/artifacts/linux-small-pillage/native-small-pillage-4/action/` and
 `c6-re/artifacts/native-small-builder-repair-1/action/`. Each setup and
 phase 1 snapshot supplies inputs for a minimal fixture. Phase 4 supplies

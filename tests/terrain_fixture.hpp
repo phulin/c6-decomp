@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/climate.hpp"
-#include "c6/terrain.hpp"
+#include "c6/climate/climate.hpp"
+#include "c6/terrain/terrain.hpp"
 
 #include <algorithm>
 #include <iostream>

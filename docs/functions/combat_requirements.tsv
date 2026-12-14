@@ -1,70 +1,70 @@
 rva	implementation	test	status	limits
-0x2374140	c6::requirements::AttackerPlotImprovementDefenseStrength::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x2374160	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize	tests/combat_requirements.cpp attacker_plot	implemented	Caller supplies resolved arguments and improvement signals.
-0x2374570	c6::requirements::AttackerPlotImprovementDefenseStrength::TestPlot	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x23745e0	c6::requirements::AttackerPlotImprovementDefenseStrength::OnImprovementConstructedOrDestroyed	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x2374640	c6::requirements::AttackerPlotImprovementTypeMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x2374660	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize	tests/combat_requirements.cpp attacker_plot	implemented	Caller supplies resolved arguments and improvement signals.
-0x2374890	c6::requirements::AttackerPlotImprovementTypeMatches::TestPlot	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x23748c0	c6::requirements::AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x2374930	c6::requirements::AttackerPlotRequirement::IsFixedPlot	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x2374960	c6::requirements::AttackerPlotRequirement::GetPlot	tests/combat_requirements.cpp attacker_plot	implemented	District lookup supplied for the proposal.
-0x23749a0	c6::requirements::AttackerPlotRequirement::OnInitialize	tests/combat_requirements.cpp attacker_plot	implemented	Caller forwards unit movement.
-0x2374a70	c6::requirements::AttackerPlotRequirement::OnUnitMoved	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x2374b00	c6::requirements::AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x2374b10	c6::requirements::AttackerPlotRequirement::Test	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x2378070	c6::requirements::CombatTypeMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x2378090	c6::requirements::CombatTypeMatches::OnInitialize	tests/combat_requirements.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x23795f0	c6::requirements::DistrictTypeMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x2379610	c6::requirements::DistrictTypeMatches::OnInitialize	tests/combat_requirements.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x237b370	c6::requirements::OpponentIsDistrict::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x237b390	c6::requirements::OpponentIsDistrict::OnInitialize	tests/combat_requirements.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x237b420	c6::requirements::OpponentIsFortified::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x237b440	c6::requirements::OpponentIsFortified::OnInitialize	tests/combat_requirements.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x237b520	c6::requirements::OpponentIsOtherReligion::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x237b540	c6::requirements::OpponentIsOtherReligion::OnInitialize	tests/combat_requirements.cpp religions	implemented	Caller binds live interfaces and resolved arguments.
-0x237b6a0	c6::requirements::OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions	tests/combat_requirements.cpp religions	implemented	-
-0x237b730	c6::requirements::OpponentIsStronger::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x237b750	c6::requirements::OpponentIsStronger::OnInitialize	tests/combat_requirements.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x237b9b0	c6::requirements::OpponentUnitDomainMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x237b9d0	c6::requirements::OpponentUnitDomainMatches::OnInitialize	tests/combat_requirements.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x237bb80	c6::requirements::OpponentUnitPromotionClassMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x237bba0	c6::requirements::OpponentUnitPromotionClassMatches::OnInitialize	tests/combat_requirements.cpp opponent_units	implemented	Unit definitions represent the promotion class as a string.
-0x237bd50	c6::requirements::OpponentUnitTagMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x237bd70	c6::requirements::OpponentUnitTagMatches::OnInitialize	tests/combat_requirements.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x237bee0	c6::requirements::OpponentUnitTypeMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x237bf00	c6::requirements::OpponentUnitTypeMatches::OnInitialize	tests/combat_requirements.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x23af830	c6::requirements::AllianceAtWarWithCombatTarget::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23af850	c6::requirements::AllianceAtWarWithCombatTarget::OnInitialize	tests/combat_requirements.cpp alliances	implemented	Supplied alliance pair and live player managers.
-0x23b4570	c6::requirements::CombatAttackerIsEmergencyMember::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b4660	c6::requirements::CombatAttackerIsPlayer::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b4680	c6::requirements::CombatAttackerIsPlayer::OnInitialize	tests/combat_requirements.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x23b4730	c6::requirements::CombatDefenderIsEmergencyMember::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b4820	c6::requirements::CombatDefenderIsPlayer::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b4840	c6::requirements::CombatDefenderIsPlayer::OnInitialize	tests/combat_requirements.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x23b48f0	c6::requirements::AllianceNotCombatTargetReligion::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b4910	c6::requirements::AllianceNotCombatTargetReligion::OnInitialize	tests/combat_requirements.cpp alliances	implemented	Supplied alliance pair and live player managers.
-0x23b4a70	c6::requirements::CombatResultsUnitDied::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b4a90	c6::requirements::CombatResultsUnitDied::OnInitialize	tests/combat_requirements.cpp results	implemented	Uses the recorded component type, owner, maximum HP and final damage.
-0x23b4c70	c6::requirements::CombatVersusTypeMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b4c90	c6::requirements::CombatVersusTypeMatches::OnInitialize	tests/combat_requirements.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x23b6220	c6::requirements::OpponentEraAgeMatches::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b62b0	c6::requirements::OpponentEraAgeMatches::OnInitialize	tests/combat_requirements.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
-0x23b65c0	c6::requirements::OpponentEraAtLeast::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b6640	c6::requirements::OpponentEraAtLeast::OnInitialize	tests/combat_requirements.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
-0x23b6790	c6::requirements::OpponentIsBarbarian::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b67b0	c6::requirements::OpponentIsBarbarian::OnInitialize	tests/combat_requirements.cpp opponents and results	implemented	Uses the recorded component owners for result subjects.
-0x23b6a10	c6::requirements::OpponentIsFreeCity::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b6a30	c6::requirements::OpponentIsFreeCity::OnInitialize	tests/combat_requirements.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
-0x23b6ba0	c6::requirements::OpponentIsMinorCiv::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b6bc0	c6::requirements::OpponentIsMinorCiv::OnInitialize	tests/combat_requirements.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
-0x23b6ce0	c6::requirements::OpponentWasKilled::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23b6d20	c6::requirements::OpponentWasKilled::OnInitialize	tests/combat_requirements.cpp results	implemented	Checks the live units bound to the result.
-0x23f2320	c6::requirements::CombatAttackerIsEmergencyMemberWithScore::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23f2420	c6::requirements::CombatDefenderIsEmergencyMemberWithScore::GetTypeName	tests/combat_requirements.cpp registration	implemented	-
-0x23fd3e0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda constructed	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x23fd4c0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda destroyed	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x23fd5a0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda pillaged or repaired	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x23fd680	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize lambda constructed	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x23fd760	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize lambda destroyed	tests/combat_requirements.cpp attacker_plot	implemented	-
-0x26adee0	c6::ranged_operations::GetEraOfPrereqs	tests/combat_requirements.cpp era_checks	implemented	Technology and civic era references resolved to indices.
+0x2374140	c6::requirements::AttackerPlotImprovementDefenseStrength::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x2374160	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize	tests/c6/requirements/combat.cpp attacker_plot	implemented	Caller supplies resolved arguments and improvement signals.
+0x2374570	c6::requirements::AttackerPlotImprovementDefenseStrength::TestPlot	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x23745e0	c6::requirements::AttackerPlotImprovementDefenseStrength::OnImprovementConstructedOrDestroyed	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x2374640	c6::requirements::AttackerPlotImprovementTypeMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x2374660	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize	tests/c6/requirements/combat.cpp attacker_plot	implemented	Caller supplies resolved arguments and improvement signals.
+0x2374890	c6::requirements::AttackerPlotImprovementTypeMatches::TestPlot	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x23748c0	c6::requirements::AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x2374930	c6::requirements::AttackerPlotRequirement::IsFixedPlot	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x2374960	c6::requirements::AttackerPlotRequirement::GetPlot	tests/c6/requirements/combat.cpp attacker_plot	implemented	District lookup supplied for the proposal.
+0x23749a0	c6::requirements::AttackerPlotRequirement::OnInitialize	tests/c6/requirements/combat.cpp attacker_plot	implemented	Caller forwards unit movement.
+0x2374a70	c6::requirements::AttackerPlotRequirement::OnUnitMoved	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x2374b00	c6::requirements::AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x2374b10	c6::requirements::AttackerPlotRequirement::Test	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x2378070	c6::requirements::CombatTypeMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x2378090	c6::requirements::CombatTypeMatches::OnInitialize	tests/c6/requirements/combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x23795f0	c6::requirements::DistrictTypeMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x2379610	c6::requirements::DistrictTypeMatches::OnInitialize	tests/c6/requirements/combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x237b370	c6::requirements::OpponentIsDistrict::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x237b390	c6::requirements::OpponentIsDistrict::OnInitialize	tests/c6/requirements/combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x237b420	c6::requirements::OpponentIsFortified::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x237b440	c6::requirements::OpponentIsFortified::OnInitialize	tests/c6/requirements/combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237b520	c6::requirements::OpponentIsOtherReligion::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x237b540	c6::requirements::OpponentIsOtherReligion::OnInitialize	tests/c6/requirements/combat.cpp religions	implemented	Caller binds live interfaces and resolved arguments.
+0x237b6a0	c6::requirements::OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions	tests/c6/requirements/combat.cpp religions	implemented	-
+0x237b730	c6::requirements::OpponentIsStronger::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x237b750	c6::requirements::OpponentIsStronger::OnInitialize	tests/c6/requirements/combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237b9b0	c6::requirements::OpponentUnitDomainMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x237b9d0	c6::requirements::OpponentUnitDomainMatches::OnInitialize	tests/c6/requirements/combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237bb80	c6::requirements::OpponentUnitPromotionClassMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x237bba0	c6::requirements::OpponentUnitPromotionClassMatches::OnInitialize	tests/c6/requirements/combat.cpp opponent_units	implemented	Unit definitions represent the promotion class as a string.
+0x237bd50	c6::requirements::OpponentUnitTagMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x237bd70	c6::requirements::OpponentUnitTagMatches::OnInitialize	tests/c6/requirements/combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237bee0	c6::requirements::OpponentUnitTypeMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x237bf00	c6::requirements::OpponentUnitTypeMatches::OnInitialize	tests/c6/requirements/combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x23af830	c6::requirements::AllianceAtWarWithCombatTarget::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23af850	c6::requirements::AllianceAtWarWithCombatTarget::OnInitialize	tests/c6/requirements/combat.cpp alliances	implemented	Supplied alliance pair and live player managers.
+0x23b4570	c6::requirements::CombatAttackerIsEmergencyMember::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b4660	c6::requirements::CombatAttackerIsPlayer::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b4680	c6::requirements::CombatAttackerIsPlayer::OnInitialize	tests/c6/requirements/combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x23b4730	c6::requirements::CombatDefenderIsEmergencyMember::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b4820	c6::requirements::CombatDefenderIsPlayer::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b4840	c6::requirements::CombatDefenderIsPlayer::OnInitialize	tests/c6/requirements/combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x23b48f0	c6::requirements::AllianceNotCombatTargetReligion::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b4910	c6::requirements::AllianceNotCombatTargetReligion::OnInitialize	tests/c6/requirements/combat.cpp alliances	implemented	Supplied alliance pair and live player managers.
+0x23b4a70	c6::requirements::CombatResultsUnitDied::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b4a90	c6::requirements::CombatResultsUnitDied::OnInitialize	tests/c6/requirements/combat.cpp results	implemented	Uses the recorded component type, owner, maximum HP and final damage.
+0x23b4c70	c6::requirements::CombatVersusTypeMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b4c90	c6::requirements::CombatVersusTypeMatches::OnInitialize	tests/c6/requirements/combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x23b6220	c6::requirements::OpponentEraAgeMatches::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b62b0	c6::requirements::OpponentEraAgeMatches::OnInitialize	tests/c6/requirements/combat.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
+0x23b65c0	c6::requirements::OpponentEraAtLeast::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b6640	c6::requirements::OpponentEraAtLeast::OnInitialize	tests/c6/requirements/combat.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
+0x23b6790	c6::requirements::OpponentIsBarbarian::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b67b0	c6::requirements::OpponentIsBarbarian::OnInitialize	tests/c6/requirements/combat.cpp opponents and results	implemented	Uses the recorded component owners for result subjects.
+0x23b6a10	c6::requirements::OpponentIsFreeCity::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b6a30	c6::requirements::OpponentIsFreeCity::OnInitialize	tests/c6/requirements/combat.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
+0x23b6ba0	c6::requirements::OpponentIsMinorCiv::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b6bc0	c6::requirements::OpponentIsMinorCiv::OnInitialize	tests/c6/requirements/combat.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
+0x23b6ce0	c6::requirements::OpponentWasKilled::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23b6d20	c6::requirements::OpponentWasKilled::OnInitialize	tests/c6/requirements/combat.cpp results	implemented	Checks the live units bound to the result.
+0x23f2320	c6::requirements::CombatAttackerIsEmergencyMemberWithScore::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23f2420	c6::requirements::CombatDefenderIsEmergencyMemberWithScore::GetTypeName	tests/c6/requirements/combat.cpp registration	implemented	-
+0x23fd3e0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda constructed	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x23fd4c0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda destroyed	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x23fd5a0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda pillaged or repaired	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x23fd680	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize lambda constructed	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x23fd760	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize lambda destroyed	tests/c6/requirements/combat.cpp attacker_plot	implemented	-
+0x26adee0	c6::ranged_operations::GetEraOfPrereqs	tests/c6/requirements/combat.cpp era_checks	implemented	Technology and civic era references resolved to indices.

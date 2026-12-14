@@ -2,7 +2,7 @@
 
 The Linux XP2 city activation manager at `0x28c8f50` calls
 `CulturalIdentity::DoTurnActivate` at `0x28737e0`. The implementation in
-[identity.cpp](../src/identity.cpp) uses the [map](geometry.md) to visit
+[identity.cpp](../src/c6/identity/identity.cpp) uses the [map](geometry.md) to visit
 cities in ring order and borrows the [growth](growth.md) city's current
 population and food stock. It takes no random stream. The direct tests
 and native addresses are in [identity.tsv](functions/identity.tsv).
@@ -86,7 +86,7 @@ the pinned disassembly and synthetic occupied and vacant plots.
 
 ## Player state and effects
 
-The [player identity view](../include/c6/identity.hpp) borrows its parent.
+The [player identity view](../include/c6/identity/identity.hpp) borrows its parent.
 Initialize assigns the parent and archive ID (component type `0x2b`, instance
 zero) before resetting the fourteen integer and Q8 variables. Reset leaves
 the supplied world inputs, parent and archive ID intact. Uninitialize sets
@@ -97,7 +97,7 @@ entries may have no parent. Only call GetPlayer on a bound entry.
 The citizen rate reads property `0xdee04aee` from the parent on each
 query, with zero for a missing property. Unbound views use `excess_score`.
 
-The [effects](../include/c6/identity_effects.hpp) accept resolved arguments.
+The [effects](../include/c6/identity/identity_effects.hpp) accept resolved arguments.
 Numeric inputs use signed Q8 and default to zero. The Linux AsInt at
 `0x1fccdb0` shifts right eight bits, so a raw value of -1 becomes -1 whole
 unit. The tests cover this distinction for negative modifiers.

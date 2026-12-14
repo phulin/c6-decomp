@@ -1,6 +1,6 @@
 # Continental and city-location requirements
 
-The [function records](functions/continent_requirements.tsv) connect the Linux XP2 entry points to [direct tests](../tests/continent_requirements.cpp). The tests use synthetic city records, map layers, emergency plots and relation history. The original Linux symbol tables and pinned disassembly supply the branch conditions and event filters. No new engine comparison was run.
+The [function records](functions/continent_requirements.tsv) connect the Linux XP2 entry points to [direct tests](../tests/c6/requirements/continent.cpp). The tests use synthetic city records, map layers, emergency plots and relation history. The original Linux symbol tables and pinned disassembly supply the branch conditions and event filters. No new engine comparison was run.
 
 Bind the same map for city plots and yield terrain, the initialized player roster, current living player IDs and emergency lookup. Forward the city, player and diplomatic events as described in [player requirements](player_requirements.md) and [diplomatic requirements](relation_requirements.md).
 

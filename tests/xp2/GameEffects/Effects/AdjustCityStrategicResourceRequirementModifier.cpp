@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustCityStrategicResourceRequirementModifier.hpp"
+
+// XP2 test 0x23cf3c0 AdjustCityStrategicResourceRequirementModifier::GetTypeName
+// XP2 test 0x23cf3d0 AdjustCityStrategicResourceRequirementModifier::GetTypeInfo
+// XP2 test 0x2437750 AdjustCityStrategicResourceRequirementModifier::~AdjustCityStrategicResourceRequirementModifier
+// XP2 test 0x25eda60 AdjustCityStrategicResourceRequirementModifier::AdjustCityStrategicResourceRequirementModifier

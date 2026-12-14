@@ -3,7 +3,7 @@
 #include "c6/geometry.hpp"
 #include "c6/production.hpp"
 #include "c6/random.hpp"
-#include "c6/tourism_modifier.hpp"
+#include "c6/tourism/tourism_modifier.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -129,31 +129,6 @@ struct CityCulture {
     [[nodiscard]] const Map::Plot* GetNextBuyablePlot(const BorderExpansion& border) const;
     void DoBorderExpansion(const BorderExpansion& border, const Economic& economic);
 
-#if 0 // XP2 scaffold
-// GameCore::City::Culture
-// Native 0x0: GameCore::ParentPtr<GameCore::City::Instance> m_pCity;
-// Native 0x8: GameCore::FixedPoint m_xCulture;
-// Native 0xc: int m_iPlotsAcquired;
-// Native 0x10: int m_iPlotsAcquiredFromCulture;
-// Native 0x14: int m_iBorderExpansionModifier;
-// Native 0x18: int m_iExpendedGreatPersonTiles;
-// Native 0x1c: int m_iNextBuyablePlot;
-// Native 0x20: int m_iTourismPerFeature;
-// Native 0x24: int m_iLoyaltyFromGreatWorksCitizenModifier;
-// Native 0x28: bool m_bNoCultureBorderExpansion;
-// Native 0x30: GameCore::City::TourismModifierList m_aTourismModifiers;
-// Native 0x50: GameCore::EraTypes m_eMinEraEnhancedTourism;
-// Native 0x54: int m_iEnhancedTourismModifier;
-// Native 0x58: int m_iImprovementTourismModifier;
-// Native 0x5c: int m_iNationalParkTourismModifier;
-// Native 0x60: int m_iTourismFromGreenEnergyModifier;
-// Native 0x68: GameCore::City::GreatWorkYieldModifierList m_aGreatWorkYieldModifiers;
-public:
-    // No separate body
-    void SetBorderExpansionModifier(int);
-    // XP2 declaration 0x2882430
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct DistrictCombat;
@@ -205,28 +180,6 @@ struct CityCombat {
         const CityDefenses& defenses, const CityBuildings& buildings) const;
     void Restore(const CityDefenses& defenses, const CityBuildings& buildings) const;
 
-#if 0 // XP2 scaffold
-// GameCore::City::Combat
-public:
-    // XP2 declaration 0x28adcb0
-    CityCombat();
-    // XP2 declaration 0x28ae750
-    ~CityCombat();
-    // XP2 declaration 0x28ae770
-    GameCore::City::Combat & operator=(GameCore::City::Combat &&);
-    // No separate body
-    void SetOuterDefenseStrengthModifier(int);
-    // No separate body
-    void SetInnerDefenseStrengthModifier(int);
-    // No separate body
-    void SetRangedStrikeStrengthModifier(int);
-    // No separate body
-    void SetHitPointsModifier(int);
-    // No separate body
-    void SetAttackRangeModifier(int);
-    // XP2 declaration 0x2872030
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 enum class Defense : std::uint32_t { garrison = 0x5e97d629, outer = 0x6da56a3d };
@@ -249,14 +202,6 @@ struct DistrictCombat {
         const CityCombat& city) const noexcept;
     void Restore(std::int32_t outer_hp, std::int32_t max_ranged, const CityCombat& city) noexcept;
 
-#if 0 // XP2 scaffold
-// GameCore::District::Combat
-public:
-    // XP2 declaration 0x2921270
-    DistrictCombat();
-    // XP2 declaration 0x2921280
-    ~DistrictCombat();
-#endif // XP2 scaffold
 };
 
 struct BuildingPower {
@@ -294,20 +239,6 @@ struct FreePowerSource {
     [[nodiscard]] bool Matches(std::int32_t type, PlotCoord plot) const;
     bool operator==(const FreePowerSource&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::City::FreePowerSource
-public:
-    // XP2 declaration 0x28b6f50
-    GameCore::City::FreePowerSource & operator=(const GameCore::City::FreePowerSource &);
-    // XP2 declaration 0x28b7070
-    FreePowerSource(const GameCore::City::FreePowerSource &);
-    // XP2 declaration 0x28c0bd0
-    FreePowerSource(GameCore::City::FreePowerSource &&);
-    // XP2 declaration 0x28c0c20
-    GameCore::City::FreePowerSource & operator=(GameCore::City::FreePowerSource &&);
-    // XP2 declaration 0x28c0500
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct TemporaryPowerSource {
@@ -319,20 +250,6 @@ struct TemporaryPowerSource {
     [[nodiscard]] bool Matches(std::int32_t resource, WorkerCityID generator) const;
     bool operator==(const TemporaryPowerSource&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::City::TemporaryPowerSource
-public:
-    // XP2 declaration 0x28b7250
-    GameCore::City::TemporaryPowerSource & operator=(const GameCore::City::TemporaryPowerSource &);
-    // XP2 declaration 0x28b7380
-    TemporaryPowerSource(const GameCore::City::TemporaryPowerSource &);
-    // XP2 declaration 0x28c10a0
-    TemporaryPowerSource(GameCore::City::TemporaryPowerSource &&);
-    // XP2 declaration 0x28c1240
-    GameCore::City::TemporaryPowerSource & operator=(GameCore::City::TemporaryPowerSource &&);
-    // XP2 declaration 0x28c0570
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct GeneratedPowerSource {
@@ -355,12 +272,6 @@ struct GeneratedPowerSource {
     [[nodiscard]] bool Matches(std::int32_t resource, WorkerCityID recipient, PlotCoord plot) const;
     bool operator==(const GeneratedPowerSource&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::City::GeneratedPowerSource
-public:
-    // XP2 declaration 0x28c0660
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct RequiredPowerSource {
@@ -372,28 +283,6 @@ struct RequiredPowerSource {
     [[nodiscard]] bool Matches(std::int32_t building, std::int32_t project) const noexcept;
     bool operator==(const RequiredPowerSource&) const = default;
 
-#if 0 // XP2 scaffold
-// GameCore::City::RequiredPowerSource
-public:
-    // XP2 declaration 0x28b7570
-    GameCore::City::RequiredPowerSource & operator=(const GameCore::City::RequiredPowerSource &);
-    // XP2 declaration 0x28b7690
-    RequiredPowerSource(const GameCore::City::RequiredPowerSource &);
-    // XP2 declaration 0x28c15d0
-    RequiredPowerSource(GameCore::City::RequiredPowerSource &&);
-    // XP2 declaration 0x28c1760
-    GameCore::City::RequiredPowerSource & operator=(GameCore::City::RequiredPowerSource &&);
-    // No separate body
-    RequiredPowerSource(GameCore::FixedPoint, GameCore::BuildingTypes);
-    // No separate body
-    RequiredPowerSource(GameCore::FixedPoint, GameCore::ProjectTypes);
-    // No separate body
-    RequiredPowerSource(GameCore::FixedPoint);
-    // XP2 declaration 0x28c15f0
-    RequiredPowerSource();
-    // XP2 declaration 0x28c0600
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct CityPower {
@@ -438,28 +327,6 @@ struct CityPower {
     void RecalculatePower(const PowerContext& context);
     void DoTurnActivate(const PowerContext& context);
 
-#if 0 // XP2 scaffold
-// GameCore::City::Power
-public:
-    // XP2 declaration 0x28b68f0
-    GameCore::City::Power & operator=(const GameCore::City::Power &);
-    // XP2 declaration 0x28be660
-    ~CityPower();
-    // No separate body
-    GameCore::City::Instance & EditCity();
-    // XP2 declaration 0x28bed00
-    GameCore::FixedPoint GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const;
-    // XP2 declaration 0x271d3a0
-    const GameCore::City::FreePowerSourceList & GetFreePowerSources() const;
-    // XP2 declaration 0x271d440
-    const GameCore::City::TemporaryPowerSourceList & GetTemporaryPowerSources() const;
-    // XP2 declaration 0x271d4e0
-    const GameCore::City::RequiredPowerSourceList & GetRequiredPowerSources() const;
-    // XP2 declaration 0x271d570
-    const GameCore::City::GeneratedPowerSourceList & GetGeneratedPowerSources() const;
-    // XP2 declaration 0x28bf750
-    AutoVariableString toString() const;
-#endif // XP2 scaffold
 };
 
 struct CityYields;
@@ -518,18 +385,6 @@ struct CityTurnManager {
     void DoFoundCity();
     void DoTurnActivate(const CityTurnInputs& inputs) const;
 
-#if 0 // XP2 scaffold
-// GameCore::City::TurnManager
-public:
-    // XP2 declaration 0x28c8f10
-    CityTurnManager();
-    // XP2 declaration 0x28c8f20
-    ~CityTurnManager();
-    // XP2 declaration 0x28c8fe0
-    void DoTurn();
-    // XP2 declaration 0x28c8ff0
-    void DoTurnDeactivate();
-#endif // XP2 scaffold
 };
 
 }  // namespace c6

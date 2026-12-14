@@ -1,0 +1,130 @@
+#pragma once
+
+#include "c6/requirements/player.hpp"
+#include "c6/requirements/requirements_game_climate_change_level_at_least.hpp"
+#include "c6/requirements/requirements_game_turn_at_least.hpp"
+#include "c6/requirements/requirements_game_era_at_least.hpp"
+
+#include <map>
+
+namespace c6::modifiers { class RequirementSystem; }
+namespace c6::plot_yield { struct Rules; }
+
+namespace c6::requirements {
+
+struct GameArguments {
+    std::int32_t era = -1, feature = -1;
+    std::string owner_level{}, opponent_level{}, trait{};
+};
+
+struct GameConditions {
+    PlayerQueries players;
+    const eras::GameEras& eras;
+    const plot_yield::Rules& plots;
+    std::map<std::uint32_t, std::int32_t> trait_indices{};
+    std::map<std::uint32_t, std::string> leader_sex{};
+    Signal<std::int32_t, std::int32_t> era_changed{};
+    std::function<GameArguments(const Parameters&)> arguments{};
+
+    Signal<> turn_incremented{}, turn_started{};
+    Signal<std::int32_t, std::int32_t, std::int32_t> player_era_changed{};
+    std::function<std::int32_t()> climate_level{};
+
+    GameArguments Arguments(const Parameters&) const;
+    std::optional<std::int32_t> Chronology(std::int32_t era) const;
+    bool HasTrait(std::int32_t player, const std::string& trait, bool stop_on_match) const;
+    bool Register(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name);
+};
+
+class GameRequirement : public PlayerRequirement {
+public:
+    explicit GameRequirement(GameConditions& data) : PlayerRequirement(data.players), data_(data) {}
+protected:
+    using Int = std::int32_t;
+    GameConditions& data_;
+};
+
+struct CivilizationLevel final : GameRequirement {
+    using GameRequirement::GameRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+private:
+    std::uint32_t owner_ = UINT32_MAX, opponent_ = UINT32_MAX;
+
+};
+
+struct MapHasFeature final : ConstRequirement {
+    explicit MapHasFeature(GameConditions& data) : data_(data) {}
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+private:
+    GameConditions& data_;
+
+};
+
+struct PlayerHasCivilizationOrLeaderTrait final : GameRequirement {
+    using GameRequirement::GameRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+private:
+    std::string trait_{};
+
+};
+
+struct GameEraAtLeastExpansion final : GameRequirement {
+    // Linux XP2 RVA 0x25b2530
+    explicit GameEraAtLeastExpansion(GameConditions& data) : GameRequirement(data) {}
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnGameEraChanged(Int previous, Int next);
+private:
+    Int target_ = -1;
+
+};
+
+struct GameEraAtMostExpansion final : GameRequirement {
+    // Linux XP2 RVA 0x25b2d40
+    explicit GameEraAtMostExpansion(GameConditions& data) : GameRequirement(data) {}
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnGameEraChanged(Int previous, Int next);
+private:
+    Int target_ = -1;
+
+};
+
+struct GameEraIs final : GameRequirement {
+    // Linux XP2 RVA 0x25b3550
+    explicit GameEraIs(GameConditions& data) : GameRequirement(data) {}
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnGameEraChanged(Int previous, Int next);
+private:
+    Int target_ = -1;
+
+};
+
+struct GameHasCivilizationOrLeaderTrait final : GameRequirement {
+    using GameRequirement::GameRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+private:
+    std::string trait_{};
+
+};
+
+struct PlayerIsSameSex final : GameRequirement {
+    using GameRequirement::GameRequirement;
+    static std::string_view GetTypeName();
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+
+};
+
+} // namespace c6::requirements

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "c6/city_commands.hpp"
-#include "c6/religion.hpp"
+#include "c6/religion/religion.hpp"
 #include "c6/treasury.hpp"
 
 namespace c6::city_command_requests { struct Parameters; struct Purchase; }
@@ -104,72 +104,3 @@ struct CityPurchase {
 };
 
 } // namespace c6
-
-#if 0 // XP2 scaffold
-// GameCore::City::Commands::Purchase
-namespace GameCore::City::Commands {
-class Purchase : public GameCore::City::Commands::BaseHandler {
-public:
-    // XP2 declaration 0x281dc80
-    virtual ~Purchase();  // virtual slot 0
-    // XP2 declaration 0x281c900
-    static void Register();
-    // XP2 declaration 0x281c930
-    static GameCore::City::Commands::Purchase * Create();
-private:
-    struct ClassParameters;
-public:
-    // XP2 declaration 0x281c970
-    Purchase();
-    // XP2 declaration 0x281d580
-    virtual GameCore::SharedParameters::InstanceRef MakeParameters() const;  // virtual slot 6
-    // XP2 declaration 0x281dca0
-    virtual GameCore::City::Commands::Purchase::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 8
-    // XP2 declaration 0x281dcb0
-    virtual const GameCore::City::Commands::Purchase::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;  // virtual slot 9
-    // XP2 declaration 0x281d710
-    static bool MakeRequest(GameCore::BuildingTypes eBuildingType, GameCore::City::Commands::Request * pkRequest);
-    // XP2 declaration 0x281d880
-    static bool MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::City::Commands::Request * pkRequest);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::City::Commands::XP1::Purchase
-namespace GameCore::City::Commands::XP1 {
-class Purchase : public GameCore::City::Commands::Purchase {
-public:
-    // XP2 declaration 0x2821540
-    virtual ~Purchase();  // virtual slot 0
-    // XP2 declaration 0x2820660
-    static void Register();
-    // XP2 declaration 0x2820690
-    static GameCore::City::Commands::XP1::Purchase * Create();
-private:
-    struct ClassParameters;
-public:
-    // XP2 declaration 0x2820700
-    Purchase();
-    // XP2 declaration 0x2821300
-    static bool MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request * pkRequest);
-    // XP2 declaration 0x28213b0
-    static bool MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest);
-};
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// GameCore::City::Commands::XP2::Purchase
-namespace GameCore::City::Commands::XP2 {
-class Purchase : public GameCore::City::Commands::XP1::Purchase {
-public:
-    // XP2 declaration 0x2705d10
-    virtual ~Purchase();  // virtual slot 0
-    // XP2 declaration 0x2704f60
-    static GameCore::City::Commands::XP2::Purchase * Create();
-    // XP2 declaration 0x2704fd0
-    Purchase();
-};
-}
-#endif // XP2 scaffold

@@ -1,0 +1,262 @@
+#include "c6/initialization/player_spy_stream.hpp"
+
+#include "c6/elimination/elimination.hpp"
+#include "c6/message_stream/message_stream.hpp"
+#include "c6/initialization/player_faith_stream.hpp"
+#include "c6/unit_commands/unit_commands.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+
+namespace c6::initialization {
+namespace {
+using message_stream::Read;
+using message_stream::Write;
+using In = std::istream;
+using Out = std::ostream;
+constexpr Id current_version = 17;
+
+template<class T = Id>
+T take(In& in) {
+    T value;
+    Read(in, value);
+    return value;
+}
+
+template<class T, class Encode>
+void write_rows(Out& out, const std::vector<T>& rows, Encode encode) {
+    if (rows.size() > UINT32_MAX) throw std::length_error("espionage sequence too large");
+    Write(out, Hash(rows.size()));
+    for (const auto& row : rows) encode(row);
+}
+
+template<class T, class Decode>
+void read_rows(In& in, std::vector<T>& rows, Decode decode) {
+    rows.clear();
+    for (auto left = take<Hash>(in); left; --left) decode(rows.emplace_back());
+}
+} // namespace
+
+// Linux XP2 RVA 0x20e9b70
+Hash PlayerSpyStream::OperationHash(Hash value) const {
+    if (value < operations.size()) return operations.At(value)->GetTypeHash();
+    return operations.Find(value) ? value : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x20e9f70
+Id PlayerSpyStream::OperationIndex(Hash value) const {
+    const auto* row = operations.Find(value);
+    return row ? Id(row->GetCollectionIndex()) : -1;
+}
+
+// Linux XP2 RVA 0x20e8250
+void PlayerSpyStream::WriteOperation(Out& out, Hash value) const {
+    Write(out, OperationHash(value));
+}
+
+// Linux XP2 RVA 0x20e8570
+Id PlayerSpyStream::ReadVersionedOperation(In& in, Id version, Id since, Id fallback) const {
+    return version < since ? fallback : OperationIndex(take<Hash>(in));
+}
+
+// Linux XP2 RVA 0x2af3fc0
+void PlayerSpyStream::WriteResult(Out& out, Id result) {
+    Write(out, result);
+}
+
+// Linux XP2 RVA 0x2af3fe0
+void PlayerSpyStream::ReadResult(In& in, Id& result) {
+    Read(in, result);
+}
+
+// Linux XP2 RVA 0x2af3f10
+Out& PlayerSpyStream::WritePromotions(Out& out, const std::vector<Id>& rows) const {
+    write_rows(out, rows, [&](Id id) { commands.WritePromotion(out, id); });
+    return out;
+}
+
+// Linux XP2 RVA 0x2af5670
+In& PlayerSpyStream::ReadPromotions(In& in, std::vector<Id>& rows) const {
+    read_rows(in, rows, [&](Id& id) { id = commands.ReadPromotion(in); });
+    return in;
+}
+
+// Linux XP2 RVA 0x2af3f70
+In& PlayerSpyStream::ReadVersionedPromotion(In& in, Id& id, Id version, Id since, Id fallback) const {
+    id = version >= since ? commands.ReadPromotion(in) : fallback;
+    return in;
+}
+
+// Linux XP2 RVA 0x2af3f90
+In& PlayerSpyStream::ReadVersionedPromotions(In& in, std::vector<Id>& rows, Id version, Id since,
+                                             const std::vector<Id>& fallback) const {
+    if (version >= since) return ReadPromotions(in, rows);
+    rows = fallback;
+    return in;
+}
+
+// Linux XP2 RVA 0x2aefe20
+Out& PlayerSpyStream::WriteCaptured(Out& out, const elimination::CapturedSpy& spy) const {
+    Write(out, current_version);
+    WritePlayerID(out, spy.owner);
+    Write(out, spy.type);
+    Write(out, spy.name);
+    Write(out, spy.level);
+    commands.WritePromotion(out, spy.legacy_promotion);
+    return WritePromotions(out, spy.promotions);
+}
+
+// Linux XP2 RVA 0x2aefe90
+In& PlayerSpyStream::ReadCaptured(In& in, elimination::CapturedSpy& spy) const {
+    const auto version = take(in);
+    ReadPlayerID(in, spy.owner);
+    spy.type = version >= 7 ? take<Hash>(in) : 0;
+    Read(in, spy.name);
+    spy.level = version >= 7 ? take(in) : 1;
+    ReadVersionedPromotion(in, spy.legacy_promotion, version, 7, -1);
+    ReadVersionedPromotions(in, spy.promotions, version, 8, spy.promotions);
+    return in;
+}
+
+// Linux XP2 RVA 0x2aeff70
+Out& PlayerSpyStream::WriteOffMap(Out& out, const OffMapSpy& spy) const {
+    Write(out, current_version);
+    Write(out, spy.type_hash);
+    Write(out, spy.name);
+    Write(out, spy.level);
+    Write(out, spy.experience);
+    Write(out, spy.return_turn);
+    Write(out, spy.destination);
+    WritePlayerID(out, spy.destination_owner);
+    Write(out, spy.controller);
+    WritePromotions(out, spy.promotions);
+    return Write(out, spy.previous_id);
+}
+
+// Linux XP2 RVA 0x2af0010
+In& PlayerSpyStream::ReadOffMap(In& in, OffMapSpy& spy) const {
+    const auto version = take(in);
+    Read(in, spy.type_hash);
+    Read(in, spy.name);
+    Read(in, spy.level);
+    spy.experience = version >= 12 ? take(in) : 0;
+    if (version <= 12) (void)commands.ReadPromotion(in);
+    Read(in, spy.return_turn);
+    Read(in, spy.destination);
+    if (version >= 13) ReadPlayerID(in, spy.destination_owner);
+    else spy.destination_owner = -1;
+    spy.controller = version >= 5 ? take<Hash>(in) : UINT32_MAX;
+    ReadVersionedPromotions(in, spy.promotions, version, 8, spy.promotions);
+    spy.previous_id = version >= 14 ? take<Hash>(in) : UINT32_MAX;
+    return in;
+}
+
+// Linux XP2 RVA 0x2af0150
+Out& PlayerSpyStream::WriteSource(Out& out, const CityWithSources& row) {
+    Write(out, current_version);
+    WritePlayerID(out, row.city.owner);
+    Write(out, row.city.id);
+    return Write(out, row.expires);
+}
+
+// Linux XP2 RVA 0x2af01a0
+In& PlayerSpyStream::ReadSource(In& in, CityWithSources& row) {
+    (void)take(in);
+    ReadPlayerID(in, row.city.owner);
+    Read(in, row.city.id);
+    return Read(in, row.expires);
+}
+
+// Linux XP2 RVA 0x2af01f0
+Out& PlayerSpyStream::WriteMission(Out& out, const MissionHistoryRecord& row) const {
+    Write(out, current_version);
+    Write(out, row.name);
+    WriteOperation(out, row.operation);
+    Write(out, row.city);
+    WritePlayerID(out, row.target);
+    Write(out, row.plot);
+    Write(out, row.turn);
+    WriteResult(out, row.result);
+    WriteResult(out, row.escape_result);
+    Write(out, row.level);
+    return Write(out, row.extra);
+}
+
+// Linux XP2 RVA 0x2af02a0
+In& PlayerSpyStream::ReadMission(In& in, MissionHistoryRecord& row) const {
+    const auto version = take(in);
+    Read(in, row.name);
+    row.operation = ReadVersionedOperation(in, version, 9, -1);
+    Read(in, row.city);
+    ReadPlayerID(in, row.target);
+    row.plot = version >= 15 ? take(in) : -1;
+    Read(in, row.turn);
+    ReadResult(in, row.result);
+    ReadResult(in, row.escape_result);
+    Read(in, row.level);
+    row.extra = version >= 11 ? take(in) : -1;
+    return in;
+}
+
+// Linux XP2 RVA 0x2af03a0
+Out& PlayerSpyStream::WriteCounterYield(Out& out, const PlayerEspionage::CounterYield& row) {
+    Write(out, current_version);
+    WriteYieldType(out, row.yield);
+    Write(out, row.amount);
+    return Write(out, row.divisor);
+}
+
+// Linux XP2 RVA 0x2af03f0
+In& PlayerSpyStream::ReadCounterYield(In& in, PlayerEspionage::CounterYield& row) {
+    (void)take(in);
+    ReadYieldType(in, row.yield);
+    Read(in, row.amount);
+    return Read(in, row.divisor);
+}
+
+// Linux XP2 RVA 0x2af0440
+Out& PlayerSpyStream::WriteTargetYield(Out& out, const PlayerEspionage::TargetYield& row) {
+    Write(out, current_version);
+    WriteYieldType(out, row.yield);
+    return Write(out, row.percent);
+}
+
+// Linux XP2 RVA 0x2af0480
+In& PlayerSpyStream::ReadTargetYield(In& in, PlayerEspionage::TargetYield& row) {
+    (void)take(in);
+    ReadYieldType(in, row.yield);
+    return Read(in, row.percent);
+}
+
+// Linux XP2 RVA 0x2af04c0
+Out& PlayerSpyStream::WriteEspionage(Out& out) const {
+    Write(out, current_version);
+    Write(out, state.capacity);
+    write_rows(out, captivity.spies, [&](const auto& row) { WriteCaptured(out, row); });
+    write_rows(out, state.off_map, [&](const auto& row) { WriteOffMap(out, row); });
+    write_rows(out, state.sources, [&](const auto& row) { WriteSource(out, row); });
+    Write(out, state.global_offense);
+    Write(out, state.global_defense);
+    Write(out, state.extra_boosts);
+    write_rows(out, state.history, [&](const auto& row) { WriteMission(out, row); });
+    write_rows(out, state.counter_yields, [&](const auto& row) { WriteCounterYield(out, row); });
+    write_rows(out, state.target_yields, [&](const auto& row) { WriteTargetYield(out, row); });
+    return out;
+}
+
+// Linux XP2 RVA 0x2af0580
+In& PlayerSpyStream::ReadEspionage(In& in) const {
+    const auto version = take(in);
+    Read(in, state.capacity);
+    read_rows(in, captivity.spies, [&](auto& row) { ReadCaptured(in, row); });
+    // Missing vectors use themselves as the fallback. Only present lists clear.
+    if (version >= 3) read_rows(in, state.off_map, [&](auto& row) { ReadOffMap(in, row); });
+    if (version >= 4) read_rows(in, state.sources, [&](auto& row) { ReadSource(in, row); });
+    state.global_offense = version >= 2 ? take(in) : 0;
+    state.global_defense = version >= 2 ? take(in) : 0;
+    state.extra_boosts = version >= 6 ? take(in) : 0;
+    if (version >= 10) read_rows(in, state.history, [&](auto& row) { ReadMission(in, row); });
+    if (version >= 16) read_rows(in, state.counter_yields, [&](auto& row) { ReadCounterYield(in, row); });
+    if (version >= 17) read_rows(in, state.target_yields, [&](auto& row) { ReadTargetYield(in, row); });
+    return in;
+}
+
+} // namespace c6::initialization

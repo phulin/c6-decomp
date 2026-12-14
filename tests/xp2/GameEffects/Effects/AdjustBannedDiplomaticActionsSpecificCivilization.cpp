@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustBannedDiplomaticActionsSpecificCivilization.hpp"
+
+// XP2 test 0x23cdf70 AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName
+// XP2 test 0x23cdf80 AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo
+// XP2 test 0x24374d0 AdjustBannedDiplomaticActionsSpecificCivilization::~AdjustBannedDiplomaticActionsSpecificCivilization
+// XP2 test 0x25e6f10 AdjustBannedDiplomaticActionsSpecificCivilization::AdjustBannedDiplomaticActionsSpecificCivilization

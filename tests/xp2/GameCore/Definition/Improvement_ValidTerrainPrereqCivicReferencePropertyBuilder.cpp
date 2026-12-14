@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/Improvement_ValidTerrainPrereqCivicReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2298f30 Improvement_ValidTerrainPrereqCivicReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2298f40 Improvement_ValidTerrainPrereqCivicReferencePropertyBuilder::AssignProperty

@@ -1,45 +1,45 @@
 rva	implementation	test	status	limits
-0x23a9610	c6::relocation_commands::AdjustUnitParadropAbility::Initialize	tests/relocation_commands.cpp modifiers	implemented	Supplied decoded CanDrop boolean.
-0x23a9670	c6::relocation_commands::AdjustUnitParadropAbility::Apply	tests/relocation_commands.cpp modifiers	implemented	-
-0x23a9690	c6::relocation_commands::AdjustUnitParadropAbility::Remove	tests/relocation_commands.cpp modifiers	implemented	-
-0x23d8230	c6::relocation_commands::AdjustUnitJumpAbility::Initialize	tests/relocation_commands.cpp modifiers	implemented	Supplied decoded Range in Q8.
-0x23d82b0	c6::relocation_commands::AdjustUnitJumpAbility::Apply	tests/relocation_commands.cpp modifiers	implemented	-
-0x23d82d0	c6::relocation_commands::AdjustUnitJumpAbility::Remove	tests/relocation_commands.cpp modifiers	implemented	-
-0x2429000	c6::movement::MovementModifiers::SetCanParadrop	tests/relocation_commands.cpp modifiers	implemented	-
-0x242cf70	c6::movement::MovementModifiers::SetJumpRange	tests/relocation_commands.cpp modifiers	implemented	-
-0x2702c70	c6::movement::MovementModifiers::CanParadrop	tests/relocation_commands.cpp modifiers	implemented	-
-0x2bee9c0	c6::relocation_commands::State::CanDropOnLocation	tests/relocation_commands.cpp drop_locations	implemented	Live layered occupancy. Only the first resident influences the result.
-0x2c41520	c6::relocation_commands::State::SetLandUnit	tests/relocation_commands.cpp placement, live_placement, starts	implemented	Shared UnitPlacement::Set for options 1 and 5. Live grants, sight and discovery. Supply validation and rule subscribers.
-0x2d7d350	c6::relocation_commands::Airlift::GetCommandType	tests/relocation_commands.cpp requests	implemented	-
-0x2d7d370	c6::relocation_commands::Airlift::Airlift	tests/relocation_commands.cpp requests	implemented	-
-0x2d7d390	c6::relocation_commands::Airlift::CanStart	tests/relocation_commands.cpp gates, lift_targets	implemented	Ordered building prerequisites and player records. Placement rules supplied.
-0x2d7dac0	c6::relocation_commands::Airlift::IsValidAirliftLocation	tests/relocation_commands.cpp airfields	implemented	Live district and improvement views, supplied property and city bindings.
-0x2d7dbc0	c6::relocation_commands::Airlift::Start	tests/relocation_commands.cpp starts, rejected	implemented	Live actor, movement and supplied placement.
-0x2d7de10	c6::relocation_commands::Airlift::MakeRequests	tests/relocation_commands.cpp requests	implemented	Registered location factory.
-0x2d7dea0	c6::relocation_commands::Airlift::MakeParameters	tests/relocation_commands.cpp requests	implemented	-
-0x2d7e000	c6::relocation_commands::Airlift::InspectDistrictTarget	tests/relocation_commands.cpp lift_targets	implemented	Supplied placement and map queries.
-0x2d7e1d0	c6::relocation_commands::Airlift::InspectImprovementTarget	tests/relocation_commands.cpp lift_targets	implemented	Supplied placement and map queries.
-0x2d7e3a0	c6::relocation_commands::Airlift::InspectSite	tests/relocation_commands.cpp airfields	implemented	Live district and improvement views, supplied property and city bindings.
-0x2d8a9d0	c6::relocation_commands::Jump::GetCommandType	tests/relocation_commands.cpp requests	implemented	-
-0x2d8a9f0	c6::relocation_commands::Jump::Jump	tests/relocation_commands.cpp requests	implemented	-
-0x2d8aa10	c6::relocation_commands::Jump::CanStart	tests/relocation_commands.cpp gates, drop_targets	implemented	Conditional handler. Visibility, validation and ZOC supplied.
-0x2d8ae40	c6::relocation_commands::Jump::Start	tests/relocation_commands.cpp starts, rejected	implemented	Live actor, movement and supplied placement. Existing partial formation split and caller refresh.
-0x2d8b090	c6::relocation_commands::Jump::MakeRequests	tests/relocation_commands.cpp requests	implemented	XP2 requests Priority Target. Requires its location factory.
-0x2d8b120	c6::relocation_commands::Jump::MakeParameters	tests/relocation_commands.cpp requests	implemented	-
-0x2d8b280	c6::relocation_commands::Jump::InspectTarget	tests/relocation_commands.cpp drop_targets	implemented	Supplied placement and map queries.
-0x2d8b370	c6::movement::MovementModifiers::GetJumpRange	tests/relocation_commands.cpp modifiers	implemented	-
-0x2d8d0b0	c6::relocation_commands::Paradrop::GetCommandType	tests/relocation_commands.cpp requests	implemented	-
-0x2d8d0d0	c6::relocation_commands::Paradrop::Paradrop	tests/relocation_commands.cpp requests	implemented	-
-0x2d8d0f0	c6::relocation_commands::Paradrop::CanStart	tests/relocation_commands.cpp gates, drop_targets	implemented	Nonnegative global ranges. Visibility, validation and ZOC supplied.
-0x2d8d620	c6::relocation_commands::Paradrop::IsDepartingFromAirfield	tests/relocation_commands.cpp airfields	implemented	Owner airfields, improvement definitions and occupation.
-0x2d8d6d0	c6::relocation_commands::Paradrop::Start	tests/relocation_commands.cpp starts, rejected	implemented	Live actor, movement and supplied placement. Existing partial formation split and caller refresh.
-0x2d8d960	c6::relocation_commands::Paradrop::MakeRequests	tests/relocation_commands.cpp requests	implemented	XP2 requests Priority Target. Requires its location factory.
-0x2d8d9f0	c6::relocation_commands::Paradrop::MakeParameters	tests/relocation_commands.cpp requests	implemented	-
-0x2d8db50	c6::relocation_commands::Paradrop::InspectTarget	tests/relocation_commands.cpp drop_targets	implemented	Supplied placement and map queries.
-0x2d8dd20	c6::relocation_commands::Paradrop::InspectAirfield	tests/relocation_commands.cpp airfields	implemented	Owner airfields, improvement definitions and occupation.
-0x2d7d290	c6::relocation_commands::Airlift::Register	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d7d310	c6::relocation_commands::Airlift::Create	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d8a910	c6::relocation_commands::Jump::Register	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d8a990	c6::relocation_commands::Jump::Create	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d8cff0	c6::relocation_commands::Paradrop::Register	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d8d070	c6::relocation_commands::Paradrop::Create	tests/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x23a9610	c6::relocation_commands::AdjustUnitParadropAbility::Initialize	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	Supplied decoded CanDrop boolean.
+0x23a9670	c6::relocation_commands::AdjustUnitParadropAbility::Apply	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	-
+0x23a9690	c6::relocation_commands::AdjustUnitParadropAbility::Remove	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	-
+0x23d8230	c6::relocation_commands::AdjustUnitJumpAbility::Initialize	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	Supplied decoded Range in Q8.
+0x23d82b0	c6::relocation_commands::AdjustUnitJumpAbility::Apply	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	-
+0x23d82d0	c6::relocation_commands::AdjustUnitJumpAbility::Remove	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	-
+0x2429000	c6::movement::MovementModifiers::SetCanParadrop	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	-
+0x242cf70	c6::movement::MovementModifiers::SetJumpRange	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	-
+0x2702c70	c6::movement::MovementModifiers::CanParadrop	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	-
+0x2bee9c0	c6::relocation_commands::State::CanDropOnLocation	tests/c6/relocation_commands/relocation_commands.cpp drop_locations	implemented	Live layered occupancy. Only the first resident influences the result.
+0x2c41520	c6::relocation_commands::State::SetLandUnit	tests/c6/relocation_commands/relocation_commands.cpp placement, live_placement, starts	implemented	Shared UnitPlacement::Set for options 1 and 5. Live grants, sight and discovery. Supply validation and rule subscribers.
+0x2d7d350	c6::relocation_commands::Airlift::GetCommandType	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d7d370	c6::relocation_commands::Airlift::Airlift	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d7d390	c6::relocation_commands::Airlift::CanStart	tests/c6/relocation_commands/relocation_commands.cpp gates, lift_targets	implemented	Ordered building prerequisites and player records. Placement rules supplied.
+0x2d7dac0	c6::relocation_commands::Airlift::IsValidAirliftLocation	tests/c6/relocation_commands/relocation_commands.cpp airfields	implemented	Live district and improvement views, supplied property and city bindings.
+0x2d7dbc0	c6::relocation_commands::Airlift::Start	tests/c6/relocation_commands/relocation_commands.cpp starts, rejected	implemented	Live actor, movement and supplied placement.
+0x2d7de10	c6::relocation_commands::Airlift::MakeRequests	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	Registered location factory.
+0x2d7dea0	c6::relocation_commands::Airlift::MakeParameters	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d7e000	c6::relocation_commands::Airlift::InspectDistrictTarget	tests/c6/relocation_commands/relocation_commands.cpp lift_targets	implemented	Supplied placement and map queries.
+0x2d7e1d0	c6::relocation_commands::Airlift::InspectImprovementTarget	tests/c6/relocation_commands/relocation_commands.cpp lift_targets	implemented	Supplied placement and map queries.
+0x2d7e3a0	c6::relocation_commands::Airlift::InspectSite	tests/c6/relocation_commands/relocation_commands.cpp airfields	implemented	Live district and improvement views, supplied property and city bindings.
+0x2d8a9d0	c6::relocation_commands::Jump::GetCommandType	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d8a9f0	c6::relocation_commands::Jump::Jump	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d8aa10	c6::relocation_commands::Jump::CanStart	tests/c6/relocation_commands/relocation_commands.cpp gates, drop_targets	implemented	Conditional handler. Visibility, validation and ZOC supplied.
+0x2d8ae40	c6::relocation_commands::Jump::Start	tests/c6/relocation_commands/relocation_commands.cpp starts, rejected	implemented	Live actor, movement and supplied placement. Existing partial formation split and caller refresh.
+0x2d8b090	c6::relocation_commands::Jump::MakeRequests	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	XP2 requests Priority Target. Requires its location factory.
+0x2d8b120	c6::relocation_commands::Jump::MakeParameters	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d8b280	c6::relocation_commands::Jump::InspectTarget	tests/c6/relocation_commands/relocation_commands.cpp drop_targets	implemented	Supplied placement and map queries.
+0x2d8b370	c6::movement::MovementModifiers::GetJumpRange	tests/c6/relocation_commands/relocation_commands.cpp modifiers	implemented	-
+0x2d8d0b0	c6::relocation_commands::Paradrop::GetCommandType	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d8d0d0	c6::relocation_commands::Paradrop::Paradrop	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d8d0f0	c6::relocation_commands::Paradrop::CanStart	tests/c6/relocation_commands/relocation_commands.cpp gates, drop_targets	implemented	Nonnegative global ranges. Visibility, validation and ZOC supplied.
+0x2d8d620	c6::relocation_commands::Paradrop::IsDepartingFromAirfield	tests/c6/relocation_commands/relocation_commands.cpp airfields	implemented	Owner airfields, improvement definitions and occupation.
+0x2d8d6d0	c6::relocation_commands::Paradrop::Start	tests/c6/relocation_commands/relocation_commands.cpp starts, rejected	implemented	Live actor, movement and supplied placement. Existing partial formation split and caller refresh.
+0x2d8d960	c6::relocation_commands::Paradrop::MakeRequests	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	XP2 requests Priority Target. Requires its location factory.
+0x2d8d9f0	c6::relocation_commands::Paradrop::MakeParameters	tests/c6/relocation_commands/relocation_commands.cpp requests	implemented	-
+0x2d8db50	c6::relocation_commands::Paradrop::InspectTarget	tests/c6/relocation_commands/relocation_commands.cpp drop_targets	implemented	Supplied placement and map queries.
+0x2d8dd20	c6::relocation_commands::Paradrop::InspectAirfield	tests/c6/relocation_commands/relocation_commands.cpp airfields	implemented	Owner airfields, improvement definitions and occupation.
+0x2d7d290	c6::relocation_commands::Airlift::Register	tests/c6/relocation_commands/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d7d310	c6::relocation_commands::Airlift::Create	tests/c6/relocation_commands/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8a910	c6::relocation_commands::Jump::Register	tests/c6/relocation_commands/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8a990	c6::relocation_commands::Jump::Create	tests/c6/relocation_commands/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8cff0	c6::relocation_commands::Paradrop::Register	tests/c6/relocation_commands/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8d070	c6::relocation_commands::Paradrop::Create	tests/c6/relocation_commands/relocation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.

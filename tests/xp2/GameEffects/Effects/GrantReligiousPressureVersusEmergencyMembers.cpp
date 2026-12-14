@@ -1,0 +1,7 @@
+#include "xp2/GameEffects/Effects/GrantReligiousPressureVersusEmergencyMembers.hpp"
+
+// XP2 test 0x23ae5d0 GrantReligiousPressureVersusEmergencyMembers::GetTypeName
+// XP2 test 0x23ae5e0 GrantReligiousPressureVersusEmergencyMembers::GetTypeInfo
+// XP2 test 0x2436d70 GrantReligiousPressureVersusEmergencyMembers::~GrantReligiousPressureVersusEmergencyMembers
+// XP2 test 0x2436da0 GrantReligiousPressureVersusEmergencyMembers::~GrantReligiousPressureVersusEmergencyMembers
+// XP2 test 0x25a1a10 GrantReligiousPressureVersusEmergencyMembers::GrantReligiousPressureVersusEmergencyMembers

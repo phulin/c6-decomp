@@ -1,296 +1,296 @@
 rva	implementation	test	status	limits
-0x1fe53a0	c6::GameAttribute::Value	tests/research.cpp CheckScienceYield	implemented	-
-0x1fe7290	c6::TrackedValue::Value	tests/research.cpp CheckScienceYield	implemented	Upper then lower Q8 limits.
-0x2036610	c6::civics::PlayerCulture::GetTurnsLeft	tests/civics.cpp CheckQueueAndForecast	implemented	Specific civic using supplied culture sources.
-0x203b960	c6::civics::PlayerCulture::EditCivicQueue	tests/civics.cpp CheckCultureInitialization	implemented	Returns the live queue, without archive tracking.
-0x203f060	c6::civics::PlayerCulture::GetStaycationers	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
-0x20de340	c6::civics::PlayerCulture::IsDominantOver	tests/civics.cpp CheckDominance, CheckActivation	implemented	-
-0x21895d0	c6::research::PlayerTechs::GetTurnsLeft	tests/research.cpp CheckTurnsLeft	implemented	Specific technology using supplied science sources.
-0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/policies.cpp ArchivedChoices	implemented	-
-0x2343a00	c6::civics::AddCultureBombTrigger::Initialize	tests/civics.cpp CheckCultureBombEffects	implemented	Resolved building, district, improvement and CaptureOwnedTerritory arguments.
-0x2343b30	c6::civics::AddCultureBombTrigger::Apply	tests/civics.cpp CheckCultureBombEffects	implemented	First non-sentinel type wins.
-0x2343ba0	c6::civics::AddCultureBombTrigger::Remove	tests/civics.cpp CheckCultureBombEffects	implemented	-
-0x2343bb0	c6::civics::AddCultureBombTrigger::SupportsRemove	tests/civics.cpp CheckCultureBombEffects	implemented	-
-0x234cec0	c6::policies::AdjustGovernmentSlotType::Initialize	tests/policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
-0x234cf30	c6::policies::AdjustGovernmentSlotType::Apply	tests/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x234cf50	c6::policies::AdjustGovernmentSlotType::Remove	tests/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x23aee10	c6::policies::ReplaceGovernmentSlotType::Initialize	tests/policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
-0x23aeef0	c6::policies::ReplaceGovernmentSlotType::Apply	tests/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x23aef20	c6::policies::ReplaceGovernmentSlotType::Remove	tests/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x23d0a50	c6::policies::AdjustGovernmentSlots::Initialize	tests/policies.cpp GovernmentModifiers	implemented	Resolved argument processor output supplied. Assumes aligned slot types and amounts.
-0x23d0bf0	c6::policies::AdjustGovernmentSlots::Apply	tests/policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
-0x23d0cb0	c6::policies::AdjustGovernmentSlots::Remove	tests/policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
-0x23d8ae0	c6::civics::AllDistrictsCultureBomb::Initialize	tests/civics.cpp CheckCultureBombEffects	implemented	No arguments read.
-0x23d8b00	c6::civics::AllDistrictsCultureBomb::Apply	tests/civics.cpp CheckCultureBombEffects	implemented	Supply district definitions with internal and city center flags.
-0x23d8b80	c6::civics::AllDistrictsCultureBomb::Remove	tests/civics.cpp CheckCultureBombEffects	implemented	Reads current definition flags and removes one true trigger per eligible type.
-0x2420870	c6::civics::PlayerCulture::ChangeModifiedBoost	tests/civics.cpp CheckBoosts	implemented	-
-0x2420a90	c6::civics::PlayerCulture::SetCultureBombConvertsCity	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x24211f0	c6::civics::PlayerCulture::ChangeFreeCivicBoostWonderEra	tests/civics.cpp CheckCultureModifiers	implemented	Counter only. Wonder completion dispatch remains external.
-0x2421540	c6::civics::PlayerCulture::SetAlwaysFullReligiousTourism	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2421570	c6::civics::PlayerCulture::SetAutoThemedBuilding	tests/tourism.cpp work_modifiers	implemented	-
-0x24217c0	c6::civics::PlayerCulture::ChangeOtherGovernmentIntoleranceMultiplier	tests/civics.cpp CheckCultureModifiers	implemented	Whole delta converted to Q8.
-0x2421810	c6::civics::PlayerCulture::ChangeOtherGovernmentIntoleranceModifier	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2421950	c6::civics::PlayerCulture::ChangeReligiousTourismReduction	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2421b70	c6::civics::PlayerCulture::ChangeExtraTradeRouteTourismModifier	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2422400	c6::research::PlayerTechs::ChangeModifiedBoost	tests/research.cpp CheckGrantEffects	implemented	-
-0x242ae70	c6::civics::PlayerCulture::ChangeAllGreatWorksTourismReplacement	tests/tourism.cpp work_modifiers	implemented	-
-0x242aea0	c6::civics::PlayerCulture::ChangeAllGreatWorksYieldReplacement	tests/tourism.cpp work_modifiers	implemented	-
-0x242b050	c6::civics::PlayerCulture::ChangeAutoThemedWondersWithXSlots	tests/tourism.cpp work_modifiers	implemented	-
-0x242b070	c6::civics::PlayerCulture::ChangeAutoThemedBuildingsWithXSlots	tests/tourism.cpp work_modifiers	implemented	-
-0x242c550	c6::civics::PlayerCulture::ChangeOverallTourismReduction	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x27cb400	c6::civics::PlayerCulture::GetLifetimeCulture	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
-0x27cb420	c6::civics::PlayerCulture::IsInAnarchy	tests/civics.cpp CheckActivation	implemented	-
-0x27cb430	c6::civics::PlayerCulture::GetExtraTradeRouteTourismModifier	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x27cb520	c6::civics::PlayerCulture::GetTouristsFrom	tests/civics.cpp CheckTouristFlows	implemented	-
-0x27cb540	c6::civics::PlayerCulture::GetTurnsUntilDominant	tests/civics.cpp CheckDominance	implemented	-
-0x27cb5b0	c6::civics::PlayerCulture::CivicCompletedThisTurn	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
-0x27cb5c0	c6::civics::PlayerCulture::GetCivicCompletedThisTurn	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
-0x27cb5d0	c6::civics::PlayerCulture::GovernmentChangeConsidered	tests/civics.cpp CheckStateQueries, CheckProgress	implemented	-
-0x27cb5e0	c6::civics::PlayerCulture::GetAutoThemedBuilding	tests/tourism.cpp work_modifiers	implemented	-
-0x2842870	c6::research::GameTechs::HasBoost	tests/research.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
-0x28428c0	c6::civics::GameCulture::HasBoost	tests/civics.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
-0x2842910	c6::civics::PlayerCulture::CanTriggerThisBoost	tests/civics.cpp CheckBoosts	implemented	Resolved object prerequisite pairs. Bound parent districts supply specialty availability, otherwise use the supplied count.
-0x2842cd0	c6::research::GameTechs::GetBoostValue, c6::civics::GameCulture::GetBoostValue	tests/research.cpp CheckGrantEffects, CheckBoosts, tests/civics.cpp CheckBoosts	implemented	Mixed rows require the linked civic graph. Absent references use -1.
-0x2869c00	c6::civics::PlayerCulture::GetAutoThemedWondersWithXSlots	tests/tourism.cpp work_modifiers	implemented	-
-0x2869c10	c6::civics::PlayerCulture::GetAutoThemedBuildingsWithXSlots	tests/tourism.cpp work_modifiers	implemented	-
-0x2869d60	c6::civics::PlayerCulture::GetAllGreatWorksYieldReplacement	tests/tourism.cpp work_modifiers	implemented	-
-0x2978310	c6::civics::GameCulture::HasCivic	tests/civics.cpp CheckGraph	implemented	-
-0x2978330	c6::civics::GameCulture::GetCivicNode	tests/civics.cpp CheckGraph	implemented	-
-0x29783d0	c6::civics::GameCulture::GetCivicCost	tests/civics.cpp CheckGraph	implemented	Requires resolved era references and a supported speed.
-0x29785a0	c6::civics::GameCulture::GetCivicPrerequisites	tests/civics.cpp CheckGraph	implemented	Empty range for missing node.
-0x2a2d160	c6::research::GameTechs::HasTech	tests/research.cpp CheckGraphAndCosts	implemented	-
-0x2a2d180	c6::research::GameTechs::GetTechNode	tests/research.cpp CheckGraphAndCosts	implemented	-
-0x2a2d210	c6::research::GameTechs::GetTechCost	tests/research.cpp CheckGraphAndCosts	implemented	Requires resolved era references and a supported speed.
-0x2a2d3e0	c6::research::GameTechs::GetTechPrerequisites	tests/research.cpp CheckGraphAndCosts	implemented	Empty range for missing node.
-0x2a6f5e0	c6::civics::PlayerCulture::Reset	tests/civics.cpp CheckPlayerReset	implemented	Separate policy storage. Supply tier rows and ordered great work type indexes. Existing ban prefix survives.
-0x2a71d60	c6::civics::PlayerCulture::Initialize	tests/civics.cpp CheckCultureInitialization	implemented	Live player and separate policy state. Archive ID retained without sync machinery.
-0x2a71e00	c6::civics::PlayerCulture::Uninitialize	tests/civics.cpp CheckCultureInitialization	implemented	-
-0x2a71e10	c6::civics::PlayerCulture::DoCulture	tests/civics.cpp CheckActivation, CheckProgress	implemented	CultureTurn path. Ordered major and policy state supplied. Integer overload retains only civic progress and flags.
-0x2a72100	c6::policies::PlayerPolicies::SetCurrentGovernment	tests/policies.cpp ArchivedChoices, Rebuilding, tests/civics_commands.cpp reports	implemented	Player-bound signals, reports and notifications supplied.
-0x2a723d0	c6::civics::PlayerCulture::GetCultureYield	tests/civics.cpp CheckCultureYield	implemented	-
-0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/civics.cpp CheckQueueAndForecast, CheckActivation	implemented	-
-0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/civics.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
-0x2a725c0	c6::civics::PlayerCulture::RecordTourism	tests/civics.cpp CheckLocations	implemented	Live cities and park manager or supplied recording callbacks. See also tests/parks.cpp park_tourism.
-0x2a726a0	c6::civics::PlayerCulture::ApplyTourism	tests/civics.cpp CheckTouristFlows	implemented	Resolved alliance amount and contacts. The unused religion read is omitted.
-0x2a727f0	c6::civics::PlayerCulture::DistributeTourists	tests/civics.cpp CheckLocations	implemented	Alive major span. Each anonymous count represented by an optional integer.
-0x2a72a70	c6::civics::PlayerCulture::CheckForDominance	tests/civics.cpp CheckDominance	implemented	Victory status and notification handlers supplied. Localized text omitted.
-0x2a73080	c6::civics::PlayerCulture::GetTouristsTo	tests/civics.cpp CheckLocations	implemented	-
-0x2a73140	c6::policies::PlayerPolicies::ObsoletePolicies	tests/policies.cpp Eligibility, ArchivedChoices, tests/civics.cpp CheckActivation	implemented	Player-bound signal and report recipients.
-0x2a734c0	c6::civics::PlayerCulture::CheckGovernmentNotifications	tests/civics.cpp CheckActivation	implemented	Notification recipients supplied.
-0x2a73530	c6::policies::PlayerPolicies::IsPolicyActive	tests/policies.cpp Assignments	implemented	-
-0x2a73570	c6::policies::PlayerPolicies::IsPolicyObsolete	tests/policies.cpp ArchivedChoices, Eligibility	implemented	Great person class availability supplied.
-0x2a73680	c6::policies::PlayerPolicies::SetPolicyActive	tests/policies.cpp Eligibility, Assignments	implemented	-
-0x2a736c0	c6::civics::PlayerCulture::DoEndTurn	tests/civics.cpp CheckProgress	implemented	-
-0x2a736e0	c6::civics::PlayerCulture::CalculateCultureYield	tests/civics.cpp CheckCultureYield	implemented	City, religion, influence, diplomacy and great person values resolved. Localized breakdown omitted.
-0x2a73ba0	c6::civics::PlayerCulture::SetCultureRateChange	tests/civics.cpp CheckCultureYield	implemented	Player-bound synchronous observer.
-0x2a73c00	c6::civics::PlayerCulture::IsProgressingCivic	tests/civics.cpp CheckQueueAndForecast, CheckBoosts	implemented	-
-0x2a73c40	c6::civics::PlayerCulture::GetTurnsLeftOnCurrentCivic	tests/civics.cpp CheckQueueAndForecast	implemented	-
-0x2a73c60	c6::civics::PlayerCulture::GetTurnsLeft	tests/civics.cpp CheckQueueAndForecast	implemented	-
-0x2a73d00	c6::civics::PlayerCulture::GetCultureCost	tests/civics.cpp CheckQueueAndForecast	implemented	-
-0x2a73d20	c6::civics::PlayerCulture::GetCulturalProgress	tests/civics.cpp CheckProgress	implemented	-
-0x2a73d90	c6::civics::PlayerCulture::EstimateTurnsTo	tests/civics.cpp CheckQueueAndForecast	implemented	Final culture yield supplied. Cyclic graphs rejected locally.
-0x2a73e70	c6::civics::PlayerCulture::HasCivic	tests/civics.cpp CheckOwnership	implemented	-
-0x2a73ed0	c6::civics::PlayerCulture::SetProgressingCivic	tests/civics.cpp CheckQueueReports, tests/player_operations.cpp choices	implemented	Synchronous player observer supplied.
-0x2a74130	c6::civics::PlayerCulture::SetProgressingCivic	tests/civics.cpp CheckQueueReports, tests/player_operations.cpp choices	implemented	Synchronous player observer supplied.
-0x2a743f0	c6::policies::PlayerPolicies::CanChangeGovernment	tests/policies.cpp ArchivedChoices	implemented	-
-0x2a74440	c6::policies::PlayerPolicies::IsGovernmentUnlocked	tests/policies.cpp Eligibility	implemented	-
-0x2a74490	c6::policies::PlayerPolicies::CanChangeGovernmentAtAll	tests/policies.cpp Eligibility	implemented	-
-0x2a74500	c6::policies::PlayerPolicies::GetAppropriatePreviousGovernmentPolicy	tests/policies.cpp Rebuilding	implemented	-
-0x2a745e0	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/policies.cpp HistoryOrdering, Rebuilding	implemented	-
-0x2a746a0	c6::policies::PlayerPolicies::ClearPolicies	tests/policies.cpp Assignments, Rebuilding, tests/civics_commands.cpp reports	implemented	Player-bound policy signals and report sink supplied.
-0x2a74880	c6::policies::PlayerPolicies::SetPolicyChangeMade	tests/policies.cpp Assignments	implemented	Current turn supplied.
-0x2a748d0	c6::policies::PlayerPolicies::GetAnarchyTurns	tests/policies.cpp Rebuilding	implemented	-
-0x2a74900	c6::policies::PlayerPolicies::PlaceInAnarchy	tests/policies.cpp Rebuilding	implemented	Current turn supplied.
-0x2a74960	c6::policies::PlayerPolicies::BuildSlots	tests/policies.cpp Rebuilding, ArchivedChoices	implemented	Resolved slot changes and synchronous observer supplied.
-0x2a74d40	c6::policies::PlayerPolicies::AddPolicySlot	tests/policies.cpp SlotTypes	implemented	-
-0x2a74d70	c6::policies::PlayerPolicies::RemovePolicySlot	tests/policies.cpp SlotTypes	implemented	-
-0x2a74de0	c6::policies::PlayerPolicies::GetNumPolicySlotsOpen	tests/policies.cpp Assignments, Rebuilding	implemented	-
-0x2a74e40	c6::policies::PlayerPolicies::CanPolicyBeSlotted	tests/policies.cpp Eligibility	implemented	Player era, age flags and dark policy override supplied.
-0x2a75120	c6::policies::PlayerPolicies::GetNumPolicySlots	tests/policies.cpp Assignments, Rebuilding	implemented	-
-0x2a75150	c6::policies::PlayerPolicies::GetNumPolicySlotsSpecificType	tests/policies.cpp Assignments, Rebuilding	implemented	-
-0x2a751b0	c6::policies::PlayerPolicies::SetModifiedPolicySlot	tests/policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a75230	c6::civics::PlayerCulture::SetCivicCompletedThisTurn	tests/civics.cpp CheckPlayerReset	implemented	Player-bound report sink supplied.
-0x2a75290	c6::policies::PlayerPolicies::RemoveModifiedPolicySlot	tests/policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a75370	c6::policies::PlayerPolicies::SetReplacedPolicySlot	tests/policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a753e0	c6::policies::PlayerPolicies::RemoveReplacedPolicySlot	tests/policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a754b0	c6::policies::PlayerPolicies::CanFillAllPolicySlots	tests/policies.cpp Assignments	implemented	-
-0x2a756a0	c6::policies::detail::SlotFillBuffer::SlotFillBuffer	tests/policies.cpp FillStorage	implemented	-
-0x2a756f0	c6::policies::PlayerPolicies::GetNumPoliciesUnlockedOfType	tests/policies.cpp Assignments	implemented	-
-0x2a75790	c6::policies::detail::SlotFillBuffer::PushBack	tests/policies.cpp FillStorage	implemented	-
-0x2a757c0	c6::policies::detail::SlotFillBuffer::begin	tests/policies.cpp FillStorage	implemented	-
-0x2a757d0	c6::policies::detail::SlotFillBuffer::end	tests/policies.cpp FillStorage	implemented	-
-0x2a757f0	c6::policies::PlayerPolicies::SetGovernmentTypeSlotModifier	tests/policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
-0x2a758f0	c6::policies::PlayerPolicies::RemoveGovernmentTypeSlotModifier	tests/policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
-0x2a759d0	c6::policies::PlayerPolicies::IsPolicyUnlocked	tests/policies.cpp Eligibility	implemented	Resolved prerequisites and start era supplied.
-0x2a75b20	c6::policies::PlayerPolicies::HasPolicy	tests/policies.cpp Eligibility	implemented	-
-0x2a75b60	c6::policies::PlayerPolicies::HasGovernment	tests/policies.cpp Eligibility	implemented	-
-0x2a75bc0	c6::policies::PlayerPolicies::UnlockPolicy	tests/policies.cpp Eligibility	implemented	-
-0x2a75c10	c6::policies::PlayerPolicies::LockPolicy	tests/policies.cpp Eligibility	implemented	-
-0x2a75c60	c6::policies::PlayerPolicies::UnlockGovernment	tests/policies.cpp Eligibility	implemented	-
-0x2a75cb0	c6::policies::PlayerPolicies::GetPolicyToUnlock	tests/policies.cpp BuildingLegacy	implemented	Resolved building tier and government policies supplied.
-0x2a75dd0	c6::policies::PlayerPolicies::GetNumPoliciesUnlocked	tests/policies.cpp Eligibility	implemented	-
-0x2a75e30	c6::policies::PlayerPolicies::GetNumPoliciesEnacted	tests/policies.cpp ArchivedChoices	implemented	-
-0x2a75e80	c6::policies::PlayerPolicies::GetNumPoliciesEnactedSpecificType	tests/policies.cpp Assignments	implemented	-
-0x2a75f10	c6::policies::PlayerPolicies::GetEnactPolicyCost	tests/policies.cpp Assignments	implemented	-
-0x2a75f20	c6::policies::PlayerPolicies::GetSlotPolicy	tests/policies.cpp Assignments	implemented	-
-0x2a75f60	c6::policies::PlayerPolicies::GetSlotType	tests/policies.cpp Assignments, tests/civics_commands.cpp reports	implemented	Rejects negative slots safely.
-0x2a75fa0	c6::policies::PlayerPolicies::CanSlotPolicy	tests/policies.cpp Assignments, ArchivedChoices	implemented	Rejects invalid slot indices locally.
-0x2a76080	c6::policies::PlayerPolicies::IsPolicyBanned	tests/policies.cpp Assignments	implemented	-
-0x2a760c0	c6::policies::PlayerPolicies::SlotPolicy	tests/policies.cpp Assignments, ArchivedChoices, tests/civics_commands.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects invalid slots safely.
-0x2a761f0	c6::policies::PlayerPolicies::SetPolicyEnacted	tests/policies.cpp Assignments, tests/civics_commands.cpp reports	implemented	-
-0x2a76230	c6::policies::PlayerPolicies::ClearPolicySlot	tests/policies.cpp Assignments, tests/civics_commands.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects negative slots safely.
-0x2a76320	c6::policies::PlayerPolicies::HasPolicyBeenEnacted	tests/policies.cpp ArchivedChoices, Assignments	implemented	-
-0x2a76360	c6::policies::PlayerPolicies::SetPolicyBanned	tests/policies.cpp Assignments	implemented	-
-0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/civics.cpp CheckOwnership, CheckTeamCulture	implemented	Ordered alive majors and signal and cost handlers supplied.
-0x2a76710	c6::civics::PlayerCulture::HasBoostBeenTriggered	tests/civics.cpp CheckBoosts	implemented	-
-0x2a76770	c6::civics::PlayerCulture::TriggerBoost	tests/civics.cpp CheckBoosts, CheckTeamCulture, CheckCapturedCases	implemented	Positive cost. Signal and report handlers supplied. Localized text omitted.
-0x2a76d90	c6::civics::PlayerCulture::SetCulturalProgress	tests/civics.cpp CheckTouristFlows, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	TourismWorld resolves outgoing tourists, otherwise supplied count. Notification recipients external.
-0x2a77240	c6::civics::PlayerCulture::GetTotalTouristsFromMyCiv	tests/civics.cpp CheckTouristFlows	implemented	Alive major records and directed contacts supplied.
-0x2a77300	c6::civics::PlayerCulture::CanProgress	tests/civics.cpp CheckOwnership	implemented	-
-0x2a773d0	c6::civics::PlayerCulture::IsCivicRevealed	tests/civics.cpp CheckOwnership	implemented	-
-0x2a774c0	c6::civics::PlayerCulture::ChangeCurrentCulturalProgress	tests/civics.cpp CheckProgress	implemented	-
-0x2a77500	c6::civics::PlayerCulture::GetPercentCompleteAllCivics	tests/civics.cpp CheckOwnership	implemented	-
-0x2a77590	c6::civics::PlayerCulture::GetNumCivicsCompleted	tests/civics.cpp CheckOwnership	implemented	-
-0x2a77600	c6::civics::PlayerCulture::CanTriggerBoost	tests/civics.cpp CheckBoosts	implemented	Uses resolved requirements and supplied unique district count.
-0x2a776e0	c6::civics::PlayerCulture::ReverseBoost	tests/civics.cpp CheckBoosts	implemented	Requires a valid index.
-0x2a77740	c6::civics::PlayerCulture::GrantRandomBoostsByEra	tests/civics.cpp CheckDraws, CheckGrantEffects	implemented	Requires ordered era references and the gameplay RNG.
-0x2a779e0	c6::civics::PlayerCulture::GrantRandomBoostGoodyHut	tests/civics.cpp CheckDraws, CheckCapturedCases, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
-0x2a77cc0	c6::civics::PlayerCulture::GrantRandomCivics	tests/civics.cpp CheckDraws, CheckGrantEffects	implemented	Policy state, context, tourism and observers supplied by CultureTurn.
-0x2a77e50	c6::civics::PlayerCulture::SetNumFreeCivicBoostOnNewEra	tests/civics.cpp CheckDraws	implemented	Player era and gameplay RNG supplied.
-0x2a77ee0	c6::civics::PlayerCulture::MoreCivics	tests/civics.cpp CheckOwnership	implemented	-
-0x2a77f50	c6::civics::PlayerCulture::HasCivicsForUnit	tests/civics.cpp CheckCivicRequirements	implemented	Supply unit prerequisite names and ordered civic hashes.
-0x2a78150	c6::civics::PlayerCulture::HasCivicsForImprovement	tests/civics.cpp CheckCivicRequirements	implemented	Supply improvement prerequisite names and ordered civic hashes.
-0x2a784d0	c6::policies::PlayerPolicies::PolicyChangeMade	tests/policies.cpp Assignments	implemented	Current turn supplied.
-0x2a784f0	c6::policies::PlayerPolicies::GovernmentChangeMade	tests/policies.cpp ArchivedChoices	implemented	Current turn supplied.
-0x2a78750	c6::civics::PlayerCulture::AddBuildingCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x2a787a0	c6::civics::PlayerCulture::AddDistrictCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x2a787f0	c6::civics::PlayerCulture::AddImprovementCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x2a78840	c6::civics::PlayerCulture::RemoveBuildingCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x2a788e0	c6::civics::PlayerCulture::RemoveDistrictCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x2a78980	c6::civics::PlayerCulture::RemoveImprovementCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x2a78a20	c6::civics::PlayerCulture::IsBuildingCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x2a78aa0	c6::civics::PlayerCulture::IsDistrictCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	Uses PlayerDistrictProduction for district replacements.
-0x2a78b50	c6::civics::PlayerCulture::IsImprovementCultureBombTrigger	tests/builder.cpp effects	implemented	Shared ordered trigger list.
-0x2a78be0	c6::civics::PlayerCulture::ComputeTourismOn	tests/civics.cpp CheckTourismYield	implemented	Live or supplied city tourism. Resolved government, diplomatic, economic and religious queries.
-0x2a790d0	c6::civics::PlayerCulture::ChangeTourismOn	tests/civics.cpp CheckTourismYield, CheckTouristFlows, CheckActivation	implemented	-
-0x2a79140	c6::civics::PlayerCulture::RecomputeTourismOn	tests/civics.cpp CheckTouristFlows	implemented	-
-0x2a791b0	c6::civics::PlayerCulture::ComputeTouristsFrom	tests/civics.cpp CheckTouristFlows	implemented	-
-0x2a792e0	c6::civics::PlayerCulture::ComputeTurnsUntilDominant	tests/civics.cpp CheckDominance	implemented	-
-0x2a79360	c6::civics::PlayerCulture::GetTurnsUntilVictory	tests/civics.cpp CheckDominance	implemented	-
-0x2a79410	c6::civics::PlayerCulture::GetTourismModifier	tests/civics.cpp CheckLocations	implemented	-
-0x2a79430	c6::civics::PlayerCulture::ChangeTourismModifier	tests/civics.cpp CheckLocations	implemented	-
-0x2a79450	c6::civics::PlayerCulture::GetTourismOn	tests/civics.cpp CheckTourismYield, CheckTouristFlows	implemented	-
-0x2a794e0	c6::civics::PlayerCulture::OnPlayerCivicCulturevated	tests/civics.cpp CheckCatchUp, CheckCapturedCases	implemented	Source and recipient categories and alive majors supplied.
-0x2a79760	c6::policies::PlayerPolicies::OnPlayerBuildingDestroyed	tests/policies.cpp BuildingLegacy	implemented	Caller dispatches destruction with city owner and building. Supply ordered tier references.
-0x2a79960	c6::civics::PlayerCulture::GetTheoreticalTouristsFrom	tests/civics.cpp CheckTouristFlows	implemented	Zero divisor rejected locally at direct division. ComputeTouristsFrom guards it.
-0x2a79c70	c6::civics::PlayerCulture::AddTourismAtPlot	tests/civics.cpp CheckLocations, CheckActivation	implemented	-
-0x2a79df0	c6::civics::PlayerCulture::GetTouristsAt	tests/civics.cpp CheckCultureModifiers	implemented	First visitor count as stored by DistributeTourists.
-0x2a7c610	c6::civics::PlayerCulture::GetOtherGovernmentIntoleranceMultiplier	tests/civics.cpp CheckCultureModifiers	implemented	Q8.
-0x2a7c630	c6::civics::PlayerCulture::GetOtherGovernmentIntoleranceModifier	tests/civics.cpp CheckCultureModifiers	implemented	Valid government definitions with slot rows in definition order.
-0x2a7c6a0	c6::civics::PlayerCulture::AddTourismIntoFavor	tests/tourism.cpp favor	implemented	-
-0x2a7c6f0	c6::civics::PlayerCulture::RemoveTourismIntoFavor	tests/tourism.cpp favor	implemented	-
-0x2a7c7b0	c6::civics::PlayerCulture::GetTourismIntoFavorCalculated	tests/tourism.cpp favor	implemented	Live player tourism. Rejects a zero Q8 divisor locally.
-0x2a7c890	c6::policies::PlayerPolicies::SetFavorPerTurnFromPolicy	tests/policies.cpp PolicyFavor	implemented	-
-0x2a7c930	c6::policies::PlayerPolicies::GetFavorPerTurnFromPolicy	tests/policies.cpp PolicyFavor	implemented	-
-0x2a7c9a0	c6::policies::PlayerPolicies::CalcFavorPerTurnFromCurrentPolicies	tests/policies.cpp PolicyFavor	implemented	-
-0x2a7ca10	c6::civics::PlayerCulture::SetFavorPerTurnFromBuilding	tests/tourism.cpp favor	implemented	-
-0x2a7cab0	c6::civics::PlayerCulture::GetFavorPerTurnFromBuilding	tests/tourism.cpp favor	implemented	-
-0x2a7cb20	c6::civics::PlayerCulture::CalcFavorPerTurnFromCurrentBuildings	tests/tourism.cpp favor	implemented	Caller supplies dense building count and player city views.
-0x2a7cc60	c6::civics::PlayerCulture::SetGreatWorkObjectTourismModifier	tests/tourism.cpp work_modifiers	implemented	-
-0x2a7ccc0	c6::civics::PlayerCulture::ChangeGreatWorkObjectTourismModifier	tests/tourism.cpp work_modifiers	implemented	-
-0x2a7cd90	c6::civics::PlayerCulture::SetGreatWorkObjectNoTourism	tests/tourism.cpp work_modifiers	implemented	-
-0x2a7d210	c6::policies::detail::SlotFillBuffer::DoInsertValue	tests/policies.cpp FillStorage	implemented	C++ owned storage. Capacity overflow throws.
-0x2a7d2f0	c6::policies::detail::MoveBackward	tests/policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d300	c6::policies::detail::SlotFillBuffer::GetNewCapacity	tests/policies.cpp FillStorage	implemented	-
-0x2a7d340	c6::policies::detail::UninitializedMovePtr	tests/policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
-0x2a7d3d0	c6::policies::detail::MoveBackwardGeneric	tests/policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d3e0	c6::policies::detail::MoveBackwardChooser	tests/policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d3f0	c6::policies::detail::MoveBackwardImpl	tests/policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d430	c6::policies::detail::UninitializedMoveStart	tests/policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
-0x2a7d460	c6::policies::detail::UninitializedMoveImpl	tests/policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
-0x2a7d540	c6::civics::PlayerCulture::IsRemainingCivic	tests/civics.cpp CheckOwnership	implemented	-
-0x2a7d590	c6::civics::detail::UnitCivicMatches	tests/civics.cpp CheckCivicRequirements	implemented	-
-0x2a7d5d0	c6::civics::detail::ImprovementCivicMatches	tests/civics.cpp CheckCivicRequirements	implemented	-
-0x2a7d610	c6::civics::TourismLocation::MatchesPlot	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2a7d620	c6::civics::TourismLocation::Sort	tests/civics.cpp CheckLocationOrder	implemented	Median partitions and depth-limit heap, with equivalent stable final pass.
-0x2a7dae0	c6::civics::TourismLocation::HigherTourism	tests/civics.cpp CheckLocationOrder	implemented	-
-0x2a7de10	c6::civics::TourismLocation::MatchesVisitorPlot	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2a7efa0	c6::civics::GreatWorkObjectTourismModifier::GreatWorkObjectTourismModifier	tests/civics.cpp CheckPlayerReset	implemented	-
-0x2a80080	c6::civics::PlayerCulture::GetPlayer	tests/civics.cpp CheckCultureInitialization	implemented	Requires a bound player.
-0x2a803d0	c6::civics::PlayerCulture::SetLastTurnStaycationers	tests/civics.cpp CheckDominance	implemented	-
-0x2a803f0	c6::civics::PlayerCulture::EndAnarchy	tests/civics.cpp CheckActivation	implemented	-
-0x2a80410	c6::civics::PlayerCulture::SetLastTurnTouristsTo	tests/civics.cpp CheckDominance	implemented	-
-0x2a804e0	c6::civics::PlayerCulture::GetCultureRateChange	tests/civics.cpp CheckCultureYield	implemented	-
-0x2a80560	c6::civics::detail::RemoveByValue	tests/civics.cpp CheckQueueReports	implemented	-
-0x2a80730	c6::civics::detail::Remove	tests/civics.cpp CheckQueueReports	implemented	Disjoint source and destination queues.
-0x2a80c00	c6::civics::PlayerCulture::EditPlayer	tests/civics.cpp CheckCultureInitialization	implemented	Requires a bound player.
-0x2a81080	c6::policies::detail::PreviousGovernmentPolicySort::Sort	tests/policies.cpp HistoryOrdering	implemented	Uses range length as initial budget.
-0x2a81170	c6::civics::PlayerCulture::GetModifiedBoost	tests/civics.cpp CheckBoosts	implemented	-
-0x2a81180	c6::civics::detail::RemoveAtRandom	tests/civics.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
-0x2a812e0	c6::civics::PlayerCulture::GetTurnAdopted	tests/civics.cpp CheckCultureInitialization	implemented	Separate policy state.
-0x2a81400	c6::civics::PlayerCulture::ChangeStaycationers	tests/civics.cpp CheckTouristFlows	implemented	-
-0x2a81420	c6::civics::PlayerCulture::GetReligiousTourismReduction	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2a81430	c6::civics::PlayerCulture::IsAlwaysFullReligiousTourism	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2a814a0	c6::civics::PlayerCulture::GetOverallTourismReduction	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2a814b0	c6::civics::PlayerCulture::SetTurnsUntilDominant	tests/civics.cpp CheckDominance	implemented	-
-0x2a814e0	c6::civics::PlayerCulture::SetDominantOver	tests/civics.cpp CheckDominance	implemented	-
-0x2a81510	c6::civics::PlayerCulture::GetLastTurnStaycationers	tests/civics.cpp CheckDominance, CheckActivation	implemented	-
-0x2a81520	c6::civics::PlayerCulture::GetLastTurnTouristsTo	tests/civics.cpp CheckDominance, CheckActivation	implemented	-
-0x2a81530	c6::civics::PlayerCulture::GetFreeCivicBoostWonderEra	tests/civics.cpp CheckCultureModifiers	implemented	-
-0x2a9a940	c6::policies::detail::PreviousGovernmentPolicySort::Sort	tests/policies.cpp HistoryHeap, HistoryOrdering	implemented	Explicit signed budget. Trivial heap forwarding wrappers folded into calls.
-0x2a9aa50	c6::policies::detail::PreviousGovernmentPolicySort::Partition	tests/policies.cpp HistoryOrdering	implemented	Nonempty range. Returns indexes bounding the pivot ties.
-0x2a9ad40	c6::policies::detail::PreviousGovernmentPolicySort::InsertionSort	tests/policies.cpp HistoryOrdering	implemented	Uses standard rotation for slot moves.
-0x2a9ae30	c6::policies::detail::PreviousGovernmentPolicySort::Median	tests/policies.cpp HistoryOrdering	implemented	Nonempty range.
-0x2a9aed0	c6::policies::detail::PreviousGovernmentPolicySort::operator()	tests/policies.cpp HistoryOrdering	implemented	Resolved prerequisite references and definition costs.
-0x2a9af80	c6::policies::detail::PreviousGovernmentPolicySort::Med3	tests/policies.cpp HistoryOrdering	implemented	-
-0x2a9b000	c6::policies::detail::PreviousGovernmentPolicySort::MakeHeap	tests/policies.cpp HistoryHeap	implemented	-
-0x2a9b080	c6::policies::detail::PreviousGovernmentPolicySort::AdjustHeap	tests/policies.cpp HistoryHeap	implemented	-
-0x2a9b130	c6::policies::detail::PreviousGovernmentPolicySort::PushHeap	tests/policies.cpp HistoryHeap	implemented	-
-0x2a9b1c0	c6::policies::detail::PreviousGovernmentPolicySort::SortHeap	tests/policies.cpp HistoryHeap	implemented	-
-0x2a9b290	c6::policies::detail::PreviousGovernmentPolicySort::PopHeap	tests/policies.cpp HistoryHeap	implemented	-
-0x2a9b3b0	c6::civics::detail::Erase	tests/civics.cpp CheckRemoval	implemented	Index in place of native pointer.
-0x2b35540	c6::civics::PlayerCulture::ChangeCultureRateChange	tests/civics.cpp CheckCultureYield	implemented	-
-0x2b355e0	c6::research::PlayerTechs::ChangeScienceRateChange	tests/research.cpp CheckScienceYield	implemented	-
-0x2b3d430	c6::research::PlayerTechs::GetScienceRateChange	tests/research.cpp CheckScienceYield	implemented	-
-0x2b8a950	c6::research::PlayerTechs::DoResearch	tests/research.cpp CheckCapturedPottery	implemented	Science inputs resolved. Subscriber effects supplied.
-0x2b8aa00	c6::research::PlayerTechs::GetScienceYield	tests/research.cpp CheckScienceYield	implemented	-
-0x2b8aa50	c6::research::PlayerTechs::GetResearchingTech	tests/research.cpp CheckReports	implemented	-
-0x2b8aa80	c6::research::PlayerTechs::ChangeResearchProgress	tests/research.cpp CheckReports	implemented	Player-bound observer.
-0x2b8abe0	c6::research::PlayerTechs::NotifyIfTechChange	tests/research.cpp CheckReports	implemented	Choose-tech notification recipient supplied.
-0x2b8ac20	c6::research::PlayerTechs::ChangeCurrentResearchProgress	tests/research.cpp CheckProgress	implemented	-
-0x2b8ac60	c6::research::PlayerTechs::HasTech	tests/research.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8acb0	c6::research::PlayerTechs::GetResearchCost	tests/research.cpp CheckTurnsLeft	implemented	-
-0x2b8acd0	c6::research::PlayerTechs::SetResearchProgress	tests/research.cpp CheckReports	implemented	Localized text omitted. Synchronous event recipients external.
-0x2b8b010	c6::research::PlayerTechs::MoreToResearch	tests/research.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8b080	c6::research::PlayerTechs::GetResearchProgress	tests/research.cpp CheckProgress	implemented	-
-0x2b8b0f0	c6::research::PlayerTechs::SetTech	tests/research.cpp CheckTeamResearch, CheckEligibilityAndCounts	implemented	Alive majors in manager order. Signal, cost and diplomacy handlers supplied.
-0x2b8b390	c6::research::PlayerTechs::CalculateScienceYield	tests/research.cpp CheckScienceYield	implemented	Resolved city, belief, influence, diplomacy and great person yields. Localized breakdown omitted.
-0x2b8b830	c6::research::PlayerTechs::SetScienceRateChange	tests/research.cpp CheckScienceYield	implemented	Player-bound observer.
-0x2b8b890	c6::research::PlayerTechs::IsResearchingTech	tests/research.cpp CheckQueue	implemented	-
-0x2b8b8d0	c6::research::PlayerTechs::GetTurnsLeft	tests/research.cpp CheckTurnsLeft	implemented	Current queue front.
-0x2b8b8f0	c6::research::PlayerTechs::GetTurnsLeft	tests/research.cpp CheckTurnsLeft	implemented	-
-0x2b8ba90	c6::research::PlayerTechs::SetResearchingTech	tests/research.cpp CheckQueueReports, tests/player_operations.cpp choices	implemented	Synchronous player observer supplied.
-0x2b8bcf0	c6::research::PlayerTechs::SetResearchingTech	tests/research.cpp CheckQueueReports, tests/player_operations.cpp choices	implemented	Synchronous player observer supplied.
-0x2b8bfb0	c6::research::PlayerTechs::CanResearch	tests/research.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8c080	c6::research::PlayerTechs::IsTechRevealed	tests/research.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8c170	c6::research::PlayerTechs::HasBoostBeenTriggered	tests/research.cpp CheckBoosts	implemented	-
-0x2b8c1c0	c6::research::PlayerTechs::TriggerBoost	tests/research.cpp CheckTeamResearch, CheckBoosts	implemented	Resolved references. Boost reports, game signal and agreement handlers supplied.
-0x2b8cd10	c6::research::PlayerTechs::ReverseBoost	tests/research.cpp CheckBoosts	implemented	Requires a valid index.
-0x2b8cd70	c6::research::PlayerTechs::GrantRandomBoostsByEra	tests/research.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references and the gameplay RNG.
-0x2b8d010	c6::research::PlayerTechs::GrantAllBoostsByEra	tests/research.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references.
-0x2b8d220	c6::research::PlayerTechs::GrantRandomBoostGoodyHut	tests/research.cpp CheckEraGrants, CheckCapturedBoosts, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
-0x2b8d680	c6::research::PlayerTechs::SetNumFreeTechBoostOnNewEra	tests/research.cpp CheckGrantEffects	implemented	Resolved player era and gameplay RNG.
-0x2b8d8e0	c6::research::PlayerTechs::GetPercentCompleteAllTechs	tests/research.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8d970	c6::research::PlayerTechs::GetNumTechsResearched	tests/research.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8da30	c6::research::PlayerTechs::OnPlayerTechResearched	tests/research.cpp CheckCatchUp, CheckCapturedPottery	implemented	Source and recipient categories and alive majors supplied.
-0x2b8dc20	c6::research::PlayerTechs::IsRemainingTech	tests/research.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8e360	c6::research::detail::RemoveByValue	tests/research.cpp CheckQueueReports	implemented	-
-0x2b8e530	c6::research::detail::Remove	tests/research.cpp CheckQueueReports	implemented	Disjoint source and destination queues.
-0x2b8e860	c6::research::PlayerTechs::GetModifiedBoost	tests/research.cpp CheckGrantEffects	implemented	-
-0x2b8e870	c6::research::detail::RemoveAtRandom	tests/research.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
-0x2b92830	c6::research::detail::Erase	tests/research.cpp CheckRemoval	implemented	Index in place of native pointer.
-0x2be5b40	c6::civics::PlayerCulture::DoesCultureBombConvertsCity	tests/civics.cpp CheckCultureBombTriggers	implemented	-
-0x2d2cae0	c6::policies::Rules::PolicyRequireCities	tests/blocking.cpp test_fill_civic_slot	implemented	-
-0x2d2caf0	c6::policies::Rules::GovernmentAllowEmptyPolicySlots	tests/blocking.cpp test_fill_civic_slot	implemented	-
-0x2d57990	c6::Utilities::ComputeTurnsLeft	tests/production.cpp CheckTurns	implemented	-
-0x2d57aa0	c6::Utilities::ComputePercentComplete	tests/production.cpp CheckPercent	implemented	Rejects positive costs that wrap to zero in Q8.
+0x1fe53a0	c6::GameAttribute::Value	tests/c6/research/research.cpp CheckScienceYield	implemented	-
+0x1fe7290	c6::TrackedValue::Value	tests/c6/research/research.cpp CheckScienceYield	implemented	Upper then lower Q8 limits.
+0x2036610	c6::civics::PlayerCulture::GetTurnsLeft	tests/c6/civics/civics.cpp CheckQueueAndForecast	implemented	Specific civic using supplied culture sources.
+0x203b960	c6::civics::PlayerCulture::EditCivicQueue	tests/c6/civics/civics.cpp CheckCultureInitialization	implemented	Returns the live queue, without archive tracking.
+0x203f060	c6::civics::PlayerCulture::GetStaycationers	tests/c6/civics/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x20de340	c6::civics::PlayerCulture::IsDominantOver	tests/c6/civics/civics.cpp CheckDominance, CheckActivation	implemented	-
+0x21895d0	c6::research::PlayerTechs::GetTurnsLeft	tests/c6/research/research.cpp CheckTurnsLeft	implemented	Specific technology using supplied science sources.
+0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/c6/policies/policies.cpp ArchivedChoices	implemented	-
+0x2343a00	c6::civics::AddCultureBombTrigger::Initialize	tests/c6/civics/civics.cpp CheckCultureBombEffects	implemented	Resolved building, district, improvement and CaptureOwnedTerritory arguments.
+0x2343b30	c6::civics::AddCultureBombTrigger::Apply	tests/c6/civics/civics.cpp CheckCultureBombEffects	implemented	First non-sentinel type wins.
+0x2343ba0	c6::civics::AddCultureBombTrigger::Remove	tests/c6/civics/civics.cpp CheckCultureBombEffects	implemented	-
+0x2343bb0	c6::civics::AddCultureBombTrigger::SupportsRemove	tests/c6/civics/civics.cpp CheckCultureBombEffects	implemented	-
+0x234cec0	c6::policies::AdjustGovernmentSlotType::Initialize	tests/c6/policies/policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
+0x234cf30	c6::policies::AdjustGovernmentSlotType::Apply	tests/c6/policies/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
+0x234cf50	c6::policies::AdjustGovernmentSlotType::Remove	tests/c6/policies/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
+0x23aee10	c6::policies::ReplaceGovernmentSlotType::Initialize	tests/c6/policies/policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
+0x23aeef0	c6::policies::ReplaceGovernmentSlotType::Apply	tests/c6/policies/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
+0x23aef20	c6::policies::ReplaceGovernmentSlotType::Remove	tests/c6/policies/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
+0x23d0a50	c6::policies::AdjustGovernmentSlots::Initialize	tests/c6/policies/policies.cpp GovernmentModifiers	implemented	Resolved argument processor output supplied. Assumes aligned slot types and amounts.
+0x23d0bf0	c6::policies::AdjustGovernmentSlots::Apply	tests/c6/policies/policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
+0x23d0cb0	c6::policies::AdjustGovernmentSlots::Remove	tests/c6/policies/policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
+0x23d8ae0	c6::civics::AllDistrictsCultureBomb::Initialize	tests/c6/civics/civics.cpp CheckCultureBombEffects	implemented	No arguments read.
+0x23d8b00	c6::civics::AllDistrictsCultureBomb::Apply	tests/c6/civics/civics.cpp CheckCultureBombEffects	implemented	Supply district definitions with internal and city center flags.
+0x23d8b80	c6::civics::AllDistrictsCultureBomb::Remove	tests/c6/civics/civics.cpp CheckCultureBombEffects	implemented	Reads current definition flags and removes one true trigger per eligible type.
+0x2420870	c6::civics::PlayerCulture::ChangeModifiedBoost	tests/c6/civics/civics.cpp CheckBoosts	implemented	-
+0x2420a90	c6::civics::PlayerCulture::SetCultureBombConvertsCity	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x24211f0	c6::civics::PlayerCulture::ChangeFreeCivicBoostWonderEra	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	Counter only. Wonder completion dispatch remains external.
+0x2421540	c6::civics::PlayerCulture::SetAlwaysFullReligiousTourism	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2421570	c6::civics::PlayerCulture::SetAutoThemedBuilding	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x24217c0	c6::civics::PlayerCulture::ChangeOtherGovernmentIntoleranceMultiplier	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	Whole delta converted to Q8.
+0x2421810	c6::civics::PlayerCulture::ChangeOtherGovernmentIntoleranceModifier	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2421950	c6::civics::PlayerCulture::ChangeReligiousTourismReduction	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2421b70	c6::civics::PlayerCulture::ChangeExtraTradeRouteTourismModifier	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2422400	c6::research::PlayerTechs::ChangeModifiedBoost	tests/c6/research/research.cpp CheckGrantEffects	implemented	-
+0x242ae70	c6::civics::PlayerCulture::ChangeAllGreatWorksTourismReplacement	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x242aea0	c6::civics::PlayerCulture::ChangeAllGreatWorksYieldReplacement	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x242b050	c6::civics::PlayerCulture::ChangeAutoThemedWondersWithXSlots	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x242b070	c6::civics::PlayerCulture::ChangeAutoThemedBuildingsWithXSlots	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x242c550	c6::civics::PlayerCulture::ChangeOverallTourismReduction	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x27cb400	c6::civics::PlayerCulture::GetLifetimeCulture	tests/c6/civics/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb420	c6::civics::PlayerCulture::IsInAnarchy	tests/c6/civics/civics.cpp CheckActivation	implemented	-
+0x27cb430	c6::civics::PlayerCulture::GetExtraTradeRouteTourismModifier	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x27cb520	c6::civics::PlayerCulture::GetTouristsFrom	tests/c6/civics/civics.cpp CheckTouristFlows	implemented	-
+0x27cb540	c6::civics::PlayerCulture::GetTurnsUntilDominant	tests/c6/civics/civics.cpp CheckDominance	implemented	-
+0x27cb5b0	c6::civics::PlayerCulture::CivicCompletedThisTurn	tests/c6/civics/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5c0	c6::civics::PlayerCulture::GetCivicCompletedThisTurn	tests/c6/civics/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5d0	c6::civics::PlayerCulture::GovernmentChangeConsidered	tests/c6/civics/civics.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5e0	c6::civics::PlayerCulture::GetAutoThemedBuilding	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x2842870	c6::research::GameTechs::HasBoost	tests/c6/research/research.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
+0x28428c0	c6::civics::GameCulture::HasBoost	tests/c6/civics/civics.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
+0x2842910	c6::civics::PlayerCulture::CanTriggerThisBoost	tests/c6/civics/civics.cpp CheckBoosts	implemented	Resolved object prerequisite pairs. Bound parent districts supply specialty availability, otherwise use the supplied count.
+0x2842cd0	c6::research::GameTechs::GetBoostValue, c6::civics::GameCulture::GetBoostValue	tests/c6/research/research.cpp CheckGrantEffects, CheckBoosts, tests/c6/civics/civics.cpp CheckBoosts	implemented	Mixed rows require the linked civic graph. Absent references use -1.
+0x2869c00	c6::civics::PlayerCulture::GetAutoThemedWondersWithXSlots	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x2869c10	c6::civics::PlayerCulture::GetAutoThemedBuildingsWithXSlots	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x2869d60	c6::civics::PlayerCulture::GetAllGreatWorksYieldReplacement	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x2978310	c6::civics::GameCulture::HasCivic	tests/c6/civics/civics.cpp CheckGraph	implemented	-
+0x2978330	c6::civics::GameCulture::GetCivicNode	tests/c6/civics/civics.cpp CheckGraph	implemented	-
+0x29783d0	c6::civics::GameCulture::GetCivicCost	tests/c6/civics/civics.cpp CheckGraph	implemented	Requires resolved era references and a supported speed.
+0x29785a0	c6::civics::GameCulture::GetCivicPrerequisites	tests/c6/civics/civics.cpp CheckGraph	implemented	Empty range for missing node.
+0x2a2d160	c6::research::GameTechs::HasTech	tests/c6/research/research.cpp CheckGraphAndCosts	implemented	-
+0x2a2d180	c6::research::GameTechs::GetTechNode	tests/c6/research/research.cpp CheckGraphAndCosts	implemented	-
+0x2a2d210	c6::research::GameTechs::GetTechCost	tests/c6/research/research.cpp CheckGraphAndCosts	implemented	Requires resolved era references and a supported speed.
+0x2a2d3e0	c6::research::GameTechs::GetTechPrerequisites	tests/c6/research/research.cpp CheckGraphAndCosts	implemented	Empty range for missing node.
+0x2a6f5e0	c6::civics::PlayerCulture::Reset	tests/c6/civics/civics.cpp CheckPlayerReset	implemented	Separate policy storage. Supply tier rows and ordered great work type indexes. Existing ban prefix survives.
+0x2a71d60	c6::civics::PlayerCulture::Initialize	tests/c6/civics/civics.cpp CheckCultureInitialization	implemented	Live player and separate policy state. Archive ID retained without sync machinery.
+0x2a71e00	c6::civics::PlayerCulture::Uninitialize	tests/c6/civics/civics.cpp CheckCultureInitialization	implemented	-
+0x2a71e10	c6::civics::PlayerCulture::DoCulture	tests/c6/civics/civics.cpp CheckActivation, CheckProgress	implemented	CultureTurn path. Ordered major and policy state supplied. Integer overload retains only civic progress and flags.
+0x2a72100	c6::policies::PlayerPolicies::SetCurrentGovernment	tests/c6/policies/policies.cpp ArchivedChoices, Rebuilding, tests/c6/civics_commands/civics_commands.cpp reports	implemented	Player-bound signals, reports and notifications supplied.
+0x2a723d0	c6::civics::PlayerCulture::GetCultureYield	tests/c6/civics/civics.cpp CheckCultureYield	implemented	-
+0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/c6/civics/civics.cpp CheckQueueAndForecast, CheckActivation	implemented	-
+0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/c6/civics/civics.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
+0x2a725c0	c6::civics::PlayerCulture::RecordTourism	tests/c6/civics/civics.cpp CheckLocations	implemented	Live cities and park manager or supplied recording callbacks. See also tests/c6/culture_operations/parks.cpp park_tourism.
+0x2a726a0	c6::civics::PlayerCulture::ApplyTourism	tests/c6/civics/civics.cpp CheckTouristFlows	implemented	Resolved alliance amount and contacts. The unused religion read is omitted.
+0x2a727f0	c6::civics::PlayerCulture::DistributeTourists	tests/c6/civics/civics.cpp CheckLocations	implemented	Alive major span. Each anonymous count represented by an optional integer.
+0x2a72a70	c6::civics::PlayerCulture::CheckForDominance	tests/c6/civics/civics.cpp CheckDominance	implemented	Victory status and notification handlers supplied. Localized text omitted.
+0x2a73080	c6::civics::PlayerCulture::GetTouristsTo	tests/c6/civics/civics.cpp CheckLocations	implemented	-
+0x2a73140	c6::policies::PlayerPolicies::ObsoletePolicies	tests/c6/policies/policies.cpp Eligibility, ArchivedChoices, tests/c6/civics/civics.cpp CheckActivation	implemented	Player-bound signal and report recipients.
+0x2a734c0	c6::civics::PlayerCulture::CheckGovernmentNotifications	tests/c6/civics/civics.cpp CheckActivation	implemented	Notification recipients supplied.
+0x2a73530	c6::policies::PlayerPolicies::IsPolicyActive	tests/c6/policies/policies.cpp Assignments	implemented	-
+0x2a73570	c6::policies::PlayerPolicies::IsPolicyObsolete	tests/c6/policies/policies.cpp ArchivedChoices, Eligibility	implemented	Great person class availability supplied.
+0x2a73680	c6::policies::PlayerPolicies::SetPolicyActive	tests/c6/policies/policies.cpp Eligibility, Assignments	implemented	-
+0x2a736c0	c6::civics::PlayerCulture::DoEndTurn	tests/c6/civics/civics.cpp CheckProgress	implemented	-
+0x2a736e0	c6::civics::PlayerCulture::CalculateCultureYield	tests/c6/civics/civics.cpp CheckCultureYield	implemented	City, religion, influence, diplomacy and great person values resolved. Localized breakdown omitted.
+0x2a73ba0	c6::civics::PlayerCulture::SetCultureRateChange	tests/c6/civics/civics.cpp CheckCultureYield	implemented	Player-bound synchronous observer.
+0x2a73c00	c6::civics::PlayerCulture::IsProgressingCivic	tests/c6/civics/civics.cpp CheckQueueAndForecast, CheckBoosts	implemented	-
+0x2a73c40	c6::civics::PlayerCulture::GetTurnsLeftOnCurrentCivic	tests/c6/civics/civics.cpp CheckQueueAndForecast	implemented	-
+0x2a73c60	c6::civics::PlayerCulture::GetTurnsLeft	tests/c6/civics/civics.cpp CheckQueueAndForecast	implemented	-
+0x2a73d00	c6::civics::PlayerCulture::GetCultureCost	tests/c6/civics/civics.cpp CheckQueueAndForecast	implemented	-
+0x2a73d20	c6::civics::PlayerCulture::GetCulturalProgress	tests/c6/civics/civics.cpp CheckProgress	implemented	-
+0x2a73d90	c6::civics::PlayerCulture::EstimateTurnsTo	tests/c6/civics/civics.cpp CheckQueueAndForecast	implemented	Final culture yield supplied. Cyclic graphs rejected locally.
+0x2a73e70	c6::civics::PlayerCulture::HasCivic	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
+0x2a73ed0	c6::civics::PlayerCulture::SetProgressingCivic	tests/c6/civics/civics.cpp CheckQueueReports, tests/c6/player_operations/player_operations.cpp choices	implemented	Synchronous player observer supplied.
+0x2a74130	c6::civics::PlayerCulture::SetProgressingCivic	tests/c6/civics/civics.cpp CheckQueueReports, tests/c6/player_operations/player_operations.cpp choices	implemented	Synchronous player observer supplied.
+0x2a743f0	c6::policies::PlayerPolicies::CanChangeGovernment	tests/c6/policies/policies.cpp ArchivedChoices	implemented	-
+0x2a74440	c6::policies::PlayerPolicies::IsGovernmentUnlocked	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a74490	c6::policies::PlayerPolicies::CanChangeGovernmentAtAll	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a74500	c6::policies::PlayerPolicies::GetAppropriatePreviousGovernmentPolicy	tests/c6/policies/policies.cpp Rebuilding	implemented	-
+0x2a745e0	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/c6/policies/policies.cpp HistoryOrdering, Rebuilding	implemented	-
+0x2a746a0	c6::policies::PlayerPolicies::ClearPolicies	tests/c6/policies/policies.cpp Assignments, Rebuilding, tests/c6/civics_commands/civics_commands.cpp reports	implemented	Player-bound policy signals and report sink supplied.
+0x2a74880	c6::policies::PlayerPolicies::SetPolicyChangeMade	tests/c6/policies/policies.cpp Assignments	implemented	Current turn supplied.
+0x2a748d0	c6::policies::PlayerPolicies::GetAnarchyTurns	tests/c6/policies/policies.cpp Rebuilding	implemented	-
+0x2a74900	c6::policies::PlayerPolicies::PlaceInAnarchy	tests/c6/policies/policies.cpp Rebuilding	implemented	Current turn supplied.
+0x2a74960	c6::policies::PlayerPolicies::BuildSlots	tests/c6/policies/policies.cpp Rebuilding, ArchivedChoices	implemented	Resolved slot changes and synchronous observer supplied.
+0x2a74d40	c6::policies::PlayerPolicies::AddPolicySlot	tests/c6/policies/policies.cpp SlotTypes	implemented	-
+0x2a74d70	c6::policies::PlayerPolicies::RemovePolicySlot	tests/c6/policies/policies.cpp SlotTypes	implemented	-
+0x2a74de0	c6::policies::PlayerPolicies::GetNumPolicySlotsOpen	tests/c6/policies/policies.cpp Assignments, Rebuilding	implemented	-
+0x2a74e40	c6::policies::PlayerPolicies::CanPolicyBeSlotted	tests/c6/policies/policies.cpp Eligibility	implemented	Player era, age flags and dark policy override supplied.
+0x2a75120	c6::policies::PlayerPolicies::GetNumPolicySlots	tests/c6/policies/policies.cpp Assignments, Rebuilding	implemented	-
+0x2a75150	c6::policies::PlayerPolicies::GetNumPolicySlotsSpecificType	tests/c6/policies/policies.cpp Assignments, Rebuilding	implemented	-
+0x2a751b0	c6::policies::PlayerPolicies::SetModifiedPolicySlot	tests/c6/policies/policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
+0x2a75230	c6::civics::PlayerCulture::SetCivicCompletedThisTurn	tests/c6/civics/civics.cpp CheckPlayerReset	implemented	Player-bound report sink supplied.
+0x2a75290	c6::policies::PlayerPolicies::RemoveModifiedPolicySlot	tests/c6/policies/policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
+0x2a75370	c6::policies::PlayerPolicies::SetReplacedPolicySlot	tests/c6/policies/policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
+0x2a753e0	c6::policies::PlayerPolicies::RemoveReplacedPolicySlot	tests/c6/policies/policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
+0x2a754b0	c6::policies::PlayerPolicies::CanFillAllPolicySlots	tests/c6/policies/policies.cpp Assignments	implemented	-
+0x2a756a0	c6::policies::detail::SlotFillBuffer::SlotFillBuffer	tests/c6/policies/policies.cpp FillStorage	implemented	-
+0x2a756f0	c6::policies::PlayerPolicies::GetNumPoliciesUnlockedOfType	tests/c6/policies/policies.cpp Assignments	implemented	-
+0x2a75790	c6::policies::detail::SlotFillBuffer::PushBack	tests/c6/policies/policies.cpp FillStorage	implemented	-
+0x2a757c0	c6::policies::detail::SlotFillBuffer::begin	tests/c6/policies/policies.cpp FillStorage	implemented	-
+0x2a757d0	c6::policies::detail::SlotFillBuffer::end	tests/c6/policies/policies.cpp FillStorage	implemented	-
+0x2a757f0	c6::policies::PlayerPolicies::SetGovernmentTypeSlotModifier	tests/c6/policies/policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
+0x2a758f0	c6::policies::PlayerPolicies::RemoveGovernmentTypeSlotModifier	tests/c6/policies/policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
+0x2a759d0	c6::policies::PlayerPolicies::IsPolicyUnlocked	tests/c6/policies/policies.cpp Eligibility	implemented	Resolved prerequisites and start era supplied.
+0x2a75b20	c6::policies::PlayerPolicies::HasPolicy	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a75b60	c6::policies::PlayerPolicies::HasGovernment	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a75bc0	c6::policies::PlayerPolicies::UnlockPolicy	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a75c10	c6::policies::PlayerPolicies::LockPolicy	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a75c60	c6::policies::PlayerPolicies::UnlockGovernment	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a75cb0	c6::policies::PlayerPolicies::GetPolicyToUnlock	tests/c6/policies/policies.cpp BuildingLegacy	implemented	Resolved building tier and government policies supplied.
+0x2a75dd0	c6::policies::PlayerPolicies::GetNumPoliciesUnlocked	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a75e30	c6::policies::PlayerPolicies::GetNumPoliciesEnacted	tests/c6/policies/policies.cpp ArchivedChoices	implemented	-
+0x2a75e80	c6::policies::PlayerPolicies::GetNumPoliciesEnactedSpecificType	tests/c6/policies/policies.cpp Assignments	implemented	-
+0x2a75f10	c6::policies::PlayerPolicies::GetEnactPolicyCost	tests/c6/policies/policies.cpp Assignments	implemented	-
+0x2a75f20	c6::policies::PlayerPolicies::GetSlotPolicy	tests/c6/policies/policies.cpp Assignments	implemented	-
+0x2a75f60	c6::policies::PlayerPolicies::GetSlotType	tests/c6/policies/policies.cpp Assignments, tests/c6/civics_commands/civics_commands.cpp reports	implemented	Rejects negative slots safely.
+0x2a75fa0	c6::policies::PlayerPolicies::CanSlotPolicy	tests/c6/policies/policies.cpp Assignments, ArchivedChoices	implemented	Rejects invalid slot indices locally.
+0x2a76080	c6::policies::PlayerPolicies::IsPolicyBanned	tests/c6/policies/policies.cpp Assignments	implemented	-
+0x2a760c0	c6::policies::PlayerPolicies::SlotPolicy	tests/c6/policies/policies.cpp Assignments, ArchivedChoices, tests/c6/civics_commands/civics_commands.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects invalid slots safely.
+0x2a761f0	c6::policies::PlayerPolicies::SetPolicyEnacted	tests/c6/policies/policies.cpp Assignments, tests/c6/civics_commands/civics_commands.cpp reports	implemented	-
+0x2a76230	c6::policies::PlayerPolicies::ClearPolicySlot	tests/c6/policies/policies.cpp Assignments, tests/c6/civics_commands/civics_commands.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects negative slots safely.
+0x2a76320	c6::policies::PlayerPolicies::HasPolicyBeenEnacted	tests/c6/policies/policies.cpp ArchivedChoices, Assignments	implemented	-
+0x2a76360	c6::policies::PlayerPolicies::SetPolicyBanned	tests/c6/policies/policies.cpp Assignments	implemented	-
+0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/c6/civics/civics.cpp CheckOwnership, CheckTeamCulture	implemented	Ordered alive majors and signal and cost handlers supplied.
+0x2a76710	c6::civics::PlayerCulture::HasBoostBeenTriggered	tests/c6/civics/civics.cpp CheckBoosts	implemented	-
+0x2a76770	c6::civics::PlayerCulture::TriggerBoost	tests/c6/civics/civics.cpp CheckBoosts, CheckTeamCulture, CheckCapturedCases	implemented	Positive cost. Signal and report handlers supplied. Localized text omitted.
+0x2a76d90	c6::civics::PlayerCulture::SetCulturalProgress	tests/c6/civics/civics.cpp CheckTouristFlows, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	TourismWorld resolves outgoing tourists, otherwise supplied count. Notification recipients external.
+0x2a77240	c6::civics::PlayerCulture::GetTotalTouristsFromMyCiv	tests/c6/civics/civics.cpp CheckTouristFlows	implemented	Alive major records and directed contacts supplied.
+0x2a77300	c6::civics::PlayerCulture::CanProgress	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
+0x2a773d0	c6::civics::PlayerCulture::IsCivicRevealed	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
+0x2a774c0	c6::civics::PlayerCulture::ChangeCurrentCulturalProgress	tests/c6/civics/civics.cpp CheckProgress	implemented	-
+0x2a77500	c6::civics::PlayerCulture::GetPercentCompleteAllCivics	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
+0x2a77590	c6::civics::PlayerCulture::GetNumCivicsCompleted	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
+0x2a77600	c6::civics::PlayerCulture::CanTriggerBoost	tests/c6/civics/civics.cpp CheckBoosts	implemented	Uses resolved requirements and supplied unique district count.
+0x2a776e0	c6::civics::PlayerCulture::ReverseBoost	tests/c6/civics/civics.cpp CheckBoosts	implemented	Requires a valid index.
+0x2a77740	c6::civics::PlayerCulture::GrantRandomBoostsByEra	tests/c6/civics/civics.cpp CheckDraws, CheckGrantEffects	implemented	Requires ordered era references and the gameplay RNG.
+0x2a779e0	c6::civics::PlayerCulture::GrantRandomBoostGoodyHut	tests/c6/civics/civics.cpp CheckDraws, CheckCapturedCases, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
+0x2a77cc0	c6::civics::PlayerCulture::GrantRandomCivics	tests/c6/civics/civics.cpp CheckDraws, CheckGrantEffects	implemented	Policy state, context, tourism and observers supplied by CultureTurn.
+0x2a77e50	c6::civics::PlayerCulture::SetNumFreeCivicBoostOnNewEra	tests/c6/civics/civics.cpp CheckDraws	implemented	Player era and gameplay RNG supplied.
+0x2a77ee0	c6::civics::PlayerCulture::MoreCivics	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
+0x2a77f50	c6::civics::PlayerCulture::HasCivicsForUnit	tests/c6/civics/civics.cpp CheckCivicRequirements	implemented	Supply unit prerequisite names and ordered civic hashes.
+0x2a78150	c6::civics::PlayerCulture::HasCivicsForImprovement	tests/c6/civics/civics.cpp CheckCivicRequirements	implemented	Supply improvement prerequisite names and ordered civic hashes.
+0x2a784d0	c6::policies::PlayerPolicies::PolicyChangeMade	tests/c6/policies/policies.cpp Assignments	implemented	Current turn supplied.
+0x2a784f0	c6::policies::PlayerPolicies::GovernmentChangeMade	tests/c6/policies/policies.cpp ArchivedChoices	implemented	Current turn supplied.
+0x2a78750	c6::civics::PlayerCulture::AddBuildingCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x2a787a0	c6::civics::PlayerCulture::AddDistrictCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x2a787f0	c6::civics::PlayerCulture::AddImprovementCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x2a78840	c6::civics::PlayerCulture::RemoveBuildingCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x2a788e0	c6::civics::PlayerCulture::RemoveDistrictCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x2a78980	c6::civics::PlayerCulture::RemoveImprovementCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x2a78a20	c6::civics::PlayerCulture::IsBuildingCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x2a78aa0	c6::civics::PlayerCulture::IsDistrictCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	Uses PlayerDistrictProduction for district replacements.
+0x2a78b50	c6::civics::PlayerCulture::IsImprovementCultureBombTrigger	tests/c6/builder/builder.cpp effects	implemented	Shared ordered trigger list.
+0x2a78be0	c6::civics::PlayerCulture::ComputeTourismOn	tests/c6/civics/civics.cpp CheckTourismYield	implemented	Live or supplied city tourism. Resolved government, diplomatic, economic and religious queries.
+0x2a790d0	c6::civics::PlayerCulture::ChangeTourismOn	tests/c6/civics/civics.cpp CheckTourismYield, CheckTouristFlows, CheckActivation	implemented	-
+0x2a79140	c6::civics::PlayerCulture::RecomputeTourismOn	tests/c6/civics/civics.cpp CheckTouristFlows	implemented	-
+0x2a791b0	c6::civics::PlayerCulture::ComputeTouristsFrom	tests/c6/civics/civics.cpp CheckTouristFlows	implemented	-
+0x2a792e0	c6::civics::PlayerCulture::ComputeTurnsUntilDominant	tests/c6/civics/civics.cpp CheckDominance	implemented	-
+0x2a79360	c6::civics::PlayerCulture::GetTurnsUntilVictory	tests/c6/civics/civics.cpp CheckDominance	implemented	-
+0x2a79410	c6::civics::PlayerCulture::GetTourismModifier	tests/c6/civics/civics.cpp CheckLocations	implemented	-
+0x2a79430	c6::civics::PlayerCulture::ChangeTourismModifier	tests/c6/civics/civics.cpp CheckLocations	implemented	-
+0x2a79450	c6::civics::PlayerCulture::GetTourismOn	tests/c6/civics/civics.cpp CheckTourismYield, CheckTouristFlows	implemented	-
+0x2a794e0	c6::civics::PlayerCulture::OnPlayerCivicCulturevated	tests/c6/civics/civics.cpp CheckCatchUp, CheckCapturedCases	implemented	Source and recipient categories and alive majors supplied.
+0x2a79760	c6::policies::PlayerPolicies::OnPlayerBuildingDestroyed	tests/c6/policies/policies.cpp BuildingLegacy	implemented	Caller dispatches destruction with city owner and building. Supply ordered tier references.
+0x2a79960	c6::civics::PlayerCulture::GetTheoreticalTouristsFrom	tests/c6/civics/civics.cpp CheckTouristFlows	implemented	Zero divisor rejected locally at direct division. ComputeTouristsFrom guards it.
+0x2a79c70	c6::civics::PlayerCulture::AddTourismAtPlot	tests/c6/civics/civics.cpp CheckLocations, CheckActivation	implemented	-
+0x2a79df0	c6::civics::PlayerCulture::GetTouristsAt	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	First visitor count as stored by DistributeTourists.
+0x2a7c610	c6::civics::PlayerCulture::GetOtherGovernmentIntoleranceMultiplier	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	Q8.
+0x2a7c630	c6::civics::PlayerCulture::GetOtherGovernmentIntoleranceModifier	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	Valid government definitions with slot rows in definition order.
+0x2a7c6a0	c6::civics::PlayerCulture::AddTourismIntoFavor	tests/c6/tourism/tourism.cpp favor	implemented	-
+0x2a7c6f0	c6::civics::PlayerCulture::RemoveTourismIntoFavor	tests/c6/tourism/tourism.cpp favor	implemented	-
+0x2a7c7b0	c6::civics::PlayerCulture::GetTourismIntoFavorCalculated	tests/c6/tourism/tourism.cpp favor	implemented	Live player tourism. Rejects a zero Q8 divisor locally.
+0x2a7c890	c6::policies::PlayerPolicies::SetFavorPerTurnFromPolicy	tests/c6/policies/policies.cpp PolicyFavor	implemented	-
+0x2a7c930	c6::policies::PlayerPolicies::GetFavorPerTurnFromPolicy	tests/c6/policies/policies.cpp PolicyFavor	implemented	-
+0x2a7c9a0	c6::policies::PlayerPolicies::CalcFavorPerTurnFromCurrentPolicies	tests/c6/policies/policies.cpp PolicyFavor	implemented	-
+0x2a7ca10	c6::civics::PlayerCulture::SetFavorPerTurnFromBuilding	tests/c6/tourism/tourism.cpp favor	implemented	-
+0x2a7cab0	c6::civics::PlayerCulture::GetFavorPerTurnFromBuilding	tests/c6/tourism/tourism.cpp favor	implemented	-
+0x2a7cb20	c6::civics::PlayerCulture::CalcFavorPerTurnFromCurrentBuildings	tests/c6/tourism/tourism.cpp favor	implemented	Caller supplies dense building count and player city views.
+0x2a7cc60	c6::civics::PlayerCulture::SetGreatWorkObjectTourismModifier	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x2a7ccc0	c6::civics::PlayerCulture::ChangeGreatWorkObjectTourismModifier	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x2a7cd90	c6::civics::PlayerCulture::SetGreatWorkObjectNoTourism	tests/c6/tourism/tourism.cpp work_modifiers	implemented	-
+0x2a7d210	c6::policies::detail::SlotFillBuffer::DoInsertValue	tests/c6/policies/policies.cpp FillStorage	implemented	C++ owned storage. Capacity overflow throws.
+0x2a7d2f0	c6::policies::detail::MoveBackward	tests/c6/policies/policies.cpp FillStorage	implemented	Caller observes writes only.
+0x2a7d300	c6::policies::detail::SlotFillBuffer::GetNewCapacity	tests/c6/policies/policies.cpp FillStorage	implemented	-
+0x2a7d340	c6::policies::detail::UninitializedMovePtr	tests/c6/policies/policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
+0x2a7d3d0	c6::policies::detail::MoveBackwardGeneric	tests/c6/policies/policies.cpp FillStorage	implemented	Caller observes writes only.
+0x2a7d3e0	c6::policies::detail::MoveBackwardChooser	tests/c6/policies/policies.cpp FillStorage	implemented	Caller observes writes only.
+0x2a7d3f0	c6::policies::detail::MoveBackwardImpl	tests/c6/policies/policies.cpp FillStorage	implemented	Caller observes writes only.
+0x2a7d430	c6::policies::detail::UninitializedMoveStart	tests/c6/policies/policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
+0x2a7d460	c6::policies::detail::UninitializedMoveImpl	tests/c6/policies/policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
+0x2a7d540	c6::civics::PlayerCulture::IsRemainingCivic	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
+0x2a7d590	c6::civics::detail::UnitCivicMatches	tests/c6/civics/civics.cpp CheckCivicRequirements	implemented	-
+0x2a7d5d0	c6::civics::detail::ImprovementCivicMatches	tests/c6/civics/civics.cpp CheckCivicRequirements	implemented	-
+0x2a7d610	c6::civics::TourismLocation::MatchesPlot	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2a7d620	c6::civics::TourismLocation::Sort	tests/c6/civics/civics.cpp CheckLocationOrder	implemented	Median partitions and depth-limit heap, with equivalent stable final pass.
+0x2a7dae0	c6::civics::TourismLocation::HigherTourism	tests/c6/civics/civics.cpp CheckLocationOrder	implemented	-
+0x2a7de10	c6::civics::TourismLocation::MatchesVisitorPlot	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2a7efa0	c6::civics::GreatWorkObjectTourismModifier::GreatWorkObjectTourismModifier	tests/c6/civics/civics.cpp CheckPlayerReset	implemented	-
+0x2a80080	c6::civics::PlayerCulture::GetPlayer	tests/c6/civics/civics.cpp CheckCultureInitialization	implemented	Requires a bound player.
+0x2a803d0	c6::civics::PlayerCulture::SetLastTurnStaycationers	tests/c6/civics/civics.cpp CheckDominance	implemented	-
+0x2a803f0	c6::civics::PlayerCulture::EndAnarchy	tests/c6/civics/civics.cpp CheckActivation	implemented	-
+0x2a80410	c6::civics::PlayerCulture::SetLastTurnTouristsTo	tests/c6/civics/civics.cpp CheckDominance	implemented	-
+0x2a804e0	c6::civics::PlayerCulture::GetCultureRateChange	tests/c6/civics/civics.cpp CheckCultureYield	implemented	-
+0x2a80560	c6::civics::detail::RemoveByValue	tests/c6/civics/civics.cpp CheckQueueReports	implemented	-
+0x2a80730	c6::civics::detail::Remove	tests/c6/civics/civics.cpp CheckQueueReports	implemented	Disjoint source and destination queues.
+0x2a80c00	c6::civics::PlayerCulture::EditPlayer	tests/c6/civics/civics.cpp CheckCultureInitialization	implemented	Requires a bound player.
+0x2a81080	c6::policies::detail::PreviousGovernmentPolicySort::Sort	tests/c6/policies/policies.cpp HistoryOrdering	implemented	Uses range length as initial budget.
+0x2a81170	c6::civics::PlayerCulture::GetModifiedBoost	tests/c6/civics/civics.cpp CheckBoosts	implemented	-
+0x2a81180	c6::civics::detail::RemoveAtRandom	tests/c6/civics/civics.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
+0x2a812e0	c6::civics::PlayerCulture::GetTurnAdopted	tests/c6/civics/civics.cpp CheckCultureInitialization	implemented	Separate policy state.
+0x2a81400	c6::civics::PlayerCulture::ChangeStaycationers	tests/c6/civics/civics.cpp CheckTouristFlows	implemented	-
+0x2a81420	c6::civics::PlayerCulture::GetReligiousTourismReduction	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2a81430	c6::civics::PlayerCulture::IsAlwaysFullReligiousTourism	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2a814a0	c6::civics::PlayerCulture::GetOverallTourismReduction	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2a814b0	c6::civics::PlayerCulture::SetTurnsUntilDominant	tests/c6/civics/civics.cpp CheckDominance	implemented	-
+0x2a814e0	c6::civics::PlayerCulture::SetDominantOver	tests/c6/civics/civics.cpp CheckDominance	implemented	-
+0x2a81510	c6::civics::PlayerCulture::GetLastTurnStaycationers	tests/c6/civics/civics.cpp CheckDominance, CheckActivation	implemented	-
+0x2a81520	c6::civics::PlayerCulture::GetLastTurnTouristsTo	tests/c6/civics/civics.cpp CheckDominance, CheckActivation	implemented	-
+0x2a81530	c6::civics::PlayerCulture::GetFreeCivicBoostWonderEra	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
+0x2a9a940	c6::policies::detail::PreviousGovernmentPolicySort::Sort	tests/c6/policies/policies.cpp HistoryHeap, HistoryOrdering	implemented	Explicit signed budget. Trivial heap forwarding wrappers folded into calls.
+0x2a9aa50	c6::policies::detail::PreviousGovernmentPolicySort::Partition	tests/c6/policies/policies.cpp HistoryOrdering	implemented	Nonempty range. Returns indexes bounding the pivot ties.
+0x2a9ad40	c6::policies::detail::PreviousGovernmentPolicySort::InsertionSort	tests/c6/policies/policies.cpp HistoryOrdering	implemented	Uses standard rotation for slot moves.
+0x2a9ae30	c6::policies::detail::PreviousGovernmentPolicySort::Median	tests/c6/policies/policies.cpp HistoryOrdering	implemented	Nonempty range.
+0x2a9aed0	c6::policies::detail::PreviousGovernmentPolicySort::operator()	tests/c6/policies/policies.cpp HistoryOrdering	implemented	Resolved prerequisite references and definition costs.
+0x2a9af80	c6::policies::detail::PreviousGovernmentPolicySort::Med3	tests/c6/policies/policies.cpp HistoryOrdering	implemented	-
+0x2a9b000	c6::policies::detail::PreviousGovernmentPolicySort::MakeHeap	tests/c6/policies/policies.cpp HistoryHeap	implemented	-
+0x2a9b080	c6::policies::detail::PreviousGovernmentPolicySort::AdjustHeap	tests/c6/policies/policies.cpp HistoryHeap	implemented	-
+0x2a9b130	c6::policies::detail::PreviousGovernmentPolicySort::PushHeap	tests/c6/policies/policies.cpp HistoryHeap	implemented	-
+0x2a9b1c0	c6::policies::detail::PreviousGovernmentPolicySort::SortHeap	tests/c6/policies/policies.cpp HistoryHeap	implemented	-
+0x2a9b290	c6::policies::detail::PreviousGovernmentPolicySort::PopHeap	tests/c6/policies/policies.cpp HistoryHeap	implemented	-
+0x2a9b3b0	c6::civics::detail::Erase	tests/c6/civics/civics.cpp CheckRemoval	implemented	Index in place of native pointer.
+0x2b35540	c6::civics::PlayerCulture::ChangeCultureRateChange	tests/c6/civics/civics.cpp CheckCultureYield	implemented	-
+0x2b355e0	c6::research::PlayerTechs::ChangeScienceRateChange	tests/c6/research/research.cpp CheckScienceYield	implemented	-
+0x2b3d430	c6::research::PlayerTechs::GetScienceRateChange	tests/c6/research/research.cpp CheckScienceYield	implemented	-
+0x2b8a950	c6::research::PlayerTechs::DoResearch	tests/c6/research/research.cpp CheckCapturedPottery	implemented	Science inputs resolved. Subscriber effects supplied.
+0x2b8aa00	c6::research::PlayerTechs::GetScienceYield	tests/c6/research/research.cpp CheckScienceYield	implemented	-
+0x2b8aa50	c6::research::PlayerTechs::GetResearchingTech	tests/c6/research/research.cpp CheckReports	implemented	-
+0x2b8aa80	c6::research::PlayerTechs::ChangeResearchProgress	tests/c6/research/research.cpp CheckReports	implemented	Player-bound observer.
+0x2b8abe0	c6::research::PlayerTechs::NotifyIfTechChange	tests/c6/research/research.cpp CheckReports	implemented	Choose-tech notification recipient supplied.
+0x2b8ac20	c6::research::PlayerTechs::ChangeCurrentResearchProgress	tests/c6/research/research.cpp CheckProgress	implemented	-
+0x2b8ac60	c6::research::PlayerTechs::HasTech	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8acb0	c6::research::PlayerTechs::GetResearchCost	tests/c6/research/research.cpp CheckTurnsLeft	implemented	-
+0x2b8acd0	c6::research::PlayerTechs::SetResearchProgress	tests/c6/research/research.cpp CheckReports	implemented	Localized text omitted. Synchronous event recipients external.
+0x2b8b010	c6::research::PlayerTechs::MoreToResearch	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8b080	c6::research::PlayerTechs::GetResearchProgress	tests/c6/research/research.cpp CheckProgress	implemented	-
+0x2b8b0f0	c6::research::PlayerTechs::SetTech	tests/c6/research/research.cpp CheckTeamResearch, CheckEligibilityAndCounts	implemented	Alive majors in manager order. Signal, cost and diplomacy handlers supplied.
+0x2b8b390	c6::research::PlayerTechs::CalculateScienceYield	tests/c6/research/research.cpp CheckScienceYield	implemented	Resolved city, belief, influence, diplomacy and great person yields. Localized breakdown omitted.
+0x2b8b830	c6::research::PlayerTechs::SetScienceRateChange	tests/c6/research/research.cpp CheckScienceYield	implemented	Player-bound observer.
+0x2b8b890	c6::research::PlayerTechs::IsResearchingTech	tests/c6/research/research.cpp CheckQueue	implemented	-
+0x2b8b8d0	c6::research::PlayerTechs::GetTurnsLeft	tests/c6/research/research.cpp CheckTurnsLeft	implemented	Current queue front.
+0x2b8b8f0	c6::research::PlayerTechs::GetTurnsLeft	tests/c6/research/research.cpp CheckTurnsLeft	implemented	-
+0x2b8ba90	c6::research::PlayerTechs::SetResearchingTech	tests/c6/research/research.cpp CheckQueueReports, tests/c6/player_operations/player_operations.cpp choices	implemented	Synchronous player observer supplied.
+0x2b8bcf0	c6::research::PlayerTechs::SetResearchingTech	tests/c6/research/research.cpp CheckQueueReports, tests/c6/player_operations/player_operations.cpp choices	implemented	Synchronous player observer supplied.
+0x2b8bfb0	c6::research::PlayerTechs::CanResearch	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8c080	c6::research::PlayerTechs::IsTechRevealed	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8c170	c6::research::PlayerTechs::HasBoostBeenTriggered	tests/c6/research/research.cpp CheckBoosts	implemented	-
+0x2b8c1c0	c6::research::PlayerTechs::TriggerBoost	tests/c6/research/research.cpp CheckTeamResearch, CheckBoosts	implemented	Resolved references. Boost reports, game signal and agreement handlers supplied.
+0x2b8cd10	c6::research::PlayerTechs::ReverseBoost	tests/c6/research/research.cpp CheckBoosts	implemented	Requires a valid index.
+0x2b8cd70	c6::research::PlayerTechs::GrantRandomBoostsByEra	tests/c6/research/research.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references and the gameplay RNG.
+0x2b8d010	c6::research::PlayerTechs::GrantAllBoostsByEra	tests/c6/research/research.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references.
+0x2b8d220	c6::research::PlayerTechs::GrantRandomBoostGoodyHut	tests/c6/research/research.cpp CheckEraGrants, CheckCapturedBoosts, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
+0x2b8d680	c6::research::PlayerTechs::SetNumFreeTechBoostOnNewEra	tests/c6/research/research.cpp CheckGrantEffects	implemented	Resolved player era and gameplay RNG.
+0x2b8d8e0	c6::research::PlayerTechs::GetPercentCompleteAllTechs	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8d970	c6::research::PlayerTechs::GetNumTechsResearched	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8da30	c6::research::PlayerTechs::OnPlayerTechResearched	tests/c6/research/research.cpp CheckCatchUp, CheckCapturedPottery	implemented	Source and recipient categories and alive majors supplied.
+0x2b8dc20	c6::research::PlayerTechs::IsRemainingTech	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8e360	c6::research::detail::RemoveByValue	tests/c6/research/research.cpp CheckQueueReports	implemented	-
+0x2b8e530	c6::research::detail::Remove	tests/c6/research/research.cpp CheckQueueReports	implemented	Disjoint source and destination queues.
+0x2b8e860	c6::research::PlayerTechs::GetModifiedBoost	tests/c6/research/research.cpp CheckGrantEffects	implemented	-
+0x2b8e870	c6::research::detail::RemoveAtRandom	tests/c6/research/research.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
+0x2b92830	c6::research::detail::Erase	tests/c6/research/research.cpp CheckRemoval	implemented	Index in place of native pointer.
+0x2be5b40	c6::civics::PlayerCulture::DoesCultureBombConvertsCity	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
+0x2d2cae0	c6::policies::Rules::PolicyRequireCities	tests/c6/blocking.cpp test_fill_civic_slot	implemented	-
+0x2d2caf0	c6::policies::Rules::GovernmentAllowEmptyPolicySlots	tests/c6/blocking.cpp test_fill_civic_slot	implemented	-
+0x2d57990	c6::Utilities::ComputeTurnsLeft	tests/c6/production.cpp CheckTurns	implemented	-
+0x2d57aa0	c6::Utilities::ComputePercentComplete	tests/c6/production.cpp CheckPercent	implemented	Rejects positive costs that wrap to zero in Q8.

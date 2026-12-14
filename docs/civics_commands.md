@@ -15,7 +15,7 @@ The receiver reuses one message. The sender can differ from the player
 in its body.
 
 A `Cache` takes that world, a `CachedTurn` and a broadcast callback. The
-callback in [the tests](../tests/civics_commands.cpp) encodes the packet
+callback in [the tests](../tests/c6/civics_commands/civics_commands.cpp) encodes the packet
 and queues it for local delivery. Requests use the cached active bit,
 while execution reads the current game turn and the recipient's live
 culture. The host supplies the current era, age and modifiers. An

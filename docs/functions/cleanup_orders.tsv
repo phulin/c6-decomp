@@ -1,29 +1,29 @@
 rva	implementation	test	status	limits
-0x206fd10	c6::cleanup_orders::Property::IsArray	tests/cleanup_orders.cpp properties	implemented	-
-0x206fd20	c6::cleanup_orders::Property::GetType	tests/cleanup_orders.cpp properties	implemented	-
-0x206fd30	c6::cleanup_orders::Property::HasFlag	tests/cleanup_orders.cpp properties	implemented	-
-0x238d670	c6::cleanup_orders::PlotHasFallout::OnInitialize	tests/cleanup_orders.cpp requirement	implemented	Caller supplies subscriptions. Initialize once.
-0x238d7b0	c6::cleanup_orders::PlotHasFallout::~PlotHasFallout	tests/cleanup_orders.cpp requirement	implemented	-
-0x238d850	c6::cleanup_orders::PlotHasFallout::Test	tests/cleanup_orders.cpp requirement	implemented	Supplied plot and game interfaces.
-0x238d8d0	c6::cleanup_orders::PlotHasFallout::OnFalloutChanged	tests/cleanup_orders.cpp requirement	implemented	Supplied subject plot.
-0x238d930	c6::cleanup_orders::PlotHasFallout::OnUnitMoved	tests/cleanup_orders.cpp requirement	implemented	Supplied context and subject unit IDs.
-0x263d350	c6::cleanup_orders::Property::operator bool	tests/cleanup_orders.cpp properties	implemented	Supplied type, flags and payload.
-0x290ba60	c6::cleanup_orders::World::ObserverCanSeePlayer	tests/cleanup_orders.cpp properties	implemented	-
-0x2b52e70	c6::cleanup_orders::World::FindProperty	tests/cleanup_orders.cpp properties	implemented	Plot yield player slots and resolved dynamic properties.
-0x2b52eb0	c6::cleanup_orders::World::FindDefaultProperty	tests/cleanup_orders.cpp properties	implemented	Supplied default properties.
-0x2bf19d0	c6::cleanup_orders::World::IsAllowedToWorkFallout	tests/cleanup_orders.cpp work	implemented	Supplied dynamic player properties.
-0x2d99bc0	c6::cleanup_orders::ClearContamination::Register	tests/cleanup_orders.cpp registration	implemented	-
-0x2d99bf0	c6::cleanup_orders::ClearContamination::Create	tests/cleanup_orders.cpp registration	implemented	-
-0x2d99c30	c6::cleanup_orders::ClearContamination::GetOperationType	tests/cleanup_orders.cpp registration	implemented	-
-0x2d99c60	c6::cleanup_orders::ClearContamination::ClearContamination	tests/cleanup_orders.cpp registration	implemented	-
-0x2d99c90	c6::cleanup_orders::ClearContamination::CanStart	tests/cleanup_orders.cpp eligibility	implemented	Missing plot rejected by adapter.
-0x2d99d20	c6::cleanup_orders::ClearContamination::Start	tests/cleanup_orders.cpp clear_tile, last_charge	implemented	Placed actor and local visibility required. Signal listeners and final disposal external.
-0x2d99f00	c6::cleanup_orders::ClearContamination::MakeRequest	tests/cleanup_orders.cpp registration	implemented	-
-0x2d99f20	c6::cleanup_orders::ClearContamination::GetOperationHash	tests/cleanup_orders.cpp registration	implemented	-
-0x2dab1f0	c6::cleanup_orders::Retrain::Register	tests/cleanup_orders.cpp registration	implemented	-
-0x2dab220	c6::cleanup_orders::Retrain::Create	tests/cleanup_orders.cpp registration	implemented	-
-0x2dab260	c6::cleanup_orders::Retrain::GetOperationType	tests/cleanup_orders.cpp registration	implemented	-
-0x2dab290	c6::cleanup_orders::Retrain::Retrain	tests/cleanup_orders.cpp registration	implemented	-
-0x2dab2c0	c6::cleanup_orders::Retrain::CanStart	tests/cleanup_orders.cpp disabled_retrain	implemented	Always false.
-0x2dab2d0	c6::cleanup_orders::Retrain::Start	tests/cleanup_orders.cpp disabled_retrain	implemented	Direct start requires bound movement services.
-0x2dab330	c6::cleanup_orders::Retrain::GetOperationHash	tests/cleanup_orders.cpp registration	implemented	-
+0x206fd10	c6::cleanup_orders::Property::IsArray	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
+0x206fd20	c6::cleanup_orders::Property::GetType	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
+0x206fd30	c6::cleanup_orders::Property::HasFlag	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
+0x238d670	c6::cleanup_orders::PlotHasFallout::OnInitialize	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	Caller supplies subscriptions. Initialize once.
+0x238d7b0	c6::cleanup_orders::PlotHasFallout::~PlotHasFallout	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	-
+0x238d850	c6::cleanup_orders::PlotHasFallout::Test	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	Supplied plot and game interfaces.
+0x238d8d0	c6::cleanup_orders::PlotHasFallout::OnFalloutChanged	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	Supplied subject plot.
+0x238d930	c6::cleanup_orders::PlotHasFallout::OnUnitMoved	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	Supplied context and subject unit IDs.
+0x263d350	c6::cleanup_orders::Property::operator bool	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	Supplied type, flags and payload.
+0x290ba60	c6::cleanup_orders::World::ObserverCanSeePlayer	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
+0x2b52e70	c6::cleanup_orders::World::FindProperty	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	Plot yield player slots and resolved dynamic properties.
+0x2b52eb0	c6::cleanup_orders::World::FindDefaultProperty	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	Supplied default properties.
+0x2bf19d0	c6::cleanup_orders::World::IsAllowedToWorkFallout	tests/c6/cleanup_orders/cleanup_orders.cpp work	implemented	Supplied dynamic player properties.
+0x2d99bc0	c6::cleanup_orders::ClearContamination::Register	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2d99bf0	c6::cleanup_orders::ClearContamination::Create	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2d99c30	c6::cleanup_orders::ClearContamination::GetOperationType	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2d99c60	c6::cleanup_orders::ClearContamination::ClearContamination	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2d99c90	c6::cleanup_orders::ClearContamination::CanStart	tests/c6/cleanup_orders/cleanup_orders.cpp eligibility	implemented	Missing plot rejected by adapter.
+0x2d99d20	c6::cleanup_orders::ClearContamination::Start	tests/c6/cleanup_orders/cleanup_orders.cpp clear_tile, last_charge	implemented	Placed actor and local visibility required. Signal listeners and final disposal external.
+0x2d99f00	c6::cleanup_orders::ClearContamination::MakeRequest	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2d99f20	c6::cleanup_orders::ClearContamination::GetOperationHash	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2dab1f0	c6::cleanup_orders::Retrain::Register	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2dab220	c6::cleanup_orders::Retrain::Create	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2dab260	c6::cleanup_orders::Retrain::GetOperationType	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2dab290	c6::cleanup_orders::Retrain::Retrain	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-
+0x2dab2c0	c6::cleanup_orders::Retrain::CanStart	tests/c6/cleanup_orders/cleanup_orders.cpp disabled_retrain	implemented	Always false.
+0x2dab2d0	c6::cleanup_orders::Retrain::Start	tests/c6/cleanup_orders/cleanup_orders.cpp disabled_retrain	implemented	Direct start requires bound movement services.
+0x2dab330	c6::cleanup_orders::Retrain::GetOperationHash	tests/c6/cleanup_orders/cleanup_orders.cpp registration	implemented	-

@@ -1,6 +1,6 @@
 # Player requirements
 
-The [function records](functions/player_requirements.tsv) map the Linux XP2 routines to [direct tests](../tests/player_requirements.cpp). These leaves use the same activation, inversion and state-change machinery as [other requirements](requirements.md). Supply resolved definition indices, numeric arguments in signed Q8 units and the player interfaces associated with each modifier object. Keep the bound player components alive while evaluating a leaf. Forward game events to `PlayerSignals` as the associated state changes.
+The [function records](functions/player_requirements.tsv) map the Linux XP2 routines to [direct tests](../tests/c6/requirements/player.cpp). These leaves use the same activation, inversion and state-change machinery as [other requirements](requirements.md). Supply resolved definition indices, numeric arguments in signed Q8 units and the player interfaces associated with each modifier object. Keep the bound player components alive while evaluating a leaf. Forward game events to `PlayerSignals` as the associated state changes.
 
 ## Research
 

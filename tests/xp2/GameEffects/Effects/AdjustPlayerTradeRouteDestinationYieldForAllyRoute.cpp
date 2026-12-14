@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerTradeRouteDestinationYieldForAllyRoute.hpp"
+
+// XP2 test 0x2350df0 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeName
+// XP2 test 0x2350e00 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeInfo
+// XP2 test 0x2432470 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::~AdjustPlayerTradeRouteDestinationYieldForAllyRoute
+// XP2 test 0x249eb10 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::AdjustPlayerTradeRouteDestinationYieldForAllyRoute

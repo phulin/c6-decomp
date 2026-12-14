@@ -1,6 +1,6 @@
 # Spy operations
 
-[State and bindings](../include/c6/spy_operations.hpp) · [Handlers](../src/spy_operations.cpp) · [Checks](../tests/spy_operations.cpp) · [Function records](functions/spy_operations.tsv)
+[State and bindings](../include/c6/spy_operations.hpp) · [Handlers](../src/c6/spy_operations.cpp) · [Checks](../tests/c6/spy_operations.cpp) · [Function records](functions/spy_operations.tsv)
 
 ## Evidence
 
@@ -103,7 +103,7 @@ The registry archive covers metadata. The effects, ordered notifications, escape
 
 ## District missions
 
-Register `xp1::SpyDisruptRocketry`, `xp1::SpyGreatWorkHeist`, `xp1::SpyRecruitPartisans`, `xp1::SpySabotageProduction`, `xp1::SpySiphonFunds` and `xp1::SpyStealTechBoost` before binding the operation contexts. Populate `Types::missions` with the resolved district index and probability columns for each operation hash. Provide the maximum spy level, source bonus, both player espionage records and live unit records for each spy. The `DistrictFixture` in the [tests](../tests/spy_operations.cpp) illustrates a complete setup with synthetic rules.
+Register `xp1::SpyDisruptRocketry`, `xp1::SpyGreatWorkHeist`, `xp1::SpyRecruitPartisans`, `xp1::SpySabotageProduction`, `xp1::SpySiphonFunds` and `xp1::SpyStealTechBoost` before binding the operation contexts. Populate `Types::missions` with the resolved district index and probability columns for each operation hash. Provide the maximum spy level, source bonus, both player espionage records and live unit records for each spy. The `DistrictFixture` in the [tests](../tests/c6/spy_operations.cpp) illustrates a complete setup with synthetic rules.
 
 The shared handlers require a deployed spy and a foreign, non-allied city. A null actor fails. XP1 also rejects an active mission and minor targets. With a target output map, each valid district writes its plot index under native key `0x7341ab55`, modeled by `World::target_plots`. XP1 rejects duplicate operations at that district. Disrupt Rocketry, Recruit Partisans and Siphon Funds only check duplicates when the output map is present, as seen at `0x2dbad30`, `0x2dbfc85` and `0x2dc0fa5`. District lookup accepts replacements, and fallout uses the owner's buildable district type.
 
@@ -166,7 +166,7 @@ These checks compare registry metadata with an archive. Outcome, modifier, notif
 
 ## Modifiers and player events
 
-The [additional function records](functions/spy_modifiers.tsv) cover the player, unit, effects, and escape functions. They use the pinned XP2 module and synthetic [direct tests](../tests/spy_operations.cpp). The Linux operation registry archive identifies the mission types. It provides no outcome trace for these additions.
+The [additional function records](functions/spy_modifiers.tsv) cover the player, unit, effects, and escape functions. They use the pinned XP2 module and synthetic [direct tests](../tests/c6/spy_operations.cpp). The Linux operation registry archive identifies the mission types. It provides no outcome trace for these additions.
 
 Supply resolved argument values, with yield types as collection indices and numeric amounts in signed Q8. XP2 converts numeric arguments by shifting right eight bits, so −1 in raw Q8 produces −1 whole. The player offense flag and unit offensive flag default to true. The promotion defense flag defaults to false. Two effects read the unit operation definitions without using a returned row, which assumes initialized definitions.
 

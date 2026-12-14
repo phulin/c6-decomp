@@ -1,46 +1,46 @@
 rva	implementation	test	status	limits
-0x2ab4b70	c6::diplomacy::PromiseData::PromiseData	tests/diplomacy_actions.cpp Records	implemented	Zero turn and flags with first break turn -1
-0x2ab80d0	c6::diplomacy::IncursionData::IncursionData	tests/diplomacy_actions.cpp Records	implemented	Zero turn
-0x2aa88e0	c6::diplomacy::PlayerDiplomacy::IsPromiseMade	tests/diplomacy_actions.cpp Records	implemented	Current row includes refusals, missing records leave optional outputs alone
-0x2aa8aa0	c6::diplomacy::PlayerDiplomacy::GetLastPromiseMade	tests/diplomacy_actions.cpp Records	implemented	History row excluded when refused
-0x2aabf20	c6::diplomacy::PlayerDiplomacy::AddIncursionData	tests/diplomacy_actions.cpp Records	implemented	Shared player history includes spy mission writes, duplicates retained
-0x2aa89a0	c6::diplomacy::PlayerDiplomacy::GetIncursionsSince	tests/diplomacy_actions.cpp Records	implemented	Strict signed cutoff and optional append in original order
-0x2aad9d0	c6::diplomacy::PlayerDiplomacy::ClearPromiseData	tests/diplomacy_actions.cpp Records	implemented	Clear existing player row
-0x2aaf080	c6::diplomacy::PlayerDiplomacy::ClearPromiseData	tests/diplomacy_actions.cpp Records	implemented	Erase one type from current row
-0x2aada50	c6::diplomacy::PlayerDiplomacy::ClearLastPromiseData	tests/diplomacy_actions.cpp Records	implemented	Clear existing history row
-0x2aadad0	c6::diplomacy::PlayerDiplomacy::ClearIncursionData	tests/diplomacy_actions.cpp Records	implemented	Clear existing incursion row
-0x2aaf140	c6::diplomacy::PlayerDiplomacy::ClearIncursionData	tests/diplomacy_actions.cpp Records	implemented	Erase one incursion type
-0x2aaf200	c6::diplomacy::GetNumberOfTurnsIncurionIsRemembered	tests/diplomacy_actions.cpp Records	implemented	Native spelling. One type remembered indefinitely
-0x2aadd90	c6::diplomacy::PlayerDiplomacy::UpdateIncursionData	tests/diplomacy_actions.cpp Records	implemented	Reverse expiry scan retains empty vectors
-0x2aaf9a0	c6::diplomacy::GetPromiseComplianceAllowanceTurns	tests/diplomacy_actions.cpp Incursions	implemented	Pledge allowance five turns, otherwise zero
-0x2aaf9b0	c6::diplomacy::GetPromiseCompletionTurns	tests/diplomacy_actions.cpp Incursions	implemented	Five known types last 30 turns, remaining types seven
-0x2aae730	c6::diplomacy::PlayerDiplomacy::BreakPromise	tests/diplomacy_actions.cpp Incursions	implemented	Ordered XP2 rows and percentage supplied. Applies grievances before first stamp
-0x2aac130	c6::diplomacy::PlayerDiplomacy::UpdatePromise	tests/diplomacy_actions.cpp Incursions	implemented	Caller supplies the incursion event and current turn
-0x2adc180	c6::diplomacy::DiplomacyBlackboard::ChangeBrokenPromisesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed counter and turn used by retribution
-0x2ab89d0	c6::diplomacy::DiplomacyBlackboard::ChangeBrokenPledgesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed pledge counter
-0x2423930	c6::diplomacy::DiplomacyBlackboard::ChangeKeptPromisesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed promise counter
-0x24293d0	c6::diplomacy::DiplomacyBlackboard::ChangeKeptPledgesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed pledge counter
-0x2aafd10	c6::diplomacy::PlayerDiplomacy::OnPromiseBroken	tests/diplomacy_actions.cpp PromiseEvents	implemented	External notification, signal and log sinks. Pledge omits signal and log
-0x2ab03b0	c6::diplomacy::PlayerDiplomacy::OnPromiseBehaviorRepeated	tests/diplomacy_actions.cpp PromiseEvents	implemented	External notification, signal and log sinks. No counter change
-0x2ab0800	c6::diplomacy::PlayerDiplomacy::OnPromiseKept	tests/diplomacy_actions.cpp PromiseEvents	implemented	Counters follow notification callbacks. Separate pledge path
-0x2aadb50	c6::diplomacy::PlayerDiplomacy::ProcessPromises	tests/diplomacy_actions.cpp PromiseEvents	implemented	Unsigned promise order. Deferred removals per player
-0x2aa1db0	c6::diplomacy::PlayerDiplomacy::OnPlayerTurnStart	tests/diplomacy_actions.cpp PromiseEvents	implemented	First activation signal with bound player and war context, also tests/turn.cpp test_managed_upkeep
-0x2aaf7c0	c6::diplomacy::PlayerDiplomacy::AddDiploActionPrereqOverride	tests/diplomacy_actions.cpp Effects	implemented	Append without deduplication
-0x2aa8680	c6::diplomacy::PlayerDiplomacy::GetDiploActionPrereqOverride	tests/diplomacy_actions.cpp Effects	implemented	First matching override, outputs unchanged on failure
-0x23a0a10	c6::diplomacy::AddDiploActionOverride::Initialize	tests/diplomacy_actions.cpp Effects	implemented	Resolved indices, action defaults to zero
-0x23a0af0	c6::diplomacy::AddDiploActionOverride::Apply	tests/diplomacy_actions.cpp Effects	implemented	Append to owner overrides
-0x23a0b20	c6::diplomacy::AddDiploActionOverride::Remove	tests/diplomacy_actions.cpp Effects	implemented	Inert and false
-0x23a0b30	c6::diplomacy::AddDiploActionOverride::SupportsRemove	tests/diplomacy_actions.cpp Effects	implemented	Permanent effect
-0x242b0a0	c6::diplomacy::WarPlayer::ChangeBannedDiploActions	tests/diplomacy_actions.cpp Effects	implemented	Signed count. Requires loaded action capacity and valid index
-0x23cde50	c6::diplomacy::AdjustBannedDiplomaticActions::Initialize	tests/diplomacy_actions.cpp Effects	implemented	Resolved action index and Banned flag
-0x23cdef0	c6::diplomacy::AdjustBannedDiplomaticActions::Apply	tests/diplomacy_actions.cpp Effects	implemented	Increment for true, decrement for false
-0x23cdf30	c6::diplomacy::AdjustBannedDiplomaticActions::Remove	tests/diplomacy_actions.cpp Effects	implemented	Reverse the signed delta
-0x2aaf7f0	c6::diplomacy::WarPlayer::AddBannedDiploActionsSpecificCivilizations	tests/diplomacy_actions.cpp Effects	implemented	Append action and civilization indices
-0x2aaf820	c6::diplomacy::WarPlayer::RemoveBannedDiploActionsSpecificCivilizations	tests/diplomacy_actions.cpp Effects	implemented	Preserves order of nonmatching rows, removes all exact duplicates
-0x23cdf90	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Initialize	tests/diplomacy_actions.cpp Effects	implemented	Resolved action and civilization indices
-0x23ce040	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Apply	tests/diplomacy_actions.cpp Effects	implemented	Append one pair
-0x23ce060	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Remove	tests/diplomacy_actions.cpp Effects	implemented	Remove all matching pairs
-0x2952730	c6::diplomacy::DiplomaticActions::GetIndex	tests/diplomacy_actions.cpp DelegationFixture	implemented	Loaded action hashes and unique indices
-0x2be38f0	c6::diplomacy::DiplomaticActions::GetDiplomaticActionCost	tests/diplomacy_actions.cpp DelegationFixture	implemented	Loaded action, supported economic speed and positive purchase divisor
-0x2aa7970	c6::diplomacy::PlayerDiplomacy::IsDiplomaticActionValid	tests/diplomacy_actions.cpp DelegationFixture	implemented	Resolved definition columns, live managers and externally supplied directed state. Failure template hashes without localization. Also Prerequisites, Eligibility, AllianceAndWar, Conditions and Warnings
-0x2aa3bf0	c6::diplomacy::PlayerDiplomacy::UpdateAvailableCasusBelli	tests/diplomacy_actions.cpp CasusBelli	implemented	Met living majors. Bound validation and external notice sink
+0x2ab4b70	c6::diplomacy::PromiseData::PromiseData	tests/c6/diplomacy/actions.cpp Records	implemented	Zero turn and flags with first break turn -1
+0x2ab80d0	c6::diplomacy::IncursionData::IncursionData	tests/c6/diplomacy/actions.cpp Records	implemented	Zero turn
+0x2aa88e0	c6::diplomacy::PlayerDiplomacy::IsPromiseMade	tests/c6/diplomacy/actions.cpp Records	implemented	Current row includes refusals, missing records leave optional outputs alone
+0x2aa8aa0	c6::diplomacy::PlayerDiplomacy::GetLastPromiseMade	tests/c6/diplomacy/actions.cpp Records	implemented	History row excluded when refused
+0x2aabf20	c6::diplomacy::PlayerDiplomacy::AddIncursionData	tests/c6/diplomacy/actions.cpp Records	implemented	Shared player history includes spy mission writes, duplicates retained
+0x2aa89a0	c6::diplomacy::PlayerDiplomacy::GetIncursionsSince	tests/c6/diplomacy/actions.cpp Records	implemented	Strict signed cutoff and optional append in original order
+0x2aad9d0	c6::diplomacy::PlayerDiplomacy::ClearPromiseData	tests/c6/diplomacy/actions.cpp Records	implemented	Clear existing player row
+0x2aaf080	c6::diplomacy::PlayerDiplomacy::ClearPromiseData	tests/c6/diplomacy/actions.cpp Records	implemented	Erase one type from current row
+0x2aada50	c6::diplomacy::PlayerDiplomacy::ClearLastPromiseData	tests/c6/diplomacy/actions.cpp Records	implemented	Clear existing history row
+0x2aadad0	c6::diplomacy::PlayerDiplomacy::ClearIncursionData	tests/c6/diplomacy/actions.cpp Records	implemented	Clear existing incursion row
+0x2aaf140	c6::diplomacy::PlayerDiplomacy::ClearIncursionData	tests/c6/diplomacy/actions.cpp Records	implemented	Erase one incursion type
+0x2aaf200	c6::diplomacy::GetNumberOfTurnsIncurionIsRemembered	tests/c6/diplomacy/actions.cpp Records	implemented	Native spelling. One type remembered indefinitely
+0x2aadd90	c6::diplomacy::PlayerDiplomacy::UpdateIncursionData	tests/c6/diplomacy/actions.cpp Records	implemented	Reverse expiry scan retains empty vectors
+0x2aaf9a0	c6::diplomacy::GetPromiseComplianceAllowanceTurns	tests/c6/diplomacy/actions.cpp Incursions	implemented	Pledge allowance five turns, otherwise zero
+0x2aaf9b0	c6::diplomacy::GetPromiseCompletionTurns	tests/c6/diplomacy/actions.cpp Incursions	implemented	Five known types last 30 turns, remaining types seven
+0x2aae730	c6::diplomacy::PlayerDiplomacy::BreakPromise	tests/c6/diplomacy/actions.cpp Incursions	implemented	Ordered XP2 rows and percentage supplied. Applies grievances before first stamp
+0x2aac130	c6::diplomacy::PlayerDiplomacy::UpdatePromise	tests/c6/diplomacy/actions.cpp Incursions	implemented	Caller supplies the incursion event and current turn
+0x2adc180	c6::diplomacy::DiplomacyBlackboard::ChangeBrokenPromisesOn	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	Signed counter and turn used by retribution
+0x2ab89d0	c6::diplomacy::DiplomacyBlackboard::ChangeBrokenPledgesOn	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	Signed pledge counter
+0x2423930	c6::diplomacy::DiplomacyBlackboard::ChangeKeptPromisesOn	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	Signed promise counter
+0x24293d0	c6::diplomacy::DiplomacyBlackboard::ChangeKeptPledgesOn	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	Signed pledge counter
+0x2aafd10	c6::diplomacy::PlayerDiplomacy::OnPromiseBroken	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	External notification, signal and log sinks. Pledge omits signal and log
+0x2ab03b0	c6::diplomacy::PlayerDiplomacy::OnPromiseBehaviorRepeated	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	External notification, signal and log sinks. No counter change
+0x2ab0800	c6::diplomacy::PlayerDiplomacy::OnPromiseKept	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	Counters follow notification callbacks. Separate pledge path
+0x2aadb50	c6::diplomacy::PlayerDiplomacy::ProcessPromises	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	Unsigned promise order. Deferred removals per player
+0x2aa1db0	c6::diplomacy::PlayerDiplomacy::OnPlayerTurnStart	tests/c6/diplomacy/actions.cpp PromiseEvents	implemented	First activation signal with bound player and war context, also tests/c6/turn.cpp test_managed_upkeep
+0x2aaf7c0	c6::diplomacy::PlayerDiplomacy::AddDiploActionPrereqOverride	tests/c6/diplomacy/actions.cpp Effects	implemented	Append without deduplication
+0x2aa8680	c6::diplomacy::PlayerDiplomacy::GetDiploActionPrereqOverride	tests/c6/diplomacy/actions.cpp Effects	implemented	First matching override, outputs unchanged on failure
+0x23a0a10	c6::diplomacy::AddDiploActionOverride::Initialize	tests/c6/diplomacy/actions.cpp Effects	implemented	Resolved indices, action defaults to zero
+0x23a0af0	c6::diplomacy::AddDiploActionOverride::Apply	tests/c6/diplomacy/actions.cpp Effects	implemented	Append to owner overrides
+0x23a0b20	c6::diplomacy::AddDiploActionOverride::Remove	tests/c6/diplomacy/actions.cpp Effects	implemented	Inert and false
+0x23a0b30	c6::diplomacy::AddDiploActionOverride::SupportsRemove	tests/c6/diplomacy/actions.cpp Effects	implemented	Permanent effect
+0x242b0a0	c6::diplomacy::WarPlayer::ChangeBannedDiploActions	tests/c6/diplomacy/actions.cpp Effects	implemented	Signed count. Requires loaded action capacity and valid index
+0x23cde50	c6::diplomacy::AdjustBannedDiplomaticActions::Initialize	tests/c6/diplomacy/actions.cpp Effects	implemented	Resolved action index and Banned flag
+0x23cdef0	c6::diplomacy::AdjustBannedDiplomaticActions::Apply	tests/c6/diplomacy/actions.cpp Effects	implemented	Increment for true, decrement for false
+0x23cdf30	c6::diplomacy::AdjustBannedDiplomaticActions::Remove	tests/c6/diplomacy/actions.cpp Effects	implemented	Reverse the signed delta
+0x2aaf7f0	c6::diplomacy::WarPlayer::AddBannedDiploActionsSpecificCivilizations	tests/c6/diplomacy/actions.cpp Effects	implemented	Append action and civilization indices
+0x2aaf820	c6::diplomacy::WarPlayer::RemoveBannedDiploActionsSpecificCivilizations	tests/c6/diplomacy/actions.cpp Effects	implemented	Preserves order of nonmatching rows, removes all exact duplicates
+0x23cdf90	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Initialize	tests/c6/diplomacy/actions.cpp Effects	implemented	Resolved action and civilization indices
+0x23ce040	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Apply	tests/c6/diplomacy/actions.cpp Effects	implemented	Append one pair
+0x23ce060	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Remove	tests/c6/diplomacy/actions.cpp Effects	implemented	Remove all matching pairs
+0x2952730	c6::diplomacy::DiplomaticActions::GetIndex	tests/c6/diplomacy/actions.cpp DelegationFixture	implemented	Loaded action hashes and unique indices
+0x2be38f0	c6::diplomacy::DiplomaticActions::GetDiplomaticActionCost	tests/c6/diplomacy/actions.cpp DelegationFixture	implemented	Loaded action, supported economic speed and positive purchase divisor
+0x2aa7970	c6::diplomacy::PlayerDiplomacy::IsDiplomaticActionValid	tests/c6/diplomacy/actions.cpp DelegationFixture	implemented	Resolved definition columns, live managers and externally supplied directed state. Failure template hashes without localization. Also Prerequisites, Eligibility, AllianceAndWar, Conditions and Warnings
+0x2aa3bf0	c6::diplomacy::PlayerDiplomacy::UpdateAvailableCasusBelli	tests/c6/diplomacy/actions.cpp CasusBelli	implemented	Met living majors. Bound validation and external notice sink

@@ -1,14 +1,14 @@
 rva	implementation	test	status	limits
-0x2d32a60	c6::fractal::EstimateDirection	tests/fractal.cpp ridges	implemented	Duplicate fourth and sixth displacement preserved.
-0x2d32ad0	c6::fractal::Instance::Instance	tests/fractal.cpp lifecycle	implemented	Backing samples allocated at initialization.
-0x2d32af0	c6::fractal::Instance::~Instance	tests/fractal.cpp lifecycle	implemented	Owned sample storage released by C++.
-0x2d32b00	c6::fractal::Instance::Destroy	tests/fractal.cpp lifecycle	implemented	Empty in XP2.
-0x2d32b10	c6::fractal::Instance::Reset	tests/fractal.cpp lifecycle	implemented	Retains sample data and scale factors.
-0x2d32b30	c6::fractal::Instance::Initialize	tests/fractal.cpp lattice, tests/map_instance.cpp map_queries	implemented	Explicit map stream or live terrain binding. Map scripts external.
-0x2d32b70	c6::fractal::Instance::InitializeInternal	tests/fractal.cpp hints, lattice	implemented	Positive dimensions and exponents through 7. Negative exponents use XP2 defaults. Short hint buffers rejected.
-0x2d33430	c6::fractal::Instance::InitializeHinted	tests/fractal.cpp hints, tectonics	implemented	Hint count ignored, polar flag suppressed.
-0x2d33470	c6::fractal::Instance::TectonicAction	tests/fractal.cpp tectonics	implemented	Requires source samples and valid indices after one horizontal wrap.
-0x2d335d0	c6::fractal::Instance::GetHeight	tests/fractal.cpp lattice, hints	implemented	-
-0x2d33700	c6::fractal::Instance::GetHeightFromPercent	tests/fractal.cpp hints	implemented	-
-0x2d33810	c6::fractal::Instance::YieldX	tests/fractal.cpp tectonics	implemented	-
-0x2d33830	c6::fractal::Instance::RidgeBuilder	tests/fractal.cpp ridges	implemented	Initialized lattice. Detects impossible retry grids and throws where native loops indefinitely.
+0x2d32a60	c6::fractal::EstimateDirection	tests/c6/fractal/fractal.cpp ridges	implemented	Duplicate fourth and sixth displacement preserved.
+0x2d32ad0	c6::fractal::Instance::Instance	tests/c6/fractal/fractal.cpp lifecycle	implemented	Backing samples allocated at initialization.
+0x2d32af0	c6::fractal::Instance::~Instance	tests/c6/fractal/fractal.cpp lifecycle	implemented	Owned sample storage released by C++.
+0x2d32b00	c6::fractal::Instance::Destroy	tests/c6/fractal/fractal.cpp lifecycle	implemented	Empty in XP2.
+0x2d32b10	c6::fractal::Instance::Reset	tests/c6/fractal/fractal.cpp lifecycle	implemented	Retains sample data and scale factors.
+0x2d32b30	c6::fractal::Instance::Initialize	tests/c6/fractal/fractal.cpp lattice, tests/c6/map/instance.cpp map_queries	implemented	Explicit map stream or live terrain binding. Map scripts external.
+0x2d32b70	c6::fractal::Instance::InitializeInternal	tests/c6/fractal/fractal.cpp hints, lattice	implemented	Positive dimensions and exponents through 7. Negative exponents use XP2 defaults. Short hint buffers rejected.
+0x2d33430	c6::fractal::Instance::InitializeHinted	tests/c6/fractal/fractal.cpp hints, tectonics	implemented	Hint count ignored, polar flag suppressed.
+0x2d33470	c6::fractal::Instance::TectonicAction	tests/c6/fractal/fractal.cpp tectonics	implemented	Requires source samples and valid indices after one horizontal wrap.
+0x2d335d0	c6::fractal::Instance::GetHeight	tests/c6/fractal/fractal.cpp lattice, hints	implemented	-
+0x2d33700	c6::fractal::Instance::GetHeightFromPercent	tests/c6/fractal/fractal.cpp hints	implemented	-
+0x2d33810	c6::fractal::Instance::YieldX	tests/c6/fractal/fractal.cpp tectonics	implemented	-
+0x2d33830	c6::fractal::Instance::RidgeBuilder	tests/c6/fractal/fractal.cpp ridges	implemented	Initialized lattice. Detects impossible retry grids and throws where native loops indefinitely.

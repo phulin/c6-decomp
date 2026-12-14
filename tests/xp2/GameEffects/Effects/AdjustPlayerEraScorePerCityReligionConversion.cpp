@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerEraScorePerCityReligionConversion.hpp"
+
+// XP2 test 0x23a61b0 AdjustPlayerEraScorePerCityReligionConversion::GetTypeName
+// XP2 test 0x23a61c0 AdjustPlayerEraScorePerCityReligionConversion::GetTypeInfo
+// XP2 test 0x2436050 AdjustPlayerEraScorePerCityReligionConversion::~AdjustPlayerEraScorePerCityReligionConversion
+// XP2 test 0x2588050 AdjustPlayerEraScorePerCityReligionConversion::AdjustPlayerEraScorePerCityReligionConversion

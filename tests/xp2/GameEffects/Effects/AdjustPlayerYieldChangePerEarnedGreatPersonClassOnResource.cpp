@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource.hpp"
+
+// XP2 test 0x2352640 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeName
+// XP2 test 0x2352650 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeInfo
+// XP2 test 0x24326e0 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::~AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource
+// XP2 test 0x24a50b0 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource

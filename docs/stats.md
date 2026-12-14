@@ -1,13 +1,13 @@
 # Player statistics
 
-[Stats](../include/c6/stats.hpp) models the gameplay state updated at the
+[Stats](../include/c6/stats/stats.hpp) models the gameplay state updated at the
 player's statistics step, including the activation call at Linux XP2
 `0x2ba0cf2`. The [function records](functions/stats.tsv) link each body
-to its [direct checks](../tests/stats.cpp).
+to its [direct checks](../tests/c6/stats/stats.cpp).
 
 ## Game-wide statistics
 
-[GameStats](../include/c6/game_stats.hpp) holds global unit and building
+[GameStats](../include/c6/stats/game_stats.hpp) holds global unit and building
 construction counts, alliance and free city statistics and a kill count.
 Initialize it with the shared game signals and definition counts. Reset
 zeros all seven scalar statistics and resizes and clears the two tables.
@@ -20,14 +20,14 @@ two definition counts before base component initialization so the listener
 uses the current game signals. World building limits read this registered
 component unless the caller supplies a count query. A completion whose
 direct hook names the registered table updates it once through the signal.
-The [component test](../tests/game_stats.cpp) checks a repair, construction,
+The [component test](../tests/c6/stats/game_stats.cpp) checks a repair, construction,
 a second city's admission and listener teardown.
 The host supplies calls to `UnitConstructed` and producers for the
 alliance and free city statistics.
 
 Combat updates the registered kill count after weariness and before
 the game signal. Without a registry, bind `ranged_operations::World::game_stats`
-for the same ordering. The [combat test](../tests/ranged_operations.cpp) checks that a
+for the same ordering. The [combat test](../tests/c6/ranged_operations/ranged_operations.cpp) checks that a
 delayed death on either main participant counts once, including when
 both participants have the flag. Damage alone and support participants
 do not qualify.
@@ -43,10 +43,10 @@ signals the [science requirement](victory.md). The direct test stacks two
 ## Great Works
 
 At `0x2b83240` the player statistic counts the Great Works returned by
-[the culture query](../src/tourism.cpp) for each city. Supply the same
+[the culture query](../src/c6/tourism/tourism.cpp) for each city. Supply the same
 `congress.visitor_stats` view used by tourism. Each city starts with an
 empty list. Duplicates count and the query skips unresolved work records
-and definitions with no object name. The [roster test](../tests/tourism.cpp)
+and definitions with no object name. The [roster test](../tests/c6/tourism/tourism.cpp)
 uses two synthetic cities and changes the live slot contents.
 
 ## Activation
@@ -143,7 +143,7 @@ cargo nextest run --locked -E 'test(=stats) | test(=ranged_operations) | test(=v
 
 ## Player save records
 
-Bind `PlayerRecords::stats_stream` to a [PlayerStatsStream](../include/c6/player_stats_stream.hpp)
+Bind `PlayerRecords::stats_stream` to a [PlayerStatsStream](../include/c6/initialization/player_stats_stream.hpp)
 to read or write the live Stats component between resources and technologies.
 Without a binding the player callback handles it. Bind the same GrantPlayer,
 Congress and score views used by gameplay. Supply unit, project and yield
@@ -166,7 +166,7 @@ flags and bounds. Existing Congress queries still use the raw total.
 Depth over 64 and observation vectors with a count other than 64 are local
 errors. Archive change tracking remains external.
 
-The [tests](../tests/player_stats_stream.cpp) exercise versions 1 through 27,
+The [tests](../tests/c6/initialization/player_stats_stream.cpp) exercise versions 1 through 27,
 nested steps with stand-in label callbacks, truncation at every prefix of a
 synthetic current record, player activation after load and unchanged gameplay
 RNG. Run the optional offline comparison with

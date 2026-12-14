@@ -1,0 +1,4 @@
+#include "xp2/GameCore/Definition/Building_XP2ResourceTypeConvertedToPowerReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2287ba0 Building_XP2ResourceTypeConvertedToPowerReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2287bb0 Building_XP2ResourceTypeConvertedToPowerReferencePropertyBuilder::AssignProperty

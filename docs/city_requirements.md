@@ -1,6 +1,6 @@
 # City requirements
 
-[Declarations](../include/c6/city_requirements.hpp) · [Implementation](../src/city_requirements.cpp) · [Function records](functions/city_requirements.tsv)
+[Declarations](../include/c6/requirements/city.hpp) · [Implementation](../src/c6/requirements/city.cpp) · [Function records](functions/city_requirements.tsv)
 
 Resolve the subject through `CityQueries::city`. A missing interface and
 an interface with a null city have different meanings for population.
@@ -23,10 +23,10 @@ unit, city and district views alive while they are referenced.
   no effect on this path. A resolved MilitaryFormation of −1 accepts any
   formation on either path. Foreign and noncombat moves leave the cache alone.
 
-The [Granary fixture](../tests/city_turn.cpp) connects population and
+The [Granary fixture](../tests/c6/city_turn.cpp) connects population and
 loyalty signals during two turns. Religion observes the new citizen before
 the population requirement updates. The second turn's loyalty loss clears
-the full-loyalty condition. [Isolated tests](../tests/city_requirements.cpp)
+the full-loyalty condition. [Isolated tests](../tests/c6/requirements/city.cpp)
 exercise both garrison paths, mismatched events, missing interfaces and
 thresholds. All three use supplied Linux XP2 disassembly and synthetic
 state. No original-engine comparison was run.
@@ -119,7 +119,7 @@ passes false to the handler, which rechecks the live state on a matching
 owner and city ID regardless of the flag.
 
 These seven conditions use the pinned Linux XP2 disassembly and signal
-field offsets. The [tests](../tests/city_requirements.cpp) exercise
+field offsets. The [tests](../tests/c6/requirements/city.cpp) exercise
 synthetic state, including live park designation and power changes.
 The caller resolves definition indices and arguments and supplies the
 signal connections. There was no original-engine comparison.
@@ -143,6 +143,6 @@ The subject alone supplies the city. Neither check falls back to the context.
   resource. Emit improvement changes with a pointer into the live yield map.
   The shared resource signals omit unused improvement payload fields.
 
-[Direct tests](../tests/city_requirements.cpp) use synthetic state and the
+[Direct tests](../tests/c6/requirements/city.cpp) use synthetic state and the
 pinned Linux XP2 listings. Event delivery and definition names are supplied.
 There is no new original-engine comparison.

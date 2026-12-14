@@ -51,6 +51,6 @@ with a valid location before the fallback rebase. Failure action 1
 requests delayed death. City expulsion snapshots purchased plots in
 descending map index order before it attempts any moves.
 
-The [direct tests](../tests/placement_rules.cpp) check layer counts,
+The [direct tests](../tests/c6/found_city/placement_rules.cpp) check layer counts,
 first-match ties, callback order, redirected and failed expulsion,
 city cooldowns and unchanged gameplay and map RNG.

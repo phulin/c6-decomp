@@ -1,6 +1,6 @@
 # Envoy orders and city-state control
 
-Use `c6::influence::EnvoyOrders` with the existing [sender](influence.md) and [player operations](player_operations.md). See the [function records](functions/envoy_orders.tsv) for the XP2 entries and their [direct tests](../tests/envoy_orders.cpp).
+Use `c6::influence::EnvoyOrders` with the existing [sender](influence.md) and [player operations](player_operations.md). See the [function records](functions/envoy_orders.tsv) for the XP2 entries and their [direct tests](../tests/c6/influence/envoy_orders.cpp).
 
 ## Binding a game
 
@@ -52,11 +52,11 @@ The per-token and per-tributary getters use signed Q8 rates and return zero for 
 
 ## Modifier effects
 
-The effect classes in [envoy_orders.hpp](../include/c6/envoy_orders.hpp) accept resolved arguments. Numeric `Amount` defaults to zero and floors to whole units by arithmetic shift (`0x1fccdb0`). The yield effects use index zero for an unresolved `YieldType`. Rate and yield effects promote the whole amount back to Q8 before changing state. Open borders require a player interface. Removing an earning restriction writes the inverse of its `Disable` value.
+The effect classes in [envoy_orders.hpp](../include/c6/influence/envoy_orders.hpp) accept resolved arguments. Numeric `Amount` defaults to zero and floors to whole units by arithmetic shift (`0x1fccdb0`). The yield effects use index zero for an unresolved `YieldType`. Rate and yield effects promote the whole amount back to Q8 before changing state. Open borders require a player interface. Removing an earning restriction writes the inverse of its `Disable` value.
 
 All six bonus setters require an eligible giver and clamp at zero after signed addition wraps. The effect handlers for the first duplicate, first meeting and trade start return false for an ineligible player. The government, trade route and religion duplicate handlers report success even when their setter does nothing.
 
-The [village envoy grant](../src/village.cpp) reads `Amount` at `0x236ba50`. It changes the bound player's available tokens and returns false. Both removal and removal support return false. The [levy](dismissal_commands.md) effect at `0x234f360` reads `Percent` with the same signed Q8 conversion. Each application appends to the buyer's ordered discounts. Removal deletes the first equal entry and succeeds even if none matched.
+The [village envoy grant](../src/c6/village/village.cpp) reads `Amount` at `0x236ba50`. It changes the bound player's available tokens and returns false. Both removal and removal support return false. The [levy](dismissal_commands.md) effect at `0x234f360` reads `Percent` with the same signed Q8 conversion. Each application appends to the buyer's ordered discounts. Removal deletes the first equal entry and succeeds even if none matched.
 
 For shared suzerainty, bind `DiplomaticRoster::alliance` and the same relation table as `EnvoyOrders`. The effect retains the modifier owner. On both application and removal it queries that owner's alliance interface. A missing interface succeeds without a write. The adapter expects a stable player pair across the two native participant reads. With a pair, the relation records the new shared state and current turn. Supply the usual alliance events to refresh cached [requirements](envoy_requirements.md). To observe the unique bonus disable effect, forward `signals.unique_bonus` to `EnvoyQueries::disabled`. Each application increments the signed count, and each removal decrements it even at zero.
 

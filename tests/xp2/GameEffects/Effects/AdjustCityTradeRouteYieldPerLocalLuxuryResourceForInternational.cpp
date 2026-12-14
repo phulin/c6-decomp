@@ -1,0 +1,6 @@
+#include "xp2/GameEffects/Effects/AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational.hpp"
+
+// XP2 test 0x2348ab0 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeName
+// XP2 test 0x2348ac0 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeInfo
+// XP2 test 0x2431600 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::~AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational
+// XP2 test 0x247c5c0 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational

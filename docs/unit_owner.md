@@ -26,6 +26,6 @@ path uses [starting grants](starting_grants.md) and inherits its limitations
 on initialization, placement and exceptional terrain. Random promotion
 choices can consume gameplay draws through experience setters.
 
-[Direct checks](../tests/unit_owner.cpp) use synthetic inputs and no random
+[Direct checks](../tests/c6/unit_owner/unit_owner.cpp) use synthetic inputs and no random
 promotion choices. They check unchanged RNG, map counts, transfer order,
 saved state and failure paths. No engine comparison was performed.

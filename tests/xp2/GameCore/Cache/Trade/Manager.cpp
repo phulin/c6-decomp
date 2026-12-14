@@ -1,0 +1,33 @@
+#include "xp2/GameCore/Cache/Trade/Manager.hpp"
+
+// XP2 test 0x27f9320 Manager::Manager
+// XP2 test 0x27f9330 Manager::~Manager
+// XP2 test 0x27f9340 Manager::Initialize
+// XP2 test 0x27f9350 Manager::Fill
+// XP2 test 0x27f9360 Manager::Fill
+// XP2 test 0x27f9370 Manager::Uninitialize
+// XP2 test 0x27f9380 Manager::Update
+// XP2 test 0x27f9390 Manager::CanStartRoute
+// XP2 test 0x27f9410 Manager::CanStartRouteWithResource
+// XP2 test 0x27f9490 Manager::IsRouteAllowed
+// XP2 test 0x27f9510 Manager::CalculateOriginYieldFromPotentialRoute
+// XP2 test 0x27f95b0 Manager::CalculateOriginYieldsFromPotentialRoute
+// XP2 test 0x27f9620 Manager::CalculateDestinationYieldFromPotentialRoute
+// XP2 test 0x27f96c0 Manager::CalculateDestinationYieldsFromPotentialRoute
+// XP2 test 0x27f9750 Manager::CalculateOriginYieldFromAttachingResource
+// XP2 test 0x27f9800 Manager::CalculateOriginYieldsFromAttachingResource
+// XP2 test 0x27f9870 Manager::CalculateDestinationYieldFromAttachingResource
+// XP2 test 0x27f9920 Manager::CalculateDestinationYieldsFromAttachingResource
+// XP2 test 0x27f9990 Manager::CalculateOriginYieldFromPath
+// XP2 test 0x27f9a30 Manager::CalculateOriginYieldsFromPath
+// XP2 test 0x27f9aa0 Manager::CalculateDestinationYieldFromPath
+// XP2 test 0x27f9b40 Manager::CalculateDestinationYieldsFromPath
+// XP2 test 0x27f9bb0 Manager::CalculateOriginYieldFromModifiers
+// XP2 test 0x27f9c60 Manager::CalculateOriginYieldsFromModifiers
+// XP2 test 0x27f9cf0 Manager::CalculateDestinationYieldFromModifiers
+// XP2 test 0x27f9da0 Manager::CalculateDestinationYieldsFromModifiers
+// XP2 test 0x27f9e30 Manager::CalculateOriginReligiousPressureFromPotentialRoute
+// XP2 test 0x27f9ed0 Manager::CalculateDestinationReligiousPressureFromPotentialRoute
+// XP2 test 0x27f9f70 Manager::CalculateYieldFromOutgoingRoutes
+// XP2 test 0x27fa000 Manager::CalculateYieldFromIncomingRoutes
+// XP2 test 0x27fa090 Manager::GetTradeRoutePath
