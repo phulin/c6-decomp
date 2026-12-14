@@ -6,7 +6,6 @@
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
-#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
@@ -646,14 +645,26 @@ void test_hotseat_camps() {
                       ids.TARGET_MY_CITY == GameCore::AI::AiTargetType{10} &&
                       ids.PSEUDOYIELD_UNIT_EXPLORER == GameCore::PseudoYieldTypes{0},
                       "camp indices survive the temporary behavior tree database switch");
-                // Query this session's actual catalog while its context is active.
-                const auto leader = GameCore::AI::GlobalAi::GetLeaderType(&owner);
-                check(leader != GameCore::LeaderTypes{-1}, "barbarian leader resolved from scenario catalog");
-                const auto* row = GameCore::Definitions::GetLeaderDefinitions().At(unsigned(leader));
-                GameCore::AI::MoveList moves;
-                moves.Initialize(row->GetLeaderType(), GameCore::CivilizationTypes{owner.GetCivilizationType(units.game.config)},
-                    GameCore::AI::MoveListType::HOMELAND_MOVE_LIST, GameCore::HandicapTypes{owner.difficulty});
-                moves.Update();
+                if (interval == 1) {
+                    const auto before = game.game.gameplay;
+                    {
+                        Simulation::GameSession nested;
+                        for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0", "hotseat 9 6", "step"})
+                            run(nested, line);
+                        const auto& empty = nested.game.GetGlobalAi().indices;
+                        check(&empty != &ids && empty.MOVE_EXPLORE == GameCore::AI::MoveType{-1} &&
+                              empty.TARGET_MY_CITY == GameCore::AI::AiTargetType{-1} &&
+                              &GameCore::AI::GlobalAi::Get().indices == &ids,
+                              "nested game has no camp definitions and restores the active game after its step");
+                    }
+                    check(&GameCore::AI::GlobalAi::Get() == &game.game.GetGlobalAi() &&
+                          ids.MOVE_EXPLORE == GameCore::AI::MoveType{1} &&
+                          ids.MOVE_WANDER_NEAR_CAMP == GameCore::AI::MoveType{11} &&
+                          owner.GetSignals().do_turn.size() == 2 && same_random(before, game.game.gameplay),
+                          "nested teardown preserves the spawning game's move bindings, signals and random stream");
+                }
+                check(GameCore::AI::GlobalAi::GetLeaderType(&owner) == GameCore::LeaderTypes{0},
+                      "barbarian leader resolved from scenario catalog");
                 const auto& names = GameCore::Definitions::GetAllowedMoveDefinitions();
                 const auto moveNames = [&](const GameCore::AI::MoveList& priorities) {
                     std::vector<std::string> order;
@@ -670,7 +681,7 @@ void test_hotseat_camps() {
                     }
                     return order;
                 };
-                check(moveNames(moves) == std::vector<std::string>{"Plunder Trader", "Move to Safety", "Explore Land", "End Turn"},
+                check(moveNames(owner.GetHomelandAI().priorities()) == std::vector<std::string>{"Plunder Trader", "Move to Safety", "Explore Land", "End Turn"},
                       "scenario loads all Default Barbarian HL priorities in favored-item order");
                 check(moveNames(owner.GetTacticalAI().priorities()) == std::vector<std::string>{"Barbarian Rampage", "Attack High Priority", "Defend Camps",
                       "Attack Civilians", "Plunder Trader", "Coastal Raid", "Pillage District", "Pillage Improvement",
