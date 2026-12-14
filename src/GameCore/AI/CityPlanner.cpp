@@ -2,33 +2,10 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fe2510
+// Linux XP2 RVA 0x1fe2510
 GameCore::AI::BuildingPreference CityPlanner::GetDistrictPreference(GameCore::DistrictTypes district) const {
-    /* XP2 assembly
-    0x1fe2510: push   r14
-    0x1fe2512: push   rbx
-    0x1fe2513: push   rax
-    0x1fe2514: mov    rbx,rdi
-    0x1fe2517: add    rbx,0x40
-    0x1fe251b: movsxd r14,esi
-    0x1fe251e: mov    rdi,rbx
-    0x1fe2521: mov    rsi,r14
-    0x1fe2524: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fe2529: mov    rcx,rax
-    0x1fe252c: mov    eax,0x1
-    0x1fe2531: cmp    DWORD PTR [rcx],0x0
-    0x1fe2534: jg     1fe2546
-    0x1fe2536: mov    rdi,rbx
-    0x1fe2539: mov    rsi,r14
-    0x1fe253c: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fe2541: mov    eax,DWORD PTR [rax]
-    0x1fe2543: sar    eax,0x1f
-    0x1fe2546: add    rsp,0x8
-    0x1fe254a: pop    rbx
-    0x1fe254b: pop    r14
-    0x1fe254d: ret
-    */
-    xp2::unimplemented(0x1fe2510);
+    const int value = m_districtPreferences[static_cast<unsigned>(district)];
+    return BuildingPreference{(value > 0) - (value < 0)};
 }
 
 // XP2 pending 0x1fe5030
@@ -60,13 +37,9 @@ GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::Buil
     xp2::unimplemented(0x1fe5030);
 }
 
-// XP2 pending 0x21127e0
+// Linux XP2 RVA 0x21127e0
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & CityPlanner::EditDistrictPreferences() {
-    /* XP2 assembly
-    0x21127e0: lea    rax,[rdi+0x40]
-    0x21127e4: ret
-    */
-    xp2::unimplemented(0x21127e0);
+    return m_districtPreferences;
 }
 
 // XP2 pending 0x21135a0

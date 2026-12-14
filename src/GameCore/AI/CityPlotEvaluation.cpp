@@ -2,6 +2,7 @@
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/ProjectPrereq.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
@@ -28,6 +29,8 @@ void CityBuild::InitializePlotAnalyzers() {
     using Hex = Simulation::FoundCity::CityHexspace;
     const auto& record = city();
     auto& world = manager.roster.player.world.cities;
+    const auto& owner = world.grants.game.players.at(record.GetOwner());
+    m_cityPlanner = owner.grand_strategic_ai ? &owner.GetGrandStrategicAI().GetCityPlanner() : nullptr;
     const auto level = world.grants.game.GetConfiguration(record.GetOwner()).level;
     if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions() ||
         !Definitions::GetCivilizationLevelDefinitions().Find(level)) return;
@@ -2101,12 +2104,49 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         if (info.CanBuildDistrict) std::fill_n(info.DistrictPresentValue, districts.GetCount(), invalid);
         info.CanBuildDistrict = false;
     } else {
+        const auto& owner = game.players.at(player);
+        const auto* planner = build ? build->GetCityPlanner() : nullptr;
+        const auto* active = Context::Globals::GetGame();
+        auto* terrain = game.map_instance ? &game.map_instance->terrain : world->terrain_builder;
+        const auto* rates = build ? build->yields : nullptr;
+        if (!rates && city->yields) rates = &*city->yields;
         for (const auto& row : districts) {
-            const auto type = row->GetCollectionIndex();
+            const auto index = row->GetCollectionIndex();
+            const int type = static_cast<int>(index);
             const auto* existing = row->IsOnePerCity() && zoning ? zoning->GetDistrict(type, false) : nullptr;
-            if ((existing && existing->plot != site->index) || row->IsInternalOnly())
-                info.DistrictPresentValue[type] = invalid;
-            // Planner preference, zoning, placement and discounted value remain pending.
+            const bool validFeature = city->queue.GetValidFeatureForDistrict(type, tile.feature);
+            if ((existing && existing->plot != site->index) || row->IsInternalOnly() ||
+                !owner.grand_strategic_ai || !planner || planner != &owner.GetGrandStrategicAI().GetCityPlanner() ||
+                !planner->hasDistrictPreference(index) || planner->GetDistrictPreference(DistrictTypes{type}) == BuildingPreference{-1} ||
+                !zoning || !zoning->player.CanEverZone(type)) continue;
+            if (tile.GetDistrictType() != type && (!zoning->sites ||
+                !zoning->sites->world.CanHaveDistrict(site, type, player, {true, true, true, validFeature}, city))) continue;
+            info.CanBuildDistrict = true;
+            // Owned prerequisites have zero research time. Unresolved future
+            // estimates cannot yet be combined with the production interval.
+            if (!active || !active->global_ai || active->global_ai->m_valueHorizons.size() < 2 ||
+                !terrain || &terrain->world.build != builder || !rates ||
+                index >= city->queue.districts_q8.size() || index >= city->queue.district_multipliers_q8.size() ||
+                index >= zoning->player.costs.size()) continue;
+            const auto& resolved = zoning->player.definitions[index];
+            const int tech = row->GetPrereqTechReference() ?
+                static_cast<int>(row->GetPrereqTechReference()->GetCollectionIndex()) : resolved.technology;
+            const int civic = row->GetPrereqCivicReference() ?
+                static_cast<int>(row->GetPrereqCivicReference()->GetCollectionIndex()) : resolved.civic;
+            if (tech != -1 && (!owner.GetTechs() || !world->grants.techs.GetTechNode(tech) ||
+                !owner.GetTechs()->HasTech(world->grants.techs, tech))) continue;
+            if (civic != -1 && (!owner.GetCulture() || !world->grants.civics.GetCivicNode(civic) ||
+                !owner.GetCulture()->HasCivic(world->grants.civics, civic))) continue;
+            const int turns = city->queue.GetTurnsLeft({Simulation::ProductionKind::district, type}, {},
+                rates->GetProductionYield(0x080d3734u), 0, -1, site->index);
+            if (turns < 0) continue;
+            const Map::Plot::Instance plot{*terrain, *site};
+            const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
+            const int horizon = active->global_ai->GetHorizon(ValueHorizon::STANDARD);
+            auto& value = info.DistrictPresentValue[index];
+            value = ValueManager::NetValue(DistrictTypes{type}, discount, turns, horizon, &plot, *city);
+            if (value != invalid && planner->GetDistrictPreference(DistrictTypes{type}) == BuildingPreference{1})
+                value.SetRaw(static_cast<int>((std::int64_t{value.GetRaw()} * 384) >> 8));
         }
         info.NeighborCanHaveDistrict = false;
         for (int direction = 0; direction < 6; ++direction) {

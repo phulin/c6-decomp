@@ -33,6 +33,14 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Definition/District_Adjacency.hpp"
+#include "GameCore/Definition/District_GreatPersonPoint.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -8702,8 +8710,8 @@ GameCore::FixedPoint ValueManager::Value(GameCore::CommemorationTypes commemorat
     ::xp2::unimplemented(0x21ca190);
 }
 
-// XP2 pending 0x21ca260
-GameCore::FixedPoint ValueManager::Value(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
+// Linux XP2 RVA 0x21ca260
+FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
     0x21ca260: push   rbp
     0x21ca261: push   r15
@@ -10411,7 +10419,140 @@ GameCore::FixedPoint ValueManager::Value(GameCore::DistrictTypes district, GameC
     0x21cbf9a: mov    rdi,rbx
     0x21cbf9d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21ca260);
+    FixedPointT<8> invalid;
+    invalid.SetRaw(Simulation::AICities::invalid_value);
+    if (!plot || startTurn >= endTurn) return invalid;
+    const auto type = static_cast<unsigned>(district);
+    const auto& definitions = Definitions::GetDistrictDefinitions();
+    const auto* row = definitions.At(type);
+    const auto* active = Context::Globals::GetGame();
+    const auto* work = city.queue.effects.districts;
+    if (!row || !work || !active || !active->global_ai || !active->global_ai->m_districtModifiers) return invalid;
+    const auto& lists = active->global_ai->GetDistrictModifierAnalyzers();
+    if (type >= lists.size() || lists[type].size()) return invalid;
+    const auto& builder = plot->terrain.world.build;
+    const auto& rules = builder.yields;
+    const auto& defs = rules.defs;
+    const auto& game = builder.game.grants.game;
+    const auto& player = game.players.at(city.GetOwner());
+    const auto* extra = Definitions::GetDistrict_XP2Definitions().Find(row->GetDistrictTypeHash());
+    if (!player.grand_strategic_ai || !player.GetCulture() ||
+        player.GetCulture()->IsDistrictCultureBombTrigger(work->player, static_cast<int>(district)) ||
+        (row->IsCoast() && plot->terrain.land.IsLake(plot->plot)) ||
+        plot->tile().floodplain_river || plot->terrain.volcano_by_plot.contains(plot->plot.index) ||
+        (extra && (extra->IsPreventsFloods() || extra->IsCanal())) || row->GetHitPoints() ||
+        row->GetHousing() > 0 || row->IsAqueduct() || row->m_Appeal || !row->m_MilitaryDomain.empty() ||
+        row->GetProjectCollection().GetCount()) return invalid;
+    for (const auto* building : row->GetBuildingCollectionReference())
+        if (building && building->GetRegionalRange() > 0) return invalid;
+
+    const auto pseudo = defs.PseudoYieldIndex("PSEUDOYIELD_DISTRICT");
+    if (pseudo == -1) return invalid;
+    FixedPointT<8> amount;
+    amount = 1;
+    const auto base = defs.NormalizePseudoYields(amount, pseudo, &player, -1);
+    auto income = base;
+    const auto increase = [&](int delta) { income.SetRaw(add(income.GetRaw(), delta)); };
+    if (game.components) {
+        if (const auto* eras = Game::Eras::Get(*game.components)) {
+            amount = eras->GetPlayerEraScorePerDistrictConstructed(player.GetID());
+            increase(defs.NormalizePseudoYields(amount, defs.PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"),
+                                                &player, -1).GetRaw());
+        }
+    }
+    const Simulation::DistrictWork* existing = nullptr;
+    for (const auto& [id, item] : work->player.GetList()) {
+        if (item && item->GetType() == static_cast<int>(district)) {
+            existing = item;
+            break;
+        }
+    }
+    std::vector<Simulation::PlotYield::MapChange> planned;
+    for (const auto& change : changes)
+        planned.push_back({change.PlotIndex, static_cast<int>(change.AddedDistrict)});
+    const auto count = Definitions::GetYieldDefinitions().GetCount();
+    std::vector<int> adjacency(definitions.GetCount());
+    const auto normalized = [&](int value, int yield) {
+        FixedPointT<8> whole;
+        whole = value;
+        return NormalizeYields(whole, YieldTypes{yield}, &player).GetRaw();
+    };
+    const auto accumulate = [&](const Definition::District_Adjacency& link, unsigned index, int yield) {
+        const auto* ref = link.GetYieldChangeReference();
+        if (!ref) return false;
+        const auto found = std::ranges::find(defs.adjacency, ref->GetID(), &Simulation::PlotYield::Adjacency::id);
+        if (found == defs.adjacency.end()) return false;
+        const int value = rules.GetPlayerYieldFrom(city.GetOwner(), &*found, yield, &plot->plot, planned, nullptr);
+        adjacency[index] = add(adjacency[index], normalized(value, yield));
+        return true;
+    };
+    for (unsigned yield = 0; yield < count; ++yield) {
+        const int value = rules.GetDistrictYieldFrom(type, yield, &plot->plot, planned);
+        increase(normalized(value, yield));
+        for (const auto* link : row->GetAdjacencyYieldChanges())
+            if (link && !accumulate(*link, type, yield)) return invalid;
+        if (existing) {
+            if (!existing->yields) return invalid;
+            increase(normalized(existing->yields->GetYieldChange(yield), yield));
+            increase(normalized(existing->yields->GetBaseYieldChange(yield), yield));
+        } else if (value > 0) {
+            // The influence component has no bound recipient ledger here.
+            for (int id : game.GetAliveMinors()) {
+                const auto& minor = game.players.at(id);
+                if (!minor.grand_strategic_ai) return invalid;
+                const auto& planner = minor.GetGrandStrategicAI().GetCityPlanner();
+                if (!planner.hasDistrictPreference(type) || planner.GetDistrictPreference(district) == BuildingPreference{1})
+                    return invalid;
+            }
+        }
+    }
+    for (const auto& other : definitions) {
+        const auto index = other->GetCollectionIndex();
+        if (index == type || !work->player.CanEverZone(index) || work->GetNumDistrictsOfType(index, false, true)) continue;
+        if (!work->sites) return invalid;
+        if (!work->sites->world.CanHaveDistrict(&plot->plot, index, city.GetOwner(), {true, true, true, false}, &city)) continue;
+        for (const auto* link : other->GetAdjacencyYieldChanges()) {
+            if (!link) continue;
+            for (unsigned yield = 0; yield < count; ++yield)
+                if (!accumulate(*link, index, yield)) return invalid;
+        }
+    }
+    increase(adjacency[type]);
+    const int best = *std::max_element(adjacency.begin(), adjacency.end());
+    if (best > adjacency[type]) increase(multiply(best, -1));
+    const auto* era = Definitions::GetEraDefinitions().At(player.GetEra());
+    if (!era || (row->IsRequiresPopulation() && !work->sites)) return invalid;
+    const int eraValue = multiply_q8(base.GetRaw(), q8(era->GetChronologyIndex()));
+    if (!row->IsRequiresPopulation() ||
+        work->GetNumAllowedDistricts(city.city, work->sites->world.population_per) >
+        work->GetNumDistricts(true, false, true, false, false))
+        increase(multiply_q8(eraValue, 128));
+    if (plot->tile().GetDistrictType() == static_cast<int>(district)) increase(eraValue);
+    if (row->GetMaintenance()) {
+        if (!Definitions::GetYieldDefinitions().At(defs.types.gold)) return invalid;
+        increase(multiply(normalized(row->GetMaintenance(), defs.types.gold), -1));
+    }
+    for (const auto* link : row->GetGreatPersonPointsReference()) {
+        if (!link || !link->GetGreatPersonClassReference()) continue;
+        const auto* weight = link->GetGreatPersonClassReference()->GetPseudoYieldReference();
+        if (!weight) continue;
+        amount = link->GetPointsPerTurn();
+        increase(defs.NormalizePseudoYields(amount, weight->GetCollectionIndex(), &player, -1).GetRaw());
+    }
+    const auto end = DiscountIncomeStream(income, discountRate, endTurn);
+    const auto start = DiscountIncomeStream(income, discountRate, startTurn);
+    FixedPointT<8> value;
+    value.SetRaw(add(end.GetRaw(), multiply(start.GetRaw(), -1)));
+    if (!changes.size()) {
+        auto& change = changes.emplace_back();
+        change.Location = plot->plot.GetLocation();
+        change.PlotIndex = plot->plot.index;
+        change.AddedDistrict = district;
+        const auto adjacent = AdjacenciesWithChanges(change.Location, changes, discountRate, startTurn, endTurn, player, city);
+        if (adjacent == invalid) return invalid;
+        value.SetRaw(add(value.GetRaw(), adjacent.GetRaw()));
+    }
+    return value;
 }
 
 // Linux XP2 RVA 0x21cbfd0
@@ -11213,8 +11354,8 @@ FixedPointT<8> ValueManager::Value(GameCore::ProjectTypes project, FixedPointT<8
     return DiscountFixedAmount(amount, discountRate, startTurn);
 }
 
-// XP2 pending 0x21ccc80
-GameCore::FixedPoint ValueManager::NetValue(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+// Linux XP2 RVA 0x21ccc80
+FixedPointT<8> ValueManager::NetValue(GameCore::DistrictTypes district, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21ccc80: push   rbp
     0x21ccc81: push   r15
@@ -11598,7 +11739,50 @@ GameCore::FixedPoint ValueManager::NetValue(GameCore::DistrictTypes district, Ga
     0x21cd24e: mov    rdi,rbx
     0x21cd251: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21ccc80);
+    FixedPointT<8> invalid;
+    invalid.SetRaw(Simulation::AICities::invalid_value);
+    if (!plot || startTurn > endTurn) return invalid;
+    const auto& tile = plot->tile();
+    const auto& rules = plot->terrain.world.build.yields;
+    const auto type = static_cast<int>(district);
+    const auto* row = Definitions::GetDistrictDefinitions().At(type);
+    if (!row || tile.GetOwner() == -1) return invalid; // Plot purchase cost still pending.
+    if (tile.feature != -1 && !city.queue.GetValidFeatureForDistrict(type, tile.feature)) {
+        bool required = false;
+        for (const auto* feature : row->GetRequiredFeatures())
+            if (feature && static_cast<int>(feature->GetCollectionIndex()) == tile.feature) required = true;
+        if (!required) return invalid;
+    }
+    const int resource = rules.GetVisibleResource(city.GetOwner(), tile.resource);
+    if (resource != -1) {
+        const auto* definition = Definitions::GetResourceDefinitions().At(resource);
+        if (!definition || !definition->GetHarvests().empty()) return invalid;
+        return {};
+    }
+    FixedPointT<8> net{};
+    if (tile.GetImprovementType() != -1 && !tile.IsImprovementPillaged()) {
+        const auto* work = city.queue.effects.districts;
+        if (!work || !work->player.creation_yields.empty()) return invalid;
+        AiMapChanges lostChanges;
+        const auto lost = Value(ImprovementTypes{tile.GetImprovementType()}, discountRate, startTurn, endTurn,
+                                plot, city, lostChanges);
+        if (lost == invalid) return invalid;
+        net.SetRaw(multiply(lost.GetRaw(), -1));
+    }
+    bool repair = false;
+    if (tile.GetDistrictType() == type) {
+        const auto* work = city.queue.effects.districts;
+        const auto* placed = work ? work->GetDistrictAt(plot->plot.index) : nullptr;
+        if (!placed) return invalid;
+        repair = placed->IsPillaged();
+        if (repair && tile.IsCity(rules.defs)) net.SetRaw(add(net.GetRaw(), q8(50000)));
+    }
+    AiMapChanges changes;
+    const auto gross = Value(district, discountRate, startTurn, endTurn, plot, city, changes);
+    if (gross == invalid) return invalid;
+    net.SetRaw(add(net.GetRaw(), gross.GetRaw()));
+    if (repair) net.SetRaw(multiply_q8(net.GetRaw(), q8(2)));
+    return net;
 }
 
 // Linux XP2 RVA 0x21cd260

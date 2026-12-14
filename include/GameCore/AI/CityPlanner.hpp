@@ -14,11 +14,9 @@ class CityPlanner {
 public:
     using CityEvaluation = ::Types::Vector<CitySiteEvaluation, ::Types::LinearAlloc::Default<1, 0>>;
 
-    // XP2 declaration 0x1fe2510
     GameCore::AI::BuildingPreference GetDistrictPreference(GameCore::DistrictTypes district) const;
     // XP2 declaration 0x1fe5030
     GameCore::AI::BuildingPreference GetWonderPreference(GameCore::BuildingTypes wonder) const;
-    // XP2 declaration 0x21127e0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditDistrictPreferences();
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & EditDistrictPreferences();
     // XP2 declaration 0x21135a0
@@ -29,6 +27,7 @@ public:
     // XP2 declaration 0x211ecc0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
+    bool hasDistrictPreference(unsigned type) const { return type < m_districtPreferences.size(); }
     CityPlanner();
     ~CityPlanner();
     void Uninitialize();

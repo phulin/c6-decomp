@@ -42,7 +42,6 @@ namespace GameCore::AI {
 class GrandStrategic {
 public:
     bool IsProjectFavored(GameCore::ProjectTypes project) const;
-    // XP2 declaration 0x1fe3fc0
     GameCore::AI::CityPlanner & GetCityPlanner();
     GameCore::AI::UnitProduction & GetUnitProduction();
     int GetUnitPriorityBoost(GameCore::UnitTypes unit) const;
@@ -138,7 +137,6 @@ public:
     const GameCore::IdList & GetPrimaryRegions() const;
     const GameCore::IdList & GetSecondaryRegions() const;
     const GameCore::IdList & GetTertiaryRegions() const;
-    // XP2 declaration 0x21d65f0
     const GameCore::AI::CityPlanner & GetCityPlanner() const;
     // XP2 declaration 0x21de290
     bool IsOnIsland() const;

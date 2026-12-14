@@ -509,12 +509,13 @@ DistrictWork* DistrictAt(const GameCore::City::Districts& work, std::int32_t plo
     return tile ? work.EditDistrictAt(tile->location) : nullptr;
 }
 
-ProductionRules DistrictModifiers(const GameCore::City::BuildQueue& queue, std::int32_t index, ProductionRules rules) {
+ProductionRules DistrictModifiers(const GameCore::City::BuildQueue& queue, std::int32_t index, ProductionRules rules,
+                                  std::int32_t force_plot = -1) {
     if (queue.effects.districts) {
         rules.multiplier_q8 = queue.GetDistrictProductionMultiplier(index);
         rules.river_q8 = queue.IsZoningPlotRiver(index) ? queue.river_district_q8 : one;
         rules.natural_wonder_q8 = queue.IsZoningPlotValidAdjacentNaturalWonder(index);
-        rules.adjacent_city_river_q8 = queue.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(index);
+        rules.adjacent_city_river_q8 = queue.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(index, force_plot);
     }
     return rules;
 }
@@ -2701,7 +2702,7 @@ std::int32_t BuildQueue::GetTotalDistrictBuildingModifier(std::int32_t district)
 
 // Linux XP2 RVA 0x2854e80 (unit), 0x2854f50 (building), 0x2855160 (district), 0x28552f0 (project)
 std::int32_t BuildQueue::GetTurnsLeft(Simulation::ProductionItem item, const Simulation::ProductionRules& rules,
-    std::int32_t yield_q8, std::int32_t adjustment_q8, std::int32_t feature) const {
+    std::int32_t yield_q8, std::int32_t adjustment_q8, std::int32_t feature, std::int32_t force_plot) const {
     if (item.index < 0) {
         return 0;
     }
@@ -2720,7 +2721,7 @@ std::int32_t BuildQueue::GetTurnsLeft(Simulation::ProductionItem item, const Sim
         break;
     }
     case Simulation::ProductionKind::district: {
-        const auto modifiers = Simulation::DistrictModifiers(*this, item.index, rules);
+        const auto modifiers = Simulation::DistrictModifiers(*this, item.index, rules, force_plot);
         rate = Simulation::ApplyPlotModifiers(rate, modifiers, true);
         rate = Simulation::Multiply(rate, modifiers.multiplier_q8);
         if (adjustment_q8 != 0) {

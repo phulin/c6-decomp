@@ -279,7 +279,7 @@ struct Trigger {
 // Supplied callees operate on the same city, score arrays and event trees.
 // No callback may remove a city during an active manager traversal.
 enum class Step {
-    district_values, terrain, best_units
+    terrain, best_units
 };
 
 }
@@ -320,6 +320,7 @@ struct CityBuild {
     FAutoVariable<unsigned int, CityBuild> m_numImprovements{};  // 0x480
     std::vector<Simulation::AICities::PlotEvaluation> plots{};
     // Evaluators borrow contiguous rows for the lifetime of a city job.
+    const CityPlanner* m_cityPlanner{};  // 0x210
     std::vector<CityPlotEvaluation> evaluators{};
     std::vector<CityPlotReservationInfo> reservations{};
     std::vector<FixedPointT<8>> district_values{}, building_values{}, improvement_values{}, unit_values{}, project_values{};
@@ -412,12 +413,10 @@ public:
     void PostAutoArchiveCreate();
     void CalculateDefendersNeeded();
     GameCore::AI::Control::ControlPriority CalculateIsUnderThreat();
-    // XP2 declaration 0x1fdda00
     void CalculateDistrictValues();
     void AnalyzeCityPlots();
     void CalculateFoodCurve();
-    // XP2 declaration 0x1fde5f0
-    const GameCore::Map::Plot::Instance * GetBestLocationFor(GameCore::BuildingTypes building, GameCore::PlotCoord * districtLocation, GameCore::FixedPoint * currentValue) const;
+    const GameCore::Map::Plot::Instance * GetBestLocationFor(GameCore::BuildingTypes building, GameCore::PlotCoord * districtLocation, FixedPointT<8> * currentValue) const;
     const GameCore::Map::IInstance::Plot* GetBestLocationFor(GameCore::DistrictTypes district, bool mustBeClear) const;
     // XP2 declaration 0x1fdead0
     GameCore::FixedPoint OddsOfBuilding(GameCore::BuildingTypes building, int numTurns) const;
@@ -460,7 +459,6 @@ public:
     GameCore::FixedPoint BestExpectedYieldFor(GameCore::DistrictTypes district, GameCore::PlotCoord & location) const;
     // XP2 declaration 0x1fe0a80
     void Init(int numFlavors);
-    // XP2 declaration 0x1fe23b0
     const GameCore::AI::CityPlanner * GetCityPlanner() const;
     const GameCore::AI::Trade::City & GetTrade() const;
     // XP2 declaration 0x200dc70

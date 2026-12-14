@@ -7061,13 +7061,9 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetBu
     ::xp2::unimplemented(0x21d5230);
 }
 
-// XP2 pending 0x21d5700
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetDistrictModifierAnalyzers() const {
-    /* XP2 assembly
-    0x21d5700: lea    rax,[rdi+0x2d20]
-    0x21d5707: ret
-    */
-    ::xp2::unimplemented(0x21d5700);
+// Linux XP2 RVA 0x21d5700
+const GlobalAi::DistrictModifiers& GlobalAi::GetDistrictModifierAnalyzers() const {
+    return *m_districtModifiers;
 }
 
 // Linux XP2 RVA 0x21d5d60

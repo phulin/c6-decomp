@@ -607,6 +607,8 @@ struct GlobalAi {
     using ModList = ::Types::Vector<ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>>;
     using ProjectModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using ImprovementModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
+    using DistrictModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
+    const DistrictModifiers* m_districtModifiers{};
     const ImprovementModifiers* m_improvementModifiers{};
     const ProjectModifiers* m_projectModifiers{}; // Borrowed from the analyzer owner.
     [[nodiscard]] bool IsProcessingAi() const noexcept;
@@ -767,9 +769,8 @@ public:
     // XP2 declaration 0x21d5230
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetBuildingModifierAnalyzers() const;
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetBuildingModifierAnalyzers() const;
-    // XP2 declaration 0x21d5700
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetDistrictModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetDistrictModifierAnalyzers() const;
+    const DistrictModifiers& GetDistrictModifierAnalyzers() const;
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetImprovementModifierAnalyzers() const;
     const ImprovementModifiers& GetImprovementModifierAnalyzers() const;
     // XP2 declaration 0x21d6210

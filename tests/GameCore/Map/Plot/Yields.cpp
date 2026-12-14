@@ -1231,8 +1231,6 @@ int main() {
 // XP2 test 0x21c7c50 ValueManager::HarvestResourceValue
 // XP2 test 0x21c9530 ValueManager::Value
 // XP2 test 0x21ca190 ValueManager::Value
-// XP2 test 0x21ca260 ValueManager::Value
-// XP2 test 0x21ccc80 ValueManager::NetValue
 // XP2 test 0x21cd4b0 ValueManager::Value
 // XP2 test 0x21ce800 ValueManager::CityCaptureValue
 // XP2 test 0x21cf190 ValueManager::Value

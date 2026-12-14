@@ -57,13 +57,9 @@ bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
     return index < m_favoredProjects.size() && m_favoredProjects[index] > 0;
 }
 
-// XP2 pending 0x1fe3fc0
+// Linux XP2 RVA 0x1fe3fc0
 GameCore::AI::CityPlanner & GrandStrategic::GetCityPlanner() {
-    /* XP2 assembly
-    0x1fe3fc0: add    rdi,0x110
-    0x1fe3fc7: jmp    1fa2590 <FAutoVariable<GameCore::AI::CityPlanner, GameCore::AI::GrandStrategic>::edit()@plt>
-    */
-    xp2::unimplemented(0x1fe3fc0);
+    return m_cityPlanner.m_value;
 }
 
 // Linux XP2 RVA 0x1fe4760
@@ -4437,13 +4433,9 @@ const GameCore::IdList & GrandStrategic::GetTertiaryRegions() const {
     return m_tertiaryRegions.m_value;
 }
 
-// XP2 pending 0x21d65f0
+// Linux XP2 RVA 0x21d65f0
 const GameCore::AI::CityPlanner & GrandStrategic::GetCityPlanner() const {
-    /* XP2 assembly
-    0x21d65f0: lea    rax,[rdi+0x120]
-    0x21d65f7: ret
-    */
-    xp2::unimplemented(0x21d65f0);
+    return m_cityPlanner.m_value;
 }
 
 // XP2 pending 0x21de290

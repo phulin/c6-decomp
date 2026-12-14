@@ -4,6 +4,7 @@
 #include "FixedPointT.hpp"
 #include "GameCore/AI/CityPlotInfo.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
+#include <memory>
 #include <vector>
 
 namespace GameCore::City { struct Placement; }
@@ -36,6 +37,9 @@ private:
     City::Placement* world{};
     CityBuild* build{};
     int data_index{};
+    // The map host supplies a terrain view by value. Keep one stable borrowed
+    // plot per evaluator until the next plot-analyzer initialization.
+    mutable std::shared_ptr<Map::Plot::Instance> plot_view{};
     void Publish() const;
 };
 

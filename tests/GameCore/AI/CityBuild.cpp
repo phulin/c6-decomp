@@ -1,5 +1,7 @@
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
@@ -457,6 +459,210 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     f.roster.grants.unit_manager = nullptr;
     owner.grand_strategic_ai = nullptr;
     f.cities.terrain_builder = nullptr;
+}
+
+void districtValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using Hex = FoundCity::CityHexspace;
+    struct Restore {
+        decltype(GameCore::Context::Globals::ms_pkCurrentContext) context = GameCore::Context::Globals::ms_pkCurrentContext;
+        GameCore::Game::Instance* game = GameCore::Context::Globals::GetGame();
+        ~Restore() {
+            GameCore::Context::Globals::ms_pkCurrentContext = context;
+            GameCore::Context::Globals::ms_pkCurrentGame = game;
+        }
+    } restore;
+    Test::DefinitionContext catalog;
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Game::Instance active;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    auto& global = catalog.global_ai;
+    active.global_ai = &global;
+    global.m_defaultAiDiscount = 0;
+    global.m_valueHorizons = {5, 21, 50};
+    GlobalAi::DistrictModifiers modifiers;
+    modifiers.emplace_back();
+    modifiers.emplace_back();
+    global.m_districtModifiers = &modifiers;
+    auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
+        auto row = std::make_unique<T>();
+        auto& ref = *row;
+        row->SetCollectionIndex(rows.GetCount());
+        const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+        return ref;
+    };
+    auto& level = append(GetCivilizationLevelDefinitions());
+    level.m_CivilizationLevelTypeHash = Religion::minor_level;
+    append(GetDistrictDefinitions()).SetIsInternalOnly(true);
+    auto& district = append(GetDistrictDefinitions());
+    district.SetIsOnePerCity(true);
+    append(GetEraDefinitions()).SetChronologyIndex(0);
+    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+    auto& weight = append(GetPseudoYieldDefinitions());
+    weight.SetPseudoYieldType("PSEUDOYIELD_DISTRICT");
+    weight.SetDefaultValue(2.0f);
+    auto& prerequisite = append(GetBuildingDefinitions());
+    prerequisite.SetPrereqDistrictReference(&district);
+    auto& dependent = append(GetBuildingDefinitions());
+    dependent.SetPrereqDistrictReference(&district);
+    dependent.SetIsMustPurchase(true);
+    prerequisite.m_DependentBuildingCollection.push_back(&dependent);
+    auto& wonder = append(GetBuildingDefinitions());
+    wonder.SetIsRequiresPlacement(true);
+    wonder.SetAdjacentDistrictReference(&district);
+
+    Fixture f;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    f.game.allocation = {0};
+    f.game.grants = &f.grants;
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.era = 0;
+    f.record.citizens.parent = &f.record;
+    f.defs.districts = {{py::city_center}, {301}};
+    f.queue.districts_q8 = {0, 0};
+    f.queue.district_multipliers_q8 = {256, 256};
+    f.queue.zoning_plots = {-1, -1};
+    f.zoning.center = f.local.center;
+    f.queue.adjacent_city_river_district_q8 = 512;
+    f.zoning.river_crossing = [](int) { return true; };
+    PlayerBuildingProduction replacements;
+    replacements.build_buildings = {0, 1, 2};
+    f.buildings.player = &replacements;
+    GameCore::Map::Player::Visibility::Manager visibility(f.game);
+    visibility.Initialize(44, 26, true, false);
+    visibility.InitializePlayer(0);
+    f.game.visibility = &visibility;
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    f.game.GetSignals().build = &builder;
+    Wonders::World land{builder};
+    Harvest::World harvest{builder, visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    f.cities.terrain_builder = &terrain;
+    DistrictConstruction::World placement{land, f.zones};
+    placement.players[0] = &f.zone_player;
+    DistrictConstruction::Construction sites{placement, f.record};
+    f.zoning.sites = &sites;
+    py::DistrictState state{0, true};
+    DistrictWork cityCenter{state, f.local.center};
+    f.zoning.districts.push_back(&cityCenter);
+    auto& central = f.rules.plots.at(f.local.center);
+    central.owner = 0;
+    central.city_id = first;
+    central.district = &state;
+    const auto* site = Hex::GetPlotFromCityIndex(f.map, f.record, 1);
+    auto& tile = f.rules.plots.at(site->index);
+    tile.owner = 0;
+    tile.city_id = first;
+    auto& view = visibility.EditVisibility(0);
+    view.SetGroupRevealed(Visibility::combined, f.local.center, true);
+    view.SetGroupRevealed(Visibility::combined, site->index, true);
+    GrandStrategic strategy;
+    owner.grand_strategic_ai = &strategy;
+    auto& planner = strategy.GetCityPlanner();
+    auto& prefs = planner.EditDistrictPreferences();
+    prefs.resize(2);
+    prefs[1] = -7;
+    const GameCore::DistrictTypes type{1};
+    auto& ai = f.ai();
+    ai.evaluation.plots = nullptr;
+    f.manager.tech_ready = f.manager.policy_ready = f.manager.diplomacy_ready = true;
+    ai.DoOffTurn([] { return Status::idle; });
+    check(&global.GetDistrictModifierAnalyzers() == &modifiers &&
+          ai.GetCityPlanner() == &std::as_const(strategy).GetCityPlanner() &&
+          planner.GetDistrictPreference(type) == BuildingPreference{-1} &&
+          !ai.plots.at(1).can_build_district && ai.DistrictValue(1, site) == invalid_value,
+          "negative planner entry excludes district during city-state off-turn");
+    const GameCore::Map::Plot::Instance plot{terrain, *site};
+    AiMapChanges changes;
+    check(ValueManager::Value(type, {}, 21, 21, &plot, f.record, changes).GetRaw() == invalid_value &&
+          !changes.size() && ValueManager::NetValue(type, {}, 22, 21, &plot, f.record).GetRaw() == invalid_value,
+          "expired district horizons do not append simulated construction");
+    // Forty production at five per turn. The forced plot doubles the rate.
+    prefs[1] = 0;
+    auto& evaluator = ai.evaluators.at(1);
+    evaluator.Execute(0);
+    check(planner.GetDistrictPreference(type) == BuildingPreference{0} &&
+          ValueManager::Value(type, {}, 4, 21, &plot, f.record, changes).GetRaw() == 34 * 256 &&
+          changes.size() == 1 && changes[0].AddedDistrict == type && changes[0].PlotIndex == site->index &&
+          ai.DistrictValue(1, site) == 34 * 256 && ai.plots[1].can_build_district && !tile.district,
+          "district timing, pseudo-yield stream, hypothetical map change and published neutral bid");
+    prefs[1] = 9;
+    evaluator.Execute(0);
+    check(planner.GetDistrictPreference(type) == BuildingPreference{1} && ai.DistrictValue(1, site) == 51 * 256,
+          "positive preference applies one and a half to the live district bid");
+    auto& origin = ai.evaluators.front().GetEvaluation();
+    origin.BuildingAdjacencyBonuses[0].SetRaw(513);
+    origin.BuildingAdjacencyBonuses[1].SetRaw(261);
+    origin.DistrictPresentValue[1].SetRaw(17);
+    ai.evaluators[2].GetEvaluation().DistrictPresentValue[1].SetRaw(0);
+    ai.evaluators[3].GetEvaluation().DistrictPresentValue[1].SetRaw(-7);
+    f.queue.entries.push_back({unit});
+    f.manager.DoTurnActivate(ai.priority, true, f.gameplay);
+    PlotCoord chosen = PlotCoord::Default();
+    check(ai.GetBestDistrict(chosen, f.gameplay) == 1 && chosen == site->location &&
+          ai.DistrictValue(1, site) == 51 * 256 + 513 && ai.plots[0].districts_q8[1] == 513 &&
+          ai.plots[2].districts_q8[1] == 0 && ai.plots[3].districts_q8[1] == -7 &&
+          ai.BuildingValue(0, nullptr) == 774 && !f.gameplay.calls,
+          "first activation aggregates before dependent edit, replaces positive center and skips nonpositive plots");
+    f.manager.DoTurnActivate(ai.priority, false, f.gameplay);
+    check(ai.DistrictValue(1, site) == 51 * 256 + 513, "reactivation does not double count district value");
+    GameCore::Definition::MutuallyExclusiveBuilding link;
+    link.SetMutuallyExclusiveBuildingReference(&dependent);
+    prerequisite.m_MutuallyExclusiveBuildingReference.push_back(&link);
+    f.record.buildings.entries[1].location = f.local.center;
+    ai.CalculateDistrictValues();
+    check(ai.BuildingValue(0, nullptr) == 1035 && ai.DistrictValue(1, site) == 51 * 256 + 513,
+          "owned exclusion suppresses only district contribution");
+    prerequisite.SetMutuallyExclusiveBuildingReference({});
+
+    // Isolate the placement search from the pending wonder value producer.
+    auto& firstSite = const_cast<CityPlotInfo&>(evaluator.GetEvaluation());
+    auto& secondSite = const_cast<CityPlotInfo&>(ai.evaluators[2].GetEvaluation());
+    firstSite.CanPlaceBuilding = secondSite.CanPlaceBuilding = true;
+    secondSite.Owned = true;
+    firstSite.BuildingAdjacencyBonuses[2].SetRaw(-3);
+    secondSite.BuildingAdjacencyBonuses[2].SetRaw(-3);
+    auto& neighbor = const_cast<CityPlotInfo&>(ai.evaluators.at(firstSite.Neighbors[0]).GetEvaluation());
+    neighbor.CanBuildDistrict = true;
+    neighbor.DistrictPresentValue[1].SetRaw(-5);
+    FixedPointT<8> current;
+    current.SetRaw(99);
+    const GameCore::BuildingTypes target{2};
+    chosen = center;
+    check(!ai.GetBestLocationFor(GameCore::BuildingTypes{0}, &chosen, &current) && current.GetRaw() == 99 &&
+          chosen == center, "unplaced building leaves both outputs untouched");
+    const auto* found = ai.GetBestLocationFor(target, &chosen, &current);
+    check(found && &found->plot == site && current.GetRaw() == -3 && chosen == neighbor.Location,
+          "negative placement bid, first tied site and first valid district neighbor");
+    f.control.controllers.push_back({8});
+    evaluator.GetReservation().Controller = 8;
+    secondSite.CanPlaceBuilding = false;
+    current.SetRaw(99);
+    check(!ai.GetBestLocationFor(target, nullptr, &current) && current.GetRaw() == 99,
+          "active reservation rejects the remaining placement");
+    evaluator.GetReservation().Controller = none;
+    py::DistrictState completed{1, true};
+    DistrictWork existing{completed, site->index};
+    f.zoning.districts.push_back(&existing);
+    chosen = PlotCoord::Default();
+    check(ai.GetBestLocationFor(target, &chosen, nullptr) == found && !chosen.IsValid(),
+          "existing required district leaves neighbor output alone");
+    ai.CalculateDistrictValues();
+    check(ai.DistrictValue(1, site) == 51 * 256 + 513, "complete intact district suppresses prerequisite bonus");
+    tile.district = &completed;
+    completed.pillaged = true;
+    ai.CalculateDistrictValues();
+    check(ai.DistrictValue(1, site) == 51 * 256 + 513 + 1296, "all pillaged restores prerequisite bonus");
+    check(ValueManager::NetValue(type, {}, 4, 21, &plot, f.record).GetRaw() == 68 * 256,
+          "pillaged district doubles the complete net value");
+    completed.pillaged = false;
+    evaluator.Execute(0);
+    check(ai.DistrictValue(1, site) == invalid_value && !ai.plots[1].can_build_district && !f.gameplay.calls,
+          "completed district invalidates the former bid");
 }
 
 void plotEvaluations() {
@@ -2393,7 +2599,7 @@ void activation() {
     f.turns.players[0].human = true;
     a.DoTurnActivate(2, true, f.gameplay);
     check(a.power_surplus_q8 == -257 && a.trees[0] == none && a.trees[3] == 13 &&
-          f.steps == std::vector{Step::district_values, Step::terrain, Step::best_units} && !f.queue.Front(), "human analysis prefix");
+          f.steps == std::vector{Step::terrain, Step::best_units} && !f.queue.Front(), "human analysis prefix");
     f.turns.players[0].human = false;
     f.steps.clear();
     f.config.slots[0].level = init::free_cities;
@@ -2498,6 +2704,7 @@ int main() {
     registration();
     jobs();
     plotEvaluations();
+    districtValues();
     decodeTrigger();
     focus();
     scoring();
@@ -2539,8 +2746,6 @@ int main() {
 // XP2 test 0x1fd8a70 CityBuild::YieldAdvantage
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
 // XP2 test 0x1fda8f0 CityBuild::PostAutoArchiveCreate
-// XP2 test 0x1fdda00 CityBuild::CalculateDistrictValues
-// XP2 test 0x1fde5f0 CityBuild::GetBestLocationFor
 // XP2 test 0x1fdead0 CityBuild::OddsOfBuilding
 // XP2 test 0x1fdebb0 CityBuild::OddsOfBuilding
 // XP2 test 0x1fded00 CityBuild::CachedPresentValueOf
@@ -2557,7 +2762,6 @@ int main() {
 // XP2 test 0x1fe0830 CityBuild::DesiresGarrison
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
-// XP2 test 0x1fe23b0 CityBuild::GetCityPlanner
 // XP2 test 0x200dc70 CityBuild::GetCity
 // XP2 test 0x200dce0 CityBuild::GetCity
 // XP2 test 0x20ddce0 CityBuild::GetCityPseudoYield

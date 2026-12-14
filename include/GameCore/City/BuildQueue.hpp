@@ -1634,7 +1634,8 @@ struct BuildQueue {
     [[nodiscard]] std::int32_t GetTotalDistrictBuildingModifier(std::int32_t district) const noexcept;
 
     [[nodiscard]] std::int32_t GetTurnsLeft(Simulation::ProductionItem item, const Simulation::ProductionRules& rules,
-        std::int32_t yield_q8, std::int32_t adjustment_q8 = 0, std::int32_t feature = -1) const;
+        std::int32_t yield_q8, std::int32_t adjustment_q8 = 0, std::int32_t feature = -1,
+        std::int32_t force_plot = -1) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(const Simulation::ProductionRules& rules, std::int32_t yield_q8) const;
 
     using FeatureOverride = std::pair<std::int32_t, std::int32_t>; // District, feature
