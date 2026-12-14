@@ -1,5 +1,4 @@
 #include "c6/player_operations/player_operations.hpp"
-#include "c6/player_operations/player_operations_manager.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/civics/civics.hpp"
 #include "c6/congress/congress.hpp"
@@ -11,6 +10,7 @@
 #include "c6/turn.hpp"
 
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 
@@ -28,7 +28,6 @@ struct TestHandler : BaseHandler {
         if (results) (*results)[5] = Hash(player);
         return visible;
     }
-    void Start() override {}
 };
 
 Factory make(Operation type) {
@@ -53,12 +52,18 @@ void registration() {
     r.RegisterHandler(start_observer_mode, make(research));
     r.RegisterHandler("BRIBE_CLAN", make(execute_script));
     check(r.CreateHandler(bribe_clan)->type == execute_script, "named factory");
-    auto copied = CopyHandlerEntry(*r.handlers.find(bribe_clan));
+    auto copied = r.handlers.at(bribe_clan);
+    GameCore::Player::Operations::HandlerEntry assigned;
+    check(assigned.name.empty() && !assigned.factory, "empty handler entry");
+    check(&(assigned = copied) == &assigned, "assignment returns destination");
     r.Initialize({make(execute_script), make(start_observer_mode), make(hire_clan),
                   make(bribe_clan), make(ransom_clan), make(incite_clan)});
-    check(copied.first == bribe_clan && copied.second.name == "BRIBE_CLAN" &&
-          copied.second.factory()->type == execute_script, "copy retains original type, name and creator");
-    copied.second.name.clear();
+    check(copied.type == bribe_clan && copied.name == "BRIBE_CLAN" &&
+          copied.factory()->type == execute_script, "copy retains original type, name and creator");
+    copied.name.clear();
+    check(assigned.type == bribe_clan && assigned.name == "BRIBE_CLAN" &&
+          assigned.factory()->GetType() == execute_script, "independent name and creator after assignment");
+    r.Uninitialize();
     check(r.handlers.at(start_observer_mode).name.empty() &&
           r.handlers.at(bribe_clan).name == "BRIBE_CLAN", "replacement retains original entry name");
     check(r.names.size() == 31 && r.handlers.size() == 7 && !r.GetKeyName(Hash(submit_turn)) &&
@@ -77,6 +82,17 @@ void registration() {
 void handler_creation() {
     Request q;
     check(Hash(q.type) == 0xffffffff && q.mode == 2 && q.parameters.empty(), "request defaults");
+    TestHandler blank;
+    check(Hash(blank.GetType()) == 0xffffffff && blank.player == -1 && blank.parameters.empty(),
+          "base default sentinels and empty map");
+    Parameters input{{7, Array{1, 2}, "units"}};
+    blank.Initialize(4, input);
+    input.clear();
+    blank.Start();
+    std::stringstream state("unchanged");
+    check(blank.Write(state) && blank.Read(state) && state.str() == "unchanged" &&
+          state.tellg() == 0 && state.tellp() == 0 && blank.player == 4 &&
+          std::get<Array>(blank.parameters.at(7)) == Array{1, 2}, "copied map and empty base hooks");
     TestHandler handler(incite_clan);
     check(!handler.CanBeInterrupted() && handler.Deactivate(), "default lifecycle");
     q.parameters[1] = 2u;
@@ -632,21 +648,11 @@ int main() {
     }
 }
 
-// XP2 test 0x26a4d70 BaseHandler::~BaseHandler
 // XP2 test 0x2b56080 BaseHandler::~BaseHandler
-// XP2 test 0x2b55fc0 BaseHandler::BaseHandler
-// XP2 test 0x2b55fe0 BaseHandler::Initialize
-// XP2 test 0x2b56040 BaseHandler::Write
-// XP2 test 0x2b56050 BaseHandler::Read
-// XP2 test 0x2b56070 BaseHandler::GetType
-// XP2 test 0x2b56090 BaseHandler::Start
 
 // XP2 test 0x2b562f0 Manager::toString
 // XP2 test 0x2b567e0 Manager::GetKeyNameOrNumber
 // XP2 test 0x2b56970 Manager::GetSafeKeyName
-// XP2 test 0x2b56d50 Manager::Uninitialize
-
-// XP2 test 0x203b620 Request::~Request
 
 // XP2 test 0x2b5a570 StartObserverMode::Write
 // XP2 test 0x2b5a580 StartObserverMode::Read

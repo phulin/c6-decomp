@@ -46,12 +46,9 @@ public:
     // XP2 declaration 0x26a5620
     // DWARF: virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
     Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
-    // XP2 declaration 0x26a5780
-    bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x26a5790
-    bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x26a58b0
-    void Destruct();
+    bool Write(std::ostream&) const override;
+    bool Read(std::istream&) override;
+    ~HireClan() override;
 };
 
 struct InciteClan final : BaseHandler {
@@ -67,12 +64,9 @@ public:
     // XP2 declaration 0x26a5fc0
     // DWARF: virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const;
     Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const;
-    // XP2 declaration 0x26a60e0
-    bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x26a60f0
-    bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x26a6230
-    void Destruct();
+    bool Write(std::ostream&) const override;
+    bool Read(std::istream&) override;
+    ~InciteClan() override;
 };
 
 struct RansomClan final : BaseHandler {
@@ -87,12 +81,9 @@ public:
     // XP2 declaration 0x26a6950
     // DWARF: virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
     Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
-    // XP2 declaration 0x26a6a20
-    bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x26a6a30
-    bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x26a6b50
-    void Destruct();
+    bool Write(std::ostream&) const override;
+    bool Read(std::istream&) override;
+    ~RansomClan() override;
 };
 
 } // namespace c6::player_operations

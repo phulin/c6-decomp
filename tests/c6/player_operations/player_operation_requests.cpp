@@ -295,6 +295,4 @@ int main() {
 // XP2 test 0x27e44f0 Manager::EditValidPlayer
 // XP2 test 0x27f5e50 Manager::GetPlayerToIndex
 
-// XP2 test 0x203b5f0 PlayerOperation::~PlayerOperation
-// XP2 test 0x2d26f10 PlayerOperation::~PlayerOperation
 // XP2 test 0x2d26de0 PlayerOperation::DebugPrintBody

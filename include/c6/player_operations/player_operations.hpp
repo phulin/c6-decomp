@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Player/Operations/HandlerEntry.hpp"
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -8,6 +9,7 @@
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
+#include <iosfwd>
 #include <map>
 #include <memory>
 #include <optional>
@@ -16,6 +18,7 @@
 #include <variant>
 #include <vector>
 
+namespace GameCore::Lua { struct Host; }
 namespace c6 { class Treasury; struct Map; }
 namespace c6::visibility { struct Manager; }
 namespace c6::great_people { struct GreatPeople; class GreatPeoplePoints; }
@@ -106,15 +109,12 @@ struct Request {
     Id mode;
     Parameters parameters{};
     Request();
+    ~Request();
     Request(const Request&);
     Request(Request&&) noexcept;
     Request& operator=(const Request&);
     [[nodiscard]] const Parameters& GetParameters() const;
     Parameters& EditParameters();
-
-public:
-    // XP2 declaration 0x203b620
-    void Destruct();
 };
 
 struct BaseHandler {
@@ -126,45 +126,32 @@ struct BaseHandler {
     Id player = -1;
     Parameters parameters{};
 
-    explicit BaseHandler(Operation operation) : type(operation) {}
-    virtual ~BaseHandler() = default;
+    BaseHandler();
+    explicit BaseHandler(Operation operation) : BaseHandler() { type = operation; }
+    virtual ~BaseHandler();
+    Operation GetType() const;
+    void Initialize(Id, const Parameters&);
     void Initialize(Id, const Request&);
     [[nodiscard]] virtual bool MakeRequest(Id, const Parameters&, Request*) const;
     [[nodiscard]] virtual bool CanStart(bool visible_only, Parameters* results) const = 0;
-    virtual void Start() = 0;
+    virtual void Start();
+    virtual bool Write(std::ostream&) const;
+    virtual bool Read(std::istream&);
 
-public:
-    // XP2 declaration 0x26a4d70
     // XP2 declaration 0x2b56080
     void Destruct();
-    // XP2 declaration 0x2b55fc0
-    static void Construct();
-    // XP2 declaration 0x2b55fe0
-    void Initialize(GameCore::PlayerTypes ePlayer, const GameCore::Player::Operations::ParameterMap & kParameters);
-    // XP2 declaration 0x2b56040
-    bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2b56050
-    bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2b56070
-    GameCore::Player::Operations::Types::TypeHash GetType() const;
-    // XP2 declaration 0x2b56090
-    void Start(::xp2::Specialization<"native">);
 };
-
-using Handler = std::unique_ptr<BaseHandler>;
-using Factory = std::function<Handler()>;
 
 struct Factories {
     Factory script{}, observer{}, hire{}, bribe{}, ransom{}, incite{};
+
+    // The host must outlive this binding and all handlers it creates.
+    void BindScript(GameCore::Lua::Host&);
 };
 
 struct Registry {
-    struct Entry {
-        std::string name;
-        Factory factory;
-    };
     std::map<Hash, std::string> names{};
-    std::map<Operation, Entry> handlers{};
+    std::map<Operation, GameCore::Player::Operations::HandlerEntry> handlers{};
 
     void RegisterName(const char*);
     [[nodiscard]] const char* GetKeyName(Hash) const;
@@ -182,7 +169,6 @@ public:
     static const char * GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, unsigned int uiBufferSize);
     // XP2 declaration 0x2b56970
     static const char * GetSafeKeyName(unsigned int uiKey);
-    // XP2 declaration 0x2b56d50
     static void Uninitialize();
 };
 
@@ -345,6 +331,8 @@ struct StartObserverMode : BaseHandler {
     visibility::Manager& sight;
     std::function<void(Id)> set_observer;
 
+    using BaseHandler::Read;
+    using BaseHandler::Write;
     StartObserverMode(const Map&, visibility::Manager&, std::function<void(Id)>);
     bool MakeRequest(Id, const Parameters&, Request*) const override;
     bool CanStart(bool, Parameters*) const override;

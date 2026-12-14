@@ -2,20 +2,30 @@
 
 #include "xp2/types.hpp"
 
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+
+namespace c6::player_operations {
+enum class Operation : std::uint32_t;
+using Handler = std::unique_ptr<BaseHandler>;
+using Factory = std::function<Handler()>;
+}
+
 namespace GameCore::Player::Operations {
 
 class HandlerEntry {
 public:
-    // XP2 declaration 0x2b598f0
     HandlerEntry();
-    // XP2 declaration 0x2b59a30
-    GameCore::Player::Operations::HandlerEntry & operator=(const GameCore::Player::Operations::HandlerEntry &);
-    // XP2 declaration 0x2b59a70
+    HandlerEntry(const HandlerEntry&);
+    HandlerEntry& operator=(const HandlerEntry&);
     ~HandlerEntry();
-private:
-    GameCore::Player::Operations::Types::TypeHash m_uiID;  // 0x0
-    String::BasicA m_szID;  // 0x8
-    GameCore::Player::Operations::CreateHandlerFunc m_kCreator;  // 0x10
+
+    // Registration fills the ID before copying the entry into the table.
+    c6::player_operations::Operation type;
+    std::string name;
+    c6::player_operations::Factory factory;
 };
 
 } // namespace GameCore::Player::Operations

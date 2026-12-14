@@ -2,6 +2,7 @@
 #include "c6/capabilities/capabilities.hpp"
 #include "c6/turn.hpp"
 #include "construction_fixture.hpp"
+#include "c6/player_operations/order_roundtrip.hpp"
 #include "c6/diplomacy/relations.hpp"
 #include "c6/visibility/visibility.hpp"
 
@@ -373,19 +374,21 @@ void bribe() {
 void dispatch() {
     OperationsFixture f;
     ops::Registry registry;
-    registry.Initialize({.bribe = [&] { return std::make_unique<ops::BribeClan>(f.rules); }});
+    registry.Initialize({.bribe = [&] { return ops::BribeClan::Create(f.rules); }});
     OperationEffects effects;
     ops::Manager player{registry, effects, 0, true, true, true, false};
     ops::Request request;
     const ops::Parameters params{{ops::BribeClan::plot_key, unsigned(f.p->index)}};
     check(player.MakeRequest(ops::Operation::bribe_clan, params, request), "registered request");
     f.rules.expel = [&](auto&, auto) { effects.events += 'E'; };
-    player.Process(request);
+    auto received = test::RoundTripPlayerOrder(player, request);
+    request.parameters.clear();
+    received->Execute(player);
     check(effects.events.empty(), "insufficient gold rejected without common report");
     auto& gold = f.grants.players.at(0).treasury;
     gold.SetGoldBalance(80 * 256);
-    player.Process(request);
-    player.Process(request);
+    received->Execute(player);
+    received->Execute(player);
     check(effects.events == "ERB" && gold.GetGoldBalance() == 59 * 256 &&
           f.manager.tribes[0].bribes[0] == 10 && !f.gameplay.calls, "dispatch, common tail and cooldown");
 }
@@ -463,7 +466,3 @@ int main() {
 }
 
 // XP2 test 0x26a4c00 BribeClan::GetOperationHelpText
-// XP2 test 0x26a4cc0 BribeClan::Write
-// XP2 test 0x26a4cd0 BribeClan::Read
-// XP2 test 0x26a4ce0 BribeClan::Create
-// XP2 test 0x26a4d90 BribeClan::~BribeClan

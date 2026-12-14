@@ -11,12 +11,9 @@ public:
     bool CanStart(bool, c6::player_operations::Parameters*) const override;
     void Start() override;
     bool MakeRequest(int, const c6::player_operations::Parameters&, Request*) const override;
-    // XP2 declaration 0x2b56240
-    virtual bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2b56250
-    virtual bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2b56260
-    static GameCore::Player::Operations::BaseHandler * Create();
+    bool Write(std::ostream&) const override;
+    bool Read(std::istream&) override;
+    static c6::player_operations::Handler Create(Lua::Host& host);
     ~ExecuteScript() override;
 protected:
     bool TryScriptCallback(const char*);

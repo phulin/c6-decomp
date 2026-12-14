@@ -25,6 +25,7 @@ struct Message {
     Request request{};
 
     Message();
+    ~Message();
     Message(Id, const Request&);
     void Init(Id, const Request&);
     static std::string_view GetInstanceName();
@@ -35,9 +36,6 @@ struct Message {
     void Execute(const Manager&) const;
 
 public:
-    // XP2 declaration 0x203b5f0
-    // XP2 declaration 0x2d26f10
-    void Destruct();
     // XP2 declaration 0x2d26de0
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };

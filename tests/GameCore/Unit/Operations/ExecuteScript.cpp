@@ -14,6 +14,7 @@
 #include "c6/unit_activation.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 #include "construction_fixture.hpp"
+#include "c6/player_operations/order_roundtrip.hpp"
 
 #include <stdexcept>
 
@@ -109,6 +110,47 @@ void utility() {
     check(lua::Utility::CallHook(host, host, "ScenarioCommand_Study", host.CreateArgs(), value)
           && value && !host.held && host.queries == 4 && host.trace.ends_with("DC?H"), "no ownership change without lock");
     host.DestroyArgs(&host);
+}
+
+void player_order() {
+    struct Reports : po::Effects {
+        std::string trace;
+        void ReportOperation(int id, unsigned operation) override {
+            check(id == 5 && operation == unsigned(po::Operation::execute_script), "report script order");
+            trace += 'R';
+        }
+        void UpdateEndTurnBlockingState(int id) override {
+            check(id == 5, "update acting player");
+            trace += 'B';
+        }
+    } effects;
+    Host host;
+    po::Registry registry;
+    po::Factories factories;
+    factories.BindScript(host);
+    registry.Initialize(factories);
+    po::Manager manager{registry, effects, 5, true, true, true, false};
+    const po::Parameters input{{0x7ab4c6ad, std::string("OnPlayerCommandSetObjectState"), "OnStart"},
+                               {77, po::Array{1, 0xffffffff}, "values", true}};
+    po::Request request;
+    request.mode = 19;
+    check(manager.MakeRequest(po::Operation::execute_script, input, request) &&
+          request.mode == 19 && request.parameters == input, "registered player script");
+    auto received = c6::test::RoundTripPlayerOrder(manager, request);
+    request.parameters.clear();
+    manager.player = 4;
+    received->Execute(manager);
+    check(host.calls.empty() && effects.trace.empty(), "wrong owner cannot execute the script");
+    manager.player = 5;
+    host.during = [&] {
+        check(host.numbers == std::vector{5} && host.player_map && *host.player_map == input &&
+              host.player_map != &received->request.parameters, "script receives owned decoded parameters");
+        effects.trace += 'S';
+    };
+    received->Execute(manager);
+    check(effects.trace == "SRB" && !host.live && host.held &&
+          host.calls == std::vector<std::string>{"OnPlayerCommandSetObjectState"},
+          "script hook completes before reporting and turn blocking");
 }
 
 void player() {
@@ -320,6 +362,7 @@ void operation() {
 int main() {
     utility();
     player();
+    player_order();
     command();
     operation();
 }

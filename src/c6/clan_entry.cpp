@@ -572,72 +572,18 @@ Localization::String BribeClan::GetOperationHelpText(const GameCore::Barbarian::
     ::xp2::unimplemented(0x26a4c00);
 }
 
-// XP2 pending 0x26a4cc0
-bool BribeClan::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x26a4cc0: mov    al,0x1
-    0x26a4cc2: ret
-    */
-    ::xp2::unimplemented(0x26a4cc0);
+// Linux XP2 RVA 0x26a4cc0
+bool BribeClan::Write(std::ostream&) const { return true; }
+
+// Linux XP2 RVA 0x26a4cd0
+bool BribeClan::Read(std::istream&) { return true; }
+
+// Linux XP2 RVA 0x26a4ce0
+Handler BribeClan::Create(ClanOperations& rules) {
+    return std::make_unique<BribeClan>(rules);
 }
 
-// XP2 pending 0x26a4cd0
-bool BribeClan::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x26a4cd0: mov    al,0x1
-    0x26a4cd2: ret
-    */
-    ::xp2::unimplemented(0x26a4cd0);
-}
-
-// XP2 pending 0x26a4ce0
-GameCore::Player::Operations::BaseHandler * BribeClan::Create() {
-    /* XP2 assembly
-    0x26a4ce0: push   rbp
-    0x26a4ce1: push   r14
-    0x26a4ce3: push   rbx
-    0x26a4ce4: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x26a4ce9: mov    ebp,eax
-    0x26a4ceb: lea    rdx,[rip+0x85e25c]        # 2f02f4e <typeinfo name for GameCore::Message::Slot<GameCore::Player::Heroes, void, GameCore::City::Instance*, GameCore::BuildingTypes, int, bool>(GameCore::Player::Heroes*, void (GameCore::Player::Heroes::*)(GameCore::City::Instance*, GameCore::BuildingTypes, int, bool))::{lambda(GameCore::City::Instance*, GameCore::BuildingTypes, int, bool)#1}+0x10e>
-    0x26a4cf2: mov    edi,0x58
-    0x26a4cf7: mov    ecx,0xc9
-    0x26a4cfc: mov    r8d,0x33
-    0x26a4d02: xor    r9d,r9d
-    0x26a4d05: mov    esi,ebp
-    0x26a4d07: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x26a4d0c: mov    rbx,rax
-    0x26a4d0f: mov    rdi,rbx
-    0x26a4d12: call   1e49e90 <GameCore::Player::Operations::BribeClan::BribeClan()@plt>
-    0x26a4d17: mov    rax,rbx
-    0x26a4d1a: pop    rbx
-    0x26a4d1b: pop    r14
-    0x26a4d1d: pop    rbp
-    0x26a4d1e: ret
-    0x26a4d1f: mov    r14,rax
-    0x26a4d22: lea    rdx,[rip+0x85e225]        # 2f02f4e <typeinfo name for GameCore::Message::Slot<GameCore::Player::Heroes, void, GameCore::City::Instance*, GameCore::BuildingTypes, int, bool>(GameCore::Player::Heroes*, void (GameCore::Player::Heroes::*)(GameCore::City::Instance*, GameCore::BuildingTypes, int, bool))::{lambda(GameCore::City::Instance*, GameCore::BuildingTypes, int, bool)#1}+0x10e>
-    0x26a4d29: mov    ecx,0xc9
-    0x26a4d2e: mov    r8d,0x33
-    0x26a4d34: xor    r9d,r9d
-    0x26a4d37: mov    rdi,rbx
-    0x26a4d3a: mov    esi,ebp
-    0x26a4d3c: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x26a4d41: mov    rdi,r14
-    0x26a4d44: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x26a4ce0);
-}
-
-// XP2 pending 0x26a4d90
-void BribeClan::Destruct() {
-    /* XP2 assembly
-    0x26a4d90: push   rbx
-    0x26a4d91: mov    rbx,rdi
-    0x26a4d94: call   1f18cf0 <GameCore::Player::Operations::BaseHandler::~BaseHandler()@plt>
-    0x26a4d99: mov    rdi,rbx
-    0x26a4d9c: pop    rbx
-    0x26a4d9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x26a4d90);
-}
+// Linux XP2 RVA 0x26a4d90
+BribeClan::~BribeClan() = default;
 
 } // namespace c6::player_operations

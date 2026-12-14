@@ -31,3 +31,6 @@ rva	implementation	test	status	limits
 0x2d9d740	GameCore::Unit::Operations::ExecuteScript::~ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	C++ lifetime and allocator. Host services are borrowed.
 0x2d9d760	GameCore::Unit::Operations::ExecuteScript::EditParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Uses the operation shared parameter base.
 0x2d9d770	GameCore::Unit::Operations::ExecuteScript::GetParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Uses the operation shared parameter base.
+0x2b56240	GameCore::Player::Operations::ExecuteScript::Write	tests/GameCore/Unit/Operations/ExecuteScript.cpp player_order	implemented	Native success without output. Parameters travel in the message body.
+0x2b56250	GameCore::Player::Operations::ExecuteScript::Read	tests/GameCore/Unit/Operations/ExecuteScript.cpp player_order	implemented	Native success without input. Checked after order round trip.
+0x2b56260	GameCore::Player::Operations::ExecuteScript::Create	tests/GameCore/Unit/Operations/ExecuteScript.cpp player_order	implemented	Local unique_ptr allocation with borrowed Lua host.

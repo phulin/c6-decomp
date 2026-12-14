@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2b56020	c6::player_operations::BaseHandler::MakeRequest	tests/c6/player_operations/player_operations.cpp handler_creation	implemented	Base only stores its type
 0x2b56860	c6::player_operations::Registry::RegisterName	tests/c6/player_operations/player_operations.cpp registration	implemented	Per-session registry and native MakeHash
 0x2b568f0	c6::player_operations::Registry::GetKeyName	tests/c6/player_operations/player_operations.cpp registration	implemented	Borrowed name or null
-0x2b56990	c6::player_operations::Registry::Initialize	tests/c6/player_operations/player_operations.cpp registration	implemented	25 names and six factory bindings, script and clan handlers supplied
+0x2b56990	c6::player_operations::Registry::Initialize	tests/c6/player_operations/player_operations.cpp registration	implemented	25 names and six factory bindings. BindScript borrows the Lua host and ClanActions::Bind borrows the clan managers.
 0x2b56c40	c6::player_operations::Registry::RegisterHandler	tests/c6/player_operations/player_operations.cpp registration	implemented	Named insertion and replacement
 0x2b56d60	c6::player_operations::Manager::CanStart	tests/c6/player_operations/player_operations.cpp handler_dispatch	implemented	Parameter overload builds a request before the second factory lookup
 0x2b56e20	c6::player_operations::Manager::MakeRequest	tests/c6/player_operations/player_operations.cpp builtins, choices and tests/c6/religion/found_religion.cpp player_requests	implemented	32 builtin hashes and registered handlers, supplied definitions and typed values
@@ -19,3 +19,14 @@ rva	implementation	test	status	limits
 0x2b5a470	c6::player_operations::StartObserverMode::CanStart	tests/c6/religion/found_religion.cpp live_operations	implemented	Unconditional
 0x2b5a480	c6::player_operations::StartObserverMode::Start	tests/c6/religion/found_religion.cpp live_operations	implemented	Live visibility increments then supplied observer change
 0x2b5a520	c6::player_operations::StartObserverMode::MakeRequest	tests/c6/religion/found_religion.cpp live_operations	implemented	Stores type and copies parameters
+0x2b55fc0	c6::player_operations::BaseHandler::BaseHandler	tests/c6/player_operations/player_operations.cpp handler_creation	implemented	Both 32-bit sentinels and an empty owned parameter map. Derived constructors set the operation hash.
+0x26a4d70	c6::player_operations::BaseHandler::~BaseHandler	tests/c6/player_operations/player_operations.cpp handler_creation	implemented	Owned parameter map cleanup. Native deleting entry 0x2b56080 traps and stays pending.
+0x2b55fe0	c6::player_operations::BaseHandler::Initialize	tests/c6/player_operations/player_operations.cpp handler_creation	implemented	Parameter overload copies the ordered map after storing the player.
+0x2b56070	c6::player_operations::BaseHandler::GetType	tests/c6/player_operations/player_operations.cpp handler_creation	implemented	32-bit operation hash used in MakeRequest.
+0x2b56090	c6::player_operations::BaseHandler::Start	tests/c6/player_operations/player_operations.cpp handler_creation	implemented	Native ret. CanStart remains pure virtual.
+0x2b56040	c6::player_operations::BaseHandler::Write	tests/c6/player_operations/player_operations.cpp handler_creation	implemented	Native success without touching the stream.
+0x2b56050	c6::player_operations::BaseHandler::Read	tests/c6/player_operations/player_operations.cpp handler_creation	implemented	Native success without touching the stream.
+0x2b56d50	c6::player_operations::Registry::Uninitialize	tests/c6/player_operations/player_operations.cpp registration	implemented	Native ret preserves all registered names and creators.
+0x2b598f0	GameCore::Player::Operations::HandlerEntry::HandlerEntry	tests/c6/player_operations/player_operations.cpp registration	implemented	Default name and empty factory. ID assigned by registration before use.
+0x2b59a30	GameCore::Player::Operations::HandlerEntry::operator=	tests/c6/player_operations/player_operations.cpp registration	implemented	Copies ID, name and creator into the mapped value at 0x2b56d11 and 0x2b595ad. Existing registrations replace only the creator.
+0x2b59a70	GameCore::Player::Operations::HandlerEntry::~HandlerEntry	tests/c6/player_operations/player_operations.cpp registration	implemented	Creator destroyed before string by C++ member lifetime, checked in emitted object code.

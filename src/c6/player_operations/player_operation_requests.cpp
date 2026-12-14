@@ -162,6 +162,10 @@ std::string_view Message::GetInstanceName() { return "PlayerOperation"; }
 // Linux XP2 RVA 0x2d26c90
 Message::Message() : name(GetInstanceName()) {}
 
+// Linux XP2 RVA 0x203b5f0
+// Linux XP2 RVA 0x2d26f10
+Message::~Message() = default;
+
 // Linux XP2 RVA 0x2d26ce0
 Message::Message(Id player, const Request& order) : Message() {
     Init(player, order);
@@ -1481,32 +1485,6 @@ const int * Cache::GetPlayerToIndex() const {
 } // namespace c6::player_operations
 
 namespace c6::player_operations {
-
-// XP2 pending 0x203b5f0
-// XP2 pending 0x2d26f10
-void Message::Destruct() {
-    /* XP2 assembly
-    0x203b5f0: push   rbx
-    0x203b5f1: mov    rbx,rdi
-    0x203b5f4: mov    rax,QWORD PTR [rip+0x1ae44d5]        # 3b1fad0 <vtable for GameCore::Messages::PlayerOperation+0x2b6f0>
-    0x203b5fb: add    rax,0x10
-    0x203b5ff: mov    QWORD PTR [rbx],rax
-    0x203b602: lea    rdi,[rbx+0x20]
-    0x203b606: call   1f561a0 <GameCore::Player::Operations::Request::~Request()@plt>
-    0x203b60b: mov    rdi,rbx
-    0x203b60e: pop    rbx
-    0x203b60f: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d26f10: push   rbx
-    0x2d26f11: mov    rbx,rdi
-    0x2d26f14: call   1ef1460 <GameCore::Messages::PlayerOperation::~PlayerOperation()@plt>
-    0x2d26f19: mov    rdi,rbx
-    0x2d26f1c: pop    rbx
-    0x2d26f1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x203b5f0);
-}
 
 // XP2 pending 0x2d26de0
 void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {

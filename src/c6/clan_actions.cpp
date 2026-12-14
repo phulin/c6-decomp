@@ -141,7 +141,7 @@ TurnUnit view(StartingGrants& grants, StartingUnit& unit) {
 
 void ClanActions::Bind(Factories& factories) {
     factories.hire = [this] { return HireClan::Create(*this); };
-    factories.bribe = [this] { return std::make_unique<BribeClan>(rules); };
+    factories.bribe = [this] { return BribeClan::Create(rules); };
     factories.incite = [this] { return InciteClan::Create(*this); };
     factories.ransom = [this] { return RansomClan::Create(*this); };
 }
@@ -499,36 +499,14 @@ Localization::String HireClan::GetOperationHelpText(const GameCore::Barbarian::I
     ::xp2::unimplemented(0x26a5620);
 }
 
-// XP2 pending 0x26a5780
-bool HireClan::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x26a5780: mov    al,0x1
-    0x26a5782: ret
-    */
-    ::xp2::unimplemented(0x26a5780);
-}
+// Linux XP2 RVA 0x26a5780
+bool HireClan::Write(std::ostream&) const { return true; }
 
-// XP2 pending 0x26a5790
-bool HireClan::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x26a5790: mov    al,0x1
-    0x26a5792: ret
-    */
-    ::xp2::unimplemented(0x26a5790);
-}
+// Linux XP2 RVA 0x26a5790
+bool HireClan::Read(std::istream&) { return true; }
 
-// XP2 pending 0x26a58b0
-void HireClan::Destruct() {
-    /* XP2 assembly
-    0x26a58b0: push   rbx
-    0x26a58b1: mov    rbx,rdi
-    0x26a58b4: call   1f18cf0 <GameCore::Player::Operations::BaseHandler::~BaseHandler()@plt>
-    0x26a58b9: mov    rdi,rbx
-    0x26a58bc: pop    rbx
-    0x26a58bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x26a58b0);
-}
+// Linux XP2 RVA 0x26a58b0
+HireClan::~HireClan() = default;
 
 } // namespace c6::player_operations
 
@@ -625,36 +603,14 @@ Localization::String InciteClan::GetOperationHelpText(const GameCore::Barbarian:
     ::xp2::unimplemented(0x26a5fc0);
 }
 
-// XP2 pending 0x26a60e0
-bool InciteClan::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x26a60e0: mov    al,0x1
-    0x26a60e2: ret
-    */
-    ::xp2::unimplemented(0x26a60e0);
-}
+// Linux XP2 RVA 0x26a60e0
+bool InciteClan::Write(std::ostream&) const { return true; }
 
-// XP2 pending 0x26a60f0
-bool InciteClan::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x26a60f0: mov    al,0x1
-    0x26a60f2: ret
-    */
-    ::xp2::unimplemented(0x26a60f0);
-}
+// Linux XP2 RVA 0x26a60f0
+bool InciteClan::Read(std::istream&) { return true; }
 
-// XP2 pending 0x26a6230
-void InciteClan::Destruct() {
-    /* XP2 assembly
-    0x26a6230: push   rbx
-    0x26a6231: mov    rbx,rdi
-    0x26a6234: call   1f18cf0 <GameCore::Player::Operations::BaseHandler::~BaseHandler()@plt>
-    0x26a6239: mov    rdi,rbx
-    0x26a623c: pop    rbx
-    0x26a623d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x26a6230);
-}
+// Linux XP2 RVA 0x26a6230
+InciteClan::~InciteClan() = default;
 
 } // namespace c6::player_operations
 
@@ -734,35 +690,13 @@ Localization::String RansomClan::GetOperationHelpText(const GameCore::Barbarian:
     ::xp2::unimplemented(0x26a6950);
 }
 
-// XP2 pending 0x26a6a20
-bool RansomClan::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x26a6a20: mov    al,0x1
-    0x26a6a22: ret
-    */
-    ::xp2::unimplemented(0x26a6a20);
-}
+// Linux XP2 RVA 0x26a6a20
+bool RansomClan::Write(std::ostream&) const { return true; }
 
-// XP2 pending 0x26a6a30
-bool RansomClan::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x26a6a30: mov    al,0x1
-    0x26a6a32: ret
-    */
-    ::xp2::unimplemented(0x26a6a30);
-}
+// Linux XP2 RVA 0x26a6a30
+bool RansomClan::Read(std::istream&) { return true; }
 
-// XP2 pending 0x26a6b50
-void RansomClan::Destruct() {
-    /* XP2 assembly
-    0x26a6b50: push   rbx
-    0x26a6b51: mov    rbx,rdi
-    0x26a6b54: call   1f18cf0 <GameCore::Player::Operations::BaseHandler::~BaseHandler()@plt>
-    0x26a6b59: mov    rdi,rbx
-    0x26a6b5c: pop    rbx
-    0x26a6b5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x26a6b50);
-}
+// Linux XP2 RVA 0x26a6b50
+RansomClan::~RansomClan() = default;
 
 } // namespace c6::player_operations

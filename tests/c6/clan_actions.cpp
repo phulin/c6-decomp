@@ -5,6 +5,7 @@
 #include "c6/unit_lifetime/unit_lifetime.hpp"
 #include "c6/visibility/visibility.hpp"
 #include "construction_fixture.hpp"
+#include "c6/player_operations/order_roundtrip.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -433,11 +434,13 @@ void dispatch() {
               "registered request");
         f.gold.SetGoldBalance(0);
         const auto prior = effects.updates;
-        player.Process(request);
+        auto received = test::RoundTripPlayerOrder(player, request);
+        request.parameters.clear();
+        received->Execute(player);
         check(effects.updates == prior, "no common effects for rejected request");
         f.gold.SetGoldBalance(300 * 256);
-        player.Process(request);
-        player.Process(request);
+        received->Execute(player);
+        received->Execute(player);
         check(effects.updates == prior + 1 && effects.reports.back() == operation, "once through dispatch");
     }
     check(f.trace == "LLAL" && !f.gameplay.calls && f.tribe().conversion == 8 &&
@@ -465,16 +468,7 @@ int main() {
 }
 
 // XP2 test 0x26a5620 HireClan::GetOperationHelpText
-// XP2 test 0x26a5780 HireClan::Write
-// XP2 test 0x26a5790 HireClan::Read
-// XP2 test 0x26a58b0 HireClan::~HireClan
 
 // XP2 test 0x26a5fc0 InciteClan::GetOperationHelpText
-// XP2 test 0x26a60e0 InciteClan::Write
-// XP2 test 0x26a60f0 InciteClan::Read
-// XP2 test 0x26a6230 InciteClan::~InciteClan
 
 // XP2 test 0x26a6950 RansomClan::GetOperationHelpText
-// XP2 test 0x26a6a20 RansomClan::Write
-// XP2 test 0x26a6a30 RansomClan::Read
-// XP2 test 0x26a6b50 RansomClan::~RansomClan

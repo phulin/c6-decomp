@@ -23,3 +23,12 @@ rva	implementation	test	status	limits
 0x28281c0	c6::BarbarianTribe::SetRampageTarget	tests/c6/clan_actions.cpp incite	implemented	-
 0x2828710	c6::BarbarianTribe::FindFirstRansomUnit	tests/c6/clan_actions.cpp prisoners	implemented	Live barbarian GrantPlayer in recycled slot order.
 0x28289b0	c6::ClanPlayerStats::AddHiredUnit	tests/c6/clan_actions.cpp selection	implemented	-
+0x26a5780	c6::player_operations::HireClan::Write	tests/c6/clan_actions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
+0x26a5790	c6::player_operations::HireClan::Read	tests/c6/clan_actions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
+0x26a58b0	c6::player_operations::HireClan::~HireClan	tests/c6/clan_actions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
+0x26a60e0	c6::player_operations::InciteClan::Write	tests/c6/clan_actions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
+0x26a60f0	c6::player_operations::InciteClan::Read	tests/c6/clan_actions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
+0x26a6230	c6::player_operations::InciteClan::~InciteClan	tests/c6/clan_actions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
+0x26a6a20	c6::player_operations::RansomClan::Write	tests/c6/clan_actions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
+0x26a6a30	c6::player_operations::RansomClan::Read	tests/c6/clan_actions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
+0x26a6b50	c6::player_operations::RansomClan::~RansomClan	tests/c6/clan_actions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.

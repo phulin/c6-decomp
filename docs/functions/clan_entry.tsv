@@ -38,3 +38,7 @@ rva	implementation	test	status	limits
 0x2639430	c6::ClanDispersal::ClearCamp	tests/c6/improvement_entry.cpp dispersal	implemented	Resolved improvement definitions, stats and XP. Event subscribers supplied. No localized text.
 0x2d7fe20	c6::ClanDispersal::CanStart	tests/c6/improvement_entry.cpp dispersal	implemented	Localized command diagnostics omitted.
 0x2d7ff80	c6::ClanDispersal::Start	tests/c6/improvement_entry.cpp dispersal	implemented	Completion callback supplied.
+0x26a4cc0	c6::player_operations::BribeClan::Write	tests/c6/clan_entry.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
+0x26a4cd0	c6::player_operations::BribeClan::Read	tests/c6/clan_entry.cpp dispatch	implemented	Native success without input. Checked after order round trip.
+0x26a4ce0	c6::player_operations::BribeClan::Create	tests/c6/clan_entry.cpp dispatch	implemented	Local unique_ptr allocation with borrowed clan rules.
+0x26a4d90	c6::player_operations::BribeClan::~BribeClan	tests/c6/clan_entry.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
