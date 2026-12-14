@@ -84,6 +84,15 @@ int sqlite3_close(sqlite3*);
 #include <stdexcept>
 
 namespace GameCore::AI {
+struct GrandStrategicTest {
+    static auto& evaluators(GrandStrategic& ai) { return ai.settleEvaluators(); }
+    static CitySettleSiteEvaluation site(PlotCoord location, int raw) {
+        CitySettleSiteEvaluation value;
+        value.Location = location;
+        value.Score.raw = raw;
+        return value;
+    }
+};
 struct MilitaryTest {
     static void Update(Military& military) { military.UpdateOps(); }
 };
@@ -1939,6 +1948,37 @@ void planningTurns() {
     check(!planning.IsInitialized() && !player.unit_planning, "slot reset disconnects the receiver");
 }
 
+void settlementScores(GameCore::Map::Instance& map) {
+    namespace AI = GameCore::AI;
+    using Probe = AI::GrandStrategicTest;
+    AI::GrandStrategic strategy;
+    auto& evaluations = Probe::evaluators(strategy);
+    evaluations.resize(4);
+    auto& regions = map.EditRegions();
+    for (unsigned i = 0; i < evaluations.size(); ++i) {
+        auto* region = regions.Add();
+        region->SetArea(i == 2 ? 9 : 7);
+        evaluations[i].region = region->GetID();
+        evaluations[i].has_location = i != 3;
+    }
+    const PlotCoord first{2, 3}, second{4, 1}, other{1, 1};
+    AI::CitySettleSiteEvaluation initial;
+    evaluations[0].sites = {initial, Probe::site(second, 512), Probe::site(first, 513)};
+    std::stable_sort(evaluations[0].sites.begin(), evaluations[0].sites.end());
+    evaluations[1].sites = {Probe::site({3, 4}, 513)};
+    evaluations[2].sites = {Probe::site(second, 768)};
+    evaluations[3].sites = {Probe::site(other, 1024)};
+    auto result = other;
+    check(strategy.GetBestSettleLocationInArea(result, 3) == 0 && result == other &&
+          strategy.GetBestSettleLocationInArea(result, 7) == 2 && result == first &&
+          strategy.GetBestSettleLocationInArea(result, 9) == 3 && result == second,
+          "area selection filters absent locations, keeps the first Q8 tie and truncates only the winning score");
+    check(strategy.GetSettleScoreFor(second).raw == 512 && strategy.GetSettleScoreFor(other).raw == 1024 &&
+          strategy.GetSettleScoreFor({9, 9}).raw == -256 &&
+          strategy.GetSettleScoreFor(PlotCoord::Default()).raw == -256,
+          "exact location scans the full cache in order even when a region has no selected location");
+}
+
 void explorerMoves(Test::DefinitionContext& definitions) {
     namespace AI = GameCore::AI;
     using Explorer = AI::HomelandExplorerTest;
@@ -1990,6 +2030,7 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     GameCore::Map::Instance map{f.map, terrain};
     auto* previousMap = definitions.game.map_instance;
     definitions.game.map_instance = f.game.map_instance = &map;
+    settlementScores(map);
     GameCore::Game::Climate::Manager atmosphere{f.climate, &f.yields};
     RandomEvents::Manager events{atmosphere};
     Simulation::Weather::Context weather{events};

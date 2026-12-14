@@ -113,13 +113,12 @@ public:
     void OnFoundCity(const GameCore::City::Instance * city);
 private:
     friend struct GrandStrategicTest;
+    auto& settleEvaluators() { return m_settleCities.m_value; }
     friend struct CityManager;
     bool AddPrimaryRegion(GameCore::IDType regionId);
 public:
     bool IsDoneOffTurn() const;
-    // XP2 declaration 0x2123670
     int GetBestSettleLocationInArea(GameCore::PlotCoord & location, GameCore::IDType area) const;
-    // XP2 declaration 0x2123770
     GameCore::FixedPoint GetSettleScoreFor(const GameCore::PlotCoord & location) const;
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;

@@ -10,9 +10,7 @@ namespace GameCore::AI {
 
 class PlotEvaluation {
 public:
-    // XP2 declaration 0x2128110
     PlotEvaluation();
-    // XP2 declaration 0x21282f0
     ~PlotEvaluation();
     // XP2 declaration 0x212ca90
     PlotEvaluation(GameCore::AI::PlotEvaluation &&);

@@ -1,7 +1,5 @@
 #include "GameCore/AI/PlotEvaluation.hpp"
 
-// XP2 test 0x2128110 PlotEvaluation::PlotEvaluation
-// XP2 test 0x21282f0 PlotEvaluation::~PlotEvaluation
 // XP2 test 0x212ca90 PlotEvaluation::PlotEvaluation
 // XP2 test 0x2133f70 PlotEvaluation::PlotEvaluation
 // XP2 test 0x21920b0 PlotEvaluation::toString

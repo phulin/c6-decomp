@@ -45,105 +45,24 @@ AutoVariableString CitySettleSiteEvaluation::toString() const {
     xp2::unimplemented(0x211edb0);
 }
 
-// XP2 pending 0x21281e0
-CitySettleSiteEvaluation::CitySettleSiteEvaluation() {
-    /* XP2 assembly
-    0x21281e0: push   rbx
-    0x21281e1: mov    rbx,rdi
-    0x21281e4: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x21281e9: add    rbx,0x8
-    0x21281ed: mov    esi,0xffffffff
-    0x21281f2: mov    rdi,rbx
-    0x21281f5: pop    rbx
-    0x21281f6: jmp    1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    */
-    xp2::unimplemented(0x21281e0);
+// Linux XP2 RVA 0x21281e0
+CitySettleSiteEvaluation::CitySettleSiteEvaluation() : Location(PlotCoord::Default()), Score(-1) {}
+
+// Linux XP2 RVA 0x212bfa0
+CitySettleSiteEvaluation::CitySettleSiteEvaluation(CitySettleSiteEvaluation&&) = default;
+
+// Linux XP2 RVA 0x212d0b0
+CitySettleSiteEvaluation& CitySettleSiteEvaluation::operator=(const CitySettleSiteEvaluation&) = default;
+
+// Linux XP2 RVA 0x212d7f0
+bool CitySettleSiteEvaluation::operator<(const CitySettleSiteEvaluation& other) const {
+    return Score.raw > other.Score.raw;
 }
 
-// XP2 pending 0x212bfa0
-CitySettleSiteEvaluation::CitySettleSiteEvaluation(GameCore::AI::CitySettleSiteEvaluation &&) {
-    /* XP2 assembly
-    0x212bfa0: push   r14
-    0x212bfa2: push   rbx
-    0x212bfa3: push   rax
-    0x212bfa4: mov    r14,rsi
-    0x212bfa7: mov    rbx,rdi
-    0x212bfaa: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x212bfaf: add    rbx,0x8
-    0x212bfb3: add    r14,0x8
-    0x212bfb7: mov    rdi,rbx
-    0x212bfba: mov    rsi,r14
-    0x212bfbd: add    rsp,0x8
-    0x212bfc1: pop    rbx
-    0x212bfc2: pop    r14
-    0x212bfc4: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x212bfa0);
-}
+// Linux XP2 RVA 0x212d800
+CitySettleSiteEvaluation& CitySettleSiteEvaluation::operator=(CitySettleSiteEvaluation&&) = default;
 
-// XP2 pending 0x212d0b0
-GameCore::AI::CitySettleSiteEvaluation & CitySettleSiteEvaluation::operator=(const GameCore::AI::CitySettleSiteEvaluation &) {
-    /* XP2 assembly
-    0x212d0b0: push   rbx
-    0x212d0b1: mov    rbx,rdi
-    0x212d0b4: mov    rax,QWORD PTR [rsi]
-    0x212d0b7: mov    QWORD PTR [rbx],rax
-    0x212d0ba: lea    rdi,[rbx+0x8]
-    0x212d0be: add    rsi,0x8
-    0x212d0c2: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x212d0c7: mov    rax,rbx
-    0x212d0ca: pop    rbx
-    0x212d0cb: ret
-    */
-    xp2::unimplemented(0x212d0b0);
-}
-
-// XP2 pending 0x212d7f0
-bool CitySettleSiteEvaluation::operator<(const GameCore::AI::CitySettleSiteEvaluation & other) const {
-    /* XP2 assembly
-    0x212d7f0: add    rdi,0x8
-    0x212d7f4: add    rsi,0x8
-    0x212d7f8: jmp    1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    */
-    xp2::unimplemented(0x212d7f0);
-}
-
-// XP2 pending 0x212d800
-GameCore::AI::CitySettleSiteEvaluation & CitySettleSiteEvaluation::operator=(GameCore::AI::CitySettleSiteEvaluation &&) {
-    /* XP2 assembly
-    0x212d800: push   rbx
-    0x212d801: mov    rbx,rdi
-    0x212d804: mov    rax,QWORD PTR [rsi]
-    0x212d807: mov    QWORD PTR [rbx],rax
-    0x212d80a: lea    rdi,[rbx+0x8]
-    0x212d80e: add    rsi,0x8
-    0x212d812: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x212d817: mov    rax,rbx
-    0x212d81a: pop    rbx
-    0x212d81b: ret
-    */
-    xp2::unimplemented(0x212d800);
-}
-
-// XP2 pending 0x2134520
-CitySettleSiteEvaluation::CitySettleSiteEvaluation(const GameCore::AI::CitySettleSiteEvaluation &) {
-    /* XP2 assembly
-    0x2134520: push   r14
-    0x2134522: push   rbx
-    0x2134523: push   rax
-    0x2134524: mov    r14,rsi
-    0x2134527: mov    rbx,rdi
-    0x213452a: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x213452f: add    rbx,0x8
-    0x2134533: add    r14,0x8
-    0x2134537: mov    rdi,rbx
-    0x213453a: mov    rsi,r14
-    0x213453d: add    rsp,0x8
-    0x2134541: pop    rbx
-    0x2134542: pop    r14
-    0x2134544: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x2134520);
-}
+// Linux XP2 RVA 0x2134520
+CitySettleSiteEvaluation::CitySettleSiteEvaluation(const CitySettleSiteEvaluation&) = default;
 
 } // namespace GameCore::AI

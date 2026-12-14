@@ -17,8 +17,6 @@
 // XP2 test 0x2123170 GrandStrategic::OnEraChanged
 // XP2 test 0x2123270 GrandStrategic::OnPopulationChanged
 // XP2 test 0x21232e0 GrandStrategic::DesiredYieldBonus
-// XP2 test 0x2123670 GrandStrategic::GetBestSettleLocationInArea
-// XP2 test 0x2123770 GrandStrategic::GetSettleScoreFor
 // XP2 test 0x2123ba0 GrandStrategic::GetBestSettleLocations
 // XP2 test 0x21de290 GrandStrategic::IsOnIsland
 // XP2 test 0x2702e50 GrandStrategic::GetScriptedUnitCommands

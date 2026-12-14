@@ -1,0 +1,11 @@
+rva	implementation	test	status	limits	assembly
+0x2123670	GameCore::AI::GrandStrategic::GetBestSettleLocationInArea	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Check HasLocation and current map region area, take the first strictly greatest positive region head in Q8, then AsInt. Leave the coordinate untouched on a miss.	-
+0x2123770	GameCore::AI::GrandStrategic::GetSettleScoreFor	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	First coordinate match in cache order including non-head and inactive entries. FixedPoint(-1) on a miss. Tests supply regional records directly. Scoring and population in CityPlanner and GrandStrategic activation are separate.	-
+0x2128110	GameCore::AI::PlotEvaluation::PlotEvaluation	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Default invalid location, empty index lists, resource and feature vectors and default Q8. Scalar scratch fields await Reset.	-
+0x21282f0	GameCore::AI::PlotEvaluation::~PlotEvaluation	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Member destruction in reverse order through RAII.	-
+0x21281e0	GameCore::AI::CitySettleSiteEvaluation::CitySettleSiteEvaluation	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Invalid coordinate and Q8 negative one.	-
+0x212bfa0	GameCore::AI::CitySettleSiteEvaluation::CitySettleSiteEvaluation	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Move copies coordinate and Q8.	-
+0x212d0b0	GameCore::AI::CitySettleSiteEvaluation::operator=	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Copy both fields.	-
+0x212d7f0	GameCore::AI::CitySettleSiteEvaluation::operator<	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Descending signed Q8 order.	-
+0x212d800	GameCore::AI::CitySettleSiteEvaluation::operator=	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Move assignment copies both fields.	-
+0x2134520	GameCore::AI::CitySettleSiteEvaluation::CitySettleSiteEvaluation	tests/GameCore/Formation/Instance.cpp settlementScores	implemented	Copy both fields.	-
