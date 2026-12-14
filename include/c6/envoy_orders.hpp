@@ -118,6 +118,7 @@ struct EnvoyOrders final : EnvoyEffects {
     void OnCityToken(found_city::World&, found_city::Record&, Id sender, Id recipient, Id delta) const;
     void OnHistoryToken(Id sender, Id recipient, Id previous, bool had_levy,
                         const std::function<void(EnvoyMoment)>& handle) const;
+    [[nodiscard]] Player Owner(Id) const;
     [[nodiscard]] Recipient Target(Id recipient, Id sender) const;
     [[nodiscard]] Id GetSuzerain(Id recipient) const override;
     [[nodiscard]] Id GetCurrentGovernment(Id player) const override;
@@ -158,7 +159,6 @@ private:
     [[nodiscard]] Id Tributaries(Id sender) const;
     [[nodiscard]] std::uint32_t ResourceClassHash(Id resource) const;
     void CopyLuxuries(Id owner, Id other, bool start);
-    [[nodiscard]] Player Owner(Id) const;
     [[nodiscard]] bool FollowsConflict(Id owner, Id first, Id second) const;
     void Dispatch(Id recipient, Id sender, Id delta, Id previous, bool levy);
 };

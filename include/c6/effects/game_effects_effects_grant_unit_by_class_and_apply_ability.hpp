@@ -14,14 +14,6 @@ public:
     static const char * GetTypeName();
     // XP2 declaration 0x236d8f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x236d900
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);  // virtual slot 0
-    // XP2 declaration 0x236da80
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 5
-    // XP2 declaration 0x236dd60
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);  // virtual slot 6
-    // XP2 declaration 0x236dd70
-    virtual bool SupportsRemove() const;  // virtual slot 7
 private:
     GameCore::UnitPromotionClassTypes m_eClass;  // offset 0x8
     GameEffects::Instance * m_pGameEffects;  // offset 0x10

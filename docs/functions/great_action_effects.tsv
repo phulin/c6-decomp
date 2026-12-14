@@ -1,0 +1,21 @@
+rva	implementation	test	status	limits
+0x235e740	c6::great_people::BecomeCitySuzerain::Initialize	tests/great_action_effects.cpp envoys	implemented	Resolved argument processor values.
+0x235e7a0	c6::great_people::BecomeCitySuzerain::Apply	tests/great_action_effects.cpp envoys	implemented	EnvoyOrders supplies valid slots, civilization kinds, diplomacy and influence state.
+0x235e890	c6::great_people::BecomeCitySuzerain::Remove	tests/great_action_effects.cpp envoys	implemented	-
+0x235e8a0	c6::great_people::BecomeCitySuzerain::SupportsRemove	tests/great_action_effects.cpp envoys	implemented	-
+0x236a9b0	c6::great_people::GrantFreeEnvoysHere::Initialize	tests/great_action_effects.cpp envoys	implemented	Resolved argument processor values.
+0x236aa30	c6::great_people::GrantFreeEnvoysHere::Apply	tests/great_action_effects.cpp envoys	implemented	Live influence calls use supplied player slots, kinds and diplomacy.
+0x236ab20	c6::great_people::GrantFreeEnvoysHere::Remove	tests/great_action_effects.cpp envoys	implemented	-
+0x236ab30	c6::great_people::GrantFreeEnvoysHere::SupportsRemove	tests/great_action_effects.cpp envoys	implemented	-
+0x236d900	c6::great_people::GrantUnitByClassAndApplyAbility::Initialize	tests/great_action_effects.cpp by_class	implemented	Resolved argument processor values and collection indexes.
+0x236da80	c6::great_people::GrantUnitByClassAndApplyAbility::Apply	tests/great_action_effects.cpp by_class	implemented	Requires live city training and ordered unit definitions. Host supplies modifier definitions and owner bindings.
+0x236dd60	c6::great_people::GrantUnitByClassAndApplyAbility::Remove	tests/great_action_effects.cpp by_class	implemented	-
+0x236dd70	c6::great_people::GrantUnitByClassAndApplyAbility::SupportsRemove	tests/great_action_effects.cpp by_class	implemented	-
+0x236e060	c6::great_people::GrantUnitInEachDistrict::Initialize	tests/great_action_effects.cpp districts	implemented	Resolved argument processor values and collection indexes.
+0x236e130	c6::great_people::GrantUnitInEachDistrict::Apply	tests/great_action_effects.cpp districts	implemented	Host supplies garrison checks and player statistics receiver. Uses live district order, creation and signals.
+0x236e370	c6::great_people::GrantUnitInEachDistrict::Remove	tests/great_action_effects.cpp districts	implemented	-
+0x236e380	c6::great_people::GrantUnitInEachDistrict::SupportsRemove	tests/great_action_effects.cpp districts	implemented	-
+0x2372120	c6::great_people::UnitTransferCityAsGiftAndApplyModifier::Initialize	tests/great_action_effects.cpp gift	implemented	Resolved argument processor values.
+0x2372220	c6::great_people::UnitTransferCityAsGiftAndApplyModifier::Apply	tests/great_action_effects.cpp gift, live_gift	implemented	Tests cover supplied and live city transfer. Uses XP2 reason 0x9368ee51 and attaches to the returned city.
+0x23723b0	c6::great_people::UnitTransferCityAsGiftAndApplyModifier::Remove	tests/great_action_effects.cpp gift	implemented	-
+0x23723c0	c6::great_people::UnitTransferCityAsGiftAndApplyModifier::SupportsRemove	tests/great_action_effects.cpp gift	implemented	-

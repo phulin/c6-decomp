@@ -21,20 +21,4 @@ const char * GameEffects::Effects::GrantUnitByClassAndApplyAbility::GetTypeName(
 void GameEffects::Effects::GrantUnitByClassAndApplyAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x236d8f0";
 }
-// XP2 pending 0x236d900
-bool GameEffects::Effects::GrantUnitByClassAndApplyAbility::Initialize(const GameEffects::EffectParameters & parameters) {
-    throw "TODO: reconstruct 0x236d900";
-}
-// XP2 pending 0x236da80
-bool GameEffects::Effects::GrantUnitByClassAndApplyAbility::Apply(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    throw "TODO: reconstruct 0x236da80";
-}
-// XP2 pending 0x236dd60
-bool GameEffects::Effects::GrantUnitByClassAndApplyAbility::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    throw "TODO: reconstruct 0x236dd60";
-}
-// XP2 pending 0x236dd70
-bool GameEffects::Effects::GrantUnitByClassAndApplyAbility::SupportsRemove() const {
-    throw "TODO: reconstruct 0x236dd70";
-}
 #endif // XP2 scaffold

@@ -270,6 +270,7 @@ cpp_checks!(relocation_commands);
 cpp_checks!(score);
 cpp_checks!(great_people);
 cpp_checks!(great_effects);
+cpp_checks!(great_action_effects);
 cpp_checks!(great_grants);
 cpp_checks!(great_activation);
 cpp_checks!(relics);
