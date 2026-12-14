@@ -383,6 +383,7 @@ Manager::Replacement Manager::Replace(Simulation::UnitUpgrade::Unit& old, Simula
     Send(operation ? Simulation::UnitUpgrade::Event::operation : Simulation::UnitUpgrade::Event::command, old);
     auto& source = experience(old);
     const Simulation::UnitUpgrade::Id name = source.GetVeteranName();
+    const auto veteranName = old.veteran_name;
     const Simulation::UnitUpgrade::Id damage = old.health.damage;
     const Simulation::UnitUpgrade::Id formation = old.military_formation;
     const Simulation::UnitUpgrade::Id points = source.GetExperiencePoints();
@@ -406,7 +407,10 @@ Manager::Replacement Manager::Replace(Simulation::UnitUpgrade::Unit& old, Simula
     player.treasury.ChangeGoldBalance(Simulation::UnitUpgrade::q8(-price));
     SetEmbarked(*next, IsEmbarked(old));
     auto& xp = experience(*next);
-    if (name != -1) xp.SetVeteranName(name);
+    if (name != -1 || !veteranName.empty()) {
+        next->veteran_name = veteranName;
+        xp.SetVeteranName(name);
+    }
     if (damage > 0) next->health.SetDamage(damage, health);
     if (formation != -1) live.SetMilitaryFormation(*next, formation);
     if (level > 0) Simulation::UnitUpgrade::SetLevel(xp, level);

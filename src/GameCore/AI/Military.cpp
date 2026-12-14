@@ -11,6 +11,8 @@
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 #include "GameCore/AI/Operation/Operation.hpp"
@@ -2309,7 +2311,23 @@ void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     if (priority != m_priority || !firstActivation) return;
     UpdateOps();
     UpgradeUnits();
-    // Pending emergency city operations and nonhuman veteran naming (including RNG).
+    // Stock emergency invitees are living majors. Neither the target nor an
+    // uninvolved NPC can start an emergency operation at 0x2149eee.
+    auto& game = *m_player->game;
+    const auto& owner = game.config.GetPlayerConfiguration(m_player->GetID());
+    if (owner.IsHuman() || owner.IsMajor()) return;
+
+    // Reacquire the roster after upgrades. XP2 also visits delayed deaths.
+    auto& roster = *m_player->EditUnits();
+    if (!roster.grants || !roster.grants->experience) return;
+    for (auto& [id, unit] : roster.units) {
+        if (!Simulation::Fortify::IsCombat(roster.movement.units.at(id))) continue;
+        auto& xp = roster.grants->GetExperience(unit);
+        if (xp.GetLevel() < 3 || xp.GetVeteranName() != -1 || !unit.veteran_name.empty()) continue;
+        auto* names = game.components ? Game::NameManager::Edit(*game.components) : nullptr;
+        if (!names) throw std::logic_error("missing military veteran name manager");
+        names->NameUnnamedVeteran(xp);
+    }
 }
 
 // Linux XP2 RVA 0x214a100

@@ -2,6 +2,7 @@
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/Game/NameManager.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -178,6 +179,7 @@ struct UpgradeTree : Fixture {
     DismissalCommands::State dismissal{owners, {}};
     GameCore::XP2::Unit::Commands::Manager commands;
     Components::Context parent;
+    Components::NameCatalog names;
     Components::Game components{parent, {}};
     NpcUnit view;
     bt::Manager trees;
@@ -343,6 +345,69 @@ void economic_maintenance(UpgradeTree& f) {
     check(budget.balance() == 0 && budget.savings()[1] == 0, "zero balance clears remaining savings");
     budget.Uninitialize();
     f.roster.manager.upkeep = nullptr;
+}
+
+void military_veterans(UpgradeTree& f, bool namedBeforeUpgrade) {
+    using GameCore::Game::NameManager;
+    GameCore::AI::GrandStrategic strategy;
+    f.owner.grand_strategic_ai = &strategy;
+    f.military.Initialize(&f.owner);
+    f.grants.experience = f.manager.experience;
+    f.names.unit_names = {{"PREFIX_ALL", "P"}, {"PREFIX_ALL", "Q"}};
+    f.components.name_manager_index = f.components.GetComponentCount();
+    f.components.AddComponent(NameManager::CreateComponent(f.cities, f.names), "NameManager");
+    auto& names = *NameManager::Edit(f.components);
+    names.Reset();
+    auto& rows = strategy.GetUnitProduction().m_offenseUnits;
+    rows.resize(2);
+    rows[0].UnitType = GameCore::UnitTypes{warrior};
+    rows[1].UnitType = GameCore::UnitTypes{sword};
+    rows[0].RawEfficiency = rows[1].RawEfficiency = GameCore::FixedPoint{1};
+    auto activate = [&](int priority = 2, bool firstActivation = true) {
+        f.owner.GetSignals().turn_activate.Emit(priority, firstActivation);
+    };
+    auto& xp = f.xp(f.old());
+    SetLevel(xp, 2);
+    activate();
+    SetLevel(xp, 3);
+    SetLevel(f.xp(f.player.units.at(first)), 4); // Civilian
+    activate(3);
+    activate(2, false);
+    f.config.slots[0].status = 3;
+    activate();
+    f.config.slots[0].status = 1;
+    xp.SetVeteranName(0);
+    activate();
+    xp.SetVeteranName(-1);
+    check(f.gameplay.calls == 601 && f.old().veteran_name.empty(), "veteran eligibility guards");
+    int reports = 0;
+    xp.report = [&](Hash event, int value) {
+        check(event == 0xa479f83f && value == -1 && f.old().veteran_name == "{LOC_UNITNAME_BASE_TEMPLATE << {P} << {S}}" &&
+              f.old().operations.IsDelayedDeath() == !namedBeforeUpgrade, "first name stored before report");
+        ++reports;
+    };
+    if (namedBeforeUpgrade) {
+        activate();
+        check(f.gameplay.calls == 602 && f.gameplay.seed == 184651763u && !reports && f.old().veteran_name.empty(),
+              "missing suffix spends only the prefix draw");
+    }
+    f.names.unit_names.emplace_back("SUFFIX_ALL", "S");
+    names.Reset();
+    if (namedBeforeUpgrade) activate();
+    ++rows[1].RawEfficiency.raw;
+    f.budget.balance() = 200;
+    f.budget.setSavings({100, 100, 0, 0});
+    activate();
+    auto* next = f.player.FindByID(new_id);
+    check(next && f.xp(*next).GetLevel() == 3 && f.old().operations.IsDelayedDeath() && reports == 1 &&
+          next->veteran_name == (namedBeforeUpgrade ? f.old().veteran_name : "{LOC_UNITNAME_BASE_TEMPLATE << {Q} << {S}}") &&
+          f.player.units.at(first).veteran_name.empty(), "upgrade preserves a name or visits both combat slots in order");
+    activate();
+    check(f.gameplay.calls == (namedBeforeUpgrade ? 604u : 605u) &&
+          f.gameplay.seed == (namedBeforeUpgrade ? 2245938985u : 1585210030u) && !f.map_random.calls && reports == 1,
+          "generated names suppress further draws and reports");
+    f.military.Uninitialize();
+    f.owner.grand_strategic_ai = nullptr;
 }
 
 void military_upgrade(UpgradeTree& f) {
@@ -1145,6 +1210,8 @@ int main() {
     economic_spending(*std::make_unique<UpgradeTree>());
     economic_maintenance(*std::make_unique<UpgradeTree>());
     military_upgrade(*std::make_unique<UpgradeTree>());
+    military_veterans(*std::make_unique<UpgradeTree>(), false);
+    military_veterans(*std::make_unique<UpgradeTree>(), true);
     upgrade_tree(*std::make_unique<UpgradeTree>());
     upgrade_failed_view(*std::make_unique<UpgradeTree>());
     upgrade_dismissals(*std::make_unique<UpgradeTree>());
