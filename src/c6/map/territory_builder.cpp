@@ -138,12 +138,20 @@ void TerritoryBuilder::AddPlotToTerritory(Territories& sites, Territory& t, Plot
 void TerritoryBuilder::BuildBodiesOfWater() {
     auto& map = EditParent();
     const auto& rules = map.build.yields;
-    std::vector<Id> water(map.grid.GetPlotCount(), -1);
+    Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData>> water;
+    const auto [width, height] = map.grid.GetGridDimensions();
+    water.Resize({width, height});
+    water.SetWrapX(map.grid.IsWrapX());
     for (Id i = 0; i < Id(water.size()); ++i) {
-        if (!rules.plots.at(i).IsWater(rules.defs)) continue;
-        const auto* mass = map.landmasses.Get(map.build.game.plots.at(i).landmass);
-        if (!mass) throw std::logic_error("water plot requires a landmass");
-        water[i] = mass->GetID();
+        const auto p = map.grid.GetPlotXY(i);
+        const FGXInt2 pos(p.x, p.y);
+        if (rules.plots.at(i).IsWater(rules.defs)) {
+            const auto* mass = map.landmasses.Get(map.build.game.plots.at(i).landmass);
+            if (!mass) throw std::logic_error("water plot requires a landmass");
+            water.GetValue(pos).iLandmassID = mass->GetID();
+        } else {
+            water.GetValue(pos).iLandmassID = -1;
+        }
     }
 
     const auto build = [&](Id id, bool lake) {
@@ -152,8 +160,10 @@ void TerritoryBuilder::BuildBodiesOfWater() {
         t->Initialize(t->GetID(), TerrainClass::water, rules.defs);
         if (lake) t->SetIsLake(true);
         else t->SetIsSea(true);
-        for (Id i = 0; i < Id(water.size()); ++i)
-            if (water[i] == id) AddPlotToTerritory(sites, *t, map.grid.GetPlotXY(i));
+        for (int y = 0; y < height; ++y)
+            for (int x = 0; x < width; ++x)
+                if (water.GetValueFromIndex(x, y).iLandmassID == id)
+                    AddPlotToTerritory(sites, *t, {x, y});
     };
     struct WaterRegion { Id id, plots; };
     std::vector<WaterRegion> seas;
@@ -222,12 +232,15 @@ OceanSplitter::FloodFillNode::FloodFillNode() : axial{} {}
 
 // Linux XP2 RVA 0x2d1bfc0
 OceanSplitter::OceanSplitter(TerritoryBuilder& owner)
-    : builder(owner), map(owner.EditParent()), terrain(map.grid.GetPlotCount()),
-      temp_a(terrain.size()), temp_b(terrain.size()), stack(terrain.size()),
-      singular_points(terrain.size()) {
+    : builder(owner), map(owner.EditParent()) {
     const auto [width, height] = map.grid.GetGridDimensions();
-    grid_policy.m_i2Dims = {width, height};
-    grid_policy.SetWrapX(map.grid.IsWrapX());
+    const bool wrap = map.grid.IsWrapX();
+    for (auto* grid : {&terrain, &temp_a, &temp_b}) {
+        grid->Resize({width, height});
+        grid->SetWrapX(wrap);
+    }
+    stack.resize(terrain.size());
+    singular_points.resize(terrain.size());
 }
 
 // Linux XP2 RVA 0x2d1cca0
@@ -245,14 +258,14 @@ PlotCoord step(PlotCoord h, int d) {
 
 PlotCoord OceanSplitter::axial_at(int i) const {
     const auto p = map.grid.GetPlotXY(i);
-    const auto hex = grid_policy.ToHexFromGrid({p.x, p.y});
+    const auto hex = terrain.ToHexFromGrid({p.x, p.y});
     return {hex.i, hex.j};
 }
 
 int OceanSplitter::index_at(PlotCoord h) const {
     // The queue keeps the unwrapped hex. Only lookups normalize X.
-    const auto pos = grid_policy.ToIndexFromHex({h.x, h.y});
-    return grid_policy.IsIndexValid(pos) ? map.grid.GetPlotIndex(pos.i, pos.j) : -1;
+    const auto pos = terrain.ToIndexFromHex({h.x, h.y});
+    return terrain.IsIndexValid(pos) ? map.grid.GetPlotIndex(pos.i, pos.j) : -1;
 }
 
 // Linux XP2 RVA 0x2d1d0a0
@@ -320,7 +333,9 @@ void OceanSplitter::SetFloodfillSeedLocation(unsigned pos, PlotCoord h, MarkGrid
     auto& seed = stack.at(pos);
     seed.axial = h;
     seed.distance = 0;
-    grid.at(index_at(h)).mark = mark;
+    const HEXVec_i hex(h.x, h.y);
+    if (!grid.IsPositionValid(hex)) throw std::out_of_range("ocean seed");
+    grid.SetValue(hex, MarkData(mark));
 }
 
 // Linux XP2 RVA 0x2d1d1b0
@@ -389,7 +404,7 @@ void OceanSplitter::BuildTerritoryFromMark(const MarkGrid& grid, Mark mark, bool
 bool OceanSplitter::SubdivideLandmassIntoTerritories(Id id) {
     constexpr Mark water = 0xff, outside = 0xfe, fringe = 0xfd, deep = 0xfc,
                    margin = 0xfb, shallow = 0xfa;
-    std::ranges::fill(terrain, MarkData(outside));
+    terrain.SetAll(MarkData(outside));
     if (!MarkLandmass(terrain, water, id)) return false;
     auto& grid = temp_a;
     CopyMarkGrid(grid, terrain);

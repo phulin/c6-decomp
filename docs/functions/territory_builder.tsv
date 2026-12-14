@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x2d1bf30	c6::map::TerritoryBuilder::EditParent	tests/c6/map/territory_builder.cpp lifecycle	implemented	-
 0x2d1bfc0	c6::map::OceanSplitter::OceanSplitter	tests/c6/map/territory_builder.cpp marks	implemented	Map-sized grids, horizontal wrap only.
 0x2d1c140	c6::map::OceanSplitter::SubdivideLandmassIntoTerritories	tests/c6/map/territory_builder.cpp oceans	implemented	Synthetic maps. Folded predicates 0x2d1de30 and 0x2d1de90 use live plot views. No debug output. Extreme label counts unverified.
-0x2d1cca0	c6::map::OceanSplitter::~OceanSplitter	tests/c6/map/territory_builder.cpp marks	implemented	Vector lifetime.
+0x2d1cca0	c6::map::OceanSplitter::~OceanSplitter	tests/c6/map/territory_builder.cpp marks	implemented	The two host queue vectors destruct before the three dynamic grids.
 0x2d1cf70	c6::map::OceanSplitter::MarkData::MarkData	tests/c6/map/territory_builder.cpp marks	implemented	-
 0x2d1d050	c6::map::OceanSplitter::FloodFillNode::FloodFillNode	tests/c6/map/territory_builder.cpp marks	implemented	Axial coordinates omit redundant third axis. Distance initialized to zero here and written on enqueue in XP2.
 0x2d1d090	c6::map::OceanSplitter::MarkData::MarkData	tests/c6/map/territory_builder.cpp marks	implemented	-

@@ -415,28 +415,39 @@ Int type_at(std::span<const Int> types, Id i) {
 
 // Linux XP2 RVA 0x2d064e0
 RegionSplitter::RegionSplitter(Builder& b)
-    : builder(b), map(b.map), marks(map.GetPlotCount(), blank), work(marks),
-      scratch(marks), queue(marks.size()) {
+    : builder(b), map(b.map) {
     const auto [width, height] = map.GetGridDimensions();
-    grid_policy.m_i2Dims = {width, height};
-    grid_policy.SetWrapX(map.IsWrapX());
+    for (auto* grid : {&marks, &work, &scratch}) {
+        grid->Resize({width, height});
+        grid->SetWrapX(map.IsWrapX());
+    }
+    queue.resize(marks.size());
 }
+
+// Linux XP2 RVA 0x2d07140
+RegionSplitter::~RegionSplitter() = default;
+
+// Linux XP2 RVA 0x2d075e0
+RegionSplitter::MarkData::MarkData() : mMark(blank) {}
+
+// Linux XP2 RVA 0x2d090a0
+RegionSplitter::MarkData::MarkData(Mark value) : mMark(value) {}
 
 // Linux XP2 RVA 0x2d06b00
 PlotCoord RegionSplitter::ToHexFromGrid(PlotCoord p) const {
-    const auto hex = grid_policy.ToHexFromGrid({p.x, p.y});
+    const auto hex = marks.ToHexFromGrid({p.x, p.y});
     return {hex.i, hex.j};
 }
 
 Int RegionSplitter::index(PlotCoord hex) const {
-    const auto pos = grid_policy.ToIndexFromHex({hex.x, hex.y});
-    return grid_policy.IsIndexValid(pos) ? map.GetPlotIndex(pos.i, pos.j) : -1;
+    const auto pos = marks.ToIndexFromHex({hex.x, hex.y});
+    return marks.IsIndexValid(pos) ? map.GetPlotIndex(pos.i, pos.j) : -1;
 }
 
 bool RegionSplitter::borders(PlotCoord hex, const Grid& grid, Mark mark) const {
     for (Int d : directions) {
         Int i = index(neighbor(hex, d));
-        if (i >= 0 && grid[i] == mark) return true;
+        if (i >= 0 && grid[i].mMark == mark) return true;
     }
     return false;
 }
@@ -499,29 +510,33 @@ Id RegionSplitter::MarkContinentListTiles(Grid& grid, Types types) {
 
 // Linux XP2 RVA 0x2d07a60
 bool RegionSplitter::FindMark(PlotCoord& hex, const Grid& grid, Mark mark) const {
-    auto pos = std::ranges::find(grid, mark);
+    auto pos = std::ranges::find(grid, mark, &MarkData::mMark);
     if (pos == grid.end()) return false;
     hex = ToHexFromGrid(map.GetPlotXY(pos - grid.begin()));
     return true;
 }
 
 // Linux XP2 RVA 0x2d08020
-Id RegionSplitter::CountMark(const Grid& grid, Id mark) { return std::ranges::count(grid, mark); }
+Id RegionSplitter::CountMark(const Grid& grid, Id mark) { return std::ranges::count(grid, mark, &MarkData::mMark); }
 
 // Linux XP2 RVA 0x2d07ce0
-void RegionSplitter::CopyMarkGrid(Grid& dst, const Grid& src) { dst = src; }
+void RegionSplitter::CopyMarkGrid(Grid& dst, const Grid& src) {
+    std::ranges::copy(src, dst.begin());
+}
 
 // Linux XP2 RVA 0x2d07b20
 void RegionSplitter::SetFloodfillSeedLocation(Id offset, PlotCoord hex, Grid& grid, Mark mark) {
     queue.at(offset) = hex;
-    grid.at(index(hex)) = mark;
+    const auto pos = grid.ToGridFromHex({hex.x, hex.y});
+    if (!grid.IsPositionValid(pos)) throw std::out_of_range("region seed");
+    grid.SetValue(pos, mark);
 }
 
 // Linux XP2 RVA 0x2d07d30
 Id RegionSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(
     Id first, Mark source, Mark border, Grid& grid, Mark mark) {
     for (Int i = 0; i < Int(map.GetPlotCount()); ++i) {
-        if (grid[i] != source) continue;
+        if (grid[i].mMark != source) continue;
         auto h = ToHexFromGrid(map.GetPlotXY(i));
         if (!borders(h, grid, border)) continue;
         queue.at(first++) = h;
@@ -538,7 +553,7 @@ Id RegionSplitter::ExecuteFloodfill(Grid& grid, Id seeds, Mark target) {
         for (Int d : directions) {
             auto next = neighbor(h, d);
             Int j = index(next);
-            if (j < 0 || grid[j] != target) continue;
+            if (j < 0 || grid[j].mMark != target) continue;
             grid[j] = grid[source];
             queue.at(seeds++) = next;
         }
@@ -560,7 +575,7 @@ void RegionSplitter::BuildContinentFromMark(Markings& result, Types types,
     PlotCoord sum{};
     Int count = 0;
     for (Int i = 0; i < Int(map.GetPlotCount()); ++i) {
-        if (grid[i] != mark) continue;
+        if (grid[i].mMark != mark) continue;
         sum += map.GetPlotXY(i);
         ++count;
         builder.set_continent_type(*map.GetPlot(i), type);
@@ -570,7 +585,7 @@ void RegionSplitter::BuildContinentFromMark(Markings& result, Types types,
 
 // Linux XP2 RVA 0x2d076f0
 void RegionSplitter::BuildContinentFromArea(Markings& result, Id area, Types types) {
-    std::ranges::fill(marks, blank);
+    marks.SetAll(blank);
     if (MarkPassableAreaTiles(area, marks, 0)) BuildContinentFromMark(result, types, marks, 0);
 }
 
@@ -584,7 +599,7 @@ void RegionSplitter::SplitAreaIntoContinents(Markings& result, Id area, Id split
     splits = std::min(splits, 253u);
     if (!splits) return;
     if (splits == 1) return BuildContinentFromArea(result, area, types);
-    std::ranges::fill(marks, blank);
+    marks.SetAll(blank);
     MarkPassableAreaTiles_Padded(area, marks, 0);
     PlotCoord first;
     if (!FindMark(first, marks, 0)) return BuildContinentFromArea(result, area, types);
@@ -595,7 +610,7 @@ void RegionSplitter::SplitAreaIntoContinents(Markings& result, Id area, Id split
     std::vector<ContinentData> seeds;
     while (seeds.size() < splits) {
         CopyMarkGrid(work, marks);
-        std::ranges::fill(scratch, blank);
+        scratch.SetAll(blank);
         Id size = AppendFloodfillSeedLocationsFromMarkBoundary(0, ground, blank, work, 0);
         for (auto& seed : seeds) SetFloodfillSeedLocation(size++, seed.seed, work, 0);
         size = ExecuteFloodfill(work, size, ground);
@@ -615,7 +630,7 @@ void RegionSplitter::SplitAreaIntoContinents(Markings& result, Id area, Id split
 // Linux XP2 RVA 0x2d06b80
 void RegionSplitter::AssignAreasToContinents(std::span<AreaContinentPair> areas,
                                             const Markings& continents) {
-    std::ranges::fill(marks, blank);
+    marks.SetAll(blank);
     for (Id i = 0; i < continents.size(); ++i) MarkContinentTiles(continents[i].type, marks, Mark(i));
     Id seeds = 0;
     for (Id i = 0; i < continents.size(); ++i)
@@ -624,25 +639,25 @@ void RegionSplitter::AssignAreasToContinents(std::span<AreaContinentPair> areas,
     for (auto& area : areas) {
         area.type = -1;
         Int i = index(area.center);
-        if (i >= 0 && marks[i] < continents.size()) area.type = continents[marks[i]].type;
+        if (i >= 0 && marks[i].mMark < continents.size()) area.type = continents[marks[i].mMark].type;
     }
 }
 
 // Linux XP2 RVA 0x2d06de0
 void RegionSplitter::FillRemainingLandTiles(Types types) {
-    std::ranges::fill(marks, blank);
+    marks.SetAll(blank);
     MarkContinentListTiles(marks, types);
     Id seeds = 0;
     for (Int i = 0; i < Int(map.GetPlotCount()); ++i) {
-        if (marks[i] == blank) continue;
+        if (marks[i].mMark == blank) continue;
         auto h = ToHexFromGrid(map.GetPlotXY(i));
-        if (borders(h, marks, blank)) SetFloodfillSeedLocation(seeds++, h, marks, marks[i]);
+        if (borders(h, marks, blank)) SetFloodfillSeedLocation(seeds++, h, marks, marks[i].mMark);
     }
     ExecuteFloodfill(marks, seeds, blank);
     for (Int i = 0; i < Int(map.GetPlotCount()); ++i) {
         auto* p = map.GetPlot(i);
         if ((builder.water(i) && !builder.land.IsLake(*p)) || builder.continent(i) != -1) continue;
-        builder.set_continent_type(*p, type_at(types, marks[i]));
+        builder.set_continent_type(*p, type_at(types, marks[i].mMark));
     }
 }
 
@@ -912,25 +927,6 @@ void Instance::Construct(const GameCore::Map::Region::Instance &) {
 
 namespace c6::regions {
 
-// XP2 pending 0x2d07140
-void RegionSplitter::Destruct() {
-    /* XP2 assembly
-    0x2d07140: push   rbx
-    0x2d07141: mov    rbx,rdi
-    0x2d07144: sub    rdi,0xffffffffffffff80
-    0x2d07148: call   1f3d500 <Types::DynamicArray<HEXVec_i, Platform::HeapAllocator<0, 0>, false>::~DynamicArray()@plt>
-    0x2d0714d: lea    rdi,[rbx+0x58]
-    0x2d07151: call   1fa0a90 <Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::~DynamicHexGrid()@plt>
-    0x2d07156: lea    rdi,[rbx+0x30]
-    0x2d0715a: call   1fa0a90 <Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::~DynamicHexGrid()@plt>
-    0x2d0715f: add    rbx,0x8
-    0x2d07163: mov    rdi,rbx
-    0x2d07166: pop    rbx
-    0x2d07167: jmp    1fa0a90 <Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::~DynamicHexGrid()@plt>
-    */
-    ::xp2::unimplemented(0x2d07140);
-}
-
 // XP2 pending 0x2d07cd0
 void RegionSplitter::ContinentData::Construct() {
     /* XP2 assembly
@@ -962,24 +958,6 @@ void RegionSplitter::ContinentData::Construct(RegionSplitter::ContinentData &&) 
     0x2d08b3c: jmp    1e6fd40 <HEXVec_i::HEXVec_i(HEXVec_i const&)@plt>
     */
     ::xp2::unimplemented(0x2d08b30);
-}
-
-// XP2 pending 0x2d075e0
-RegionSplitter::MarkData::MarkData() {
-    /* XP2 assembly
-    0x2d075e0: mov    BYTE PTR [rdi],0xfe
-    0x2d075e3: ret
-    */
-    ::xp2::unimplemented(0x2d075e0);
-}
-
-// XP2 pending 0x2d090a0
-RegionSplitter::MarkData::MarkData(uint8_t m) {
-    /* XP2 assembly
-    0x2d090a0: mov    BYTE PTR [rdi],sil
-    0x2d090a3: ret
-    */
-    ::xp2::unimplemented(0x2d090a0);
 }
 
 } // namespace c6::regions

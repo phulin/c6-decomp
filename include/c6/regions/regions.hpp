@@ -1,7 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
+#include "Hex/DynamicHexGrid.hpp"
 
 #include "c6/regions/map_analysis.hpp"
 #include "c6/movement/movement.hpp"
@@ -224,7 +224,12 @@ struct AreaContinentPair {
 
 struct RegionSplitter {
     using Mark = std::uint8_t;
-    using Grid = std::vector<Mark>;
+    struct MarkData {
+        MarkData();
+        MarkData(Mark);
+        Mark mMark;
+    };
+    using Grid = Hex::DynamicHexGrid<Hex::HexGridData<MarkData>>;
     using Markings = std::vector<ContinentMarking>;
     using Types = std::span<const Int>;
     struct ContinentData {
@@ -247,6 +252,7 @@ struct RegionSplitter {
     std::vector<PlotCoord> queue;
 
     explicit RegionSplitter(Builder&);
+    ~RegionSplitter();
     PlotCoord ToHexFromGrid(PlotCoord) const;
     Id MarkPassableAreaTiles(Id area, Grid&, Mark);
     Id MarkPassableAreaTiles_Padded(Id area, Grid&, Mark);
@@ -266,28 +272,8 @@ struct RegionSplitter {
     void FillRemainingLandTiles(Types);
 
 private:
-    Hex::SquareGridPolicyX_OptionalWrapX grid_policy;
     Int index(PlotCoord hex) const;
     bool borders(PlotCoord hex, const Grid&, Mark) const;
-
-public:
-    class MarkData;
-    // XP2 declaration 0x2d07140
-    void Destruct();
-};
-
-} // namespace c6::regions
-
-namespace c6::regions {
-
-class RegionSplitter::MarkData {
-public:
-    // XP2 declaration 0x2d075e0
-    MarkData();
-    // XP2 declaration 0x2d090a0
-    MarkData(uint8_t m);
-private:
-    uint8_t mMark;  // 0x0
 };
 
 } // namespace c6::regions

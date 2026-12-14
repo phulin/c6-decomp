@@ -1,39 +1,56 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "Hex/HexGridData.hpp"
+
+#include <memory>
+#include <type_traits>
 
 namespace Hex {
 
 // XP2 declaration 0x2166be0
 xp2::Type<"HEXVec_i"> RoundToInt(const xp2::Type<"HEXVec"> & pIn);
-// XP2 declaration 0x2d074b0
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
-// XP2 declaration 0x2d07550
-void ReleaseHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"Platform::HeapAllocator<0, 0>"> kMemHook, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >, Platform::HeapAllocator<0, 0> ">);
-// XP2 declaration 0x2d075a0
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"FGXInt2"> i2Dims, const xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> & kDefault, xp2::Type<"Platform::HeapAllocator<0, 0>"> kMemHook, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >, Platform::HeapAllocator<0, 0> ">);
-// XP2 declaration 0x2d075f0
-void ReleaseHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
-// XP2 declaration 0x2d07610
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"FGXInt2"> i2Dims, const xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> & kDefault, xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> * pData, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
-// XP2 declaration 0x2d1b590
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
-// XP2 declaration 0x2d1b5b0
-void ReleaseHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"Platform::HeapAllocator<0, 0>"> kMemHook, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >, Platform::HeapAllocator<0, 0> ">);
-// XP2 declaration 0x2d1b5e0
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"FGXInt2"> i2Dims, const xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> & kDefault, xp2::Type<"Platform::HeapAllocator<0, 0>"> kMemHook, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >, Platform::HeapAllocator<0, 0> ">);
-// XP2 declaration 0x2d1b620
-void ReleaseHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
-// XP2 declaration 0x2d1b640
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"FGXInt2"> i2Dims, const xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> & kDefault, xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> * pData, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
-// XP2 declaration 0x2d1cee0
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
-// XP2 declaration 0x2d1cf00
-void ReleaseHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"Platform::HeapAllocator<0, 0>"> kMemHook, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >, Platform::HeapAllocator<0, 0> ">);
-// XP2 declaration 0x2d1cf30
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"FGXInt2"> i2Dims, const xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> & kDefault, xp2::Type<"Platform::HeapAllocator<0, 0>"> kMemHook, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >, Platform::HeapAllocator<0, 0> ">);
-// XP2 declaration 0x2d1cf80
-void ReleaseHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
-// XP2 declaration 0x2d1cfa0
-void InitializeHexGridData(xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >"> * pHexGrid, xp2::Type<"FGXInt2"> i2Dims, const xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> & kDefault, xp2::Type<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::DATA_T"> * pData, xp2::Specialization<"Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> > ">);
+
+// Linux XP2 template HexGrid.initialize
+template<class Grid>
+void InitializeHexGridData(Grid* grid) {
+    grid->m_pData = nullptr;
+    grid->m_i2Dims.set(0, 0);
+}
+
+// Linux XP2 template HexGrid.detach
+template<class Grid>
+void ReleaseHexGridData(Grid* grid) {
+    grid->m_pData = nullptr;
+    grid->m_i2Dims.set(0, 0);
+}
+
+// Linux XP2 template HexGrid.release
+template<class Grid, class Allocator>
+void ReleaseHexGridData(Grid* grid, Allocator alloc) {
+    alloc.LocalFree(grid->m_pData);
+    grid->m_pData = nullptr;
+    grid->m_i2Dims.set(0, 0);
+}
+
+// Linux XP2 template HexGrid.bind
+template<class Grid>
+void InitializeHexGridData(Grid* grid, FGXInt2 dims, const typename Grid::DATA_T& value,
+                           typename Grid::DATA_T* data) {
+    static_assert(std::is_trivially_copyable_v<typename Grid::DATA_T>);
+    grid->m_i2Dims = dims;
+    grid->m_pData = data;
+    std::uninitialized_fill_n(data, dims.i * dims.j, value);
+}
+
+// Linux XP2 template HexGrid.allocate
+template<class Grid, class Allocator>
+    requires (!std::is_pointer_v<Allocator>)
+void InitializeHexGridData(Grid* grid, FGXInt2 dims, const typename Grid::DATA_T& value,
+                           Allocator alloc) {
+    using T = typename Grid::DATA_T;
+    const auto bytes = std::size_t(dims.i) * dims.j * sizeof(T);
+    auto* data = static_cast<T*>(alloc.LocalAlloc(bytes, alignof(T)));
+    InitializeHexGridData(grid, dims, value, data);
+}
+
 } // namespace Hex

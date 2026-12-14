@@ -514,16 +514,16 @@ void marks() {
     auto& b = f.b;
     using S = RegionSplitter;
     S s(b);
-    check(s.marks.size() == 15 && s.queue.size() == 15 && s.scratch == s.work &&
-          s.work == S::Grid(15, S::blank) && s.ToHexFromGrid({0, 2}) == PlotCoord{-1, 2} &&
+    check(s.marks.size() == 15 && s.queue.size() == 15 && s.CountMark(s.scratch, S::blank) == 15 &&
+          s.CountMark(s.work, S::blank) == 15 && s.ToHexFromGrid({0, 2}) == PlotCoord{-1, 2} &&
           s.ToHexFromGrid({0, -3}) == PlotCoord{2, -3},
           "grid allocation and axial conversion");
     f.build.tiles[7].area = 44;
     f.yields.plots[7].impassable = true;
     f.yields.plots[0].terrain = 1;
     f.yields.plots[1].impassable = true;
-    check(s.MarkPassableAreaTiles(33, s.marks, 8) == 12 && s.marks[7] == S::blank &&
-          s.MarkPassableAreaTiles_Padded(33, s.work, 9) == 15 && s.work[7] == 9,
+    check(s.MarkPassableAreaTiles(33, s.marks, 8) == 12 && s.marks[7].mMark == S::blank &&
+          s.MarkPassableAreaTiles_Padded(33, s.work, 9) == 15 && s.work[7].mMark == 9,
           "padded pass includes occupied area and enclosed land");
     f.yields.plots[7].terrain = 1;
     check(s.MarkPassableAreaTiles_Padded(33, s.work, 10) == 14, "no water padding");
@@ -532,16 +532,16 @@ void marks() {
           !s.FindMark(hex, s.marks, 7) && s.CountMark(s.marks, 8) == 12 &&
           s.CountMark(s.marks, 264) == 0, "row-major mark scans");
     s.CopyMarkGrid(s.work, s.marks);
-    check(s.work == s.marks, "copy mark grid");
+    check(std::ranges::equal(s.work, s.marks, {}, &S::MarkData::mMark, &S::MarkData::mMark), "copy mark grid");
     for (int i : {0, 1, 2}) f.yields.plots[i].continent = 73;
-    check(s.MarkContinentTiles(73, s.marks, 3) == 1 && s.marks[2] == 3,
+    check(s.MarkContinentTiles(73, s.marks, 3) == 1 && s.marks[2].mMark == 3,
           "only passable continent land");
     std::array<Int, 3> types{73, 90, 73};
-    check(s.MarkContinentListTiles(s.work, types) == 6 && s.work[0] == 2 &&
-          s.work[1] == 2 && s.work[2] == 2, "every listed match counts including duplicates");
+    check(s.MarkContinentListTiles(s.work, types) == 6 && s.work[0].mMark == 2 &&
+          s.work[1].mMark == 2 && s.work[2].mMark == 2, "every listed match counts including duplicates");
 
     s.SetFloodfillSeedLocation(0, {0, 0}, s.scratch, 0);
-    check(s.queue[0] == PlotCoord{0, 0} && s.scratch[0] == 0, "queue seed and mark");
+    check(s.queue[0] == PlotCoord{0, 0} && s.scratch[0].mMark == 0, "queue seed and mark");
     check(s.ExecuteFloodfill(s.scratch, 1, S::blank) == 15 &&
           s.queue[1] == PlotCoord{0, 1} && s.queue[2] == PlotCoord{-1, 0} &&
           s.queue[3] == PlotCoord{1, 0} && s.CountMark(s.scratch, 0) == 15,
@@ -550,10 +550,10 @@ void marks() {
     check(s.AppendFloodfillSeedLocationsFromMarkBoundary(0, 0, S::blank, s.scratch, 7) == 4 &&
           s.queue[0] == PlotCoord{1, 0} && s.queue[1] == PlotCoord{4, 0},
           "seed boundaries in plot order");
-    s.work.assign(15, S::ground);
+    s.work.SetAll(S::ground);
     std::array<S::ContinentData, 2> data{{{0, {0, 0}}, {0, {2, 0}}}};
     s.FloodfillFromSingularPoints(s.work, data);
-    check(data[0].count + data[1].count == 15 && s.work[1] == 0 && s.work[2] == 1,
+    check(data[0].count + data[1].count == 15 && s.work[1].mMark == 0 && s.work[2].mMark == 1,
           "earlier seed wins ties");
 }
 
@@ -788,9 +788,6 @@ int main(int argc, char** argv) try {
 // XP2 test 0x2d029e0 Instance::~Instance
 // XP2 test 0x2d0a2f0 Instance::Instance
 
-// XP2 test 0x2d07140 RegionSplitter::~RegionSplitter
 // XP2 test 0x2d07cd0 ContinentData::ContinentData
 // XP2 test 0x2d08ab0 ContinentData::ContinentData
 // XP2 test 0x2d08b30 ContinentData::ContinentData
-// XP2 test 0x2d075e0 MarkData::MarkData
-// XP2 test 0x2d090a0 MarkData::MarkData

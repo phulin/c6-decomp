@@ -8959,12 +8959,12 @@ struct TeamListPtrVec {};
 namespace Hex {
 class GridPolicy_Base;
 class SquareGridPolicyX_OptionalWrapX;
-template<class> class DynamicHexGrid;
-template<class> class HexGridData;
+template<class, class> class DynamicHexGrid;
+template<class, class> class HexGridData;
 }
 
 namespace Platform {
-struct Allocator {};
+class Allocator;
 struct CriticalSection {};
 struct Job {};
 struct JobListHandle {};

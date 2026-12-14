@@ -1,50 +1,48 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "Hex/HexGridData.hpp"
+#include "Hex/functions.hpp"
+#include "Platform/Allocator.hpp"
 
 namespace Hex {
 
-template<> class DynamicHexGrid<xp2::Type<"Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0>">> : public Hex::HexGridData<xp2::Type<"CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX">> {
+template<class Grid, class Allocator = Platform::HeapAllocator<0, 0>>
+class DynamicHexGrid : public Grid {
 public:
-    // XP2 declaration 0x2d1b190
-    DynamicHexGrid();
-    // XP2 declaration 0x2d1b1c0
-    // DWARF: void Resize(const FGXInt2 & i2Dims);
-    void Resize(const xp2::Type<"FGXInt2"> & i2Dims);
-    // XP2 declaration 0x2d1b530
-    ~DynamicHexGrid();
-private:
-    xp2::Type<"Platform::HeapAllocator<0, 0>"> m_kMemHook;  // 0x18
-    int m_nAllocated;  // 0x20
-};
+    using typename Grid::DATA_T;
 
-template<> class DynamicHexGrid<xp2::Type<"Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0>">> : public Hex::HexGridData<xp2::Type<"GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX">> {
-public:
-    // XP2 declaration 0x2d07250
-    DynamicHexGrid();
-    // XP2 declaration 0x2d07300
-    // DWARF: void Resize(const FGXInt2 & i2Dims);
-    void Resize(const xp2::Type<"FGXInt2"> & i2Dims);
-    // XP2 declaration 0x2d07450
-    ~DynamicHexGrid();
-private:
-    xp2::Type<"Platform::HeapAllocator<0, 0>"> m_kMemHook;  // 0x18
-    int m_nAllocated;  // 0x20
-};
+    // Linux XP2 template DynamicHexGrid.construct
+    DynamicHexGrid() {
+        InitializeHexGridData(this);
+        m_nAllocated = 0;
+    }
 
-template<> class DynamicHexGrid<xp2::Type<"Hex::HexGridData<GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0>">> : public Hex::HexGridData<xp2::Type<"GameCore::Map::Territory::OceanSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX">> {
-public:
-    // XP2 declaration 0x2d1cce0
-    DynamicHexGrid();
-    // XP2 declaration 0x2d1cd40
-    // DWARF: void Resize(const FGXInt2 & i2Dims);
-    void Resize(const xp2::Type<"FGXInt2"> & i2Dims);
-    // XP2 declaration 0x2d1ce80
-    ~DynamicHexGrid();
+    DynamicHexGrid(const DynamicHexGrid&) = delete;
+    DynamicHexGrid& operator=(const DynamicHexGrid&) = delete;
+
+    // Linux XP2 template DynamicHexGrid.resize
+    void Resize(const FGXInt2& dims) {
+        const int count = dims.i * dims.j;
+        auto* data = this->m_pData;
+        if (data && m_nAllocated >= count) {
+            ReleaseHexGridData(this);
+            InitializeHexGridData(this, dims, DATA_T{}, data);
+        } else {
+            ReleaseHexGridData(this, m_kMemHook);
+            InitializeHexGridData(this, dims, DATA_T{}, m_kMemHook);
+            m_nAllocated = count;
+        }
+    }
+
+    // Linux XP2 template DynamicHexGrid.destroy
+    ~DynamicHexGrid() {
+        if (this->m_pData) ReleaseHexGridData(this, m_kMemHook);
+    }
+
+    int capacity() const { return m_nAllocated; }
+
 private:
-    xp2::Type<"Platform::HeapAllocator<0, 0>"> m_kMemHook;  // 0x18
-    int m_nAllocated;  // 0x20
+    Allocator m_kMemHook;
+    int m_nAllocated;
 };
 
 } // namespace Hex

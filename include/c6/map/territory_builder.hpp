@@ -1,7 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
+#include "Hex/DynamicHexGrid.hpp"
 
 #include "c6/terrain/terrain.hpp"
 #include "c6/movement/movement.hpp"
@@ -22,6 +22,8 @@ struct TerritoryBuilder : movement::PathCallbacks {
     void Reset();
     void Recalculate();
     void Calculate();
+    // Scoped to BuildBodiesOfWater in XP2. Named here for direct storage tests.
+    struct CachedPlotData { int iLandmassID; };
     void BuildBodiesOfWater();
     void AddPlotToTerritory(terrain::Territories&, terrain::Territory&, PlotCoord) const;
     bool PathDest(PlotCoord) const override;
@@ -60,7 +62,7 @@ struct OceanSplitter {
         explicit MarkData(Mark);
         Mark mark;
     };
-    using MarkGrid = std::vector<MarkData>;
+    using MarkGrid = Hex::DynamicHexGrid<Hex::HexGridData<MarkData>>;
     struct FloodFillNode {
         FloodFillNode();
         PlotCoord axial;
@@ -90,7 +92,6 @@ struct OceanSplitter {
     std::vector<FloodFillNode> stack, singular_points;
 
 private:
-    Hex::SquareGridPolicyX_OptionalWrapX grid_policy;
     PlotCoord axial_at(int index) const;
     int index_at(PlotCoord axial) const;
     unsigned flood(MarkGrid&, unsigned seeds, Mark old, int range, bool collect);

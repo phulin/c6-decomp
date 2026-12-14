@@ -10,6 +10,8 @@ struct TFGXInt2 {
     TFGXInt2() : i(0), j(0) {}
     // Linux XP2 RVA 0x2d06b20
     TFGXInt2(T ii, T jj) : i(ii), j(jj) {}
+    // Linux XP2 RVA 0x2d074e0
+    void set(T ii, T jj) { i = ii; j = jj; }
 };
 using FGXInt2 = TFGXInt2<int>;
 

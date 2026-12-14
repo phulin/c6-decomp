@@ -80,3 +80,6 @@ rva	implementation	test	status	limits
 0x2d09b80	c6::regions::Container::GetChokepoint	tests/c6/regions/regions.cpp records	implemented	-
 0x2d09b90	c6::regions::Container::AddChokepoint	tests/c6/regions/regions.cpp records	implemented	Normal map sizes, independent slot pool.
 0x2d09bc0	c6::regions::Container::RemoveChokepoint	tests/c6/regions/regions.cpp records	implemented	-
+0x2d07140	c6::regions::RegionSplitter::~RegionSplitter	tests/c6/regions/regions.cpp marks	implemented	The host queue vector destructs before the three dynamic grids.
+0x2d075e0	c6::regions::RegionSplitter::MarkData::MarkData	tests/Hex/DynamicHexGrid.cpp	implemented	-
+0x2d090a0	c6::regions::RegionSplitter::MarkData::MarkData(Mark)	tests/Hex/HexGridData.cpp	implemented	-

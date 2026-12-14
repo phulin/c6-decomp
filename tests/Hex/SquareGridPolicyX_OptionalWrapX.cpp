@@ -4,9 +4,15 @@
 #include <stdexcept>
 
 void check_grid_bounds();
+void check_hex_data();
+void check_dynamic_grids();
+void check_grid_helpers();
 
 int main() {
     check_grid_bounds();
+    check_hex_data();
+    check_dynamic_grids();
+    check_grid_helpers();
     static_assert(sizeof(HEXVec_i) == 12 && sizeof(Hex::SquareGridPolicyX_OptionalWrapX) == 12);
     Hex::SquareGridPolicyX_OptionalWrapX policy;
     policy.m_i2Dims = {5, 4};
