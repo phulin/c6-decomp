@@ -1,6 +1,6 @@
 """XP2 NPC graph closure from saved listeners, observed callers and configured tree nodes."""
 from bisect import bisect_right
-from collections import Counter, defaultdict
+from collections import defaultdict
 import json
 import sqlite3
 
@@ -20,7 +20,6 @@ ALIASES = {
     "Operation Pillage": "OperationPillageCityNode",
     "In Difficulty Range": "DifficultyDecorator",
     "Find Unit Targets": "FindTargetsNode",
-    "City Attack": "CityAttackUnitsNode",
 }
 
 
@@ -63,6 +62,8 @@ def city_callers(scope):
         require(MODULE in pins.values(), f"wrong image for {f}")
         for line in f.read_text().splitlines():
             event = json.loads(line)
+            if "owner" in event and event["owner"] not in range(8, 20):
+                continue
             if "caller" not in event:
                 continue
             pc = int(event["caller"], 16)
@@ -97,24 +98,38 @@ def main():
     cases = {"barbarian": barb, "city-state": minor, "combined": specific, "listeners": full}
     table("npc_roots", "scenario rva evidence symbol",
           ((key, a, roots[a], names[a]) for key, roots in cases.items() for a in sorted(roots)))
-    rows = []
-    roles = {a: role(n, int(scope[a]["bytes"]), residual(n, int(scope[a]["bytes"])))
-             for a, n in names.items() if scope[a]["status"] == "absent"}
-    for case, roots in cases.items():
-        for level in (0, 2, 3, 4):
+    rows, totals = [], []
+    roles = {r["rva"]: r["role"] for r in read("coverage")}
+    for a, r in scope.items():
+        if r["reason"] == "policy" and r["status"] == "absent":
+            size = int(r["bytes"])
+            roles[a] = role(names[a], size, residual(names[a], size))
+    unresolved = defaultdict(set)
+    for r in read("indirect"):
+        if r["candidate_targets"] == "0":
+            unresolved[r["source"]].add(r["site"])
+    for level, tier in ((0, "direct"), (2, "virtual"), (3, "callback"), (4, "stack")):
+        selected = {}
+        for case, roots in cases.items():
+            require(not stop.intersection(roots), "excluded root")
             paths = walk(roots, graph, stop, level)
             delta = (paths.keys() - stock) & roles.keys()
             work = {a for a in delta if roles[a] in RUNTIME | CATALOG}
-            print(case, level, len(roots), len(paths), len(delta), len(work),
-                  sum("$" not in names[a] for a in work), sum(int(scope[a]["bytes"]) for a in work))
-            if level == 4:
-                for a in sorted(delta):
-                    chain = [a]
-                    while paths[chain[-1]][1]:
-                        chain.append(paths[chain[-1]][1])
-                    rows.append((case, a, roles[a], int(a in work), chain[-1], paths[a][0], paths[a][3],
-                                 " ".join(reversed(chain)), names[a]))
-    table("npc_policy", "scenario rva role screened root depth via path symbol", rows)
+            selected[case] = work
+            totals.append((case, tier, len(roots), len(paths), len(delta), len(work),
+                           sum(roles[a] in RUNTIME for a in work), sum("$" not in names[a] for a in work),
+                           sum(int(scope[a]["bytes"]) for a in work), sum(len(unresolved.get(a, ())) for a in work)))
+            print(*totals[-1])
+            for a in sorted(delta):
+                chain = [a]
+                while paths[chain[-1]][1]:
+                    chain.append(paths[chain[-1]][1])
+                rows.append((case, tier, a, roles[a], int(a in work), chain[-1], paths[a][0], paths[a][3],
+                             " ".join(reversed(chain)), names[a]))
+        require(selected["combined"] == selected["barbarian"] | selected["city-state"], "inconsistent union")
+        require(selected["combined"] <= selected["listeners"], "lost listener paths")
+    table("npc_summary", "scenario tier roots reached absent screened runtime nonclosure bytes no_virtual_target", totals)
+    table("npc_policy", "scenario tier rva role screened root depth via path symbol", rows)
 
 
 if __name__ == "__main__":
